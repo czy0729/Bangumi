@@ -33,6 +33,7 @@
    */
   export const iceberg = (monoId: MonoId) => {}
   ```
+- 内容口径（不写口语化 / 动机叙述 / 劝导式 / 自证式注释，行内注释仅保留非直观约束）见根目录 `AGENTS.md`「注释规范」
 
 # 类型规范
 
