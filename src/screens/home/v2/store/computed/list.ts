@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-08-27 02:35:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-28 10:00:00
+ * @Last Modified time: 2026-11-27 00:00:00
  *
  * 首页列表派生: 按当前 Tab 与设置筛选排序后的条目列表
  */
@@ -10,6 +10,7 @@ import { calendarStore, systemStore } from '@stores'
 import { computedFn } from '@utils/computed-fn'
 import { MODEL_SETTING_HOME_SORTING, MODEL_SUBJECT_TYPE, WEB } from '@constants'
 import { SNAPSHOT_KEY_PREFIX } from '../ds'
+import { clearListSnapshots as clearSnapshots, getListSnapshot, setListSnapshot } from '../snapshot'
 import { getSubjectFilterName, matchFilter, sortByIds } from '../utils'
 import Air from './air'
 
@@ -18,13 +19,10 @@ import type { UserCollectionItem } from '@utils/fetch.v0/types'
 import type { SettingHomeSorting, SubjectId, SubjectTypeValue } from '@types'
 import type { TabsLabel } from '../../types'
 
-/** 刷新期间的列表快照 (队列刷新结束时统一清空) */
-const snapshots = new Map<string, UserCollection>()
-
 export default class List extends Air {
   /** 清空列表快照 */
   clearListSnapshots = () => {
-    snapshots.clear()
+    clearSnapshots()
   }
 
   /** 列表当前数据 */
@@ -36,7 +34,7 @@ export default class List extends Air {
 
     // 列队刷新收藏状态期间优先返回快照, 避免队列中数据逐步变化导致列表闪烁
     if (isFetching) {
-      const cachedData = snapshots.get(key)
+      const cachedData = getListSnapshot(key)
       if (cachedData) return cachedData
     }
 
@@ -46,7 +44,7 @@ export default class List extends Air {
 
     // 空表不写快照, 避免刷新期间把「暂无数据」钉在列表上;
     // data 为本次新构造的对象与数组, 队列只更新条目数据与进度, 不会原地改写收藏项, 直接存引用即可
-    if (isFetching && data.list.length) snapshots.set(key, data as UserCollection)
+    if (isFetching && data.list.length) setListSnapshot(key, data as UserCollection)
 
     return data
   })
