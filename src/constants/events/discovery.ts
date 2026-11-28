@@ -108,6 +108,7 @@ export default {
   '排行榜.题材选择': 'Rank.onThemeSelect',
   '排行榜.工具栏': 'Rank.onToggleToolbar',
   '排行榜.切换布局': 'Rank.toggleList',
+  '排行榜.切换加载': 'Rank.onTogglePagination',
   '排行榜.上一页': 'Rank.prev',
   '排行榜.下一页': 'Rank.next',
   '排行榜.页码跳转': 'Rank.doSearch',

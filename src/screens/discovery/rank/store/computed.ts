@@ -2,13 +2,12 @@
  * @Author: czy0729
  * @Date: 2024-05-24 10:09:25
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-10-29 23:32:54
+ * @Last Modified time: 2026-11-29 01:11:14
  *
  * 排行榜派生: 筛选参数聚合 / 列表数据过滤与工具栏菜单
  */
 import { computed } from 'mobx'
 import { tagStore, userStore } from '@stores'
-import { x18 } from '@utils'
 import {
   HTML_RANK_V2,
   MODEL_SUBJECT_TYPE,
@@ -27,7 +26,7 @@ import {
   TEXT_MENU_TOOLBAR,
   withSplit
 } from '@constants'
-import { EMPTY_RANK } from './ds'
+import { filterNSFW, pickRankList } from './utils'
 import State from './state'
 
 import type { SubjectId, SubjectTypeCn } from '@types'
@@ -97,24 +96,25 @@ export default class Computed extends State {
     return theme === '全部' ? '' : theme
   }
 
-  /** 排行榜 */
-  @computed get rank(): ComputedRank {
+  /** 排行榜原始数据 (未做敏感过滤, 云快照上传用) */
+  @computed get rankRaw(): ComputedRank {
     const { type, filter, sort, currentPage, pagination } = this.state
 
     const airtime = this.month ? `${this.airtime}-${this.month}` : this.airtime
-    const rank = pagination
+    return pagination
       ? tagStore.rank(type, filter, sort, airtime, currentPage[type])
       : tagStore.rankWithoutPagination(type, filter, sort, airtime)
+  }
+
+  /** 排行榜 */
+  @computed get rank(): ComputedRank {
+    const rank = this.rankRaw
 
     if (userStore.isLimit) {
-      let _filter = 0
+      const { list, _filter } = filterNSFW(rank.list)
       return {
         ...rank,
-        list: rank.list.filter(item => {
-          const filter = x18(item.id, item.nameCn || item.name)
-          if (filter) _filter += 1
-          return !filter
-        }),
+        list,
         _filter
       }
     }
@@ -124,15 +124,7 @@ export default class Computed extends State {
 
   /** 过滤数据 */
   @computed get list(): ComputedRank {
-    // 云快照与空列表壳作为未加载时的占位数据
-    if (!this.rank._loaded) return this.ota || EMPTY_RANK
-
-    if (this.state.collected) return this.rank
-
-    return {
-      ...this.rank,
-      list: this.rank.list.filter(item => !item.collected)
-    }
+    return pickRankList(this.rank, this.ota, this.state.collected, userStore.isLimit)
   }
 
   /** 请求参数 */
@@ -234,8 +226,8 @@ export default class Computed extends State {
     return this.coverMap(this.thirdPartyKey).get(subjectId) || ''
   }
 
-  /** 是否加载中 */
+  /** 是否加载中 (快照兜底上屏时保持, 直到真实数据返回) */
   @computed get loading() {
-    return !this.list._loaded
+    return !this.rank._loaded
   }
 }

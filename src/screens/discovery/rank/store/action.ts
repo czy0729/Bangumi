@@ -327,6 +327,10 @@ export default class Action extends Fetch {
     this.tipToolBar(TEXT_MENU_LIST_LOADED)
 
     this.refresh(true)
+
+    t('排行榜.切换加载', {
+      pagination: value
+    })
   }
 
   /** 工具栏设置 */

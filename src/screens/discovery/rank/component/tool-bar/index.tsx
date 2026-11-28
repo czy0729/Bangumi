@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2019-06-08 04:35:20
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-11-23 14:58:44
+ * @Last Modified time: 2026-11-29 10:00:00
  *
  * 工具栏: 排序与筛选入口
  */
@@ -17,6 +17,7 @@ import Expand from './expand'
 import Filter from './filter'
 import FilterSub from './filter-sub'
 import Month from './month'
+import More from './more'
 import Sort from './sort'
 import Source from './source'
 import Tag from './tag'
@@ -41,6 +42,7 @@ function ToolBar() {
         <Year />
         <Month />
         {showExpand && <Expand />}
+        <More />
       </ToolBarComp>
       {showExpand && $.state.expand && (
         <ToolBarComp>

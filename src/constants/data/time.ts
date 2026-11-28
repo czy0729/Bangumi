@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-09-03 23:11:38
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-03 23:11:38
+ * @Last Modified time: 2026-11-28 20:00:00
  *
  * 时间单位
  */
@@ -49,3 +49,9 @@ export const B = 100000000
 
 /** 1 万 */
 export const M = 10000
+
+/**
+ * 列表云快照兜底延迟 (毫秒): 真实数据超过该时长仍未返回, 才把快照上屏
+ * 真实数据先到的话快照不参与渲染, 避免列表二次跳变
+ */
+export const SNAPSHOT_FALLBACK_DELAY = 1600
