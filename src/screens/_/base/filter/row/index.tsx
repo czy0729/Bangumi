@@ -92,9 +92,17 @@ function Row({ item, counts, eventId }: Props) {
           </Touchable>
           <ScrollView
             ref={scrollView => {
-              scrollToX(scrollView, item.data, state, {
-                width: WIDE_ITEM_TITLES.includes(item.title) ? WIDE_ITEM_WIDTH : ITEM_WIDTH,
-                multiple: item.multiple,
+              const width = WIDE_ITEM_TITLES.includes(item.title) ? WIDE_ITEM_WIDTH : ITEM_WIDTH
+              if (multiple) {
+                scrollToX(scrollView, groups, state, {
+                  width,
+                  multiple: true,
+                  initialDelay: SCROLL_INITIAL_DELAY
+                })
+                return
+              }
+              scrollToX(scrollView, options, state, {
+                width,
                 initialDelay: SCROLL_INITIAL_DELAY
               })
             }}

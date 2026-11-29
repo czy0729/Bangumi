@@ -12,6 +12,8 @@
   - 异常处理：`async executor` 反模式、空 catch 吞掉错误
   - 边界情况：switch 无 default、空值/undefined 未处理
 - **不要在测试文件里局部 mock `@utils/dev`**：jest.setup.js 已按 resolved 路径全局注册完整 mock（含全部导出与 logger 七个方法），相对路径导入同样生效；需要断言日志时直接 `import { logger } from '@utils/dev'` 后对 jest.fn 断言
+- **拦截相对导入必须按相对路径注册 mock**：`jest.setup.js` 中带 `virtual: true` 的注册按 specifier 字面量记 mock，生产代码里 `'../fetch'` 这类相对导入拦截不到；测试文件需用从测试目录出发的相对路径注册（如 `jest.mock('../../fetch')`），并让 import 引用同一份注册。`@utils/async` / `@utils/proxy` / `@utils/thirdParty` 已改为按真实解析路径注册（非 virtual），别名与相对导入都能拦截；`@utils` / `@constants` / `@stores` / `@utils/fetch` 仍保留 virtual（现有消费方均走别名导入），若需拦截指向这几个 barrel 的相对导入，在测试文件内按相对路径局部注册
+- **`@constants` 虚拟 mock 有 barrel 一致性测试**（`src/constants/__tests__/barrel.test.ts`）：mock 的每个 key 必须存在于真实 barrel，新增 mock 导出前先确认真实 barrel 是否导出该常量
 
 # hook 测试规范
 

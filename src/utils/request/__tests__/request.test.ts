@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-09-19 09:30:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-19 09:33:55
+ * @Last Modified time: 2026-11-30 06:11:53
  *
  * request 行为锁定 + fetch.v0 / fetch.p1 包装器对拍
  */
@@ -35,15 +35,13 @@ jest.mock('@utils/proxy', () => ({
   logProxy: jest.fn()
 }))
 
-jest.mock('@utils/async', () => ({
-  syncUserStore: jest.fn()
-}))
-
-jest.mock('@utils/fetch', () => ({
+// request 源码以 '../fetch' / '../fetch/utils' 相对路径导入, mock 必须按真实解析路径注册
+// ('@utils/fetch' 在 setup.js 中为 virtual 注册, 别名 mock 拦截不到相对导入)
+jest.mock('../../fetch', () => ({
   safe: jest.fn()
 }))
 
-jest.mock('@utils/fetch/utils', () => ({
+jest.mock('../../fetch/utils', () => ({
   checkDenied: jest.fn()
 }))
 
@@ -52,12 +50,12 @@ jest.mock('@utils/thirdParty', () => ({
 }))
 
 import { syncUserStore } from '@utils/async'
-import { safe } from '@utils/fetch'
-import { checkDenied } from '@utils/fetch/utils'
 import { applyProxy, logProxy } from '@utils/proxy'
 import { axios } from '@utils/thirdParty'
+import { safe } from '../../fetch'
 import { request as requestP1 } from '../../fetch.p1/utils'
 import { request as requestV0 } from '../../fetch.v0/utils'
+import { checkDenied } from '../../fetch/utils'
 import { DEFAULT_TIMEOUT, request } from '../index'
 
 const mockConstants = jest.requireMock('@constants') as { WEB: boolean }

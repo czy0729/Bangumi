@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-05-17 04:42:03
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-29 20:54:05
+ * @Last Modified time: 2026-11-30 06:19:08
  */
 const path = require('path')
 
@@ -83,6 +83,9 @@ jest.mock(
     const { date } = require(mockRootDir + '/src/utils/thirdParty/date')
     const { getAdaptiveFontSize } = require(mockRootDir + '/src/utils/app/font-size')
     const { matchAvatar, matchUserId } = require(mockRootDir + '/src/utils/match')
+    // postTask 接真实实现 (scheduler 守卫已改为先判 typeof window, node 环境走 setTimeout 回退);
+    // 消费方: stores/ds.ts 走 '@utils' barrel, utils/track 与 utils/app/user 走 '../scheduler' 真实模块
+    const { postTask } = require(mockRootDir + '/src/utils/scheduler')
 
     // freeze / cnjp / getOnAir 真实实现依赖 store 设置或 toLocal, 保持语义等价的简化实现
     function freeze(val) {
@@ -136,6 +139,7 @@ jest.mock(
       getCoverMedium: src => src,
       getCover400: src => src,
       getTimestamp: () => 1000000,
+      postTask,
       date,
       clamp,
       getAdaptiveFontSize,
@@ -177,9 +181,19 @@ jest.mock(
   { virtual: true }
 )
 
-jest.mock(
-  '@utils/proxy',
-  () => ({
+// 不用 virtual: true: 生产代码存在 '../proxy' 相对导入, virtual 按 specifier 字面量注册会漏拦
+jest.mock('@utils/proxy', () => {
+  // set-cookie 系 (含 pickSetCookie) 全部接真实实现, 避免真实 pickSetCookie 内部互调与空 mock
+  // 交叉断言产生混合口径; set-cookie.ts 无运行时依赖
+  const {
+    parseSetCookieHeader,
+    parseSetCookieItems,
+    normalizeSetCookie,
+    pickSetCookie
+  } = require(mockRootDir + '/src/utils/proxy/set-cookie')
+  const { addWorkerLog } = require(mockRootDir + '/src/utils/proxy/worker-log')
+
+  return {
     applyProxy: jest.fn(url => url),
     logProxy: jest.fn(),
     applyProxyToAxiosConfig: jest.fn(config => config),
@@ -193,14 +207,16 @@ jest.mock(
     normalizeLainImageUrl: jest.fn(url => url),
     isTrustedImageDomain: jest.fn(() => false),
     restoreNativeUrl: jest.fn(url => url),
-    parseSetCookieHeader: jest.fn(() => ''),
-    parseSetCookieItems: jest.fn(() => []),
-    normalizeSetCookie: jest.fn(value => (typeof value === 'string' ? value : '')),
+    parseSetCookieHeader,
+    parseSetCookieItems,
+    normalizeSetCookie,
     parseOAuthCode: jest.fn(() => ''),
     getRedirectFromHeaders: jest.fn(() => ''),
     getRedirectFromBody: jest.fn(() => ''),
     getRedirectFromXhr: jest.fn(() => ''),
     getProxyImageHeaders: jest.fn(() => ({})),
+    pickSetCookie,
+    addWorkerLog,
     // 默认直连: 组件测试下不做任何改写
     getProxyStrategy: jest.fn(() => ({
       disabled: true,
@@ -214,13 +230,32 @@ jest.mock(
       lainSecret: '',
       rewriteHeaders: false
     }))
-  }),
-  { virtual: true }
-)
+  }
+})
 
-jest.mock('@utils/async', () => ({ syncUserStore: jest.fn() }), { virtual: true })
+// 不用 virtual: true: virtual 按 specifier 字面量注册, 生产代码里 '../async' 等相对导入
+// 拦截不到; 走真实解析路径注册后, 测试文件的局部 jest.mock('@utils/async') 才能覆盖到间接导入
+jest.mock('@utils/async', () => ({
+  // 兜底返回空对象: 调用方存在顶层解构 (如 request 的 accessToken), undefined 会直接 TypeError;
+  // 需要具体字段的用例在测试内 mockReturnValue 覆盖
+  syncUserStore: jest.fn(() => ({})),
+  syncThemeStore: jest.fn(() => ({})),
+  syncSystemStore: jest.fn(() => ({})),
+  syncUIStore: jest.fn(() => ({})),
+  syncRakuenStore: jest.fn(() => ({})),
+  // 与真实实现一致: 对应设置关闭 (默认) 时恒等, 非字符串原样返回; 开关经 __mockStoreState__ 控制
+  syncS2T: str =>
+    typeof str === 'string' && global.__mockStoreState__?.s2t
+      ? require(mockRootDir + '/src/utils/thirdParty/open-cc').s2t(str)
+      : str,
+  syncSpacing: str =>
+    typeof str === 'string' && global.__mockStoreState__?.spacing
+      ? require(mockRootDir + '/src/utils/thirdParty/pangu-lite').spacing(str)
+      : str
+}))
 
-jest.mock('@utils/thirdParty', () => ({ axios: jest.fn() }), { virtual: true })
+// 未复刻真实 barrel 的 Axios.defaults.timeout = 8000 副作用; 需要真实请求语义的用例 (如 request.test) 局部覆盖
+jest.mock('@utils/thirdParty', () => ({ axios: jest.fn() }))
 
 // 同时提供 default 与命名导出, constants/cdn/ds.ts 等消费方使用 import { get } 命名导入;
 // 返回 JSON 字符串 '[]', 兼容 constants/model/news.ts 的 JSON.parse(get(...)) 用法
@@ -241,6 +276,7 @@ jest.mock(
       homeSortSink: false,
       isScrolling: false,
       s2t: false,
+      spacing: false,
       myUserId: undefined,
       myId: undefined,
       catalogDetail: { _loaded: false, list: [] },
@@ -256,6 +292,9 @@ jest.mock(
           },
           get s2t() {
             return global.__mockStoreState__.s2t
+          },
+          get spacing() {
+            return global.__mockStoreState__.spacing
           }
         }
       },
@@ -311,6 +350,11 @@ jest.mock(
 jest.mock(
   '@constants',
   () => {
+    // MODEL_SUBJECT_TYPE 接真实实现: stores/user/init.ts 等在模块顶层调用 .getLabel, 需与生产一致
+    const { MODEL_SUBJECT_TYPE } = require(mockRootDir + '/src/constants/model/subject')
+    // 真实 setting 字典 + 发现页菜单: system store init 在模块顶层消费全部 MODEL_SETTING_* 与 MENU_MAP
+    const settingModel = require(mockRootDir + '/src/constants/model/setting')
+    const { MENU_MAP } = require(mockRootDir + '/src/constants/data/menu')
     const model = label => ({
       getValue: () => label
     })
@@ -340,6 +384,12 @@ jest.mock(
       LIKE_TYPE_RAKUEN: 8,
       LIKE_TYPE_TIMELINE: 40,
       LIKE_TYPE_SAY: 50,
+      MODEL_SUBJECT_TYPE,
+      MENU_MAP,
+      ...settingModel,
+      // 测试固定按非 iOS 口径 (与 '@constants/device' 的 WEB:false 对齐); 真实 env.IOS 在 iOS 下为 true
+      WEB: false,
+      IOS: false,
       MODEL_COLLECTION_STATUS: model2([
         { label: '想看', value: 'wish', title: '1' },
         { label: '看过', value: 'collect', title: '2' },

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-08-22 16:45:06
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-06 18:02:14
+ * @Last Modified time: 2026-11-30 06:11:53
  *
  * JS 任务调度: 空闲执行 (runWhenIdle) + 优先级延迟 (postTask)
  */
@@ -49,8 +49,8 @@ export function postTask(
    */
   priority: 'user-blocking' | 'user-visible' | 'background' = 'background'
 ): void {
-  // 检查浏览器是否支持 scheduler.postTask
-  if (typeof window?.scheduler?.postTask === 'function') {
+  // 检查浏览器是否支持 scheduler.postTask; 需先确认 window 已声明, 未声明环境下可选链的裸引用会抛 ReferenceError
+  if (typeof window !== 'undefined' && typeof window.scheduler?.postTask === 'function') {
     // 调整 background 任务的最小延迟为 160ms
     const adjustedDelay = priority === 'background' ? Math.max(160, delay) : delay
 

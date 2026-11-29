@@ -2,12 +2,12 @@
  * @Author: czy0729
  * @Date: 2026-06-25 00:31:18
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-10-11 12:00:00
+ * @Last Modified time: 2026-11-30 06:59:56
  *
  * 排序与评分补全工具
  */
 import { subjectStore } from '@stores'
-import { desc, getTimestamp } from '@utils'
+import { asc, desc, getTimestamp } from '@utils'
 
 import type { List, ListItem } from '../types'
 
@@ -78,11 +78,15 @@ export function sortByTimestamp(list: List): List {
   return list.slice().sort((a, b) => desc(timestampMap.get(a.id), timestampMap.get(b.id)))
 }
 
-/** 按分数排序 */
+/** 按分数排序, 无评分数据条目固定排在末尾, 不参与排名与分数的比较 */
 export function sortByScore(list: List): List {
-  return list
-    .slice()
-    .sort((a, b) => desc(a, b, item => (item.rank ? 10000 - Number(item.rank) : item.score)))
+  return list.slice().sort((a, b) => {
+    const rankA = Number(a.rank) || 0
+    const rankB = Number(b.rank) || 0
+    if (rankA && rankB) return asc(rankA, rankB)
+    if (rankA !== rankB) return rankA ? -1 : 1
+    return desc(Number(a.score) || 0, Number(b.score) || 0)
+  })
 }
 
 /** 按评分人数排序 */
