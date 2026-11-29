@@ -2,17 +2,19 @@
  * @Author: czy0729
  * @Date: 2022-03-10 02:30:40
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-19 12:00:00
+ * @Last Modified time: 2026-11-29 23:20:21
  */
-
 import { BOTTOM_TAB_LABEL } from '@constants/data/tab'
+
+import type { BottomTab } from './types'
 
 /**
  * 底部 Tab 结构与顺序配置 (文案见 constants/data/tab)
  *  - 顺序即展示顺序 (bottom-tab-navigator 按此派生屏幕挂载)
  *  - fixed: true 不受 homeRenderTabs 设置控制, 恒显示
+ *  - 不用 as const 推导: strictNullChecks 关闭时含 undefined 值的属性会被推导为 any
  */
-export const BOTTOM_TABS = [
+export const BOTTOM_TABS: BottomTab[] = [
   {
     name: 'Discovery',
     icon: 'home',
@@ -55,8 +57,9 @@ export const BOTTOM_TABS = [
     label: BOTTOM_TAB_LABEL.Tinygrail,
     fixed: false
   }
-] as const
+]
 
 /** 按路由名索引的显示配置 (TabBar 渲染用) */
-export const TAB_CONFIG_BY_NAME: { [key: string]: (typeof BOTTOM_TABS)[number] } =
-  Object.fromEntries(BOTTOM_TABS.map(item => [item.name, item]))
+export const TAB_CONFIG_BY_NAME: { [key: string]: BottomTab } = Object.fromEntries(
+  BOTTOM_TABS.map(item => [item.name, item])
+)

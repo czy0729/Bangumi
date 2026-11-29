@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2023-08-14 04:14:30
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-06-22 21:35:24
+ * @Last Modified time: 2026-11-29 22:25:51
  */
 import { useCallback, useEffect, useState } from 'react'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -12,6 +12,7 @@ import { useMount } from '@utils/hooks'
 import { IOS } from '@constants'
 import { ANIMATIONS, DEFAULT_SCREEN_OPTIONS } from './ds'
 
+import type { NativeStackNavigationOptions } from '@react-navigation/native-stack'
 import type { ColorValue } from '@types'
 
 /** 自动判断时机隐藏启动屏, 并返回设备是否启用全面屏 */
@@ -34,13 +35,17 @@ export function useAutoHideSplashScreen() {
     if (hideSplashScreen) return
 
     // 某些旧机型没有底部圆角, 延迟一段时间后当成渲染完毕
-    setTimeout(() => {
+    const timer = setTimeout(() => {
       handleCallback()
     }, 2000)
+    return () => clearTimeout(timer)
   })
 
   return {
+    /** 底部 inset ≤ 20 视为全面屏 */
     isFullScreen: (bottom || 0) <= 20,
+
+    /** 启动屏是否已隐藏 */
     hideSplashScreen
   }
 }
@@ -56,7 +61,7 @@ export function getScreenOptions(isFullScreen: boolean) {
     navigationBarColor = 'transparent'
   }
 
-  const screenOptions = {
+  const screenOptions: NativeStackNavigationOptions = {
     ...DEFAULT_SCREEN_OPTIONS,
 
     /**
@@ -77,7 +82,6 @@ export function getScreenOptions(isFullScreen: boolean) {
    * 所以使用 react-native 的方式
    */
   if (!IOS) {
-    // @ts-ignore
     screenOptions.statusBarStyle = _.select('dark', 'light')
   }
 

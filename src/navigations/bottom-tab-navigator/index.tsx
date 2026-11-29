@@ -2,9 +2,8 @@
  * @Author: czy0729
  * @Date: 2023-07-28 15:24:04
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-05-09 00:09:55
+ * @Last Modified time: 2026-11-29 12:00:00
  */
-import React, { useMemo } from 'react'
 import { observer } from 'mobx-react'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { systemStore } from '@stores'
@@ -19,7 +18,7 @@ function BottomTabNavigator() {
 
   const { homeRenderTabs, tinygrail: isTinygrailEnabled, bottomTabLazy } = systemStore.setting
 
-  const tabConfigs = useMemo(() => getTabConfig(!!isTinygrailEnabled), [isTinygrailEnabled])
+  const tabConfigs = getTabConfig(!!isTinygrailEnabled)
 
   return (
     <Tab.Navigator

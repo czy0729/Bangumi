@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-06-27 13:12:28
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-03 23:26:25
+ * @Last Modified time: 2026-11-30 03:00:29
  *
  * 客户端特定数据结构
  */
@@ -83,8 +83,14 @@ export type Navigation = {
   /** 订阅 (返回取消订阅函数) */
   addListener: (eventType: string, callback: (event?: NavigationEvent) => void) => () => void
 
-  /** 触发订阅事件 */
-  emit: (event: NavigationEvent) => void
+  /** 触发事件 (canPreventDefault: true 时返回可读取 defaultPrevented / preventDefault 的事件对象) */
+  emit: {
+    (event: NavigationEvent & { canPreventDefault: true }): NavigationEvent & {
+      defaultPrevented: boolean
+      preventDefault: () => void
+    }
+    (event: NavigationEvent): NavigationEvent
+  }
 
   /** @deprecated 获取参数 */
   getParam?: <T = unknown>(key: string, defaultValue?: T) => T | undefined

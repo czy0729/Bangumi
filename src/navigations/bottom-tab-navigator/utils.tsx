@@ -22,6 +22,9 @@ const TAB_COMPONENTS = {
   Tinygrail
 }
 
+/** Tinygrail 从底栏进入的标记参数 (模块级常量, 保持 Tab.Screen props 引用稳定) */
+const TINYGRAIL_INITIAL_PARAMS = { fromBottomTab: true }
+
 /** 启动默认 BottomTab 路由 */
 export function getInitialRouteName() {
   const initialPage = systemStore.setting.initialPage || INIT_ROUTE
@@ -44,5 +47,5 @@ export const getTabConfig = (isTinygrailEnabled: boolean) =>
       (tab.name === 'Tinygrail'
         ? homeRenderTabs.includes(tab.name) && isTinygrailEnabled
         : homeRenderTabs.includes(tab.name)),
-    initialParams: tab.name === 'Tinygrail' ? { fromBottomTab: true } : undefined
+    initialParams: tab.name === 'Tinygrail' ? TINYGRAIL_INITIAL_PARAMS : undefined
   }))

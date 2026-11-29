@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-03-03 16:47:15
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-11-13 12:20:38
+ * @Last Modified time: 2026-11-29 22:33:42
  */
 import { observer } from 'mobx-react'
 import { Flex } from '@components/flex'
@@ -37,7 +37,7 @@ function TabBarItem({ navigation, route, length, config, isFocused }: Props) {
         })
 
         if (!isFocused && !event.defaultPrevented) {
-          navigation.navigate(route.name as any)
+          navigation.navigate(route.name)
         } else if (isFocused && !event.defaultPrevented) {
           // 通知点击了底栏
           navigation.emit({
@@ -57,7 +57,7 @@ function TabBarItem({ navigation, route, length, config, isFocused }: Props) {
           />
         </Flex>
         {isFocused && (
-          <Text style={isHorizontal && _.ml.sm} type={isFocused ? 'main' : 'desc'} size={12}>
+          <Text style={isHorizontal && _.ml.sm} type='main' size={12}>
             {config.label}
           </Text>
         )}
