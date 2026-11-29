@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-11-12 22:21:17
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-13 14:30:00
+ * @Last Modified time: 2026-11-29 06:40:39
  *
  * 单个筛选组
  */
@@ -10,14 +10,19 @@ import { ScrollView, View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, Heatmap, Text, Touchable } from '@components'
 import { _, useStore } from '@stores'
-import { info, isArray, stl } from '@utils'
+import { info, isArray, scrollToX, stl } from '@utils'
 import { SCROLL_VIEW_RESET_PROPS } from '@constants'
 import i18n from '@constants/i18n'
 import { HIT_SLOP } from '../ds'
 import { memoStyles } from '../styles'
 import Option from '../option'
-import { scrollToX } from '../utils'
-import { COMPONENT } from './ds'
+import {
+  COMPONENT,
+  ITEM_WIDTH,
+  SCROLL_INITIAL_DELAY,
+  WIDE_ITEM_TITLES,
+  WIDE_ITEM_WIDTH
+} from './ds'
 
 import type { Ctx } from '../types'
 import type { OptionValue, Props } from './types'
@@ -87,13 +92,11 @@ function Row({ item, counts, eventId }: Props) {
           </Touchable>
           <ScrollView
             ref={scrollView => {
-              scrollToX(
-                scrollView,
-                item.data,
-                state,
-                ['制作', '开发商', '发行商'].includes(item.title) ? 80 : 50,
-                item.multiple
-              )
+              scrollToX(scrollView, item.data, state, {
+                width: WIDE_ITEM_TITLES.includes(item.title) ? WIDE_ITEM_WIDTH : ITEM_WIDTH,
+                multiple: item.multiple,
+                initialDelay: SCROLL_INITIAL_DELAY
+              })
             }}
             style={styles.contentContainerStyle}
             horizontal

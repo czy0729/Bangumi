@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2019-05-07 19:45:59
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-10 12:00:00
+ * @Last Modified time: 2026-11-29 06:41:31
  */
 import { Alert, Clipboard, findNodeHandle, NativeModules, Vibration } from 'react-native'
 import { WEB } from '@constants/device'
@@ -14,6 +14,8 @@ import { log } from './utils'
 import type { AlertButton, ViewInstance } from 'react-native'
 import type { ActionSheetConfig, ActionSheetConfigOptions } from '@components/action-sheet'
 import type { TimerRef } from '@types'
+
+export { scrollToX } from './scroll-to-x'
 
 /**
  * expo-haptics 与 Portal 组件较重, 函数内懒加载

@@ -2,11 +2,12 @@
  * @Author: czy0729
  * @Date: 2026-10-05 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-13 02:22:03
+ * @Last Modified time: 2026-11-29 19:34:00
  *
- * 找XX 列表页公共逻辑: 筛选分组 / 条件清洗 / 列表过滤 / 查询与 init 骨架
+ * 找XX 列表页公共逻辑: 条件清洗 / 列表过滤 / 查询与 init 骨架
  */
 import { collectionStore } from '@stores'
+import { getAdaptiveFontSize } from '@utils'
 import { logger } from '@utils/dev'
 
 import type { SubjectId } from '@types'
@@ -14,19 +15,13 @@ import type { FilterItem } from './types'
 
 const TAG = '@screens/_/base/list-screen'
 
-/** 按列数把筛选项切成多行分组 (横向滚动用) */
-export function groupItems<T>(list: readonly T[], column: number = 3): T[][] {
-  const groups: T[][] = Array.from({ length: column }, (): T[] => [])
-  list.forEach((item, index) => {
-    groups[index % column].push(item)
-  })
-  return groups
-}
-
 /** 标题字号 (按长度动态: ≥20 字 → 13, ≥14 字 → 14, 其余 15) */
 export function getTitleSize(title: string) {
-  const length = String(title || '').length
-  return length >= 20 ? 13 : length >= 14 ? 14 : 15
+  return getAdaptiveFontSize(String(title || '').length, [
+    [20, 13],
+    [14, 14],
+    [0, 15]
+  ])
 }
 
 /** 摊平筛选表的二维分组, 非数组形态视为无候选项 */

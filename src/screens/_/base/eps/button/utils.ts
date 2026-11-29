@@ -2,20 +2,20 @@
  * @Author: czy0729
  * @Date: 2022-05-25 17:20:56
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-25 18:54:43
+ * @Last Modified time: 2026-11-29 20:54:55
  */
 import { systemStore } from '@stores'
-import { desc, HTMLDecode, pad } from '@utils'
+import { date, desc, HTMLDecode } from '@utils'
 import { TEXT_MENU_SPLIT_LEFT, TEXT_MENU_SPLIT_RIGHT, TEXT_MENU_TOPIC, WEB, WSA } from '@constants'
 
 import type { Ep } from '@stores/subject/types'
 
-/** 昨天的 23:59:59, 用于判断放送时间是否在今天以前 (原生 Date 生成, 格式与 dayjs 对齐) */
+/** 昨天的 23:59:59, 用于判断放送时间是否在今天以前 */
 function getYesterdayEnd() {
-  const date = new Date()
-  date.setDate(date.getDate() - 1)
+  const d = new Date()
+  d.setDate(d.getDate() - 1)
 
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} 23:59:59`
+  return date('Y-m-d 23:59:59', Math.floor(d.getTime() / 1000))
 }
 
 const TODAY = getYesterdayEnd()

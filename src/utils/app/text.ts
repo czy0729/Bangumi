@@ -2,12 +2,15 @@
  * @Author: czy0729
  * @Date: 2026-09-08
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-08
+ * @Last Modified time: 2026-11-29 21:25:07
  *
  * 纯文本处理（中日文优先、回复纯文本提取、视觉长度计算与截断, 拆分自 data-source.ts）
  */
 import { HTMLDecode, removeHTMLTag } from '../thirdParty/html'
+import { getAdaptiveFontSize } from './font-size'
 import { getSetting } from './utils'
+
+export { getAdaptiveFontSize }
 
 /**
  * 适配系统中文优先返回合适字符串
@@ -80,9 +83,10 @@ export function sliceByVisualLength(str: string, maxLen: number, ellipsis: strin
  * @param title 标题文本
  */
 export function getHeaderTitleSize(title: string = '') {
-  const visualLength = getVisualLength(title)
-  if (visualLength >= 16) return 13
-  if (visualLength >= 14) return 14
-  if (visualLength >= 11) return 15
-  return 16
+  return getAdaptiveFontSize(getVisualLength(title), [
+    [16, 13],
+    [14, 14],
+    [11, 15],
+    [0, 16]
+  ])
 }

@@ -2,11 +2,12 @@
  * @Author: czy0729
  * @Date: 2026-11-02 14:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-02 14:00:00
+ * @Last Modified time: 2026-11-29 04:51:47
  *
  * 弹窗打开时的初始化
  */
 import { useEffect, useRef } from 'react'
+import { useLatest } from '@utils/hooks'
 
 import type { UseOpenedModalOptions } from './types'
 
@@ -24,7 +25,7 @@ export function useOpenedModal({
   onOpened
 }: UseOpenedModalOptions) {
   const openedRef = useRef(false)
-  const latestRef = useRef({
+  const latestRef = useLatest({
     fetchCatalogs,
     setExpand,
     onSubjectEdit,
@@ -32,14 +33,6 @@ export function useOpenedModal({
     defaultEditItem,
     onOpened
   })
-  latestRef.current = {
-    fetchCatalogs,
-    setExpand,
-    onSubjectEdit,
-    defaultExpand,
-    defaultEditItem,
-    onOpened
-  }
 
   useEffect(() => {
     if (!visible) {

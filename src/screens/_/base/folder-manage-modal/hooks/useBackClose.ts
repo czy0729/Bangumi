@@ -2,12 +2,13 @@
  * @Author: czy0729
  * @Date: 2026-11-02 14:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-02 14:00:00
+ * @Last Modified time: 2026-11-29 04:49:56
  *
  * 安卓返回键: 弹窗打开时先关弹窗
  */
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 import { BackHandler } from 'react-native'
+import { useLatest } from '@utils/hooks'
 import { FROZEN_FN } from '@constants'
 
 /**
@@ -21,10 +22,8 @@ export function useBackClose({
   visible?: boolean
   onClose?: () => void
 }) {
-  const visibleRef = useRef(visible)
-  const onCloseRef = useRef(onClose)
-  visibleRef.current = visible
-  onCloseRef.current = onClose
+  const visibleRef = useLatest(visible)
+  const onCloseRef = useLatest(onClose)
 
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {

@@ -2,12 +2,12 @@
  * @Author: czy0729
  * @Date: 2026-08-27 02:30:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-28 10:00:00
+ * @Last Modified time: 2026-11-29 21:00:00
  *
  * 首页列表排序纯函数
  */
 import { systemStore } from '@stores'
-import { desc, freeze } from '@utils'
+import { date, desc, freeze } from '@utils'
 import { getDaysUntilNext, isOnairNextDay, isOnairToday } from './date'
 
 import type { UserCollectionItem } from '@utils/fetch.v0/types'
@@ -31,11 +31,9 @@ export function getSeasonKey(airDate: string | undefined): number {
   return year * 4 + quarter
 }
 
-/** 获取当前季度的连续键值（与 getSeasonKey 同口径） */
+/** 获取当前季度的连续键值（与 getSeasonKey 同口径; date token 为自研口径, m=补零月份, 非 dayjs） */
 export function getCurrentSeasonKey(): number {
-  const now = new Date()
-  const month = `${now.getMonth() + 1}`.padStart(2, '0')
-  return getSeasonKey(`${now.getFullYear()}-${month}`)
+  return getSeasonKey(date('Y-m', Math.floor(Date.now() / 1000)))
 }
 
 /** 所属年份分组的底部键值（年*4+0.5，落在该年最后季度与下一年第一季度之间） */

@@ -2,11 +2,11 @@
  * @Author: czy0729
  * @Date: 2026-10-04 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-13 02:25:38
+ * @Last Modified time: 2026-11-29 19:35:00
  *
  * 页面常量: 筛选维度与分组
  */
-import { groupItems } from '@_'
+import { arrGroupByColumn } from '@utils'
 import {
   MANGA_CH,
   MANGA_COLLECTED,
@@ -24,10 +24,10 @@ export const COMPONENT = 'Manga'
 export const ADVANCE_LIMIT = 60
 
 /** 标签三行分组 (横向滚动, 三行同显, 同 music / real 的 TAG_GROUP; 平台 / 出版社 / 噪音词已在数据侧剔除) */
-const MANGA_TAG_GROUP = groupItems(MANGA_TAGS)
+const MANGA_TAG_GROUP = arrGroupByColumn(MANGA_TAGS)
 
 /** 出版社两行分组 */
-const MANGA_PUBLISHER_GROUP = groupItems(MANGA_PUBLISHERS, 2)
+const MANGA_PUBLISHER_GROUP = arrGroupByColumn(MANGA_PUBLISHERS, 2)
 
 /** 筛选行顺序统一见 web/standalone/DIMENSIONS.md §一.8 */
 export const filterDS = [

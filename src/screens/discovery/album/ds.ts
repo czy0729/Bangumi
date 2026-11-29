@@ -2,11 +2,11 @@
  * @Author: czy0729
  * @Date: 2026-10-05 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-13 02:25:33
+ * @Last Modified time: 2026-11-29 19:35:00
  *
  * 页面常量: 筛选维度与分组
  */
-import { groupItems } from '@_'
+import { arrGroupByColumn } from '@utils'
 import {
   ALBUM_AUTHORS,
   ALBUM_CATES,
@@ -24,13 +24,13 @@ export const COMPONENT = 'Album'
 export const ADVANCE_LIMIT = 60
 
 /** 标签三行分组 (横向滚动, 三行同显, 同其他频道的 TAG_GROUP) */
-const ALBUM_TAG_GROUP = groupItems(ALBUM_TAGS)
+const ALBUM_TAG_GROUP = arrGroupByColumn(ALBUM_TAGS)
 
 /** 出版社两行分组 */
-const ALBUM_PUBLISHER_GROUP = groupItems(ALBUM_PUBLISHERS, 2)
+const ALBUM_PUBLISHER_GROUP = arrGroupByColumn(ALBUM_PUBLISHERS, 2)
 
 /** 作者两行分组 */
-const ALBUM_AUTHOR_GROUP = groupItems(ALBUM_AUTHORS, 2)
+const ALBUM_AUTHOR_GROUP = arrGroupByColumn(ALBUM_AUTHORS, 2)
 
 /** 筛选行顺序统一见 web/standalone/DIMENSIONS.md §一.8 */
 export const filterDS = [

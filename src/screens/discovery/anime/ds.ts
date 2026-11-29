@@ -2,11 +2,11 @@
  * @Author: czy0729
  * @Date: 2021-06-26 05:07:13
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-13 02:25:35
+ * @Last Modified time: 2026-11-29 19:35:00
  *
  * 页面常量: 筛选维度与分组
  */
-import { groupItems } from '@_'
+import { arrGroupByColumn } from '@utils'
 import {
   ANIME_AREA,
   ANIME_BEGIN,
@@ -27,13 +27,13 @@ export const COMPONENT = 'Anime'
 export const ADVANCE_LIMIT = 80
 
 /** 类型 meta 分组 */
-const ANIME_META_GROUP = groupItems(ANIME_META)
+const ANIME_META_GROUP = arrGroupByColumn(ANIME_META)
 
 /** 标签分组 */
-const ANIME_TAGS_GROUP = groupItems(ANIME_TAGS)
+const ANIME_TAGS_GROUP = arrGroupByColumn(ANIME_TAGS)
 
 /** 制作分组 */
-const ANIME_OFFICIAL_GROUP = groupItems(ANIME_OFFICIAL, 2)
+const ANIME_OFFICIAL_GROUP = arrGroupByColumn(ANIME_OFFICIAL, 2)
 
 export const FILTER_DS = [
   {

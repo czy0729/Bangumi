@@ -2,12 +2,13 @@
  * @Author: czy0729
  * @Date: 2026-08-31 12:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-31 12:00:00
+ * @Last Modified time: 2026-11-29 04:51:50
  *
  * 本地分页状态 hook: 托管全量 data 按 limit 切片逐页放出, 数据更新后按 lastPage 重新划归当前页
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getTimestamp } from '@utils'
+import { useLatest } from '@utils/hooks'
 import { calcPageTotal, clampPage, getPageData, getVisibleList } from './utils'
 
 import type { ListState, UsePaginationOptions, UsePaginationResult } from './types'
@@ -46,12 +47,9 @@ export function usePagination<ItemT>({
   })
 
   // 用 ref 持有最新回调, 避免 useCallback / effect 依赖回调引用
-  const onPageRef = useRef(onPage)
-  onPageRef.current = onPage
-  const onNextPageRef = useRef(onNextPage)
-  onNextPageRef.current = onNextPage
-  const onFooterRefreshRef = useRef(onFooterRefresh)
-  onFooterRefreshRef.current = onFooterRefresh
+  const onPageRef = useLatest(onPage)
+  const onNextPageRef = useLatest(onNextPage)
+  const onFooterRefreshRef = useLatest(onFooterRefresh)
 
   /**
    * 数据变化后按 lastPage 重新划归切片, 保持用户所在页; 数据缩短时页码向下钳制

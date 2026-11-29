@@ -2,18 +2,17 @@
  * @Author: czy0729
  * @Date: 2022-08-20 15:55:41
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-05 12:00:00
+ * @Last Modified time: 2026-11-29 19:34:00
  *
  * 瓷砖热力图: 格子日期、月份刻度与总数计算
  */
+import { date } from '@utils'
+
 import type { MosaicTileType } from './types'
 
-/** 格式化日期 */
-export function formatYMD(d: Date) {
-  const y = d.getFullYear()
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  return `${y}-${m}-${day}`
+/** Date 转 'Y-m-d' (date 收秒级时间戳) */
+function toYMD(d: Date) {
+  return date('Y-m-d', Math.floor(d.getTime() / 1000))
 }
 
 /**
@@ -39,10 +38,7 @@ export function getDatesForMosaic() {
 
   // 循环到当前月最后一天
   while (d <= currentMonthLast) {
-    const y = d.getFullYear()
-    const m = String(d.getMonth() + 1).padStart(2, '0')
-    const day = String(d.getDate()).padStart(2, '0')
-    days.push(`${y}-${m}-${day}`)
+    days.push(toYMD(d))
     d.setDate(d.getDate() + 1)
   }
 
@@ -108,7 +104,7 @@ const frameCache: {
 
 /** 当天对应的格子日期、月份列与今天, 同一天内引用保持稳定 */
 export function getMosaicFrame() {
-  const todayStr = formatYMD(new Date())
+  const todayStr = toYMD(new Date())
   if (frameCache.todayStr !== todayStr) {
     frameCache.days = getMosaicDays()
     frameCache.monthColumns = getMonthColumns(frameCache.days)

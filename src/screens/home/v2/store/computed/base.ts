@@ -2,13 +2,13 @@
  * @Author: czy0729
  * @Date: 2026-08-27 02:35:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-10-22 12:00:00
+ * @Last Modified time: 2026-11-29 20:10:00
  *
  * 首页基础派生: 登录态 / 标签页配置 / 集合数据源
  */
 import { computed } from 'mobx'
 import { collectionStore, userStore } from '@stores'
-import { desc, freeze, t2s } from '@utils'
+import { clamp, desc, freeze, t2s } from '@utils'
 import { computedFn } from '@utils/computed-fn'
 import { IOS, MODEL_COLLECTION_STATUS, MODEL_SUBJECT_TYPE, WEB } from '@constants'
 import State from '../state'
@@ -40,7 +40,7 @@ export default class Base extends State {
   @computed get navigationState() {
     const { tabs } = this
     return freeze({
-      index: Math.min(Math.max(0, this.state.page), tabs.length - 1),
+      index: clamp(this.state.page, 0, tabs.length - 1),
       routes: tabs
     })
   }

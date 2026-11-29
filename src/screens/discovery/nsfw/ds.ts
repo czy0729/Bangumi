@@ -2,11 +2,11 @@
  * @Author: czy0729
  * @Date: 2024-07-20 09:31:40
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-13 02:25:40
+ * @Last Modified time: 2026-11-29 19:35:00
  *
  * 页面常量: 筛选维度与分组
  */
-import { groupItems } from '@_'
+import { arrGroupByColumn } from '@utils'
 import {
   NSFW_COLLECTED,
   NSFW_COUNTS,
@@ -21,7 +21,7 @@ export const COMPONENT = 'NSFW'
 export const ADVANCE_LIMIT = 60
 
 /** 标签三行分组 (横向滚动, 三行同显, 同其他频道的 TAG_GROUP) */
-const NSFW_TAG_GROUP = groupItems(NSFW_TAGS)
+const NSFW_TAG_GROUP = arrGroupByColumn(NSFW_TAGS)
 
 /** 筛选行顺序统一见 web/standalone/DIMENSIONS.md §一.8 */
 export const filterDS = [

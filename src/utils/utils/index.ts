@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2021-10-07 06:37:41
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-17 06:10:48
+ * @Last Modified time: 2026-11-29 19:34:00
  */
 import { Linking } from 'react-native'
 import * as WebBrowser from 'expo-web-browser'
@@ -450,6 +450,15 @@ export function arrGroup<T>(arr: T[] | readonly T[], num: number = 40): T[][] {
     },
     (_, i) => arr.slice(i * num, i * num + num)
   )
+}
+
+/** 按列数交错分组 (第 n 项落入第 n % column 组) */
+export function arrGroupByColumn<T>(list: T[] | readonly T[], column: number = 3): T[][] {
+  const groups: T[][] = Array.from({ length: column }, (): T[] => [])
+  list.forEach((item, index) => {
+    groups[index % column].push(item)
+  })
+  return groups
 }
 
 /** @deprecated 颜色过渡 */

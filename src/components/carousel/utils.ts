@@ -1,10 +1,11 @@
 /*
  * @Author: czy0729
  * @Date: 2026-08-11 10:00:00
- * @Last Modified by:   czy0729
- * @Last Modified time: 2026-08-11 10:00:00
+ * @Last Modified by: czy0729
+ * @Last Modified time: 2026-11-29 20:54:09
  */
 import { Children } from 'react'
+import { clamp } from '@utils'
 
 import type { ReactNode } from '@types'
 
@@ -18,7 +19,7 @@ export function getChildrenCount(children?: ReactNode): number {
 /** 归一化索引到 [0, count - 1] */
 export function clampIndex(index: number, count: number): number {
   if (count <= 1) return 0
-  return Math.min(Math.max(index, 0), count - 1)
+  return clamp(index, 0, count - 1)
 }
 
 /** 初始页 */

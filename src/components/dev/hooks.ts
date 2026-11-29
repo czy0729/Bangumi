@@ -2,13 +2,14 @@
  * @Author: czy0729
  * @Date: 2026-09-13 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-13 19:45:00
+ * @Last Modified time: 2026-11-29 20:10:00
  *
  * 开发者按钮自由拖拽与位置记忆
  */
 import { useEffect, useRef } from 'react'
 import { Animated, PanResponder } from 'react-native'
 import { _ } from '@stores'
+import { clamp } from '@utils'
 import { getStorage, setStorage } from '@utils/storage'
 import { DEFAULT_BOTTOM, DRAG_THRESHOLD, POSITION_KEY, SIZE } from './ds'
 
@@ -23,10 +24,10 @@ function getDefaultPosition(): Position {
 }
 
 /** 收进屏幕范围 */
-function clamp(value: Position): Position {
+function clampPosition(value: Position): Position {
   return {
-    x: Math.min(Math.max(value.x, 0), _.window.width - SIZE),
-    y: Math.min(Math.max(value.y, 0), _.window.height - SIZE)
+    x: clamp(value.x, 0, _.window.width - SIZE),
+    y: clamp(value.y, 0, _.window.height - SIZE)
   }
 }
 
@@ -54,7 +55,7 @@ export function useDevButtonDrag() {
     getStorage<Position>(POSITION_KEY).then(value => {
       if (!value) return
 
-      pan.setValue(clamp(value))
+      pan.setValue(clampPosition(value))
     })
   }, [pan])
 
@@ -75,7 +76,7 @@ export function useDevButtonDrag() {
       onPanResponderEnd: () => {
         pan.flattenOffset()
 
-        const value = clamp(pos.current)
+        const value = clampPosition(pos.current)
         pan.setValue(value)
         setStorage(POSITION_KEY, value)
       }

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-09-03 23:32:49
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-14 23:16:46
+ * @Last Modified time: 2026-11-29 19:35:00
  */
 jest.mock('../../ui', () => ({
   info: jest.fn()
@@ -28,6 +28,7 @@ jest.mock('@constants/data', () => ({
 import {
   arrayBufferToBase64,
   arrGroup,
+  arrGroupByColumn,
   asc,
   calculateMedian,
   cleanQ,
@@ -386,6 +387,24 @@ describe('arrGroup', () => {
     expect(groups[0]).toHaveLength(40)
     expect(groups[1]).toHaveLength(40)
     expect(groups[2]).toHaveLength(20)
+  })
+})
+
+describe('arrGroupByColumn', () => {
+  it('按列数交错分组', () => {
+    const arr = [1, 2, 3, 4, 5]
+    expect(arrGroupByColumn(arr, 2)).toEqual([
+      [1, 3, 5],
+      [2, 4]
+    ])
+  })
+
+  it('默认 3 列', () => {
+    expect(arrGroupByColumn([1, 2, 3, 4])).toEqual([[1, 4], [2], [3]])
+  })
+
+  it('空数组返回 column 个空组', () => {
+    expect(arrGroupByColumn([], 2)).toEqual([[], []])
   })
 })
 

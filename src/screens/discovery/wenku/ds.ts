@@ -2,11 +2,11 @@
  * @Author: czy0729
  * @Date: 2026-10-04 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-13 02:25:42
+ * @Last Modified time: 2026-11-29 19:35:00
  *
  * 页面常量: 筛选维度与分组
  */
-import { groupItems } from '@_'
+import { arrGroupByColumn } from '@utils'
 import {
   WENKU_ANIME,
   WENKU_AUTHORS,
@@ -26,16 +26,16 @@ export const COMPONENT = 'Wenku'
 export const ADVANCE_LIMIT = 60
 
 /** 标签三行分组 (横向滚动, 三行同显, 同 music / real / manga 的 TAG_GROUP) */
-const WENKU_TAG_GROUP = groupItems(WENKU_TAGS)
+const WENKU_TAG_GROUP = arrGroupByColumn(WENKU_TAGS)
 
 /** 出版社两行分组 */
-const WENKU_PUBLISHER_GROUP = groupItems(WENKU_PUBLISHERS, 2)
+const WENKU_PUBLISHER_GROUP = arrGroupByColumn(WENKU_PUBLISHERS, 2)
 
 /** 作者两行分组 */
-const WENKU_AUTHOR_GROUP = groupItems(WENKU_AUTHORS, 2)
+const WENKU_AUTHOR_GROUP = arrGroupByColumn(WENKU_AUTHORS, 2)
 
 /** 文库方两行分组 */
-const WENKU_CATE_GROUP = groupItems(WENKU_CATES, 2)
+const WENKU_CATE_GROUP = arrGroupByColumn(WENKU_CATES, 2)
 
 /** 筛选行顺序统一见 web/standalone/DIMENSIONS.md §一.8 */
 export const filterDS = [

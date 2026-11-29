@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-05-17 04:42:03
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-18 05:26:13
+ * @Last Modified time: 2026-11-29 20:54:05
  */
 const path = require('path')
 
@@ -78,7 +78,10 @@ jest.mock(
     const { decodeEntitiesLoose } = require(mockRootDir + '/src/utils/thirdParty/html/decode-loose')
     const { removeHTMLTag, HTMLTrim } = require(mockRootDir + '/src/utils/thirdParty/html/tag')
     const { asc, desc } = require(mockRootDir + '/src/utils/utils/sort')
-    const { safeObject, titleCase, trim } = require(mockRootDir + '/src/utils/utils/base')
+    const { clamp, safeObject, titleCase, trim } = require(mockRootDir + '/src/utils/utils/base')
+    // date 为真实实现 (格式化算术需与生产一致); getTimestamp 仍为固定值, 二者时间源不同, 勿在同一断言混用
+    const { date } = require(mockRootDir + '/src/utils/thirdParty/date')
+    const { getAdaptiveFontSize } = require(mockRootDir + '/src/utils/app/font-size')
     const { matchAvatar, matchUserId } = require(mockRootDir + '/src/utils/match')
 
     // freeze / cnjp / getOnAir 真实实现依赖 store 设置或 toLocal, 保持语义等价的简化实现
@@ -133,6 +136,9 @@ jest.mock(
       getCoverMedium: src => src,
       getCover400: src => src,
       getTimestamp: () => 1000000,
+      date,
+      clamp,
+      getAdaptiveFontSize,
       navigationReference: jest.fn(),
       HTMLDecode,
       decodeHTMLEntities: decodeEntitiesLoose,

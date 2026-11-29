@@ -2,12 +2,12 @@
  * @Author: czy0729
  * @Date: 2024-05-16 19:56:57
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-10 04:05:45
+ * @Last Modified time: 2026-11-29 20:10:00
  *
  * 超展开页请求
  */
 import { rakuenStore, userStore } from '@stores'
-import { getTimestamp } from '@utils'
+import { date, getTimestamp } from '@utils'
 import { searchEncoreReplies, searchGroupTopics } from '@utils/kv'
 import Computed from './computed'
 import {
@@ -88,11 +88,7 @@ export default class Fetch extends Computed {
     try {
       if (key === 'hot') {
         // v1/search 无时间过滤, 旧端点支持 after=YYYY-MM-DD + sort=replies
-        const date = new Date(Date.now() - 86400000)
-        const after = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(
-          2,
-          '0'
-        )}-${String(date.getDate()).padStart(2, '0')}`
+        const after = date('Y-m-d', Math.floor((Date.now() - 86400000) / 1000))
         const result = await searchGroupTopics('', {
           target: 'all',
           sort: 'replies',

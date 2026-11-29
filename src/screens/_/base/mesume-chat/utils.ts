@@ -5,14 +5,17 @@
  * @Last Modified time: 2026-08-16 10:00:00
  */
 import { GROUP_THUMB_MAP } from '@assets/images'
+import { getAdaptiveFontSize } from '@utils'
 
 import type { ImageSourcePropType } from 'react-native'
 
 /** 根据文本长度计算字体大小 */
 export function getTextSize(text: string): number {
-  if (text.length >= 300) return 12
-  if (text.length >= 200) return 13
-  return 14
+  return getAdaptiveFontSize(text.length, [
+    [300, 12],
+    [200, 13],
+    [0, 14]
+  ])
 }
 
 /** 按空行分割文本段落 */

@@ -2,10 +2,10 @@
  * @Author: czy0729
  * @Date: 2026-06-25 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-06-25 10:08:02
+ * @Last Modified time: 2026-11-29 06:25:47
  */
 import { useCallback, useMemo, useState } from 'react'
-import { copy, feedback, getVisualLength, HTMLDecode, stl } from '@utils'
+import { copy, feedback, getAdaptiveFontSize, getVisualLength, HTMLDecode, stl } from '@utils'
 import { REG_SPLIT } from './ds'
 import { memoStyles } from './styles'
 
@@ -79,7 +79,10 @@ export function useComments(value: string, numberOfLines: number | undefined, st
   // 样式
   const styles = memoStyles()
   const visualLength = getVisualLength(processedValue)
-  const size = visualLength >= 80 ? 13 : 14
+  const size = getAdaptiveFontSize(visualLength, [
+    [80, 13],
+    [0, 14]
+  ])
   const textStyle = useMemo(
     () => stl(styles.comments, style, !isReady && { opacity: 0 }),
     [styles.comments, style, isReady]

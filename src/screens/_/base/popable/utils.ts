@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-08-13 11:42:59
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-01-19 11:29:47
+ * @Last Modified time: 2026-11-29 19:34:00
  */
 import { _ } from '@stores'
 import { memoStyles } from './styles'
@@ -25,7 +25,7 @@ const MOBILE_MARGIN_LEFT = _._wind + 36 + _.sm
 const MOBILE_MARGIN_RIGHT = _._wind
 
 /** 若可以优先用 top 效果最佳 */
-export function getPosition(
+export function getPopablePosition(
   x: number,
   y: number
 ): {

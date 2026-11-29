@@ -2,11 +2,12 @@
  * @Author: czy0729
  * @Date: 2026-09-23 12:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-23 12:00:00
+ * @Last Modified time: 2026-11-29 20:56:31
  *
  * 图表显示区间的平移状态
  */
 import { useCallback, useEffect, useState } from 'react'
+import { clamp } from '@utils'
 import { WEEKS_DEFAULT_COUNT } from './ds'
 
 import type { Week } from '../../github'
@@ -23,7 +24,7 @@ export function useWeekRange(weeks: Week[]) {
 
   const moveTo = useCallback(
     (index: number) => {
-      setStart(Math.min(Math.max(index, 0), maxStart))
+      setStart(clamp(index, 0, maxStart))
     },
     [maxStart]
   )

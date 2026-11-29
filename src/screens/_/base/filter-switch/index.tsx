@@ -2,16 +2,16 @@
  * @Author: czy0729
  * @Date: 2021-06-26 05:09:23
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-03-21 20:42:10
+ * @Last Modified time: 2026-11-29 06:40:44
  */
 import { ScrollView, View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Component, Flex, Text, Touchable } from '@components'
 import { _ } from '@stores'
-import { setStorage, stl } from '@utils'
+import { scrollToX, setStorage, stl } from '@utils'
 import { useNavigation } from '@utils/hooks'
 import { SCROLL_VIEW_RESET_PROPS } from '@constants'
-import { getLastPath, scrollToX } from './utils'
+import { getLastPath } from './utils'
 import { COMPONENT, FILTER_SWITCH_DS, FLITER_SWITCH_LAST_PATH_KEY, PATH_MAP, TOTAL } from './ds'
 import { memoStyles } from './styles'
 

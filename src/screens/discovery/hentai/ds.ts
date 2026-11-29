@@ -2,11 +2,11 @@
  * @Author: czy0729
  * @Date: 2021-06-26 05:07:13
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-13 02:25:37
+ * @Last Modified time: 2026-11-29 19:35:00
  *
  * 页面常量: 筛选维度与分组
  */
-import { groupItems } from '@_'
+import { arrGroupByColumn } from '@utils'
 import {
   HENTAI_BODY,
   HENTAI_CHARA,
@@ -23,7 +23,7 @@ export const COMPONENT = 'Hentai'
 export const ADVANCE_LIMIT = 60
 
 /** 剧情两行分组 (横向滚动, 两行同显) */
-const HENTAI_CONTENT_GROUP = groupItems(HENTAI_CONTENT, 2)
+const HENTAI_CONTENT_GROUP = arrGroupByColumn(HENTAI_CONTENT, 2)
 
 export const filterDS = [
   {

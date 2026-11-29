@@ -2,8 +2,9 @@
  * @Author: czy0729
  * @Date: 2023-10-31 16:05:30
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-10-09 06:08:44
+ * @Last Modified time: 2026-11-29 20:10:00
  */
+import { clamp } from '@utils'
 import { decode, get } from '@utils/thirdParty/protobuf'
 
 import type { SubjectType } from '@types'
@@ -41,7 +42,7 @@ export function calc(type: SubjectType, key: string, value: number) {
     index += 1
   }
 
-  const percent = Math.max(Math.min(Math.floor((1 - index / arr.length) * 100), 99), 1)
+  const percent = clamp(Math.floor((1 - index / arr.length) * 100), 1, 99)
   cacheMap.set(cacheKey, percent)
   return percent
 }

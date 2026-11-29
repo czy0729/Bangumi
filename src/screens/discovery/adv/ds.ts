@@ -2,11 +2,11 @@
  * @Author: czy0729
  * @Date: 2021-06-26 06:43:26
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-13 02:25:32
+ * @Last Modified time: 2026-11-29 19:35:00
  *
  * 页面常量: 筛选维度与分组
  */
-import { groupItems } from '@_'
+import { arrGroupByColumn } from '@utils'
 import {
   ADV_COLLECTED,
   ADV_COUNTS,
@@ -24,10 +24,10 @@ export const COMPONENT = 'ADV'
 export const ADVANCE_LIMIT = 60
 
 /** 类型分组 */
-const ADV_DEV_GROUP = groupItems(ADV_DEV, 2)
+const ADV_DEV_GROUP = arrGroupByColumn(ADV_DEV, 2)
 
 /** 标签三行分组 (横向滚动, 三行同显, 同 music 的 MUSIC_TAG_GROUP) */
-const ADV_TAG_GROUP = groupItems(ADV_TAGS)
+const ADV_TAG_GROUP = arrGroupByColumn(ADV_TAGS)
 
 /** 筛选行顺序统一见 web/standalone/DIMENSIONS.md §一.8 */
 export const FILTER_DS = [

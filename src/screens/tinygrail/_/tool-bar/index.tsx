@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2019-10-03 21:22:29
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-06 12:00:00
+ * @Last Modified time: 2026-11-29 06:40:59
  */
 import { useCallback, useMemo } from 'react'
 import { ScrollView } from 'react-native'
@@ -10,9 +10,8 @@ import { observer } from 'mobx-react'
 import { Flex, Iconfont, Text, Touchable } from '@components'
 import { Popover } from '@_'
 import { _ } from '@stores'
-import { stl } from '@utils'
+import { scrollToX, stl } from '@utils'
 import { FROZEN_FN, SCROLL_VIEW_RESET_PROPS } from '@constants'
-import { scrollToX } from './utils'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
@@ -70,7 +69,11 @@ function ToolBar({
       {!!data.length && (
         <ScrollView
           ref={scrollView => {
-            scrollToX(scrollView, data, sort)
+            scrollToX(scrollView, data, sort, {
+              width: 52,
+              minIndex: 5,
+              getter: item => item.value
+            })
           }}
           contentContainerStyle={styles.contentContainerStyle}
           horizontal

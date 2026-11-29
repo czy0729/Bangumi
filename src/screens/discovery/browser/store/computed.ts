@@ -2,12 +2,12 @@
  * @Author: czy0729
  * @Date: 2024-05-25 04:31:41
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-10-10 10:20:00
+ * @Last Modified time: 2026-11-29 21:24:20
  *
  * 索引派生: 筛选参数 / 列表数据 (x18 与收藏过滤) / 工具栏菜单
  */
 import { computed } from 'mobx'
-import { _, tagStore, userStore } from '@stores'
+import { tagStore, userStore } from '@stores'
 import { x18 } from '@utils'
 import {
   HTML_BROWSER,
@@ -23,6 +23,7 @@ import {
   TEXT_MENU_TOOLBAR,
   withSplit
 } from '@constants'
+import { getColumnNum } from '../../_/ds'
 import State from './state'
 
 import type { Browser } from '@stores/tag/types'
@@ -102,7 +103,7 @@ export default class Computed extends State {
 
   /** 网格布局列数 */
   @computed get numColumns() {
-    return _.portrait(_.device(3, 4), 5)
+    return getColumnNum()
   }
 
   /** 工具栏菜单 */

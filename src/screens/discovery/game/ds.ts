@@ -2,11 +2,11 @@
  * @Author: czy0729
  * @Date: 2021-06-26 06:43:26
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-10-14 12:00:00
+ * @Last Modified time: 2026-11-29 19:35:00
  *
  * 页面常量: 筛选维度与分组
  */
-import { groupItems } from '@_'
+import { arrGroupByColumn } from '@utils'
 import {
   GAME_CATE,
   GAME_COLLECTED,
@@ -26,19 +26,19 @@ export const COMPONENT = 'Game'
 export const ADVANCE_LIMIT = 60
 
 // 类型分组
-const GAME_CATE_GROUP = groupItems(GAME_CATE, 2)
+const GAME_CATE_GROUP = arrGroupByColumn(GAME_CATE, 2)
 
 // 标签三行分组 (横向滚动, 三行同显, 同 music / adv)
-const GAME_TAG_GROUP = groupItems(GAME_TAGS)
+const GAME_TAG_GROUP = arrGroupByColumn(GAME_TAGS)
 
 // 开发商分组 (数据侧清洗残留的公司后缀不展示, 仍可在 search 命中)
-const GAME_DEV_GROUP = groupItems(
+const GAME_DEV_GROUP = arrGroupByColumn(
   GAME_DEV.filter(item => !GAME_JUNK.includes(item)),
   2
 )
 
 // 发行商分组
-const GAME_PUB_GROUP = groupItems(
+const GAME_PUB_GROUP = arrGroupByColumn(
   GAME_PUB.filter(item => !GAME_JUNK.includes(item)),
   2
 )

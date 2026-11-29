@@ -2,11 +2,11 @@
  * @Author: czy0729
  * @Date: 2024-05-07 04:50:13
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-06-06 17:41:24
+ * @Last Modified time: 2026-11-29 05:10:36
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
+import { getAdaptiveFontSize } from '@utils'
 import { Katakana } from '../../../katakana'
 import { Touchable } from '../../../touchable'
 import { REASON_MAP } from './ds'
@@ -22,7 +22,10 @@ function Desc<T extends ItemData>({ item, typeCn, onPress }: Props<T>) {
 
   const textProps: TextProps = {
     type: 'sub',
-    size: text.length >= 6 ? 9 : 10,
+    size: getAdaptiveFontSize(text.length, [
+      [6, 9],
+      [0, 10]
+    ]),
     numberOfLines: 2,
     bold: true
   } as const

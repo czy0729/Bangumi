@@ -2,11 +2,12 @@
  * @Author: czy0729
  * @Date: 2026-11-13 14:30:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-13 14:30:00
+ * @Last Modified time: 2026-11-29 04:49:51
  *
  * 筛选条件计数: 数据就绪后对当前查询做一次分面扫描 (毫秒级, 同步, 带结果强缓存)
  */
-import { useMemo, useRef } from 'react'
+import { useMemo } from 'react'
+import { useLatest } from '@utils/hooks'
 
 import type { Counts } from './types'
 
@@ -24,8 +25,7 @@ export function useOptionCounts({
   counts: ((query: Record<string, unknown>) => Counts | null) | undefined
   ready: boolean
 }): Counts | null {
-  const queryRef = useRef(query)
-  queryRef.current = query
+  const queryRef = useLatest(query)
   const finger = JSON.stringify(query)
 
   return useMemo(() => {

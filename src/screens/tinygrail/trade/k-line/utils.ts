@@ -2,44 +2,15 @@
  * @Author: czy0729
  * @Date: 2019-09-01 13:55:54
  * @Last Modified by: czy0729
- * @Last Modified time: 2022-11-11 04:49:29
+ * @Last Modified time: 2026-11-29 21:00:00
  */
+import { date } from '@utils'
+
 const DEFAULT_DISTANCE = 60 * 60 * 4 * 1000
 
-/** 时间格式化 */
-export function dateFormat(format: string, date: Date) {
-  let _format = format
-  const o = {
-    'M+': date.getMonth() + 1, // 月份
-    'd+': date.getDate(), // 日
-    'h+': date.getHours(), // 小时
-    'm+': date.getMinutes(), // 分
-    's+': date.getSeconds(), // 秒
-    'q+': Math.floor((date.getMonth() + 3) / 3), // 季度
-    S: date.getMilliseconds() // 毫秒
-  }
-
-  if (/(y+)/.test(format)) {
-    _format = _format.replace(
-      RegExp.$1,
-      String(date.getFullYear()).substr(4 - RegExp.$1.length)
-    )
-  }
-
-  for (const k in o) {
-    if (new RegExp(`(${k})`).test(_format)) {
-      _format = _format.replace(
-        RegExp.$1,
-        RegExp.$1.length == 1 ? o[k] : `00${o[k]}`.substr(String(o[k]).length)
-      )
-    }
-  }
-  return _format
-}
-
-/** 获取指定格式的时间字符串 */
-export function getDateFormat(date: string | number | Date) {
-  return dateFormat('MM-dd hh:mm', new Date(date))
+/** 获取指定格式的时间字符串 (token 为自研 date 口径: m 月 d 日 H 时 i 分, 非 dayjs) */
+export function getDateFormat(value: string | number | Date) {
+  return date('m-d H:i', Math.floor(new Date(value).getTime() / 1000))
 }
 
 /** 获取时间间隔的首个时间 */

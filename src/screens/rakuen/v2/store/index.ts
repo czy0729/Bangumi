@@ -2,11 +2,12 @@
  * @Author: czy0729
  * @Date: 2019-04-27 13:09:17
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-10-30 00:00:00
+ * @Last Modified time: 2026-11-29 20:10:00
  *
  * 超展开页 Store 入口: 初始化
  */
 import { rakuenStore, userStore } from '@stores'
+import { clamp } from '@utils'
 import { TABS } from '../ds'
 import Action from './action'
 import { DELAY_MOUNTED, EXCLUDE_STATE, INIT_PREFETCH_STATE, NAMESPACE } from './ds'
@@ -29,7 +30,7 @@ export default class ScreenRakuen extends Action {
       ...cached,
       ...INIT_PREFETCH_STATE,
       ...EXCLUDE_STATE,
-      page: Math.min(Math.max(rest.page ?? 1, 0), TABS.length - 1),
+      page: clamp(rest.page ?? 1, 0, TABS.length - 1),
       _loaded: true
     })
     this.fetchRakuen()
