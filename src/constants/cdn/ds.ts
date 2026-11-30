@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-05-23 04:40:04
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-10-08 20:13:01
+ * @Last Modified time: 2026-11-30 20:16:49
  */
 import { get } from '@utils/thirdParty/crypto'
 
@@ -81,14 +81,8 @@ export const HOST_DB_M = get(
 export const VERSION_RAKUEN = '20241004'
 
 /** ==================== @deprecated ==================== */
-/** @deprecated OneDrive Static File */
-export const HOST_CDN_STATIC = 'https://bangumi-static.stdcdn.com'
-
 /** @deprecated https://github.com/czy0729/Bangumi-Static */
 export const VERSION_STATIC = '20220624'
-
-/** @deprecated https://github.com/czy0729/Bangumi-OSS/tree/master/data/avatar/m */
-export const VERSION_AVATAR = '20220102'
 
 /** @deprecated https://github.com/czy0729/Bangumi-Subject */
 export const VERSION_SUBJECT = '20220414'
@@ -107,12 +101,6 @@ export const VERSION_MANGA = '20210628'
 
 /** @deprecated https://github.com/czy0729/Bangumi-Static/tree/master/data/h */
 export const VERSION_HENTAI = '20210630'
-
-/** @deprecated https://github.com/czy0729/Bangumi-Static/tree/master/data/tinygrail */
-export const VERSION_TINYGRAIL = '20210720'
-
-/** @deprecated https://github.com/czy0729/Bangumi-Game */
-export const VERSION_GAME = '20220912'
 
 /** @deprecated 头像历史版本, 用于用户历史头像, https://github.com/czy0729/Bangumi-OSS/tree/master/data/avatar/m */
 export const VERSIONS_AVATAR = [

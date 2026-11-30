@@ -72,7 +72,7 @@ WENKU_AUTHORS.forEach((author, index) => {
 })
 
 /** 年份匹配 (YYYY[-MM[-DD]] 前缀, '2000以前' 含整个 20 世纪) */
-function matchYear(value: string | undefined, year: string | number | undefined) {
+function matchYearPrefix(value: string | undefined, year: string | number | undefined) {
   if (!value) return false
   if (year === '2000以前') return /^(2000|1\d{3})/.test(value)
   return new RegExp(`^(${year})`).test(value)
@@ -138,9 +138,9 @@ export function search(query: Query, max: number = SEARCH_RESULT_LIMIT): SearchR
     if (match && cate)
       match = typeof cateIndex === 'number' && cateIndex >= 0 && item.c === cateIndex + 1
     if (match && volRange) match = matchRange(item.v, volRange)
-    if (match && start) match = matchYear(item.st || item.d, start)
-    if (match && update) match = matchYear(item.ud || item.d, update)
-    if (match && end) match = matchYear(item.ed, end)
+    if (match && start) match = matchYearPrefix(item.st || item.d, start)
+    if (match && update) match = matchYearPrefix(item.ud || item.d, update)
+    if (match && end) match = matchYearPrefix(item.ed, end)
     if (match && x) match = x === '限制' ? item.x === 1 : x === '未知' ? !item.x : true
     if (match && anime) match = anime === '是' ? item.m === 1 : !item.m
     if (match) _list.push(index)

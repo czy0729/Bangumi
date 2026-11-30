@@ -11,9 +11,11 @@ import { AVATARS, BGS } from './ds'
 export function randomAvatars(n: number = 15) {
   const min = 0
   const max = AVATARS.length
+  // 小数向下取整, NaN 与非正数视为 0, 上限为头像池大小
+  const size = Math.min(Math.max(Math.floor(n) || 0, 0), max)
   const arr: number[] = []
 
-  while (arr.length < n) {
+  while (arr.length < size) {
     const index = Math.floor(Math.random() * (max - min) + min)
     if (!arr.includes(index)) arr.push(index)
   }

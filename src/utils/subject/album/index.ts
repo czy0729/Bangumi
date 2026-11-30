@@ -66,7 +66,7 @@ ALBUM_AUTHORS.forEach((author, index) => {
 })
 
 /** 年份匹配 (YYYY[-MM[-DD]] 前缀, '2000以前' 含整个 20 世纪) */
-function matchYear(value: string | undefined, year: string | number | undefined) {
+function matchYearPrefix(value: string | undefined, year: string | number | undefined) {
   if (!value) return false
   if (year === '2000以前') return /^(2000|1\d{3})/.test(value)
   return new RegExp(`^(${year})`).test(value)
@@ -118,7 +118,7 @@ export function search(query: Query, max: number = SEARCH_RESULT_LIMIT): SearchR
     if (match && author) match = !!authorNums?.some(num => item.a?.includes(num))
     if (match && cate)
       match = typeof cateIndex === 'number' && cateIndex >= 0 && item.c === cateIndex + 1
-    if (match && year) match = matchYear(item.d, year)
+    if (match && year) match = matchYearPrefix(item.d, year)
     if (match && x) match = x === '限制' ? item.x === 1 : x === '未知' ? !item.x : true
     if (match) _list.push(index)
   })

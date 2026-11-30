@@ -14,7 +14,7 @@ import { API_COLLECTIONS } from '@utils/fetch.v0/ds'
 import { get, gets, update } from '@utils/kv'
 import { CDN_REC, MODEL_SUBJECT_TYPE } from '@constants'
 import { MAX_COLLECT_PAGE, TIME_PATTERN } from '../ds'
-import { calc, dayDiff, getTyperankRelates, matchYear, mergeArrays } from '../utils'
+import { calc, dayDiff, getTyperankRelates, matchYearFromInfo, mergeArrays } from '../utils'
 import Computed from './computed'
 import { COLLECTION_STATUS_PAGES, EXCLUDE_STATE } from './ds'
 
@@ -356,7 +356,7 @@ export default class Fetch extends Computed {
           rank: item.rank || 0,
           score: item?.rating?.score || 0,
           total: item?.rating?.total || 0,
-          year: matchYear(item?.info),
+          year: matchYearFromInfo(item?.info),
           _loaded: getTimestamp()
         }
       }

@@ -2,12 +2,24 @@
  * @Author: czy0729
  * @Date: 2026-05-17 04:42:03
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-30 06:19:08
+ * @Last Modified time: 2026-11-30 08:00:34
  */
 const path = require('path')
 
 // 本文件位于 jest/ 子目录, mock 注册需以项目根目录为基准解析
 const mockRootDir = path.resolve(__dirname, '..')
+
+// react-test-renderer 在 React 19 已弃用, RNTL 与存量 harness 仍在使用; 只过滤该条, 其余错误照常输出
+// 直接赋值而非 jest.spyOn: spy 会被用例里的 restoreAllMocks 撤销
+const originalConsoleError = console.error
+if (!originalConsoleError.__rtlFiltered) {
+  const filteredConsoleError = (...args) => {
+    if (String(args[0]).includes('react-test-renderer is deprecated')) return
+    originalConsoleError(...args)
+  }
+  filteredConsoleError.__rtlFiltered = true
+  console.error = filteredConsoleError
+}
 
 // 全局 mock，避免每个测试文件重复声明
 jest.mock('expo-asset', () => ({}))
@@ -406,6 +418,11 @@ jest.mock(
       D: 86400,
       D3: 259200,
       D7: 604800,
+
+      // DogeCloud 资源域: 真实值为运行时解密 (constants/cdn/ds.ts), 测试用固定串;
+      // user-setting/fixedRemote 等 UI 映射只做拼接, 依赖 mock 值自洽断言
+      HOST_DOGE: 'https://doge.test',
+      HOST_DOGE_CDN: 'https://doge-cdn.test',
 
       // 目录条目类型计数表 (item/catalog 的类型统计与埋点用)
       DATA_CATALOG_TYPE_MAP: {

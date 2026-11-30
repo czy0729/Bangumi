@@ -14,16 +14,23 @@
 - **不要在测试文件里局部 mock `@utils/dev`**：jest.setup.js 已按 resolved 路径全局注册完整 mock（含全部导出与 logger 七个方法），相对路径导入同样生效；需要断言日志时直接 `import { logger } from '@utils/dev'` 后对 jest.fn 断言
 - **拦截相对导入必须按相对路径注册 mock**：`jest.setup.js` 中带 `virtual: true` 的注册按 specifier 字面量记 mock，生产代码里 `'../fetch'` 这类相对导入拦截不到；测试文件需用从测试目录出发的相对路径注册（如 `jest.mock('../../fetch')`），并让 import 引用同一份注册。`@utils/async` / `@utils/proxy` / `@utils/thirdParty` 已改为按真实解析路径注册（非 virtual），别名与相对导入都能拦截；`@utils` / `@constants` / `@stores` / `@utils/fetch` 仍保留 virtual（现有消费方均走别名导入），若需拦截指向这几个 barrel 的相对导入，在测试文件内按相对路径局部注册
 - **`@constants` 虚拟 mock 有 barrel 一致性测试**（`src/constants/__tests__/barrel.test.ts`）：mock 的每个 key 必须存在于真实 barrel，新增 mock 导出前先确认真实 barrel 是否导出该常量
+- **真实 store 继承链在 jest 不能直接 import**：`system → user` 链模块加载即挂起。测 store 派生逻辑时按相对路径 `jest.mock('../../system')` 提供纯派生源（virtual mock 按 specifier 字面量注册，拦不到生产代码里的 `'../system'`，相对路径注册才能命中同一解析路径），参考 `src/stores/theme/__tests__/computed.test.ts`
+- **`[问题]` 前缀只适用于异步类问题**（挂起 Promise / 泄漏 / 竞态）：同步死循环（如 `while` 去重永不满足）写进用例只会让该测试超时判失败，worker 无法被中断，会挂死整个测试进程；此类缺陷先修实现再补断言，测试文件内以注释记录
 
 # hook 测试规范
 
-RNTL 的 `renderHook` 因 `ensure-peer-deps` 严格校验 `react-test-renderer` 与 `react` 版本完全一致而不可用（版本漂移即抛错，依赖安装由用户自理）。hook 测试直接用 `react-test-renderer` 手写最小 harness（参考 `src/components/touchable/__tests__/hooks.test.ts`）：
+hook 测试优先用 RNTL 的 `renderHook`（`@testing-library/react-native`）。RNTL 的 `ensure-peer-deps` 只校验 `react` 与 `react-test-renderer` 版本一致：版本漂移会抛错，`react-test-renderer` 未在 devDependencies 声明会抛 Missing dev dependency（yarn 1 不装 peer）；两者都已在 `package.json` 对齐（19.3.0）。
+
+存量写法：`src/components/touchable/__tests__/hooks.test.ts` 用 `react-test-renderer` 手写最小 harness，保留不改，其约束：
 
 - `jest.requireActual('react-test-renderer')` 引入（该包无 TS 类型，`requireActual` 返回 any 规避）
 - 顶部设 `globalThis.IS_REACT_ACT_ENVIRONMENT = true`，否则 act 内状态更新不生效
+- `react-test-renderer is deprecated` 告警由 `jest/setup.js` 统一过滤（直接赋值而非 spy，不受 `restoreAllMocks()` 影响），测试文件不再各写一份
+
+两种写法共同约束：
+
 - 所有触发 setState 的调用（含 afterEach 里 `jest.runAllTimers()` 执行到的解锁回调）都要包在 act 内
 - 依赖 store 的 hook：在 jest.setup.js 的 `@stores` mock 通过 `global.__mockStoreState__` 可变 cell 暴露字段（如 `uiStore.isScrolling`），测试里直接改 cell 控制分支
-- 屏蔽 `react-test-renderer is deprecated` 官方告警用定向 `jest.spyOn(console, 'error')` 过滤，保留其余错误输出
 
 # cheerio HTML 解析测试规范
 

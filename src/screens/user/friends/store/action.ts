@@ -6,7 +6,6 @@
  */
 import { usersStore, userStore } from '@stores'
 import {
-  confirm,
   confirmDanger,
   debounce,
   feedback,

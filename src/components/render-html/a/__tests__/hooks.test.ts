@@ -2,21 +2,15 @@
  * @Author: czy0729
  * @Date: 2026-09-07 03:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-07 03:00:00
+ * @Last Modified time: 2026-12-01 10:00:00
  *
  * useA 测试: 媒体块分支选择与卸载保护
  */
 import React from 'react'
 import { useA } from '../hooks'
 
-// RNTL 的 renderHook 因 ensure-peer-deps 严格校验 react 版本不可用, 手写最小 harness;
-// 依赖 react-test-renderer, 未安装时整组跳过 (依赖安装由用户自理)
-let TestRenderer: any = null
-try {
-  TestRenderer = jest.requireActual('react-test-renderer')
-} catch (error) {
-  TestRenderer = null
-}
+// react-test-renderer 无 TS 类型, requireActual 返回 any 规避
+const TestRenderer: any = jest.requireActual('react-test-renderer')
 
 // React 19 要求显式声明 act 测试环境, 否则 act 内状态更新不生效
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
@@ -144,8 +138,6 @@ async function flush() {
   })
 }
 
-const describeHooks = TestRenderer ? describe : describe.skip
-
 beforeEach(() => {
   mockSetting.matchLink = true
   mockSetting.acSearchV2 = false
@@ -156,7 +148,7 @@ beforeEach(() => {
   ;(getMono as jest.Mock).mockClear()
 })
 
-describeHooks('useA', () => {
+describe('useA', () => {
   it('链接不匹配时不解析媒体块', async () => {
     mockMatched = false
 

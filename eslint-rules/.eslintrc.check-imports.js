@@ -46,5 +46,36 @@ module.exports = {
     '@typescript-eslint/no-unsafe-call': 0,
     '@typescript-eslint/no-unsafe-member-access': 0,
     '@typescript-eslint/no-unsafe-return': 0
-  }
+  },
+  overrides: [
+    // web 端与类型声明文件里的宿主全局, 按文件最小放行以免放宽全局 no-undef
+    {
+      files: ['src/screens/discovery/award/component/web-view/index.web.tsx'],
+      globals: {
+        DOMEvent: 'readonly',
+        DOMNode: 'readonly'
+      }
+    },
+    {
+      files: [
+        'src/screens/discovery/index/component/sort-menu/btns/index.tsx',
+        'src/screens/rakuen/group/component/list/hooks.ts'
+      ],
+      globals: {
+        cancelAnimationFrame: 'readonly'
+      }
+    },
+    {
+      files: ['src/types/third-party/cheerio-slim.d.ts'],
+      globals: {
+        Buffer: 'readonly'
+      }
+    },
+    {
+      files: ['src/types/third-party/rc-dropdown.d.ts'],
+      globals: {
+        Element: 'readonly'
+      }
+    }
+  ]
 }

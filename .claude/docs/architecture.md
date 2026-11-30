@@ -14,7 +14,7 @@
 ```
 ├── src/                    # 主源码
 │   ├── App.tsx             # 统一入口（平台差异用 ANDROID 常量分流, 不再拆分 App.android.tsx）
-│   ├── config.ts           # 开发标志、代理、初始路由
+│   ├── config/             # 开发标志、代理、初始路由（app/dev/proxy/routes 聚合导出）
 │   ├── components/         # ~80+ 可复用 UI 组件
 │   ├── screens/            # 所有页面模块（~100+）
 │   ├── stores/             # MobX domain stores（18个）
@@ -29,7 +29,6 @@
 ├── packages/               # 多环境构建目录（android/ios/ipa/web，含各环境独立 package.json、node_modules、patches）
 ├── web/                    # IPA 构建、更新日志
 ├── patches/                # patch-package 补丁（当前环境的运行时镜像，由 packages/env.js 切换时自动同步）
-├── [deprecated]/           # 废弃代码
 └── test/                   # 测试数据
 ```
 

@@ -14,15 +14,6 @@ const TestRenderer = jest.requireActual('react-test-renderer')
 // React 19 要求显式声明 act 测试环境, 否则 act 内状态更新不生效
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
-// 屏蔽 react-test-renderer 官方弃用告警
-const originalConsoleError = console.error
-beforeAll(() => {
-  jest.spyOn(console, 'error').mockImplementation((...args: unknown[]) => {
-    if (String(args[0]).includes('react-test-renderer is deprecated')) return
-    originalConsoleError(...args)
-  })
-})
-
 // 简繁转换 mock (同 hooks.test.ts)
 jest.mock('@utils/thirdParty/open-cc', () => ({
   s2t: (text: string) => `T:${text}`

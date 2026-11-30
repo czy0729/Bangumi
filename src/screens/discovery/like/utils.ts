@@ -212,7 +212,7 @@ export function dayDiff(updatedAt: string) {
 }
 
 /** 从条目快照中匹配年份 */
-export function matchYear(info: string) {
+export function matchYearFromInfo(info: string) {
   if (!info || typeof info !== 'string') return ''
 
   // 连载开始为最优先
