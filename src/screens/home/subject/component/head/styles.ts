@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-07-16 11:35:07
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-05-16 07:13:39
+ * @Last Modified time: 2026-12-01 00:00:00
  */
 import { _ } from '@stores'
 
@@ -19,20 +19,5 @@ export const memoStyles = _.memoStyles(() => ({
     marginTop: -_.r(20),
     marginBottom: -_.r(1),
     backgroundColor: _.colorPlain
-  },
-  release: {
-    position: 'absolute',
-    zIndex: 1,
-    top: _.r(28),
-    opacity: 0.6
-  },
-  duration: {
-    paddingVertical: 2,
-    paddingHorizontal: 4,
-    marginRight: _.sm,
-    backgroundColor: _.select(_.colorBg, _._colorDarkModeLevel1),
-    borderColor: _.select(_.colorBg, _._colorDarkModeLevel1),
-    borderRadius: _.radiusXs,
-    overflow: 'hidden'
   }
 }))

@@ -1,22 +1,23 @@
+
 /*
  * @Author: czy0729
  * @Date: 2019-03-23 04:30:59
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-28 10:00:00
+ * @Last Modified time: 2026-12-01 00:00:00
  *
- * 系列条目入口, 按需加载系列列表
+ * 系列条目入口 (关系分支 / 系列兜底)
  */
-import { Suspense } from 'react'
 import { observer } from 'mobx-react'
 import { Flex } from '@components'
 import { IconRelation } from '@_'
 import { systemStore, useStore } from '@stores'
 import { cnjp } from '@utils'
-import Series from './series'
+import Relation from './relation'
+import SeriesLink from './series-link'
 import { COMPONENT } from './ds'
+import { getRelations } from './utils'
 import { styles } from './styles'
 
-import type { SubjectFromHtmlRelationsItem } from '@stores/subject/types'
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
@@ -43,66 +44,36 @@ function SeriesWrap({ size }: Props) {
     )
   }
 
-  /**
-   * 实际显示顺序为: 前传 > 续集 > 动画化 > 不同演绎 > 原作书籍
-   * 最多显示 2 个。当上述 5 种都不存在时，若有系列显示系列。
-   */
-  let subjectPrev: SubjectFromHtmlRelationsItem
-  let subjectAfter: SubjectFromHtmlRelationsItem
-  let subjectAnime: SubjectFromHtmlRelationsItem
-  let subjectDiff: SubjectFromHtmlRelationsItem
-  let subjectBook: SubjectFromHtmlRelationsItem
-  let subjectSeries: SubjectFromHtmlRelationsItem
-  let count = 0
-
-  if ($.subjectPrev && count < 2) {
-    subjectPrev = $.subjectPrev
-    count += 1
-  }
-
-  if ($.subjectAfter && count < 2) {
-    subjectAfter = $.subjectAfter
-    count += 1
-  }
-
-  if ($.subjectAnime && count < 2) {
-    subjectAnime = $.subjectAnime
-    count += 1
-  }
-
-  if ($.subjectDiff && count < 2) {
-    subjectDiff = $.subjectDiff
-    count += 1
-  }
-
-  if ($.subjectBook && count < 2) {
-    subjectBook = $.subjectBook
-    count += 1
-  }
-
-  if (count === 0 && $.subjectSeries) {
-    subjectSeries = $.subjectSeries
-  }
+  const {
+    subjectPrev,
+    subjectAfter,
+    subjectAnime,
+    subjectDiff,
+    subjectBook,
+    subjectSeries
+  } = getRelations($)
+  const hasRelation = !!(subjectPrev || subjectAfter || subjectAnime || subjectDiff || subjectBook)
 
   return (
-    <Suspense fallback={null}>
-      <Flex>
-        <Flex.Item>
-          <Series
+    <Flex>
+      <Flex.Item>
+        {hasRelation ? (
+          <Relation
             showRelation={showRelation}
-            size={size}
-            subjectId={$.subjectId}
             subjectPrev={subjectPrev}
             subjectAfter={subjectAfter}
             subjectAnime={subjectAnime}
             subjectDiff={subjectDiff}
             subjectBook={subjectBook}
-            subjectSeries={subjectSeries}
           />
-        </Flex.Item>
-        {elLink}
-      </Flex>
-    </Suspense>
+        ) : (
+          !!subjectSeries && (
+            <SeriesLink subjectSeries={subjectSeries} subjectId={$.subjectId} size={size} />
+          )
+        )}
+      </Flex.Item>
+      {elLink}
+    </Flex>
   )
 }
 

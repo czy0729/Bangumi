@@ -77,6 +77,32 @@ export function sliceByVisualLength(str: string, maxLen: number, ellipsis: strin
 }
 
 /**
+ * 根据“视觉长度”折行, 不省略
+ *  - 中文算 1
+ *  - 数字 / 英文 / 常见半角符号算 0.5
+ */
+export function wrapByVisualLength(str: string, maxLen: number) {
+  let result = ''
+  let line = ''
+  let len = 0
+
+  for (const char of str) {
+    const charLen = (char.codePointAt(0) as number) < 0x80 ? 0.5 : 1
+
+    if (len + charLen > maxLen) {
+      result += `${line}\n`
+      line = ''
+      len = 0
+    }
+
+    line += char
+    len += charLen
+  }
+
+  return line ? result + line : result
+}
+
+/**
  * 居中头部标题的自适应字号: 视觉长度越长字号越小, 以显示更多文字
  *  - 16 为默认字号, 超长仍有 middle 省略兜底
  *

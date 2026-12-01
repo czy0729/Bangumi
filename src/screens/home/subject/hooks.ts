@@ -20,7 +20,7 @@ import { TITLE_HEAD } from './ds'
 import store from './store'
 
 import type { RefObject } from 'react'
-import type { View } from 'react-native'
+import type { ViewInstance } from 'react-native'
 import type { NavigationProps, TimerRef } from '@types'
 import type { ListViewScrollMethods } from '@components'
 import type {
@@ -96,7 +96,7 @@ function useSubjectRefs() {
   const scrollViewRef = useRef<ListViewScrollMethods>(null)
 
   /** 子组件的 ref */
-  const blockRefs = useRef<Record<string, View>>({})
+  const blockRefs = useRef<Record<string, ViewInstance>>({})
 
   /** 延迟滚动的 timeout id，用于卸载时清理 */
   const scrollTimers = useRef<TimerRef[]>([])
@@ -152,7 +152,7 @@ function useSubjectRefs() {
 function useSubjectScroll(
   $: Ctx['$'],
   scrollViewRef: RefObject<ListViewScrollMethods>,
-  blockRefs: RefObject<Record<string, View>>,
+  blockRefs: RefObject<Record<string, ViewInstance>>,
   scrollTimers: RefObject<TimerRef[]>
 ) {
   /** 子组件可以调用此方法定位到指定 y 轴坐标 */

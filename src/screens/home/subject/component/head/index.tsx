@@ -2,85 +2,95 @@
  * @Author: czy0729
  * @Date: 2019-03-23 04:30:59
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-28 10:00:00
+ * @Last Modified time: 2026-12-01 00:00:00
  *
  * 条目头部信息入口 (封面 / 标题 / 年份 / 时长)
  */
-import { useCallback } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Component } from '@components'
-import { _, systemStore, useStore } from '@stores'
-import { useInsets } from '@utils/hooks'
-import { TITLE_HEAD } from '../../ds'
-import Head from './head'
+import { _, useStore } from '@stores'
+import { stl } from '@utils'
+import Cover from '../cover'
+import Series from '../series'
+import { useCopyTitle, useHeadData, useHeadRef } from './hooks'
+import Meta from './meta'
+import Release from './release'
+import Title from './title'
 import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
-function HeadWrap({ onBlockRef }: Props) {
+/** 条目头部信息 */
+function Head({ onBlockRef }: Props) {
   const { $ } = useStore<Ctx>(COMPONENT)
-
-  const handleBlockRef = useCallback((ref: View) => onBlockRef(ref, TITLE_HEAD), [onBlockRef])
-
-  const { statusBarHeight } = useInsets()
-
-  // 书籍需要显示连载时间段
-  const { subjectShowAirdayMonth, pinnedGameDuration } = systemStore.setting
-  let year = subjectShowAirdayMonth ? $.yearAndMount : $.year
-  if (year && $.subjectTypeValue === 'book') {
-    const end = subjectShowAirdayMonth ? $.yearAndMountEnd : $.end
-    if (end && end !== year) year = `${year.replace('-', '/')} - ${end.replace('-', '/')}`
-  }
-
-  // 游戏时长：VNDB 默认 pin，否则使用 pinnedGameDuration
-  const { vndb } = $.state.gameDuration
-  const gameDuration = vndb
-    ? $.state.gameDuration.vndb || ''
-    : pinnedGameDuration
-    ? $.state.gameDuration[pinnedGameDuration] || ''
-    : ''
-
+  const blockRef = useHeadRef(onBlockRef)
+  const handleCopyTitle = useCopyTitle(Number($.subject.id || $.subjectId))
+  const {
+    statusBarHeight,
+    hideScore,
+    pinnedGameDuration,
+    year,
+    gameDuration,
+    top,
+    bottom,
+    topsString,
+    size,
+    topSize,
+    showRelease,
+    showSubtitle
+  } = useHeadData($)
   const styles = memoStyles()
+
+  const leftOffset = $.imageWidth + _.wind + _.device(12, 20)
 
   return (
     <Component id='screen-subject-head'>
       <View
-        ref={handleBlockRef}
+        ref={blockRef}
         style={{
           paddingTop: _.r(statusBarHeight) + _.device(_.ios(2, 16), 24),
           marginTop: _.ios(_.r(statusBarHeight) + 48, -80)
         }}
       >
-        <Head
-          styles={styles}
-          showRelation={systemStore.setting.showRelation}
-          subjectId={Number($.subject.id || $.subjectId)}
-          subjectPrev={$.subjectPrev}
-          subjectAfter={$.subjectAfter}
-          subjectSeries={$.subjectSeries}
-          cn={$.cn}
-          jp={$.jp}
-          release={$.release}
-          year={year}
-          imageWidth={$.imageWidth}
-          imageHeight={$.imageHeight}
-          titleLabel={$.titleLabel}
-          hideScore={systemStore.setting.hideScore}
-          rating={$.rating}
-          duration={$.duration}
-          musicDuration={$.musicDuration}
-          gameDuration={gameDuration}
-          pinnedGameDuration={vndb ? 'vndb' : pinnedGameDuration}
-          nsfw={$.nsfw}
-          hasSeries={$.hasSeries}
-          isMusic={$.type === '音乐'}
-        />
+        {showRelease && <Release release={$.release} leftOffset={leftOffset} />}
+        <View style={styles.topLine} />
+        <View
+          style={stl(styles.content, {
+            minHeight: $.imageHeight - _.r(20),
+            paddingLeft: leftOffset
+          })}
+        >
+          <View style={{ minHeight: $.imageHeight - _.r(68) }}>
+            <Title
+              top={top}
+              bottom={bottom}
+              topsString={topsString}
+              year={year}
+              size={size}
+              topSize={topSize}
+              hasSeries={$.hasSeries}
+              showSubtitle={showSubtitle}
+              onCopy={handleCopyTitle}
+            />
+            <Series size={size} />
+          </View>
+          <Meta
+            hideScore={hideScore}
+            score={$.rating?.score ?? ''}
+            duration={$.duration || ''}
+            musicDuration={$.musicDuration || ''}
+            gameDuration={gameDuration}
+            pinnedGameDuration={pinnedGameDuration}
+            nsfw={$.nsfw}
+          />
+        </View>
+        <Cover />
       </View>
     </Component>
   )
 }
 
-export default observer(HeadWrap)
+export default observer(Head)

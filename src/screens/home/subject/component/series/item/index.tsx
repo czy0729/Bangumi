@@ -55,7 +55,7 @@ function Item({ from, data }: Props) {
             noDefault
           />
         </Squircle>
-        <Text style={styles.text} size={10}>
+        <Text style={styles.text} size={10} numberOfLines={3}>
           {data.type || from}
         </Text>
       </Flex>

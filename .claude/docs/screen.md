@@ -272,6 +272,7 @@ component/ep/
 - 内容组件保持 **props 驱动 + memo 浅比较**，不接 store；由上层保证 props 引用稳定
 - 区块锚点统一用 `component/block-anchor`（`<BlockAnchor title={TITLE_X} onBlockRef={onBlockRef} />`），不要手写 `useCallback` + `<View ref collapsable>` 样板
 - 新增区块遵循此模式；不要把内容组件改成 observer 直连 store（会破坏浅比较优化）
+- 例外：`component/head/`（条目头部）、`component/series/`（系列条目）采用单层结构 —— `index.tsx` 以 `observer` 直连 store，派生逻辑放同目录 `hooks.ts` / `utils.ts`，视觉子组件（`title` / `meta` / `release` / `relation` / `series-link`）保持 props 驱动；仅适用于无 `React.lazy` 分包的轻量区块，其余区块仍按上面两层模式
 
 ## 敏感标签过滤（条目页第三方标签）
 
