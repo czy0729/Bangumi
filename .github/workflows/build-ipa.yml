@@ -78,17 +78,19 @@ jobs:
         run: |
           set -euo pipefail
 
-          corepack enable
-          corepack prepare yarn@1.22.22 --activate
-          yarn --version
+          {
+            corepack enable
+            corepack prepare yarn@1.22.22 --activate
+            yarn --version
 
-          if [ -f yarn.lock ]; then
-            yarn install --frozen-lockfile --ignore-engines --ignore-scripts --network-timeout 600000
-          else
-            yarn install --ignore-engines --ignore-scripts --network-timeout 600000
-          fi
+            if [ -f yarn.lock ]; then
+              yarn install --frozen-lockfile --ignore-engines --ignore-scripts --network-timeout 600000
+            else
+              yarn install --ignore-engines --ignore-scripts --network-timeout 600000
+            fi
 
-          ./node_modules/.bin/patch-package
+            ./node_modules/.bin/patch-package
+          } 2>&1 | tee "$RUNNER_TEMP/yarn-install.log"
 
       - name: Restore Hermes tarball cache
         uses: actions/cache@v4
@@ -346,6 +348,9 @@ jobs:
           if [ -f "$RUNNER_TEMP/xcodebuild.log" ]; then
             grep -E ' error: ' "$RUNNER_TEMP/xcodebuild.log" | sort -u | head -n 200 > "$export_dir/xcodebuild-errors.log" || true
             tail -n 3000 "$RUNNER_TEMP/xcodebuild.log" > "$export_dir/xcodebuild-tail.log"
+          fi
+          if [ -f "$RUNNER_TEMP/yarn-install.log" ]; then
+            tail -n 400 "$RUNNER_TEMP/yarn-install.log" > "$export_dir/yarn-install-tail.log"
           fi
           if [ -f "$RUNNER_TEMP/pod-install.log" ]; then
             tail -n 800 "$RUNNER_TEMP/pod-install.log" > "$export_dir/pod-install-tail.log"
