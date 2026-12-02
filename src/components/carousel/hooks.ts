@@ -40,6 +40,15 @@ export const useCarousel = ({
   const autoplayTimerRef = useRef<TimerRef>(null)
   const scrollEndTimerRef = useRef<TimerRef>(null)
 
+  /** 是否已完成首次定位 */
+  const positionedRef = useRef(false)
+
+  /** 上次对齐的尺寸 */
+  const alignedStepRef = useRef(0)
+
+  /** 尺寸变化时正在滚动, 待滚动结束补对齐 */
+  const pendingAlignRef = useRef(false)
+
   const step = vertical ? size.height : size.width
 
   const setCurrentSafe = useCallback(
@@ -51,6 +60,35 @@ export const useCarousel = ({
       setVisibleIndex(index + (infinite ? 1 : 0))
     },
     [infinite]
+  )
+
+  /** 滚动到指定页并同步基准偏移; 手势进行中只记待对齐 */
+  const scrollToIndex = useCallback(
+    (index: number) => {
+      if (isScrollingRef.current) {
+        pendingAlignRef.current = true
+        return
+      }
+
+      const offset = step * (index + (infinite ? 1 : 0))
+      // contentSize 更新晚于 JS 提交, 延后一帧滚动
+      runAfter(() => {
+        if (alignedStepRef.current !== step) return
+        if (isScrollingRef.current) {
+          pendingAlignRef.current = true
+          return
+        }
+
+        offsetRef.current = vertical ? { x: 0, y: offset } : { x: offset, y: 0 }
+        setVisibleIndex(index + (infinite ? 1 : 0))
+        scrollRef.current?.scrollTo({
+          x: vertical ? 0 : offset,
+          y: vertical ? offset : 0,
+          animated: false
+        })
+      })
+    },
+    [step, infinite, vertical]
   )
 
   /** 滚动中实时计算可见页 (窗口化渲染依据) */
@@ -91,6 +129,10 @@ export const useCarousel = ({
           })
         }, 10)
       }
+      if (pendingAlignRef.current) {
+        pendingAlignRef.current = false
+        scrollToIndex(currentRef.current)
+      }
       if (afterChange) afterChange(result.index)
       clearTimeout(scrollEndTimerRef.current)
       scrollEndTimerRef.current = setTimeout(() => {
@@ -99,11 +141,22 @@ export const useCarousel = ({
       })
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [afterChange, count, infinite, onMomentumScrollEnd, size.height, size.width, step, vertical]
+    [
+      afterChange,
+      count,
+      infinite,
+      onMomentumScrollEnd,
+      size.height,
+      size.width,
+      step,
+      vertical,
+      scrollToIndex
+    ]
   )
 
   const handleScrollBegin = useCallback(
     (e: CarouselEvent) => {
+      pendingAlignRef.current = false
       isScrollingRef.current = true
       setIsScrolling(true)
       if (onScrollBeginDrag) onScrollBeginDrag(e)
@@ -120,6 +173,8 @@ export const useCarousel = ({
         return
       }
       if (isScrollingRef.current || count < 2) return
+
+      pendingAlignRef.current = false
       const offset = getNextOffset(currentRef.current, infinite, step)
       if (vertical) {
         scrollRef.current?.scrollTo({ x: 0, y: offset })
@@ -138,29 +193,40 @@ export const useCarousel = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoplay, autoplayInterval, children, count, infinite, step, autoplayEnd])
 
+  /** 首次定位到初始页 (selectedIndex); 尺寸变化后对齐到当前页 */
+  useEffect(() => {
+    if (!step) {
+      alignedStepRef.current = 0
+      offsetRef.current = { x: 0, y: 0 }
+      setVisibleIndex(currentRef.current + (infinite ? 1 : 0))
+      return
+    }
+    if (alignedStepRef.current === step) return
+
+    const first = !positionedRef.current
+    const index = first ? getInitialIndex(count, selectedIndex) : currentRef.current
+    alignedStepRef.current = step
+    if (first) positionedRef.current = true
+
+    scrollToIndex(index)
+  }, [step, count, infinite, selectedIndex, vertical, scrollToIndex])
+
   const handleLayout = useCallback(
     (e: NativeSyntheticEvent<{ layout: { width: number } }>) => {
       const width = e.nativeEvent.layout.width
+      if (!width || width === size.width) return
+
       if (onSizeChange) onSizeChange(prev => ({ ...prev, width }))
-      const index = getInitialIndex(count, selectedIndex)
-      const offsetX = vertical ? 0 : width * (index + (infinite ? 1 : 0))
-      offsetRef.current = { x: offsetX, y: 0 }
-      // 初始定位到 infinite 模式的偏移页, 同步可见窗口
-      setVisibleIndex(index + (infinite ? 1 : 0))
-      if (Platform.OS === 'android') {
-        runAfter(() => {
-          scrollRef.current?.scrollTo({ x: offsetX, y: 0, animated: false })
-        })
-      }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
     },
-    [count, infinite, onSizeChange, selectedIndex, vertical]
+    [onSizeChange, size.width]
   )
 
   /** 点击分页圆点跳转到对应页 */
   const handleDotPress = useCallback(
     (index: number) => {
       if (index === currentRef.current || !step) return
+
+      pendingAlignRef.current = false
       const target = step * (index + (infinite ? 1 : 0))
       // 同步基准偏移, 滚动结束 handleScrollEnd 以 offsetRef 差值计算页码, 不同步会以陈旧值算出错页;
       // 置滚动锁避免跳页动画期间自动播放计时器插入第二次 scrollTo
@@ -188,6 +254,21 @@ export const useCarousel = ({
     handleAutoplay()
     return () => clearTimeout(autoplayTimerRef.current)
   }, [handleAutoplay])
+
+  /** 页数变少后复位越界页码 */
+  useEffect(() => {
+    if (!count || currentRef.current < count) return
+
+    // 延后一帧: 计数变化的同时可能正在重建轮播, 卸载后不再复位
+    runAfter(() => {
+      if (!scrollRef.current || currentRef.current < count) return
+
+      currentRef.current = 0
+      offsetRef.current = { x: 0, y: 0 }
+      setCurrentSafe(0)
+      scrollRef.current.scrollTo({ x: 0, y: 0, animated: false })
+    })
+  }, [count, setCurrentSafe])
 
   return {
     /** 外部绑定到 ScrollView 的 ref */

@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-07-25 20:24:07
  */
-import React, { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { View } from 'react-native'
 import { _ } from '@stores'
 import { arrGroup, asc, postTask } from '@utils'
@@ -24,6 +24,8 @@ export default memo(
     advance = false,
     canPlay = false,
     eps = FROZEN_ARRAY,
+    filterEps = DEFAULT_PROPS.filterEps,
+    filterEpsData = DEFAULT_PROPS.filterEpsData,
     grid = false,
     layoutWidth = 0,
     lines = 4,
@@ -36,6 +38,7 @@ export default memo(
     orientation = _.orientation,
     flip = false,
     onFliped = FROZEN_FN,
+    onFilterEps = DEFAULT_PROPS.onFilterEps,
     onSelect = FROZEN_FN
   }: Props) => {
     const [width, setWidth] = useState(layoutWidth - marginRight)
@@ -97,6 +100,8 @@ export default memo(
         advance,
         canPlay,
         login,
+        filterEps,
+        filterEpsData,
         margin: btnMargin,
         numbersOfLine,
         subjectId,
@@ -104,6 +109,7 @@ export default memo(
         width: btnWidth,
         flip,
         onFliped,
+        onFilterEps,
         onSelect,
         commentMin: memoPages.commentMin,
         commentMax: memoPages.commentMax
@@ -113,11 +119,14 @@ export default memo(
       memoBtnStyle,
       canPlay,
       login,
+      filterEps,
+      filterEpsData,
       numbersOfLine,
       subjectId,
       userProgress,
       flip,
       onFliped,
+      onFilterEps,
       onSelect,
       memoPages.commentMin,
       memoPages.commentMax

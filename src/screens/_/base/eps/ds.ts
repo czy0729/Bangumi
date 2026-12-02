@@ -12,6 +12,7 @@ import { COMPONENT as PARENT } from '../ds'
 
 import type { Ep } from '@stores/subject/types'
 import type { SubjectId, ViewStyle } from '@types'
+import type { UserProgressMap } from './types'
 
 export const COMPONENT = rc(PARENT, 'Eps')
 
@@ -29,9 +30,12 @@ export const DEFAULT_PROPS = {
   pagination: false as boolean,
   canPlay: false as boolean,
   login: false as boolean,
+  filterEps: 0 as number,
+  filterEpsData: [] as readonly string[],
+  onFilterEps: FROZEN_FN as (label: string) => number | void,
   advance: false as boolean,
   eps: [] as readonly Ep[],
-  userProgress: {} as Record<string, string>,
+  userProgress: {} as UserProgressMap,
   grid: false as boolean,
   orientation: _.orientation,
   flip: false as boolean,

@@ -142,6 +142,8 @@ export default class Menus extends Ui {
       subjectId: this.subjectId,
       filterEps
     })
+
+    return filterEps
   }
 
   /** 筛选分数 */

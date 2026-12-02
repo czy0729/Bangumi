@@ -9,6 +9,7 @@ import { date, desc, HTMLDecode } from '@utils'
 import { TEXT_MENU_SPLIT_LEFT, TEXT_MENU_SPLIT_RIGHT, TEXT_MENU_TOPIC, WEB, WSA } from '@constants'
 
 import type { Ep } from '@stores/subject/types'
+import type { UserProgressMap } from '../types'
 
 /** 昨天的 23:59:59, 用于判断放送时间是否在今天以前 */
 function getYesterdayEnd() {
@@ -26,7 +27,7 @@ export function getPopoverData(
   canPlay: boolean,
   login: boolean,
   advance: boolean,
-  userProgress: { [x: string]: string },
+  userProgress: UserProgressMap,
   epStatus: string
 ) {
   const discuss = HTMLDecode(
@@ -65,7 +66,7 @@ export function getPopoverData(
   return data
 }
 
-export function getType(progress: string, status: Ep['status']) {
+export function getType(progress: UserProgressMap[string], status: Ep['status']) {
   switch (progress) {
     case '想看':
       return 'main'

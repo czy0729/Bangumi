@@ -30,6 +30,9 @@ function Eps() {
       pagination
       login={userStore.isLogin}
       subjectId={$.params.subjectId}
+      filterEps={$.state.filterEps}
+      filterEpsData={$.filterEpsData}
+      onFilterEps={$.updateFilterEps}
       eps={$.toEps}
       userProgress={!!$?.collection?.status ? $.userProgress : undefined} // 当前没收藏的不能传递进度，因为进度数据在数据库中删除收藏后依然保留
       canPlay={$.onlinePlayActionSheetData.length >= 2}

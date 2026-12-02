@@ -5,7 +5,12 @@
  * @Last Modified time: 2026-07-25 20:26:37
  */
 import type { Ep } from '@stores/subject/types'
-import type { SubjectId, WithViewStyles } from '@types'
+import type { CollectionStatusCn, Loaded, SubjectId, WithViewStyles } from '@types'
+
+/** 章节观看进度: 键为章节 id, 值为章节状态或 `_loaded` 标记 (同 store 的 UserProgress) */
+export type UserProgressMap = {
+  readonly [epId: string]: CollectionStatusCn | Loaded
+}
 
 export type Props = WithViewStyles<{
   /** 详情页模式, 显示 SP 和更多的操作按钮 */
@@ -29,6 +34,12 @@ export type Props = WithViewStyles<{
   /** 是否已登录 */
   login?: boolean
 
+  /** 当前筛选起点 (与 store 的 filterEps 同值) */
+  filterEps?: number
+
+  /** 分页截断时引导页的「从 xx 集开始」选项 */
+  filterEpsData?: readonly string[]
+
   /** 容器右侧的 margin 值 */
   marginRight?: number
 
@@ -42,7 +53,7 @@ export type Props = WithViewStyles<{
   subjectId?: SubjectId
 
   /** 用户收藏记录 */
-  userProgress?: Record<string, string>
+  userProgress?: UserProgressMap
 
   /** 目前的设备方向 */
   orientation?: string
@@ -56,6 +67,9 @@ export type Props = WithViewStyles<{
   /** 选择回调 */
   onSelect?: (value?: string, item?: Ep, subjectId?: SubjectId) => void
 
+  /** 选择起点章节 (label 为选项原文), 返回筛选后的起点值 */
+  onFilterEps?: (label: string) => number | void
+
   /** @deprecated 长按回调 */
   // onLongPress?: (item?: object, subjectId?: SubjectId) => void
 }>
@@ -66,19 +80,21 @@ export type PassProps = Pick<
   | 'advance'
   | 'canPlay'
   | 'login'
+  | 'filterEpsData'
   | 'numbersOfLine'
   | 'subjectId'
   | 'userProgress'
   | 'flip'
   | 'onFliped'
   | 'onSelect'
-> & {
-  margin: number
-  width: number
+> &
+  Required<Pick<Props, 'filterEps' | 'onFilterEps'>> & {
+    margin: number
+    width: number
 
-  /** 章节评论数最小值（用于热力图） */
-  commentMin: number
+    /** 章节评论数最小值（用于热力图） */
+    commentMin: number
 
-  /** 章节评论数最大值（用于热力图） */
-  commentMax: number
-}
+    /** 章节评论数最大值（用于热力图） */
+    commentMax: number
+  }

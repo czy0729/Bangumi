@@ -35,7 +35,7 @@ function Eps({ subjectId, isFirst }: Props) {
         login={$.isLogin}
         subjectId={subjectId}
         eps={$.eps(subjectId)}
-        userProgress={$.userProgress(subjectId) as Record<string, string>}
+        userProgress={$.userProgress(subjectId)}
         flip={$.state.flip === subjectId}
         onFliped={$.afterEpsFlip}
         onSelect={handleSelect}
