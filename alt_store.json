@@ -425,6 +425,15 @@
           "localizedDescription": "[图文说明](https://www.yuque.com/chenzhenyu-k0epm/znygb4/uymn10kytroups5m?singleDoc)\r\n\r\n[蓝奏云 64位包 v8a APK (推荐)](https://czy0729.lanzouf.com/iyyUz0mshy5c) | [64位包 v8a APK](https://github.com/czy0729/Bangumi/releases/download/7.7.0/bangumi_v7.7.0_arm64-v8a.apk) | [32位包 v7a APK](https://github.com/czy0729/Bangumi/releases/download/7.7.0/bangumi_v7.7.0_armeabi-v7a.apk)\r\n\r\n[WIN11 子系统 APK](https://github.com/czy0729/Bangumi/releases/download/7.7.0/bangumi_v7.7.0_x86_64.apk)\r\n\r\n[最新 IPA](https://github.com/czy0729/Bangumi/releases/download/7.7.0/bangumi_v7.7.0_archive.ipa)\r\n\r\n[最新 F-Droid] 2023/02/08 前发\r\n\r\nv7.7.0 - 2023/02/06\r\n\r\n由于严重缺乏开发创意，后续版本的功能可能都会基于用户的建议反馈\r\n\r\n—— 新增 ——\r\n- [x] [条目] 新增特别关注某用户点评（各个类型是分开计算的）\r\n- [x] [首页进度] 批量添加放送提醒允许导出为 ics 文件\r\n\r\n—— 优化 ——\r\n- [x] [时光机] 修复并优化了按（网站评分）排序的表现\r\n- [x] [内置浏览器] 统一在右上角增加跳转到外部浏览器的按钮\r\n- [x] [关联系列] 小幅度逻辑和样式优化\r\n- [x] [系统] 部分功能说明使用了独立页面显示说明内容\r\n- [x] [条目] 条目拼图分享新增黑暗风格\r\n- [x] 文本输入框优化（如图标代替文字按钮、字数统计、历史锁定）\r\n- [x] 优化了条目收藏弹出框的样式\r\n- [x] 部分页面列表项标题会随着文字长度缩小字号而显示更多内容，并优化了部分列表的样式\r\n- [x] 目前百度翻译使用双账号负载，能有效减少月底由于超额而导致翻译失败的问题\r\n\r\n—— 修复 ——\r\n- [x] 修复了条目删除收藏后，相关列表项中没有更新收藏状态的问题\r\n- [x] [iOS] 修复了文本输入框，因 iOS 切换输入法键盘高度不一致后遮住最底部工具栏的表现"
         },
         {
+          "version": "7.6.0",
+          "buildVersion": "1",
+          "date": "2023-01-14T13:22:33Z",
+          "downloadURL": "https://github.com/czy0729/Bangumi/releases/download/7.6.0/bangumi_v7.6.0_archive.ipa",
+          "size": 34741893,
+          "sha256": "cbc9f01eef23299fd2a28a20ba74297936232d30489583a9c89d02a79ca3fef9",
+          "localizedDescription": "[图文更新说明](https://www.yuque.com/chenzhenyu-k0epm/znygb4/csleloiptpy496h8?singleDoc) \r\n\r\n[蓝奏云 64位包 v8a APK (推荐)](https://czy0729.lanzouf.com/i4sk80l0blcb) | [64位包 v8a APK](https://github.com/czy0729/Bangumi/releases/download/7.6.0/bangumi_v7.6.0_arm64-v8a.apk) | [32位包 v7a APK](https://github.com/czy0729/Bangumi/releases/download/7.6.0/bangumi_v7.6.0_armeabi-v7a.apk)\r\n\r\n[最新 IPA ](https://github.com/czy0729/Bangumi/releases/download/7.6.0/bangumi_v7.6.0_archive.ipa) (没验证过，可以帮忙反馈)\r\n\r\n[WIN11 子系统 APK](https://github.com/czy0729/Bangumi/releases/download/7.6.0/bangumi_v7.6.0_x86_64.apk)\r\n\r\nv7.6.0 -2023/01/14\r\n\r\n—— 新增 ——\r\n- [x] [条目] 加入了 卜卜口 (itorr) 提供的动画巡礼地图信息块\r\n- [x] [条目] 评分块右上方新增网页新功能 (透视) 的入口\r\n\r\n—— 优化 ——\r\n- [x] [人物] 新增 (谁收藏了) 块\r\n- [x] [pm] 加入了滚动到顶和到底的按钮\r\n- [x] [首页进度] 增加设置: 长篇动画从最后看过开始显示（貌似安卓失效，待下一版本修复）\r\n- [x] [空间] 现在能显示封禁用户的封禁信息了\r\n\r\n—— 修复 ——\r\n- [x] [首页收藏] 修复了获取章节时长失效的问题\r\n- [x] [帖子] 修复了特定情况楼层解析错误的问题"
+        },
+        {
           "version": "7.5.3",
           "buildVersion": "1",
           "date": "2023-01-07T16:01:34Z",

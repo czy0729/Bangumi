@@ -76,17 +76,62 @@ jobs:
         run: |
           set -euo pipefail
 
-          corepack enable
-          corepack prepare yarn@1.22.22 --activate
-          yarn --version
+          {
+            corepack enable
+            corepack prepare yarn@1.22.22 --activate
+            yarn --version
 
-          if [ -f yarn.lock ]; then
-            yarn install --frozen-lockfile --ignore-engines --ignore-scripts --network-timeout 600000
-          else
-            yarn install --ignore-engines --ignore-scripts --network-timeout 600000
-          fi
+            if [ -f yarn.lock ]; then
+              yarn install --frozen-lockfile --ignore-engines --ignore-scripts --network-timeout 600000
+            else
+              yarn install --ignore-engines --ignore-scripts --network-timeout 600000
+            fi
 
-          ./node_modules/.bin/patch-package
+            ./node_modules/.bin/patch-package
+          } 2>&1 | tee "$RUNNER_TEMP/yarn-install.log"
+
+      - name: Restore Hermes tarball cache
+        uses: actions/cache@v4
+        with:
+          path: ~/Library/Caches/ReactNative
+          key: hermes-${{ runner.os }}-${{ hashFiles('node_modules/react-native/sdks/hermes-engine/version.properties') }}
+
+      - name: Prefetch React Native prebuilt tarballs
+        run: |
+          set -euo pipefail
+          props=node_modules/react-native/sdks/hermes-engine/version.properties
+          hermes_version="$(sed -n 's/^HERMES_VERSION_NAME=//p' "$props" | tr -d '\r')"
+          rn_version="$(node -p "require('./node_modules/react-native/package.json').version")"
+          dest_dir="$HOME/Library/Caches/ReactNative"
+          mkdir -p "$dest_dir"
+
+          fetch() {
+            url="$1"; file="$2"
+            dest="$dest_dir/$file"
+            if [ -s "$dest" ]; then
+              echo "$file already cached"
+              return 0
+            fi
+            for base in https://repo1.maven.org/maven2 https://repo.reactnative.dev/maven2; do
+              echo "Downloading $file from $base"
+              if curl -fL --retry 10 --retry-all-errors --retry-delay 5 --connect-timeout 30 \
+                -o "$dest.partial" "$base/$url"; then
+                mv "$dest.partial" "$dest"
+                return 0
+              fi
+            done
+            echo "::error::Cannot fetch $file"
+            return 1
+          }
+
+          for config in debug release; do
+            fetch "com/facebook/hermes/hermes-ios/$hermes_version/hermes-ios-$hermes_version-hermes-ios-$config.tar.gz" \
+              "hermes-ios-$hermes_version-$config.tar.gz"
+            fetch "com/facebook/react/react-native-artifacts/$rn_version/react-native-artifacts-$rn_version-reactnative-dependencies-$config.tar.gz" \
+              "reactnative-dependencies-$rn_version-$config.tar.gz"
+            fetch "com/facebook/react/react-native-artifacts/$rn_version/react-native-artifacts-$rn_version-reactnative-core-$config.tar.gz" \
+              "reactnative-core-$rn_version-$config.tar.gz"
+          done
 
       - name: Install CocoaPods dependencies
         run: |
@@ -277,7 +322,7 @@ jobs:
           git fetch --depth=1 origin master
           git reset --hard FETCH_HEAD
 
-          python3 "$script" --version "$VERSION" --output alt_store.json
+          python3 "$script" --base alt_store.json --version "$VERSION" --output alt_store.json
 
           if git diff --quiet -- alt_store.json; then
             echo "alt_store.json already up to date."
@@ -312,6 +357,9 @@ jobs:
           if [ -f "$RUNNER_TEMP/xcodebuild.log" ]; then
             grep -E ' error: ' "$RUNNER_TEMP/xcodebuild.log" | sort -u | head -n 200 > "$export_dir/xcodebuild-errors.log" || true
             tail -n 3000 "$RUNNER_TEMP/xcodebuild.log" > "$export_dir/xcodebuild-tail.log"
+          fi
+          if [ -f "$RUNNER_TEMP/yarn-install.log" ]; then
+            tail -n 400 "$RUNNER_TEMP/yarn-install.log" > "$export_dir/yarn-install-tail.log"
           fi
           if [ -f "$RUNNER_TEMP/pod-install.log" ]; then
             tail -n 800 "$RUNNER_TEMP/pod-install.log" > "$export_dir/pod-install-tail.log"
