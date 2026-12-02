@@ -14,6 +14,8 @@ name: Build unsigned IPA
 # 产物下载: 运行页底部 Artifacts 区 (GitHub 要求登录后下载)
 # 未签名 IPA 需自行使用 AltStore / Sideloadly / TrollStore 侧载
 on:
+  push:
+    branches: [ci/ipa-verify-c9e8d39]
   workflow_dispatch:
     inputs:
       version:
