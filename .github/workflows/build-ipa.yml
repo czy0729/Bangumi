@@ -83,11 +83,7 @@ jobs:
             corepack prepare yarn@1.22.22 --activate
             yarn --version
 
-            if [ -f yarn.lock ]; then
-              yarn install --frozen-lockfile --ignore-engines --ignore-scripts --network-timeout 600000
-            else
-              yarn install --ignore-engines --ignore-scripts --network-timeout 600000
-            fi
+            yarn install --ignore-engines --ignore-scripts --network-timeout 600000
 
             ./node_modules/.bin/patch-package
           } 2>&1 | tee "$RUNNER_TEMP/yarn-install.log"
