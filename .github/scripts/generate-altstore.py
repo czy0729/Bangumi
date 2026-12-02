@@ -82,14 +82,21 @@ def download_text(url):
     return read_bytes(url).decode("utf-8")
 
 
-def asset_available(url):
-    try:
-        with open_url(url, method="HEAD") as r:
-            return 200 <= r.status < 300
-    except urllib.error.HTTPError as e:
-        print(f"Unreachable asset {url}: HTTP {e.code}")
-    except Exception as e:  # noqa: BLE001 - 网络异常一律视为不可用
-        print(f"Unreachable asset {url}: {e}")
+def asset_available(url, attempts=3):
+    for attempt in range(1, attempts + 1):
+        try:
+            with open_url(url, method="HEAD") as r:
+                return 200 <= r.status < 300
+        except urllib.error.HTTPError as e:
+            if e.code not in (408, 429, 500, 502, 503, 504) or attempt == attempts:
+                print(f"Unreachable asset {url}: HTTP {e.code}")
+                break
+            print(f"Retrying HEAD {url}: HTTP {e.code}")
+        except Exception as e:  # noqa: BLE001 - 网络异常一律视为不可用
+            print(f"Unreachable asset {url}: {e}")
+            break
+
+        time.sleep(3 * attempt)
 
     return False
 
@@ -164,8 +171,32 @@ def find_sha(assets, ipa_name):
     return None
 
 
-def collect_versions():
+def load_base(path):
+    if not path or not os.path.exists(path):
+        return {}
+
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+
+        apps = data.get("apps") or []
+        entries = apps[0].get("versions") or []
+    except (OSError, ValueError, IndexError, KeyError, AttributeError) as e:
+        print(f"Cannot read base source {path}: {e}")
+
+        return {}
+
+    return {
+        entry["version"]: entry
+        for entry in entries
+        if isinstance(entry, dict) and entry.get("version")
+    }
+
+
+def collect_versions(base):
     versions = {}
+    fetched = set()
+    seen = set()
     page = 1
 
     while page <= 40:
@@ -190,6 +221,8 @@ def collect_versions():
             version = match.group(1)
             published_at = release.get("published_at") or ""
 
+            seen.add(version)
+
             known = versions.get(version)
             if known and known[0] >= published_at:
                 continue
@@ -200,43 +233,67 @@ def collect_versions():
                 print(f"Skipping {tag}: no IPA asset")
                 continue
 
-            if not asset_available(ipa["browser_download_url"]):
-                print(f"Skipping {tag}: IPA asset is not downloadable")
-                continue
-
-            sha_asset = find_sha(release.get("assets") or [], ipa["name"])
-
-            if sha_asset is not None:
-                sha256 = download_text(sha_asset["browser_download_url"]).split()[0]
-            else:
-                sha256 = download_sha256(ipa["browser_download_url"], ipa["size"])
-
-            if not sha256:
-                print(f"Skipping {tag}: cannot resolve sha256")
-                continue
-
-            versions[version] = (
-                published_at,
-                {
-                    "version": version,
-                    "buildVersion": "1",
-                    "date": published_at,
-                    "downloadURL": ipa["browser_download_url"],
-                    "size": ipa["size"],
-                    "sha256": sha256,
-                    "localizedDescription": release.get("body") or f"Upstream {version}",
-                },
+            known_entry = base.get(version)
+            reusable = (
+                known_entry is not None
+                and known_entry.get("sha256")
+                and known_entry.get("downloadURL") == ipa["browser_download_url"]
+                and known_entry.get("size") == ipa["size"]
             )
+
+            if reusable:
+                sha256 = known_entry["sha256"]
+            else:
+                if not asset_available(ipa["browser_download_url"]):
+                    print(f"Skipping {tag}: IPA asset is not downloadable")
+                    continue
+
+                sha_asset = find_sha(release.get("assets") or [], ipa["name"])
+
+                if sha_asset is not None:
+                    sha256 = download_text(sha_asset["browser_download_url"]).split()[0]
+                else:
+                    sha256 = download_sha256(ipa["browser_download_url"], ipa["size"])
+
+                if not sha256:
+                    print(f"Skipping {tag}: cannot resolve sha256")
+                    continue
+
+            entry = {
+                "version": version,
+                "buildVersion": "1",
+                "date": published_at,
+                "downloadURL": ipa["browser_download_url"],
+                "size": ipa["size"],
+                "sha256": sha256,
+                "localizedDescription": release.get("body") or f"Upstream {version}",
+            }
+
+            # 已收录的版本沿用旧日期与说明, 避免编辑 Release 正文导致源文件反复变动
+            if known_entry:
+                entry["date"] = known_entry.get("date") or entry["date"]
+                entry["localizedDescription"] = (
+                    known_entry.get("localizedDescription") or entry["localizedDescription"]
+                )
+
+            versions[version] = (published_at, entry)
+            fetched.add(version)
 
         if len(releases) < 50:
             break
 
         page += 1
 
+    # 仍存在但本次抓取失败的版本保留基线内容, 避免网络抖动把已有版本从源文件里抹掉
+    for version, entry in base.items():
+        if version in seen and version not in versions:
+            print(f"Keeping {version} from base source")
+            versions[version] = ("", entry)
+
     result = [entry for _, entry in versions.values()]
     result.sort(key=lambda v: version_key(v["version"]), reverse=True)
 
-    return result
+    return result, fetched
 
 
 def main():
@@ -246,11 +303,15 @@ def main():
         "--version",
         help="Assert this version is present in the generated source (x.y.z)",
     )
+    parser.add_argument(
+        "--base",
+        help="Existing source file, reused for versions that cannot be fetched this run",
+    )
     parser.add_argument("--output", required=True)
 
     args = parser.parse_args()
 
-    versions = collect_versions()
+    versions, fetched = collect_versions(load_base(args.base))
 
     if not versions:
         raise RuntimeError("No downloadable IPA release found")
@@ -260,7 +321,7 @@ def main():
         if expected.startswith("upstream-") or expected.startswith("v"):
             expected = VERSION_TAG.match(expected).group(1)
 
-        if not any(v["version"] == expected for v in versions):
+        if expected not in fetched:
             raise RuntimeError(f"Release with a downloadable IPA not found: {expected}")
 
     source = {

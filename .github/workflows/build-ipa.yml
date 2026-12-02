@@ -277,7 +277,7 @@ jobs:
           git fetch --depth=1 origin master
           git reset --hard FETCH_HEAD
 
-          python3 "$script" --version "$VERSION" --output alt_store.json
+          python3 "$script" --base alt_store.json --version "$VERSION" --output alt_store.json
 
           if git diff --quiet -- alt_store.json; then
             echo "alt_store.json already up to date."
