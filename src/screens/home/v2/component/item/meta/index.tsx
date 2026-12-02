@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-01-20 06:49:35
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-19 23:11:47
+ * @Last Modified time: 2026-12-02 12:00:00
  */
 import { observer } from 'mobx-react'
 import { Text } from '@components'
@@ -40,7 +40,7 @@ function Meta({ subjectId, typeCn, doing }: Props) {
           (ep.status === 'Air' || ep.status === 'Today') && !(ep.id in $.userProgress(subjectId))
       ).length
       const leftText = getLeftText(
-        seasonYear % 100,
+        seasonYear,
         quarter,
         airedUnwatched,
         $.hasNewEp(subjectId),

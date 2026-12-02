@@ -2,11 +2,10 @@
  * @Author: czy0729
  * @Date: 2021-01-21 15:47:13
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-16 07:10:25
+ * @Last Modified time: 2026-12-02 12:00:00
  */
 import { observer } from 'mobx-react'
 import { Flex } from '@components'
-import { stl } from '@utils'
 import { r } from '@utils/dev'
 import BtnEpNext from '../btn-ep-next'
 import BtnFavor from '../btn-favor'
@@ -20,14 +19,7 @@ function ToolBar({ subjectId, typeCn, epStatus, name, name_cn, isFirst }: Props)
   r(COMPONENT)
 
   return (
-    <Flex
-      style={stl(
-        styles.toolBar,
-        typeCn === '游戏' && {
-          marginBottom: -38
-        }
-      )}
-    >
+    <Flex style={styles.toolBar}>
       <BtnOrigin subjectId={subjectId} />
       <BtnEpNext subjectId={subjectId} epStatus={epStatus} isFirst={isFirst} />
       <BtnFavor

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-07-19 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-19 06:32:23
+ * @Last Modified time: 2026-12-02 12:00:00
  */
 import { systemStore } from '@stores'
 import { SEASON_LABELS } from './ds'
@@ -36,7 +36,8 @@ export function getLeftText(
 ) {
   if (seasonYear <= 0) return ''
   const isAnime = typeCn === '动画'
-  let text = isAnime ? `${seasonYear} ${SEASON_LABELS[quarter - 1]}` : String(seasonYear)
+  // 非动画年份带「年」
+  let text = isAnime ? `${seasonYear} ${SEASON_LABELS[quarter - 1]}` : `${seasonYear} 年`
   if (airedUnwatched > 0) text += ` · ${airedUnwatched} 集未看`
   if (isAnime && systemStore.setting.homeSortSink && !hasNewEp) text += ` · 已下沉`
   return text

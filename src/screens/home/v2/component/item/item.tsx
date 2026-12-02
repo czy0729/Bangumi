@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2021-08-09 08:04:06
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-29 00:40:13
+ * @Last Modified time: 2026-12-02 12:00:00
  */
 import { View } from 'react-native'
 import { Flex, Heatmap } from '@components'
@@ -46,6 +46,17 @@ const Item = memo(
     const isGame = typeCn === '游戏' || title === '游戏'
     const isFirst = index === 0
 
+    const elToolBar = (
+      <ToolBar
+        subjectId={subjectId}
+        typeCn={typeCn}
+        epStatus={epStatus}
+        name={name}
+        name_cn={name_cn}
+        isFirst={isFirst}
+      />
+    )
+
     return (
       <>
         <Container subjectId={subjectId}>
@@ -84,20 +95,14 @@ const Item = memo(
                     isFirst={isFirst}
                   />
                   <Flex.Item />
-                  <ToolBar
-                    subjectId={subjectId}
-                    typeCn={typeCn}
-                    epStatus={epStatus}
-                    name={name}
-                    name_cn={name_cn}
-                    isFirst={isFirst}
-                  />
+                  {!isGame && elToolBar}
                 </ContentContainer>
                 {isGame ? (
                   <Time value={time} />
                 ) : (
                   <Progress subjectId={subjectId} epStatus={epStatus} />
                 )}
+                {isGame && <View style={styles.toolBarGame}>{elToolBar}</View>}
               </View>
             </Flex.Item>
             {isFirst && (

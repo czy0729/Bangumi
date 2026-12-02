@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-11-16 10:20:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-17 06:59:54
+ * @Last Modified time: 2026-12-02 12:00:00
  *
  * 提交按钮翻面: 提交成功后文案变为最新真实收藏状态, 翻面 + 震动
  * 动画模式与 eps/flip-button 一致 (240ms 延迟 → feedback → 480ms rotateX)
@@ -108,9 +108,9 @@ function FlipBtn({ style, disabled, flipLabel, onSubmit }: FlipBtnProps) {
         {/* 门控跟随可见面: 翻面期间及翻面后 before 面已透明, 交互交还给 after 面 */}
         <Animated.View
           style={[animatedViewStyle, beforeStyleAnimated]}
-          pointerEvents={flipping ? 'none' : 'auto'}
+          pointerEvents={flipping ? 'none' : 'box-none'}
         >
-          <View style={placeholderStyle} />
+          <View style={placeholderStyle} pointerEvents='none' />
           <Button style={style} type={beforeType} loading={loading} onPress={onPress}>
             {beforeProps.text}
           </Button>
@@ -119,9 +119,9 @@ function FlipBtn({ style, disabled, flipLabel, onSubmit }: FlipBtnProps) {
         {/* 静止时 after 面在其下层占位, 不拦截触摸, 按压反馈落在可见的 before 面上 */}
         <Animated.View
           style={[animatedViewStyle, afterStyleAnimated]}
-          pointerEvents={flipping ? 'auto' : 'none'}
+          pointerEvents={flipping ? 'box-none' : 'none'}
         >
-          <View style={placeholderStyle} />
+          <View style={placeholderStyle} pointerEvents='none' />
           <Button style={style} type={afterType} loading={loading} onPress={onPress}>
             {afterProps.text}
           </Button>
