@@ -1,0 +1,44 @@
+Preparing yarn@1.22.22 for immediate activation...
+1.22.22
+yarn install v1.22.22
+[1/4] Resolving packages...
+warning Resolution field "use-latest-callback@0.1.9" is incompatible with requested version "use-latest-callback@^0.2.1"
+warning Resolution field "define-properties@1.2.0" is incompatible with requested version "define-properties@^1.2.1"
+warning Resolution field "define-properties@1.2.0" is incompatible with requested version "define-properties@^1.2.1"
+warning Resolution field "define-properties@1.2.0" is incompatible with requested version "define-properties@^1.2.1"
+warning Resolution field "define-properties@1.2.0" is incompatible with requested version "define-properties@^1.2.1"
+warning Resolution field "define-properties@1.2.0" is incompatible with requested version "define-properties@^1.2.1"
+warning Resolution field "define-properties@1.2.0" is incompatible with requested version "define-properties@^1.2.1"
+warning Resolution field "define-properties@1.2.0" is incompatible with requested version "define-properties@^1.2.1"
+warning Resolution field "define-properties@1.2.0" is incompatible with requested version "define-properties@^1.2.1"
+warning Resolution field "define-properties@1.2.0" is incompatible with requested version "define-properties@^1.2.1"
+warning Resolution field "define-properties@1.2.0" is incompatible with requested version "define-properties@^1.2.1"
+warning Resolution field "define-properties@1.2.0" is incompatible with requested version "define-properties@^1.2.1"
+warning Resolution field "define-properties@1.2.0" is incompatible with requested version "define-properties@^1.2.1"
+warning Resolution field "define-properties@1.2.0" is incompatible with requested version "define-properties@^1.2.1"
+warning Resolution field "define-properties@1.2.0" is incompatible with requested version "define-properties@^1.2.1"
+warning Resolution field "define-properties@1.2.0" is incompatible with requested version "define-properties@^1.2.1"
+warning Resolution field "define-properties@1.2.0" is incompatible with requested version "define-properties@^1.2.1"
+warning Resolution field "define-properties@1.2.0" is incompatible with requested version "define-properties@^1.2.1"
+warning Resolution field "define-properties@1.2.0" is incompatible with requested version "define-properties@^1.2.1"
+warning eslint@8.57.1: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+warning eslint > @humanwhocodes/config-array@0.13.0: Use @eslint/config-array instead
+warning eslint > @humanwhocodes/config-array > @humanwhocodes/object-schema@2.0.3: Use @eslint/object-schema instead
+warning jest > @jest/core > @jest/transform > babel-plugin-istanbul > test-exclude > glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+[2/4] Fetching packages...
+[3/4] Linking dependencies...
+warning " > babel-preset-expo@58.0.28" has unmet peer dependency "react-refresh@>=0.14.0 <1.0.0".
+warning " > react-native-fast-image@8.5.11" has incorrect peer dependency "react@^16.8.6 || ^17.0.0".
+warning " > react-native-smb@0.2.5" has incorrect peer dependency "react-native@^0.41.2".
+warning " > react-native-worklets@0.13.0" has unmet peer dependency "@react-native/metro-config@*".
+warning " > mobx-react@9.1.1" has incorrect peer dependency "react@^16.8.0 || ^17 || ^18".
+warning " > react-native-render-html@4.1.1" has unmet peer dependency "prop-types@>=15.5.10".
+warning Workspaces can only be enabled in private projects.
+warning Workspaces can only be enabled in private projects.
+[4/4] Building fresh packages...
+warning Ignored scripts due to flag.
+success Saved lockfile.
+Done in 60.24s.
+patch-package 6.4.7
+Applying patches...
+No patch files found

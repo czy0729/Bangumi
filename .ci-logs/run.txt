@@ -1,0 +1,6 @@
+run_id=46942271431
+run_url=https://github.com/czy0729/Bangumi/actions/runs/46942271431
+branch=ci/ipa-verify-master
+sha=eb6a32868b2ff8a4dbbe8f1e3305e61163d10472
+version=8.42.4
+collected_at=2026-12-02T19:02:16Z
