@@ -94,30 +94,41 @@ jobs:
           path: ~/Library/Caches/ReactNative
           key: hermes-${{ runner.os }}-${{ hashFiles('node_modules/react-native/sdks/hermes-engine/version.properties') }}
 
-      - name: Prefetch Hermes tarballs
+      - name: Prefetch React Native prebuilt tarballs
         run: |
           set -euo pipefail
           props=node_modules/react-native/sdks/hermes-engine/version.properties
-          version="$(sed -n 's/^HERMES_VERSION_NAME=//p' "$props" | tr -d '\r')"
+          hermes_version="$(sed -n 's/^HERMES_VERSION_NAME=//p' "$props" | tr -d '\r')"
+          rn_version="$(node -p "require('./node_modules/react-native/package.json').version")"
           dest_dir="$HOME/Library/Caches/ReactNative"
           mkdir -p "$dest_dir"
-          for config in debug release; do
-            file="hermes-ios-$version-$config.tar.gz"
+
+          fetch() {
+            url="$1"; file="$2"
             dest="$dest_dir/$file"
             if [ -s "$dest" ]; then
               echo "$file already cached"
-              continue
+              return 0
             fi
-            name="hermes-ios-$version-hermes-ios-$config.tar.gz"
             for base in https://repo1.maven.org/maven2 https://repo.reactnative.dev/maven2; do
-              echo "Downloading $name from $base"
+              echo "Downloading $file from $base"
               if curl -fL --retry 10 --retry-all-errors --retry-delay 5 --connect-timeout 30 \
-                -o "$dest.partial" "$base/com/facebook/hermes/hermes-ios/$version/$name"; then
+                -o "$dest.partial" "$base/$url"; then
                 mv "$dest.partial" "$dest"
-                break
+                return 0
               fi
             done
-            [ -s "$dest" ] || { echo "::error::Cannot fetch $name"; exit 1; }
+            echo "::error::Cannot fetch $file"
+            return 1
+          }
+
+          for config in debug release; do
+            fetch "com/facebook/hermes/hermes-ios/$hermes_version/hermes-ios-$hermes_version-hermes-ios-$config.tar.gz" \
+              "hermes-ios-$hermes_version-$config.tar.gz"
+            fetch "com/facebook/react/react-native-artifacts/$rn_version/react-native-artifacts-$rn_version-reactnative-dependencies-$config.tar.gz" \
+              "reactnative-dependencies-$rn_version-$config.tar.gz"
+            fetch "com/facebook/react/react-native-artifacts/$rn_version/react-native-artifacts-$rn_version-reactnative-core-$config.tar.gz" \
+              "reactnative-core-$rn_version-$config.tar.gz"
           done
 
       - name: Install CocoaPods dependencies
