@@ -11,6 +11,15 @@
       "localizedDescription": "Bangumi for iOS",
       "versions": [
         {
+          "version": "8.42.4",
+          "buildVersion": "1",
+          "date": "2026-12-02T13:24:49Z",
+          "downloadURL": "https://github.com/czy0729/Bangumi/releases/download/8.42.4/bangumi_v8.42.4.ipa",
+          "size": 30154735,
+          "sha256": "86cf59dcc8d82f3ce5a4fc9448c01ef35f2116d9847a87445832f08d9d18a336",
+          "localizedDescription": "Automated unsigned IPA build for Bangumi tag `8.42.4`.\n\nSource: https://github.com/czy0729/Bangumi/tree/8.42.4\n\nSource archive: https://github.com/czy0729/Bangumi/archive/refs/tags/8.42.4.zip\n\nThe IPA is intentionally unsigned and should be signed by your sideloading tool or a later signing workflow.\n\nBuild run: https://github.com/czy0729/Bangumi/actions/runs/46973169488"
+        },
+        {
           "version": "8.42.3",
           "buildVersion": "1",
           "date": "2026-11-22T17:22:01Z",
