@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-03 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-04 00:54:33
+ * @Last Modified time: 2026-12-05 01:24:32
  *
  * 验证目录详情列表的排序、评分补全与类型文本互转:
  * 排序不修改入参; 评分补全在值无变化时保持数组引用稳定
@@ -87,12 +87,11 @@ describe('sortByTimestamp', () => {
     expect(sortByTimestamp(list).map(({ id }) => id)).toEqual([2, 1])
   })
 
-  it('重复 id 时取后一个时间戳并保持稳定顺序', () => {
+  it('重复 id 的条目按各自时间排序', () => {
     const list = [item({ id: 1, info: '2011-01-28' }), item({ id: 1, info: '2025-09-26' })]
 
-    // 已知缺陷, 未修: Map 按 item.id 缓存时间戳, 同 id 后者覆盖前者, 两条比较结果相等
-    // (修复应改用下标作 key, 修完本用例需同步调整)
-    expect(sortByTimestamp(list).map(({ info }) => info)).toEqual(['2011-01-28', '2025-09-26'])
+    // 现状用 Map 按 item.id 缓存时间戳, 同 id 后者覆盖前者, 排序结果与真实时间无关
+    expect(sortByTimestamp(list).map(({ info }) => info)).toEqual(['2025-09-26', '2011-01-28'])
   })
 
   it('空列表返回空数组', () => {

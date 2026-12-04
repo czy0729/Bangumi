@@ -11,6 +11,7 @@
 - `describe()` 为被测函数/模块名，`it()` 描述预期行为，如 `it('空字符串返回空数组')`
 - 测试注释使用中文，保持格式一致
 - **主动发掘隐藏问题**，用 `[问题]` 前缀标注，如 `it('[问题] 锁永远不释放时 Promise 永远挂起')`
+- **写测试的目的是发掘潜在问题，不是为了通过**。每条用例都要能回答「实现改错成什么样子它才会红」；如果同一实现换一种写法、换一种顺序、去掉一行判断都能全绿，这条用例就是空转，应重写或删除。禁止把「现状」直接抄成期望值来换取绿灯
 - **发现问题时测试应该失败**，而不是通过——这样用户看到失败才会去修复代码。写期望的正确行为，而非当前的错误行为
 - 常见需验证的问题：
   - 内存泄漏：`setInterval`/`setTimeout` 无清理机制、持续累积的订阅/监听
@@ -18,6 +19,7 @@
   - Promise 永远挂起：缺少 reject/resolve 路径、错误时等待者未通知
   - 异常处理：`async executor` 反模式、空 catch 吞掉错误
   - 边界情况：switch 无 default、空值/undefined 未处理
+- **依赖模块级单例状态的用例用 `jest.isolateModules`**：如「懒加载只解密/解码一次」「首次失败后重试」这类用例，若直接依赖「本文件第一个执行」，`-t` 单跑或 `--randomize` 会失效；isolate 块内 require 的 mock 若与外部共用实例，结束时需恢复默认实现
 - **不要在测试文件里局部 mock `@utils/dev`**：jest.setup.js 已按 resolved 路径全局注册完整 mock（含全部导出与 logger 七个方法），相对路径导入同样生效；需要断言日志时直接 `import { logger } from '@utils/dev'` 后对 jest.fn 断言
 - **拦截相对导入必须按相对路径注册 mock**：`jest.setup.js` 中带 `virtual: true` 的注册按 specifier 字面量记 mock，生产代码里 `'../fetch'` 这类相对导入拦截不到；测试文件需用从测试目录出发的相对路径注册（如 `jest.mock('../../fetch')`），并让 import 引用同一份注册。`@utils/async` / `@utils/proxy` / `@utils/thirdParty` 已改为按真实解析路径注册（非 virtual），别名与相对导入都能拦截；`@utils` / `@constants` / `@stores` / `@utils/fetch` 仍保留 virtual（现有消费方均走别名导入），若需拦截指向这几个 barrel 的相对导入，在测试文件内按相对路径局部注册
 - **`@constants` 虚拟 mock 有 barrel 一致性测试**（`src/constants/__tests__/barrel.test.ts`）：mock 的每个 key 必须存在于真实 barrel，新增 mock 导出前先确认真实 barrel 是否导出该常量

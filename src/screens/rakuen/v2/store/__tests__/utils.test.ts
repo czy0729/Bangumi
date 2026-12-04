@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-04 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-04 05:36:28
+ * @Last Modified time: 2026-12-05 01:25:02
  *
  * 验证超展开列表工具: 筛选门控与两类数据源映射、回复类型解析、分页换算与合并去重
  */
@@ -93,13 +93,27 @@ describe('filterRakuenList', () => {
     expect(filterRakuenList(list).map(({ group }) => group)).toEqual(['普通小组'])
   })
 
-  it('子串匹配会误伤含 gal 的英文小组名', () => {
+  it('英文小组名不被 18x 关键词误伤', () => {
     store.setting = { filter18x: true }
 
-    // 'legal' / 'Portugal' 会被当成 18x; 现状记录, 改为词边界匹配后需同步本用例
+    // 关键词改为词首匹配后, legal / Portugal 不应再被当成 18x
     expect(filterRakuenList([item({ group: 'legal' }), item({ group: 'Portugal' })])).toHaveLength(
-      0
+      2
     )
+  })
+
+  it('过滤保持剩余项的相对顺序, 且重复过滤结果不变', () => {
+    store.setting = { filterDefault: true }
+    const list = [
+      item({ href: '/a', avatar: 'noavatar' }),
+      item({ href: '/b', avatar: 'https://a.jpg' }),
+      item({ href: '/c', avatar: 'noavatar' }),
+      item({ href: '/d', avatar: 'https://b.jpg' })
+    ]
+
+    const once = filterRakuenList(list)
+    expect(once.map(({ href }) => href)).toEqual(['/b', '/d'])
+    expect(filterRakuenList(once)).toEqual(once)
   })
 
   it('限制用户强制启用两项筛选', () => {
@@ -182,15 +196,15 @@ describe('mapGroupTopics', () => {
 })
 
 describe('mapReplies', () => {
-  it('同一讨论只保留先出现的一条 (实现未比较时间)', () => {
+  it('同一讨论保留较新一条', () => {
     const list = mapReplies([
       { source: 'group', containerID: 1, containerTitle: '旧', createdAt: 1700000000 },
       { source: 'group', containerID: 1, containerTitle: '新', createdAt: 1700009999 },
       { source: 'group', containerID: 2, containerTitle: 'C' }
     ] as never)
 
-    // 若服务端按时间正序返回, 这里保留的是较旧一条; 注释写的「最新」与实现不一致
-    expect(list.map(({ title }) => title)).toEqual(['旧', 'C'])
+    // 同一讨论按 createdAt 取较新一条, 展示位置仍按首次出现
+    expect(list.map(({ title }) => title)).toEqual(['新', 'C'])
   })
 
   it('按来源拼接链接, 未知来源回落 subject', () => {
@@ -200,6 +214,25 @@ describe('mapReplies', () => {
     ] as never)
 
     expect(list.map(({ href }) => href)).toEqual(['/rakuen/topic/ep/5', '/rakuen/topic/subject/6'])
+  })
+
+  it('后出现但更旧的条目不替换首条', () => {
+    const list = mapReplies([
+      { source: 'group', containerID: 1, containerTitle: '新', createdAt: 1700009999 },
+      { source: 'group', containerID: 1, containerTitle: '旧', createdAt: 1700000000 }
+    ] as never)
+
+    expect(list.map(({ title }) => title)).toEqual(['新'])
+  })
+
+  it('createdAt 相同时保留首条', () => {
+    const list = mapReplies([
+      { source: 'group', containerID: 1, containerTitle: '首条', createdAt: 1700000000 },
+      { source: 'group', containerID: 1, containerTitle: '同秒', createdAt: 1700000000 }
+    ] as never)
+
+    // 相等时用 > 而非 >=, 同秒两条保留先出现的一条
+    expect(list.map(({ title }) => title)).toEqual(['首条'])
   })
 
   it('缺少标题时用 ID 兜底, 并跳过无 containerID 的条目', () => {
@@ -240,6 +273,19 @@ describe('hasMoreWataame', () => {
 })
 
 describe('mergeWataame', () => {
+  it('空链接的条目不被互相合并', () => {
+    // 空链接无法作为唯一标识, 不能参与去重
+    expect(mergeWataame([item({ href: '' }), item({ href: '' })], [])).toHaveLength(2)
+  })
+
+  it('合并保持既有顺序且幂等', () => {
+    const previous = [item({ href: '/a' }), item({ href: '/b' })]
+    const next = [item({ href: '/c' })]
+
+    expect(mergeWataame(previous, next).map(({ href }) => href)).toEqual(['/a', '/b', '/c'])
+    expect(mergeWataame(mergeWataame(previous, next), next)).toEqual(mergeWataame(previous, next))
+  })
+
   it('按链接去重且保留先出现的一条', () => {
     const previous = [item({ href: '/a', title: '旧' }), item({ href: '/b' })]
     const next = [item({ href: '/a', title: '新' }), item({ href: '/c' })]

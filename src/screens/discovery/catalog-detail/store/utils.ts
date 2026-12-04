@@ -2,14 +2,14 @@
  * @Author: czy0729
  * @Date: 2026-06-25 00:31:18
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-30 06:59:56
+ * @Last Modified time: 2026-12-05 01:24:08
  *
  * 排序与评分补全工具
  */
 import { subjectStore } from '@stores'
 import { asc, desc, getTimestamp } from '@utils'
 
-import type { List, ListItem } from '../types'
+import type { List } from '../types'
 
 /**
  * 补全列表评分信息，仅当值有变化时才创建新对象，保持引用稳定。
@@ -69,15 +69,14 @@ function parseInfoTimestamp(info: string): number {
 }
 
 /**
- * 按时间排序，预计算 timestamp Map 避免排序比较函数中 O(n log n) 次重复日期解析。
- * 使用 Schwartzian transform 思想：解析一次，排序时查表。
+ * 按时间排序，先用数组下标缓存时间戳再按下标排序，避免比较函数中重复解析日期。
  */
 export function sortByTimestamp(list: List): List {
-  const timestampMap = new Map<ListItem['id'], number>()
-  for (const item of list) {
-    timestampMap.set(item.id, parseInfoTimestamp(item.info))
-  }
-  return list.slice().sort((a, b) => desc(timestampMap.get(a.id), timestampMap.get(b.id)))
+  // 时间戳按数组下标缓存: 条目 id 不保证唯一, 用 id 作 key 时同 id 会被后者覆盖
+  const timestamps = list.map(item => parseInfoTimestamp(item.info))
+  const order = list.map((_, index) => index)
+  order.sort((a, b) => desc(timestamps[a], timestamps[b]))
+  return order.map(index => list[index])
 }
 
 /** 按分数排序, 无评分数据条目固定排在末尾, 不参与排名与分数的比较 */

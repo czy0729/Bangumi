@@ -100,6 +100,26 @@ describe('getMosaicTotal', () => {
   })
 })
 
+describe('不变量', () => {
+  it('展示格子的年月段不重复, 且逐日递减', () => {
+    const days = getMosaicDays()
+    // 每个年月只允许连续出现一段: 跨年时上一年同月必须已被剔除, 否则月份刻度会漏一列
+    const months = days.map(day => day.slice(0, 7))
+    const segments = months.filter((month, index) => index === 0 || months[index - 1] !== month)
+
+    expect(new Set(segments).size).toBe(segments.length)
+    for (let i = 1; i < days.length; i += 1) {
+      expect(toTime(days[i - 1]) - toTime(days[i])).toBe(24 * 60 * 60 * 1000)
+    }
+  })
+
+  it('总数等于逐日求和, 支持小数与负值', () => {
+    expect(
+      getMosaicTotal(['2026-12-01', '2026-12-02'], { '2026-12-01': 1.5, '2026-12-02': -0.5 })
+    ).toBe(1)
+  })
+})
+
 describe('getMosaicFrame', () => {
   it('同一天内返回同一份缓存引用', () => {
     const first = getMosaicFrame()

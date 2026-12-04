@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-11-13 14:30:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-13 14:30:00
+ * @Last Modified time: 2026-12-05 05:41:16
  *
  * 分面计数: 各频道声明「item → 候选桶」的维度映射, 任意查询的全表条件计数
  *  - 逐 item 桶索引首建一次 (单值维度 Int16Array, 多值维度零拷贝引用 item 自身数组)
@@ -132,8 +132,9 @@ export function createFacetCounter<I>(getData: () => readonly I[], dims: readonl
    *  - undefined = 未构建; null = 数据为空, 不可构建
    */
   let index: readonly (Int16Array | readonly (readonly number[])[])[] | null | undefined
-  /** 构建索引时的数据量, 数据替换 (长度变化) 时重建 */
-  let indexLength = 0
+
+  /** 构建索引时的数据引用, 引用变化 (含等长替换) 时重建 */
+  let indexData: readonly I[] | null = null
   const singleFlags = new Array<boolean>(dims.length).fill(false)
 
   function buildIndex() {
@@ -260,9 +261,9 @@ export function createFacetCounter<I>(getData: () => readonly I[], dims: readonl
     // 索引有效性须在缓存命中前判定: 数据替换 (长度变化) 时重建索引并作废全部指纹缓存,
     // 否则同指纹查询会在缓存命中处直接返回旧数据结果, 走不到重建分支
     const data = getData()
-    if (data.length !== indexLength) {
+    if (data !== indexData) {
       index = data.length ? buildIndex() : null
-      indexLength = data.length
+      indexData = data
       cache.clear()
     }
     if (!index) return null

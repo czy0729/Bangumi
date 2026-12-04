@@ -29,6 +29,14 @@ describe('parseReplies', () => {
   })
 })
 
+describe('parseReplies / formatReplies 往返', () => {
+  it('formatReplies 的输出能被 parseReplies 还原', () => {
+    for (const count of [0, 5, 1234]) {
+      expect(parseReplies(formatReplies(count))).toBe(count)
+    }
+  })
+})
+
 describe('formatReplies', () => {
   it('有效计数加前缀', () => {
     expect(formatReplies(5)).toBe('+5')

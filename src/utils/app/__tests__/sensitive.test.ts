@@ -1,68 +1,70 @@
 /*
  * @Author: czy0729
- * @Date: 2026-05-17
+ * @Date: 2026-12-05 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-08
+ * @Last Modified time: 2026-12-05 00:00:00
  *
- * sensitive.ts 单元测试
+ * 验证敏感词检测: 非字符串短路、命中全部词、解密失败后的可恢复性与懒加载只解密一次
  */
-jest.mock('../../thirdParty/crypto', () => ({
-  __esModule: true,
-  default: {
-    get: jest.fn(() => JSON.stringify(['敏感词A', '敏感词B', '测试敏感']))
-  }
-}))
+jest.mock('../../thirdParty/crypto', () => {
+  const get = jest.fn(() => '["敏感词","另一个词"]')
+  const set = jest.fn()
 
+  return { __esModule: true, default: { get, set }, get, set }
+})
+
+import Crypto from '../../thirdParty/crypto'
 import { detectSensitiveWords } from '../sensitive'
 
+const mockGet = Crypto.get as jest.Mock
+
 describe('detectSensitiveWords', () => {
-  it('输入包含敏感词时返回匹配的词列表', () => {
-    const result = detectSensitiveWords('这是敏感词A的内容')
-    expect(result).toContain('敏感词A')
-  })
+  it('首次解密失败后允许重试', () => {
+    // 独立加载一份模块实例, 不依赖「本文件首个执行」这一隐含条件
+    jest.isolateModules(() => {
+      const crypto = require('../../thirdParty/crypto') as { get: jest.Mock }
+      const { detectSensitiveWords: detect } = require('../sensitive') as {
+        detectSensitiveWords: (input: string) => string[]
+      }
 
-  it('输入不包含敏感词时返回空数组', () => {
-    const result = detectSensitiveWords('这是正常内容')
-    expect(result).toEqual([])
-  })
+      // isolate 内 require 到的 mock 与外层是同一实例, 用完需恢复实现
+      const original = crypto.get.getMockImplementation()
+      crypto.get.mockImplementationOnce(() => {
+        throw new Error('decrypt failed')
+      })
+      expect(detect('包含敏感词的文本')).toEqual([])
 
-  it('输入包含多个敏感词时返回所有匹配', () => {
-    const result = detectSensitiveWords('包含敏感词A和敏感词B')
-    expect(result).toContain('敏感词A')
-    expect(result).toContain('敏感词B')
-    expect(result).toHaveLength(2)
-  })
-
-  it('空字符串返回空数组', () => {
-    expect(detectSensitiveWords('')).toEqual([])
-  })
-
-  it('非字符串输入返回空数组', () => {
-    expect(detectSensitiveWords(null as any)).toEqual([])
-    expect(detectSensitiveWords(undefined as any)).toEqual([])
-    expect(detectSensitiveWords(123 as any)).toEqual([])
-  })
-
-  it('词库懒加载且只解密一次, 后续调用复用', () => {
-    const Crypto = require('../../thirdParty/crypto').default
-    const calls = Crypto.get.mock.calls.length
-    expect(calls).toBeGreaterThan(0)
-
-    detectSensitiveWords('敏感词A')
-    detectSensitiveWords('敏感词B')
-    expect(Crypto.get.mock.calls.length).toBe(calls)
-  })
-
-  it('解密失败时返回空数组且不抛错', () => {
-    jest.resetModules()
-
-    const Crypto = require('../../thirdParty/crypto').default
-    Crypto.get.mockImplementationOnce(() => {
-      throw new Error('cipher broken')
+      crypto.get.mockReturnValue('["敏感词"]')
+      expect(detect('包含敏感词的文本')).toEqual(['敏感词'])
+      crypto.get.mockImplementation(original || (() => '["敏感词","另一个词"]'))
     })
+  })
 
-    const { detectSensitiveWords: detect } = require('../sensitive')
-    expect(() => detect('敏感词A')).not.toThrow()
-    expect(detect('敏感词A')).toEqual([])
+  it('返回命中的全部敏感词', () => {
+    expect(detectSensitiveWords('敏感词与另一个词')).toEqual(['敏感词', '另一个词'])
+  })
+
+  it('成功加载后不再重复解密', () => {
+    const calls = mockGet.mock.calls.length
+    detectSensitiveWords('再次包含敏感词')
+
+    expect(mockGet.mock.calls.length).toBe(calls)
+  })
+
+  it('非字符串与空值短路, 且不触发解密', () => {
+    // 必须在未加载词库的隔离实例里断言, 否则「先取词库再判断」的回归也会绿
+    jest.isolateModules(() => {
+      const crypto = require('../../thirdParty/crypto') as { get: jest.Mock }
+      const { detectSensitiveWords: detect } = require('../sensitive') as {
+        detectSensitiveWords: (input: string) => string[]
+      }
+
+      crypto.get.mockClear()
+      expect(detect('')).toEqual([])
+      expect(detect(undefined as unknown as string)).toEqual([])
+      expect(detect(123 as unknown as string)).toEqual([])
+
+      expect(crypto.get).not.toHaveBeenCalled()
+    })
   })
 })

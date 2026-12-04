@@ -136,6 +136,13 @@ describe('deduplicateDates', () => {
     expect(deduplicateDates(list).map(({ date }) => date)).toEqual([undefined, undefined])
   })
 
+  it('重复执行不再改变结果', () => {
+    const list = [item({ date: '2024-05-20' }), item({ date: '2024-05-20' })]
+    const once = deduplicateDates(list)
+
+    expect(deduplicateDates(once)).toEqual(once)
+  })
+
   it('空列表返回空数组', () => {
     expect(deduplicateDates([])).toEqual([])
   })

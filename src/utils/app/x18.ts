@@ -37,14 +37,22 @@ export function x18(subjectId: SubjectId, title?: string): boolean {
     subjectId = Number(subjectId.replace('/subject/', ''))
   }
 
-  // 命中缓存直接返回
-  if (NSFW_CACHE_MAP.has(subjectId)) return NSFW_CACHE_MAP.get(subjectId)!
+  const hasTitle = !!title
+  const cached = NSFW_CACHE_MAP.get(subjectId)
+
+  // true 可直接复用; false 只在本次同样没有 title 时才算定论
+  if (cached === true) return true
+  if (cached === false && !hasTitle) return false
 
   const result =
-    NSFW_SET.has(subjectId) || (title ? NSFW_KEYWORDS.some(k => title.includes(k)) : false)
+    NSFW_SET.has(subjectId) || (hasTitle ? NSFW_KEYWORDS.some(k => title.includes(k)) : false)
 
-  NSFW_CACHE_MAP.set(subjectId, result)
-  ensureCacheLimit(NSFW_CACHE_MAP, NSFW_CACHE_MAX)
+  // 带 title 的 false 与无 title 的 false 语义不同, 只有结果确定时才写入缓存
+  if (result || !hasTitle) {
+    NSFW_CACHE_MAP.set(subjectId, result)
+    ensureCacheLimit(NSFW_CACHE_MAP, NSFW_CACHE_MAX)
+  }
+
   return result
 }
 

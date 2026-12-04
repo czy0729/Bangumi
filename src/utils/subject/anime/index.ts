@@ -91,11 +91,14 @@ export function search(query: Query, max: number = SEARCH_RESULT_LIMIT): SearchR
 
   // 查询指纹
   const finger = JSON.stringify(query || {})
+
+  // 截断长度参与缓存键: 否则先缓存的默认上限结果会覆盖后续更小的 max
+  const cacheKey = max === SEARCH_RESULT_LIMIT ? finger : `${finger}|${max}`
   const { area, year, begin, status, ep, official, x, sort } = query || {}
   /** 多选维度来自本地缓存恢复 / 深链, 形态不可信, 非数组一律视为未筛选 */
   const meta = isArray(query?.meta) ? query.meta : []
   const tags = isArray(query?.tags) ? query.tags : []
-  if (sort !== '随机' && memo[finger]) return memo[finger]
+  if (sort !== '随机' && memo[cacheKey]) return memo[cacheKey]
 
   let list: number[] = []
   let yearReg: RegExp
@@ -198,7 +201,7 @@ export function search(query: Query, max: number = SEARCH_RESULT_LIMIT): SearchR
     _finger: finger,
     _loaded: getTimestamp()
   }
-  memo[finger] = result
+  memo[cacheKey] = result
   ensureRecordLimit(memo, 50)
 
   return result

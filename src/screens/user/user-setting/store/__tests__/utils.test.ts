@@ -66,6 +66,13 @@ describe('normalizeSign', () => {
     )
   })
 
+  it('重复归一结果不再变化', () => {
+    setting.workerProxy = 'https://proxy.example.com'
+
+    const once = normalizeSign('[bg]https://proxy.example.com/a.png[/bg]')
+    expect(normalizeSign(once)).toBe(once)
+  })
+
   it('正文里出现同一域名时保持原样', () => {
     setting.workerProxy = 'https://proxy.example.com'
 

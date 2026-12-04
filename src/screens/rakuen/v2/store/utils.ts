@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-06-29 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-10 04:05:46
+ * @Last Modified time: 2026-12-05 01:25:00
  *
  * 超展开页列表筛选与数据映射工具
  */
@@ -43,6 +43,23 @@ const HIGHLIGHT_RE = /[\uE000\uE001]/g
 const BLOCKED_KEYWORDS = ['gal', '性', '癖', '里番'] as const
 
 /**
+ * 关键字命中判定
+ * - 纯英文关键字只匹配词首: galgame 命中, legal / Portugal 不命中
+ * - 逐位置查找而不是拼正则, 关键字含正则元字符时不会静默失效
+ */
+function matchBlockedKeyword(group: string, keyword: string) {
+  if (!/^[a-z]+$/i.test(keyword)) return group.includes(keyword)
+
+  let index = group.indexOf(keyword)
+  while (index !== -1) {
+    if (index === 0 || !/[a-z]/.test(group[index - 1])) return true
+    index = group.indexOf(keyword, index + 1)
+  }
+
+  return false
+}
+
+/**
  * 检查是否需要筛选帖子列表
  */
 export function shouldFilterRakuen(): boolean {
@@ -72,7 +89,7 @@ export function filterRakuenList(list: RakuenItem[]): RakuenItem[] {
     // 屏蔽 18x 关键字
     if (shouldFilter18x) {
       const group = String(item.group).toLocaleLowerCase()
-      if (BLOCKED_KEYWORDS.some(keyword => group.includes(keyword))) {
+      if (BLOCKED_KEYWORDS.some(keyword => matchBlockedKeyword(group, keyword))) {
         return false
       }
     }
@@ -167,28 +184,46 @@ export function mapGroupTopics(data: GroupTopicsItem[] = []): RakuenItem[] {
 /** 搜索回复转成超展开列表项, 同一讨论只保留最新一条 */
 export function mapReplies(data: SearchReplyItem[] = []): RakuenItem[] {
   const items = Array.isArray(data) ? data : []
-  const seen = new Set<string>()
+  /** 讨论 key → 列表下标, 用于同讨论保留较新一条时原位替换 */
+  const positions = new Map<string, number>()
+  const timestamps = new Map<string, number>()
   const list: RakuenItem[] = []
+
   for (const item of items) {
     if (!item?.containerID) continue
 
     const key = `${item.source}:${item.containerID}`
-    if (seen.has(key)) continue
-    seen.add(key)
+    const timestamp = Number(item.createdAt) || 0
+    const position = positions.get(key)
 
-    const prefix = REPLY_HREF_PREFIX[item.source] || REPLY_HREF_PREFIX.subject
-    list.push(
-      createItem({
-        group: stripHighlight(item.parentName || ''),
-        title: stripHighlight(item.containerTitle || `#${item.containerID}`),
-        href: `${prefix}${item.containerID}`,
-        // v1/search/replies 不返回容器回复数, 列表 +N 无数据源
-        replies: '',
-        ...itemTime(item.createdAt)
-      })
-    )
+    // 首次出现决定展示位置, 后续同讨论只在更新时原位替换
+    if (position === undefined) {
+      positions.set(key, list.length)
+      timestamps.set(key, timestamp)
+      list.push(createReplyItem(item))
+      continue
+    }
+
+    if (timestamp > (timestamps.get(key) || 0)) {
+      timestamps.set(key, timestamp)
+      list[position] = createReplyItem(item)
+    }
   }
+
   return list
+}
+
+/** 搜索回复转成列表项 */
+function createReplyItem(item: SearchReplyItem): RakuenItem {
+  const prefix = REPLY_HREF_PREFIX[item.source] || REPLY_HREF_PREFIX.subject
+  return createItem({
+    group: stripHighlight(item.parentName || ''),
+    title: stripHighlight(item.containerTitle || `#${item.containerID}`),
+    href: `${prefix}${item.containerID}`,
+    // v1/search/replies 不返回容器回复数, 列表 +N 无数据源
+    replies: '',
+    ...itemTime(item.createdAt)
+  })
 }
 
 /** wataame 列表分页信息, 页数一律由已拉取条数换算, 与服务端回显的 limit 无关 */
@@ -212,9 +247,12 @@ export function mergeWataame(previous: RakuenItem[], next: RakuenItem[]) {
   const seen = new Set<string>()
   const list: RakuenItem[] = []
   for (const item of previous.concat(next)) {
-    if (seen.has(item.href)) continue
+    // 空链接无法作为唯一标识, 不参与去重, 否则占位条目会被互相合并
+    if (item.href) {
+      if (seen.has(item.href)) continue
+      seen.add(item.href)
+    }
 
-    seen.add(item.href)
     list.push(item)
   }
   return list
