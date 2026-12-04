@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-05-17 04:42:03
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-30 08:00:34
+ * @Last Modified time: 2026-12-05 00:49:29
  */
 const path = require('path')
 
@@ -47,18 +47,8 @@ jest.mock('@constants/device', () => ({
 // 完整覆盖 src/utils/dev 全部导出, 测试文件无需再局部 mock;
 // 需断言日志时直接 import { logger } from '@utils/dev' (mock 按 resolved 路径注册, 相对路径导入同样生效);
 // 用 doMock 而非 mock: 路径参数引用 mockRootDir, mock 会被 babel-plugin-jest-hoist 提升到声明之前
-jest.doMock(mockRootDir + '/src/utils/dev', () => ({
-  __esModule: true,
-  globalLog: jest.fn(),
-  globalWarn: jest.fn(),
-  rerender: jest.fn(),
-  r: jest.fn(),
-  rc: (_parent, name) => String(name),
-  now: () => '00:00:00',
-  ll: jest.fn(),
-  log: jest.fn(),
-  fill: (str = '') => String(str),
-  logger: {
+jest.doMock(mockRootDir + '/src/utils/dev', () => {
+  const logger = {
     log: jest.fn(),
     info: jest.fn(),
     success: jest.fn(),
@@ -67,7 +57,32 @@ jest.doMock(mockRootDir + '/src/utils/dev', () => ({
     yellow: jest.fn(),
     purple: jest.fn()
   }
-}))
+
+  return {
+    __esModule: true,
+    globalLog: jest.fn(),
+    globalWarn: jest.fn(),
+    rerender: jest.fn(),
+    r: jest.fn(),
+    rc: (_parent, name) => String(name),
+    now: () => '00:00:00',
+    ll: jest.fn(),
+    log: jest.fn(),
+    fill: (str = '') => String(str),
+    logger,
+    isTestEnv: () => true,
+    createLogger: (TAG, level = 'log', options = {}) => {
+      const print = logger[level]
+      const { filter } = options
+
+      return {
+        log: (method, ...others) =>
+          print(TAG, method, ...(filter ? others.filter(Boolean) : others)),
+        err: (method, ...others) => logger.error(TAG, method, ...others)
+      }
+    }
+  }
+})
 
 // 注意: 本替身的 cheerio 与 src/utils/thirdParty/html/parse.ts 不同参 (不传 removeCF / decodeEntities),
 // 断言 cHtml、文本实体这类结果时会与生产不一致; 需要生产口径的用例可局部覆盖 @utils 并接回真实门面

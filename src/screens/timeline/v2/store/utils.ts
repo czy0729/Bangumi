@@ -7,7 +7,7 @@
  * 时间胶囊页列表筛选工具
  */
 import { x18 } from '@utils'
-import { HOST, URL_DEFAULT_AVATAR } from '@constants'
+import { URL_DEFAULT_AVATAR } from '@constants'
 
 import type { TimelineItem } from '@stores/timeline/types'
 
@@ -26,12 +26,12 @@ export const filterDefaultAvatar = (item: TimelineItem): boolean => {
 export const filter18xContent = (item: TimelineItem): boolean => {
   if (!item?.p3?.url?.[0]) return true
 
-  const url = String(item.p3.url[0])
-  if (!url.match(/\/subject\/\d+/)) return true
+  // 链接不一定是 HOST 域 (http / bangumi.tv / 相对路径 / 带查询串), 只按 /subject/{id} 取 id
+  const match = String(item.p3.url[0]).match(/\/subject\/(\d+)/)
+  if (!match) return true
 
-  const subjectId = url.replace(`${HOST}/subject/`, '')
   const title = String(item.p3.text?.[0] || '')
-  return !x18(subjectId, title)
+  return !x18(match[1], title)
 }
 
 /**
@@ -40,6 +40,7 @@ export const filter18xContent = (item: TimelineItem): boolean => {
 export const deduplicateDates = (list: TimelineItem[]): TimelineItem[] => {
   return list.map((item, index) => ({
     ...item,
-    date: index === 0 || list[index - 1]?.date !== item.date ? item.date : ''
+    // 缺日期的条目不做去重, 避免相邻两条都被写成空串
+    date: index === 0 || !item.date || list[index - 1]?.date !== item.date ? item.date : ''
   }))
 }

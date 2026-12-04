@@ -2,16 +2,16 @@
  * @Author: czy0729
  * @Date: 2023-11-01 13:41:40
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-30 04:38:41
+ * @Last Modified time: 2026-12-04 00:55:17
  */
 import { MMKV } from 'react-native-mmkv'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { logger } from '@utils/dev'
+import { createLogger } from '@utils/dev'
 import { DEV } from '@src/config'
 
 const mmkv = new MMKV({ id: 'bangumi-storage' })
 
-const TAG = '@utils/storage/mmkv'
+const { log } = createLogger('@utils/storage/mmkv', 'purple')
 
 let ENABLE_MMKV = true
 
@@ -100,8 +100,4 @@ export async function clear(): Promise<void> {
 export function setMMKVEnabled(enabled: boolean) {
   ENABLE_MMKV = enabled
   if (DEV) log('setMMKVEnabled', enabled ? 'enabled' : 'disabled')
-}
-
-function log(method: string, ...others: unknown[]) {
-  logger.purple(TAG, method, ...others)
 }

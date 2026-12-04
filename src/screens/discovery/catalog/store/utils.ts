@@ -7,9 +7,11 @@
  * 页面工具函数
  */
 
-/** 日期 YYYY-MM-DD → YYYYMMDD 数值 */
+/** 日期 YYYY-MM-DD → YYYYMMDD 数值, 残缺输入返回 NaN 由调用方跳过 */
 export const formatDateToNumber = (dateStr: string) => {
   const [y, m, d] = String(dateStr).split('-')
+  if (!y || !m || !d) return NaN
+
   const mm = m.padStart(2, '0')
   const dd = d.padStart(2, '0')
   return Number(`${y}${mm}${dd}`)

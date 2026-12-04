@@ -2,11 +2,11 @@
  * @Author: czy0729
  * @Date: 2022-09-29 20:01:27
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-16 06:20:30
+ * @Last Modified time: 2026-12-04 00:55:18
  */
 import { Platform } from 'react-native'
 import Constants from 'expo-constants'
-import { logger } from '@utils/dev'
+import { createLogger } from '@utils/dev'
 import { WEB } from '@constants/device'
 import { VERSION_CODE } from '@constants/env'
 import { HOST } from '@constants/host'
@@ -28,6 +28,10 @@ import {
 
 import type { EventKeys } from '@types'
 import type { EventData } from './type'
+
+const { log } = createLogger('@utils/track', 'yellow', { filter: true })
+
+export { log }
 
 export function xhr(si: string, u: string) {
   const url = `${API_XHR}?${urlStringify({
@@ -224,10 +228,4 @@ function eventToUrl(name: EventKeys = '') {
   //   ...data
   // })}`
   return `/${name}`
-}
-
-const TAG = '@utils/track'
-
-export function log(method: string, ...others: unknown[]) {
-  logger.yellow(TAG, method, ...others.filter(Boolean))
 }

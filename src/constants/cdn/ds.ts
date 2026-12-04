@@ -2,11 +2,9 @@
  * @Author: czy0729
  * @Date: 2022-05-23 04:40:04
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-30 20:16:49
+ * @Last Modified time: 2026-12-05 00:49:38
  */
 import { get } from '@utils/thirdParty/crypto'
-
-// import { DEV } from '@src/config'
 
 /** DogeCloud */
 export const HOST_DOGE = get(
@@ -101,14 +99,3 @@ export const VERSION_MANGA = '20210628'
 
 /** @deprecated https://github.com/czy0729/Bangumi-Static/tree/master/data/h */
 export const VERSION_HENTAI = '20210630'
-
-/** @deprecated 头像历史版本, 用于用户历史头像, https://github.com/czy0729/Bangumi-OSS/tree/master/data/avatar/m */
-export const VERSIONS_AVATAR = [
-  '20211105',
-  '20210915',
-  '20210609',
-  '20210410',
-  '20201018',
-  '20200502',
-  '1.0.2'
-]

@@ -12,8 +12,15 @@ export function normalizeSign(sign: string): string {
   const { workerProxyDisabled, workerProxy } = systemStore.setting
   if (workerProxyDisabled || !workerProxy) return sign
 
-  const hostname = workerProxy.replace(/https?:\/\//, '').replace(/\/.*$/, '')
-  return sign.replace(new RegExp(hostname.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), 'bgm.tv')
+  const hostname = workerProxy.replace(/^https?:\/\//, '').replace(/\/.*$/, '')
+  if (!hostname) return sign
+
+  // 只改写 URL 内的域名, 正文里出现同一域名时保持原样
+  const pattern = new RegExp(
+    `(https?):\\/\\/${hostname.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`,
+    'g'
+  )
+  return sign.replace(pattern, '$1://bgm.tv')
 }
 
 /** 在个人签名中替换或追加 avatar / bg 标签 */

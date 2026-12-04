@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-05-13 05:32:07
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-07 03:00:00
+ * @Last Modified time: 2026-12-05 00:49:36
  *
  * a 标签解析: 文字提取 (纯函数) + 条目 / 帖子 / 人物媒体块元素构造
  */
@@ -10,7 +10,7 @@ import React from 'react'
 import { rakuenStore, subjectStore } from '@stores'
 import { navigationReference, postTask } from '@utils'
 import { getBucketId } from '@utils/bucket'
-import { logger } from '@utils/dev'
+import { createLogger } from '@utils/dev'
 import { IOS, WEB } from '@constants'
 import { fetchMediaQueue } from '../utils/media-queue'
 import ACText from './ac-text'
@@ -30,6 +30,8 @@ import type { MonoId, ReactNode, SubjectId, TopicId } from '@types'
 import type { ACSearchArgs, GetMediaTypeOptions, MediaArgs, MediaType, PassProps } from './types'
 
 const TAG = `${COMPONENT}/utils` as const
+
+const { err } = createLogger(TAG)
 
 /**
  * 获取节点类型名
@@ -104,7 +106,7 @@ export function getRawChildrenText(passProps: PassProps): string {
 
     return ''
   } catch (error) {
-    logger.error(TAG, 'getRawChildrenText', error)
+    err('getRawChildrenText', error)
     return ''
   }
 }
@@ -157,7 +159,7 @@ export function getACSearch({ style, passProps, params, onPress }: ACSearchArgs)
       />
     )
   } catch (error) {
-    logger.error(TAG, 'getACSearch', error)
+    err('getACSearch', error)
     return null
   }
 }
@@ -209,7 +211,7 @@ export async function getSubject(args: MediaArgs, retry: number = 0): Promise<Re
       />
     )
   } catch (error) {
-    logger.error(TAG, 'getSubject', error)
+    err('getSubject', error)
     return null
   }
 }
@@ -252,7 +254,7 @@ export async function getTopic(args: MediaArgs, retry: number = 0): Promise<Reac
 
     return <Topic topicId={topicId} text={text} onLinkPress={onLinkPress} />
   } catch (error) {
-    logger.error(TAG, 'getTopic', error)
+    err('getTopic', error)
     return null
   }
 }
@@ -289,7 +291,7 @@ export function getMono(args: MediaArgs, retry: number = 0) {
 
     return <Mono text={text} cover={cover} name={name} nameCn={nameCn} onLinkPress={onLinkPress} />
   } catch (error) {
-    logger.error(TAG, 'getMono', error)
+    err('getMono', error)
     return null
   }
 }

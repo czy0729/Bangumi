@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2019-03-26 18:37:17
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-31 00:57:27
+ * @Last Modified time: 2026-12-03 15:32:28
  */
 import { DEV } from '@src/config'
 import { padDisplay } from './utils'
@@ -58,3 +58,23 @@ export const logger = {
   /** 🟣 */
   purple: (method: string, ...others: unknown[]) => print(TEXT_BADGES.purple, method, ...others)
 } as const
+
+/**
+ * 生成带固定模块 TAG 的 log / err 包装
+ * @param level log 的输出级别
+ * @param options.filter 为 true 时丢弃 falsy 参数
+ */
+export function createLogger(
+  TAG: string,
+  level: keyof typeof logger = 'log',
+  options: { filter?: boolean } = {}
+) {
+  const printWithLevel = logger[level]
+  const { filter } = options
+
+  return {
+    log: (method: string, ...others: unknown[]) =>
+      printWithLevel(TAG, method, ...(filter ? others.filter(Boolean) : others)),
+    err: (method: string, ...others: unknown[]) => logger.error(TAG, method, ...others)
+  }
+}

@@ -2,12 +2,10 @@
  * @Author: czy0729
  * @Date: 2023-12-15 13:26:20
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-30 04:39:20
+ * @Last Modified time: 2026-12-04 00:55:22
  */
-import { logger } from '../dev'
+import { createLogger } from '../dev'
 
-const TAG = '@utils/utils'
+const { log } = createLogger('@utils/utils')
 
-export function log(method: string, ...others: unknown[]) {
-  logger.log(TAG, method, ...others)
-}
+export { log }

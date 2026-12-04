@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2019-03-26 18:37:17
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-31 00:57:54
+ * @Last Modified time: 2026-12-03 15:21:09
  */
 
 /**
@@ -13,10 +13,14 @@
  * - ll       收集项数据调试 (./collect)
  * - log      通用测试 log (./log)
  * - utils    时间 / 字符串工具 (./utils)
+ * - env      运行环境判定 (./env)
  *
  * 外部统一从 '@utils/dev' 引入, 不直接引子文件
+ * 例外: env.ts 无任何依赖, 需要跳过常驻副作用 (定时器等) 的模块直接引
+ * './env' 或 '../dev/env', 避免把整个 dev barrel 的依赖链带进上层模块
  */
-export { logger } from './logger'
+export { createLogger, logger } from './logger'
+export { isTestEnv } from './env'
 export { rerender, rc, r } from './rerender'
 export { ll } from './collect'
 export { log, globalLog, globalWarn } from './log'

@@ -2,17 +2,19 @@
  * @Author: czy0729
  * @Date: 2022-08-06 12:40:56
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-02 11:06:17
+ * @Last Modified time: 2026-12-04 00:55:10
  */
-import pLimit from '@utils/thirdParty/p-limit'
 import { WEB } from '@constants/device'
 import { syncSystemStore, syncUserStore } from '../async'
-import { logger } from '../dev'
+import { createLogger } from '../dev'
 import { isDevtoolsOpen } from '../dom'
 import { normalizeSetCookie } from '../proxy/set-cookie'
 import { urlStringify } from '../utils'
 
-const TAG = '@utils/fetch'
+const { err, log } = createLogger('@utils/fetch', 'log')
+
+export { queue } from '../utils/queue'
+export { err, log }
 
 /** 接口某些字段为空返回 null, 影响到 es6 函数初始值的正常使用, 统一处理成空字符串 */
 export function safe(data: { [x: string]: any }) {
@@ -29,21 +31,6 @@ export function safeCookie(cookie: string) {
     .map(item => item.trim())
     .filter(item => item !== 'undefined')
     .join('; ')
-}
-
-/**
- * 接口防并发请求问题严重, 暂时延迟一下, n 个请求一组
- * @param {*} fetchs fetchFn[]
- * @param {*} num default: 2
- */
-export async function queue<T>(
-  fetchs: (() => Promise<T> | T)[] = [],
-  num: number = 2
-): Promise<T[] | false> {
-  if (!fetchs.length) return false
-
-  const limit = pLimit(num)
-  return Promise.all(fetchs.map(fetch => limit(fetch)))
 }
 
 /** 检查请求是否被拒绝 */
@@ -92,14 +79,4 @@ export function buildCookieHeaders(
     Cookie: normalizeCookieTime(cookieValue),
     ...extraHeaders
   }
-}
-
-/** info */
-export function log(method: string, ...others: unknown[]) {
-  logger.log(TAG, method, ...others)
-}
-
-/** err */
-export function err(method: string, ...others: unknown[]) {
-  logger.error(TAG, method, ...others)
 }

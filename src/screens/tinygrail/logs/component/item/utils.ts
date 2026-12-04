@@ -2,11 +2,17 @@
  * @Author: czy0729
  * @Date: 2024-03-10 16:53:07
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-02-06 14:56:26
+ * @Last Modified time: 2026-12-04 05:36:32
  */
 import { t } from '@utils/fetch'
 
 import type { MonoId, Navigation, Paths } from '@types'
+
+/** 入参类型标成 MonoId, 但调用方既传纯 id 也传带前缀值, 统一剥掉一次前缀 */
+function toCharacterId(charaId: string) {
+  const value = String(charaId)
+  return value.startsWith('character/') ? value.slice(10) : value
+}
 
 export function getOnPress(charaId: MonoId, go: string, navigation: Navigation) {
   return () => {
@@ -46,7 +52,7 @@ export function getOnPress(charaId: MonoId, go: string, navigation: Navigation) 
     })
 
     navigation.push(to, {
-      monoId: `character/${charaId}`,
+      monoId: `character/${toCharacterId(charaId)}`,
       ...params
     })
   }
@@ -74,7 +80,7 @@ export function calculatePricePerShare(desc: string, price: number): string {
   const shares = parseInt(shareMatch[1], 10)
 
   // 股数必须大于0
-  if (shares <= 0) return null
+  if (shares <= 0) return ''
 
   // 计算单价并保留2位小数
   const pricePerShare = price / shares

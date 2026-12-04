@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-04-13 04:14:20
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-02 11:05:56
+ * @Last Modified time: 2026-12-04 00:55:15
  *
  * 本地化
  *  - 写入本地动作会有合并逻辑和时间间隔，目的是避免短时间过度写入
@@ -10,8 +10,9 @@
  *    大键 (记忆长度 >= LAZY_SET_STORAGE_SIZE) 由定时 flush 统一序列化 (间隔内多次保存合并为一次)
  */
 import { AppState } from 'react-native'
-import { WEB } from '@constants/device'
 import pLimit from '@utils/thirdParty/p-limit'
+import { WEB } from '@constants/device'
+import { isTestEnv } from '../dev/env'
 import { getItem, multiGet, setItem } from './utils'
 import {
   CACHE_MAP,
@@ -129,9 +130,11 @@ export async function flushPendingStorage() {
   await Promise.all(setItems.map(fn => limit(fn)))
 }
 
-setStorageInterval = setInterval(() => {
-  flushPendingStorage()
-}, LAZY_SET_STORAGE_INTERVAL)
+if (!isTestEnv()) {
+  setStorageInterval = setInterval(() => {
+    flushPendingStorage()
+  }, LAZY_SET_STORAGE_INTERVAL)
+}
 
 // 退后台/切后台时立即补写, 收窄延迟序列化与延迟落盘的丢写窗口
 AppState?.addEventListener?.('change', state => {

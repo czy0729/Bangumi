@@ -2,27 +2,19 @@
  * @Author: czy0729
  * @Date: 2026-10-01 05:30:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-10-01 05:51:35
+ * @Last Modified time: 2026-12-04 00:54:39
  *
  * 详情拉取工具
  */
-import { logger } from '@utils/dev'
+import { createLogger } from '@utils/dev'
 import { queue } from '@utils/fetch'
 import Crypto from '@utils/thirdParty/crypto'
 
 import type { SubjectId } from '@types'
 
-const TAG = '@stores/ota'
+const { err, log } = createLogger('@stores/ota', 'info')
 
-/** info */
-export function log(method: string, ...others: unknown[]) {
-  logger.info(TAG, method, ...others)
-}
-
-/** err */
-function err(method: string, ...others: unknown[]) {
-  logger.error(TAG, method, ...others)
-}
+export { log }
 
 /** 详情单文件并发数 */
 const DETAIL_CONCURRENCY = 4

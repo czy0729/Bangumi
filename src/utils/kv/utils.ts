@@ -2,21 +2,13 @@
  * @Author: czy0729
  * @Date: 2023-12-14 12:12:51
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-30 04:38:03
+ * @Last Modified time: 2026-12-04 00:55:15
  */
-import { logger } from '../dev'
+import { createLogger } from '../dev'
 
-const TAG = '@utils/kv'
+const { err, log } = createLogger('@utils/kv', 'info')
 
-/** info */
-export function log(method: string, ...others: unknown[]) {
-  logger.info(TAG, method, ...others)
-}
-
-/** err */
-export function err(method: string, ...others: unknown[]) {
-  logger.error(TAG, method, ...others)
-}
+export { err, log }
 
 export function splitAndKeepPunctuation(str: string) {
   // 首先，使用正则表达式分割字符串，保留分隔符

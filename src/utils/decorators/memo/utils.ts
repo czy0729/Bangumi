@@ -2,12 +2,14 @@
  * @Author: czy0729
  * @Date: 2021-08-09 01:49:10
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-02 01:21:45
+ * @Last Modified time: 2026-12-04 00:54:54
  */
+import { createLogger } from '@utils/dev'
 import { deepEqual } from '@utils/thirdParty/compare'
-import { logger } from '@utils/dev'
 
 const TAG = '@utils/decorators/memo'
+
+const { log: logInfo } = createLogger(TAG, 'info')
 
 /** 封装通用 React.memo 的第二参数, 注意返回 true 代表不更新, false 代表强制更新 */
 export function memoCompare<P extends object>(
@@ -78,12 +80,11 @@ function log<P extends object>(prev: P, next: P, devRerenderKey?: string) {
     // 不打印 styles, 没意义
     if (unsameKeys[0]) {
       if (unsameKeys[0] === 'styles') {
-        logger.info(TAG, 'update', unsameKeys[0])
+        logInfo('update', unsameKeys[0])
         return
       }
 
-      logger.info(
-        TAG,
+      logInfo(
         'update',
         devRerenderKey,
         `${unsameKeys[0]}:`,

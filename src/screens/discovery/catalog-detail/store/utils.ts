@@ -18,7 +18,9 @@ import type { List, ListItem } from '../types'
 export function enrichListWithScore(list: List): List {
   let changed = false
   const result = list.map(item => {
-    const { id } = item || {}
+    if (!item) return item
+
+    const { id } = item
     const score = subjectStore.ratingScore(id)
     const rank = subjectStore.ratingRank(id)
     const total = subjectStore.ratingTotal(id)

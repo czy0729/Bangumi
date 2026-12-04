@@ -2,9 +2,10 @@
  * @Author: czy0729
  * @Date: 2026-05-10 17:22:21
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-18 19:40:00
+ * @Last Modified time: 2026-12-05 00:49:12
  */
 const path = require('path')
+const BASE_IGNORE = require('./jest/ignore')
 
 // 自研第三方替换开关, 与 metro.config.js / .storybook/main.js 共用同一份; 切换后重跑 jest 即可
 const { MOBX_SELF, RENDER_HTML_SELF } = require('./src/utils/thirdParty/switch')
@@ -67,5 +68,10 @@ module.exports = {
   },
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json'],
   testMatch: ['**/__tests__/**/*.[jt]s?(x)', '**/?(*.)+(spec|test).[jt]s?(x)'],
-  testPathIgnorePatterns: ['/node_modules/', '/web/', '/test/', '/__tests__/fixtures/']
+  testPathIgnorePatterns: [
+    ...BASE_IGNORE,
+    // 性能基准 (纯压测打印, 单个耗时 30s 以上), 用 yarn test:perf 单独跑
+    '/__tests__/perf.test.ts',
+    '/__tests__/engine-benchmark.test.ts'
+  ]
 }

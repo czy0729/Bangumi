@@ -2,11 +2,10 @@
  * @Author: czy0729
  * @Date: 2021-10-07 06:37:41
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-29 19:34:00
+ * @Last Modified time: 2026-12-04 00:55:20
  */
 import { Linking } from 'react-native'
 import * as WebBrowser from 'expo-web-browser'
-import pLimit from '@utils/thirdParty/p-limit'
 import { B, M, TIMEZONE_IS_GMT8 } from '@constants/data'
 import { ANDROID, IOS } from '@constants/env'
 import { applyProxy, restoreNativeUrl } from '../proxy'
@@ -19,6 +18,7 @@ import { log } from './utils'
 
 export { asc, compare, desc } from './sort'
 export { clamp, getSubjectId, pad, safeObject, shortTime, titleCase, trim } from './base'
+export { queue } from './queue'
 export * from '../thirdParty/date'
 export * from './relative-time'
 
@@ -157,21 +157,6 @@ export function debounce<T extends (...args: any[]) => any>(fn: T, ms: number = 
       fn.apply(context, args)
     }, ms)
   } as T
-}
-
-/**
- * 并发请求
- * @param {*} fetchs 请求数组
- * @param {*} num 并发数, 默认为 2
- */
-export async function queue<T>(
-  fetchs: (() => Promise<T> | T)[] = [],
-  num: number = 2
-): Promise<T[] | false> {
-  if (fetchs?.length === 0) return false
-
-  const limit = pLimit(Math.max(1, num))
-  return Promise.all(fetchs.map(fetch => limit(fetch)))
 }
 
 /** 对象中选择指定 key */

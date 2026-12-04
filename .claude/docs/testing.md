@@ -1,5 +1,12 @@
 # 测试规范
 
+## 运行与耗时
+
+- `yarn test` 是 `jest`（并行）。**不要在日常跑 `--detectOpenHandles`**：它强制单 worker 串行并持续等待句柄，全量会长时间无输出
+- 排查句柄泄漏用 `yarn test:open`（已带 `--forceExit`），只对怀疑的目录跑，如 `yarn test:open src/utils/storage`
+- 性能基准 `perf.test.ts` / `engine-benchmark.test.ts` 默认不参与 `yarn test`（单个 30s+），用 `yarn test:perf` 单独跑
+- 模块顶层常驻定时器必须在 jest 环境跳过，否则 worker 无法退出：`src/utils/storage/index.ts`（定时落盘）、`src/utils/dev/ds.ts`（rerender 统计）已改用 `isTestEnv()` 守卫（由 `@utils/dev` 导出，实现位于无依赖的 `@utils/dev/env`），新增同类定时器统一用它，不要各写 `typeof jest`
+
 - `it()` / `test()` 描述使用**中文**，格式为简洁的行为描述
 - `describe()` 为被测函数/模块名，`it()` 描述预期行为，如 `it('空字符串返回空数组')`
 - 测试注释使用中文，保持格式一致
