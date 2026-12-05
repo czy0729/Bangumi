@@ -78,6 +78,11 @@ describe('search', () => {
     expect(search({ x: '' }).list).toEqual([0, 1, 2, 3])
   })
 
+  it('未知分级值不命中任何条目', () => {
+    // 与 anime 同构: 三元落空不应退化成「命中全部」
+    expect(search({ x: '全部' as never }).list).toEqual([])
+  })
+
   it('同条件查询返回缓存引用', () => {
     const first = search({ region: REAL_REGION[0] })
     const second = search({ region: REAL_REGION[0] })

@@ -127,10 +127,16 @@ export function search(query: Query, max: number = SEARCH_RESULT_LIMIT): SearchR
         match = item.cn >= 1
       } else if (cn === '无') {
         match = !item.cn
+      } else {
+        // 未知取值不应落空成「命中全部」
+        match = false
       }
     }
     /** 分级: 限制 = nsfw 已打标, 未知 = 未打标 (bgm 未标记的条目实际分级未知) */
-    if (match && x) match = x === '限制' ? item.x === 1 : x === '未知' ? !item.x : true
+    // x: '限制' = NSFW, '未知' = 全年龄; 未知取值不应落空成「命中全部」
+    if (match && x) {
+      match = x === '限制' ? item.x === 1 : x === '未知' ? !item.x : false
+    }
     if (match) _list.push(index)
   })
 

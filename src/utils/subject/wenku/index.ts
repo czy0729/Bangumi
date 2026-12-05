@@ -144,8 +144,12 @@ export function search(query: Query, max: number = SEARCH_RESULT_LIMIT): SearchR
     if (match && start) match = matchYearPrefix(item.st || item.d, start)
     if (match && update) match = matchYearPrefix(item.ud || item.d, update)
     if (match && end) match = matchYearPrefix(item.ed, end)
-    if (match && x) match = x === '限制' ? item.x === 1 : x === '未知' ? !item.x : true
-    if (match && anime) match = anime === '是' ? item.m === 1 : !item.m
+    // x: '限制' = NSFW, '未知' = 全年龄; 未知取值不应落空成「命中全部」
+    if (match && x) {
+      match = x === '限制' ? item.x === 1 : x === '未知' ? !item.x : false
+    }
+    // 未知取值不应退化成「未动画化」
+    if (match && anime) match = anime === '是' ? item.m === 1 : anime === '否' ? !item.m : false
     if (match) _list.push(index)
   })
 

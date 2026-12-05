@@ -166,8 +166,10 @@ export function search(query: Query, max: number = SEARCH_RESULT_LIMIT): SearchR
     // p: ['Nintendo']
     if (match && pub) match = PUB_MATCH[pub]?.some(num => item.p?.includes(num)) ?? false
 
-    // x: '限制' = NSFW, '未知' = 全年龄
-    if (match && x) match = x === '限制' ? item.x === 1 : x === '未知' ? !item.x : true
+    // x: '限制' = NSFW, '未知' = 全年龄; 未知取值不应落空成「命中全部」
+    if (match && x) {
+      match = x === '限制' ? item.x === 1 : x === '未知' ? !item.x : false
+    }
 
     if (match) _list.push(index)
   })

@@ -17,7 +17,16 @@ import { asc } from './sort'
 import { log } from './utils'
 
 export { asc, compare, desc } from './sort'
-export { clamp, getSubjectId, pad, safeObject, shortTime, titleCase, trim } from './base'
+export {
+  clamp,
+  createItemKey,
+  getSubjectId,
+  pad,
+  safeObject,
+  shortTime,
+  titleCase,
+  trim
+} from './base'
 export { queue } from './queue'
 export * from '../thirdParty/date'
 export * from './relative-time'

@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-09-03 23:25:32
  */
-import { getTimestamp } from '@utils'
+import { createItemKey, getTimestamp } from '@utils'
 import { fetchHTML } from '@utils/fetch'
 import { HTML_BROWSER, HTML_RANK_V2, HTML_TAG } from '@constants'
 import { cheerioRank, cheerioTags } from './common'
@@ -20,7 +20,7 @@ export default class Fetch extends Computed {
 
     const STATE_KEY = 'tag'
     const ITEM_ARGS = [q, type, airtime, order, meta] as const
-    const ITEM_KEY = ITEM_ARGS.filter(Boolean).join('|')
+    const ITEM_KEY = createItemKey(ITEM_ARGS)
     const LIMIT = 24
 
     try {
@@ -58,7 +58,7 @@ export default class Fetch extends Computed {
 
     const STATE_KEY = 'rank'
     const ITEM_ARGS = [type, filter, order, airtime, page] as const
-    const ITEM_KEY = ITEM_ARGS.filter(Boolean).join('|')
+    const ITEM_KEY = createItemKey(ITEM_ARGS)
 
     try {
       const html = await fetchHTML({
@@ -91,7 +91,7 @@ export default class Fetch extends Computed {
 
     const STATE_KEY = 'rankWithoutPagination'
     const ITEM_ARGS = [type, filter, order, airtime] as const
-    const ITEM_KEY = ITEM_ARGS.filter(Boolean).join('|')
+    const ITEM_KEY = createItemKey(ITEM_ARGS)
     const LIMIT = 24
 
     try {
@@ -131,7 +131,7 @@ export default class Fetch extends Computed {
 
     const STATE_KEY = 'browser'
     const ITEM_ARGS = [type, airtime, sort] as const
-    const ITEM_KEY = ITEM_ARGS.filter(Boolean).join('|')
+    const ITEM_KEY = createItemKey(ITEM_ARGS)
     const LIMIT = 24
 
     try {

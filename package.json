@@ -25,6 +25,7 @@
     "test:perf": "jest --config jest.perf.config.js",
     "test:watch": "jest --watch --forceExit",
     "pb:verify": "node scripts/pb-verify.js",
+    "pb:dimensions": "node scripts/pb-dimensions.js",
     "tag:verify": "node scripts/tag-verify.js",
     "counts": "node scripts/generate-filter-counts.js",
     "check:env": "node scripts/check-env-packages.js",

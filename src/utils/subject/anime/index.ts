@@ -147,6 +147,9 @@ export function search(query: Query, max: number = SEARCH_RESULT_LIMIT): SearchR
         match = status === '连载'
       } else if (item.st === 2) {
         match = status === '未播放'
+      } else {
+        // 未知状态值 (如 0) 不应落入任何筛选结果
+        match = false
       }
     }
 
@@ -164,8 +167,10 @@ export function search(query: Query, max: number = SEARCH_RESULT_LIMIT): SearchR
       match = item.o?.includes(ANIME_OFFICIAL_MAP[official])
     }
 
-    // x: '限制' = NSFW, '未知' = 全年龄
-    if (match && x) match = x === '限制' ? item.x === 1 : x === '未知' ? !item.x : true
+    // x: '限制' = NSFW, '未知' = 全年龄; 未知取值不应落空成「命中全部」
+    if (match && x) {
+      match = x === '限制' ? item.x === 1 : x === '未知' ? !item.x : false
+    }
 
     if (match) list.push(index)
   })

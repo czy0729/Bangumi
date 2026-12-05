@@ -63,11 +63,11 @@ export const FACET_DIMS: readonly FacetDim<Item>[] = [
     key: 'status',
     values: ANIME_STATUS,
     bucketsOf: item => {
-      // 与谓词一致: 其他 st 取值不命中任何分支, 视同全命中
+      // 与谓词一致: 未知 st 取值不命中任何状态筛选
       if (item.st === undefined) return ANIME_STATUS.indexOf('完结')
       if (item.st === 1) return ANIME_STATUS.indexOf('连载')
       if (item.st === 2) return ANIME_STATUS.indexOf('未播放')
-      return [0, 1, 2]
+      return -1
     }
   },
   { key: 'ep', values: ANIME_EP, bucketsOf: item => epBucket(item.e) },

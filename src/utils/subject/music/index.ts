@@ -93,8 +93,10 @@ export function search(query: Query, max: number = SEARCH_RESULT_LIMIT): SearchR
     if (match && tag) match = !!tagNums?.some(num => item.t?.includes(num))
     if (match && year) match = yearReg.test(item.d)
 
-    // x: '限制' = NSFW, '未知' = 全年龄
-    if (match && x) match = x === '限制' ? item.x === 1 : x === '未知' ? !item.x : true
+    // x: '限制' = NSFW, '未知' = 全年龄; 未知取值不应落空成「命中全部」
+    if (match && x) {
+      match = x === '限制' ? item.x === 1 : x === '未知' ? !item.x : false
+    }
 
     if (match) _list.push(index)
   })

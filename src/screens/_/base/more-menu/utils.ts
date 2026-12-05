@@ -33,16 +33,17 @@ export function getMenus(discoveryMenu: MenuItem['key'][] = []) {
     }
   })
 
-  // 若有新菜单, 在 key=Open 前插入
+  // 若有新菜单, 在 key=Open 前插入 (没有 Open 时追加到末尾)
   const newMenuKeys = Object.keys(menuMap) as MenuItem['key'][]
   if (newMenuKeys.length) {
     const openIndex = menus.findIndex(item => item.key === 'Open')
+    const insertAt = openIndex === -1 ? menus.length : openIndex
     const newMenus = newMenuKeys.reduce<MenuItem[]>((acc, key) => {
       const item = menuMap[key]
       if (item) acc.push(item)
       return acc
     }, [])
-    menus = [...menus.slice(0, openIndex), ...newMenus, ...menus.slice(openIndex, menus.length)]
+    menus = [...menus.slice(0, insertAt), ...newMenus, ...menus.slice(insertAt)]
   }
 
   if (WEB) return menus.filter(item => item.web !== false)

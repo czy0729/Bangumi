@@ -43,3 +43,12 @@ export function shortTime(time: string = ''): string {
   if (!time || time.includes('前')) return time
   return time.slice(2)
 }
+
+/**
+ * 由参数拼装缓存 key, 只忽略空值 (undefined / null / ''), 以 | 连接
+ *  - 保留 0 与 false, 避免「第 0 页」与「未传」撞同一个键
+ *  - 参数顺序即 key 顺序, 调用方需保持稳定
+ */
+export function createItemKey(args: readonly (string | number | boolean | undefined | null)[]) {
+  return args.filter(value => value !== undefined && value !== null && value !== '').join('|')
+}

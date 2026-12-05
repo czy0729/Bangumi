@@ -4,6 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-05-20 00:56:53
  */
+import { createItemKey } from '@utils'
 import { computedFn } from '@utils/computed-fn'
 import { LIST_EMPTY } from '@constants'
 import { DEFAULT_TYPE } from './init'
@@ -32,8 +33,7 @@ export default class Computed extends State implements StoreConstructor<typeof S
       meta?: boolean
     ) => {
       const q = text.replace(/ /g, '+')
-      const ITEM_ARGS = [q, type, airtime, order, meta] as const
-      const ITEM_KEY = ITEM_ARGS.filter(Boolean).join('|')
+      const ITEM_KEY = createItemKey([q, type, airtime, order, meta])
       return (this.state.tag[ITEM_KEY] || LIST_EMPTY) as Tag
     }
   )
@@ -41,8 +41,7 @@ export default class Computed extends State implements StoreConstructor<typeof S
   /** 排行榜 */
   private _rank = computedFn(
     (type: SubjectType, filter: RankFilter, order: TagOrder, airtime: string, page: number) => {
-      const ITEM_ARGS = [type, filter, order, airtime, page] as const
-      const ITEM_KEY = ITEM_ARGS.filter(Boolean).join('|')
+      const ITEM_KEY = createItemKey([type, filter, order, airtime, page])
       return (this.state.rank[ITEM_KEY] || LIST_EMPTY) as Rank
     }
   )
@@ -50,8 +49,7 @@ export default class Computed extends State implements StoreConstructor<typeof S
   /** 排行榜 (不分页) */
   private _rankWithoutPagination = computedFn(
     (type: SubjectType, filter: RankFilter, order: TagOrder, airtime: string) => {
-      const ITEM_ARGS = [type, filter, order, airtime] as const
-      const ITEM_KEY = ITEM_ARGS.filter(Boolean).join('|')
+      const ITEM_KEY = createItemKey([type, filter, order, airtime])
       return (this.state.rankWithoutPagination[ITEM_KEY] || LIST_EMPTY) as Rank
     }
   )
@@ -59,8 +57,7 @@ export default class Computed extends State implements StoreConstructor<typeof S
   /** 索引 */
   private _browser = computedFn(
     (type: SubjectType = DEFAULT_TYPE, airtime: string = '', sort: BrowserSort = '') => {
-      const ITEM_ARGS = [type, airtime, sort] as const
-      const ITEM_KEY = ITEM_ARGS.filter(Boolean).join('|')
+      const ITEM_KEY = createItemKey([type, airtime, sort])
       return (this.state.browser[ITEM_KEY] || LIST_EMPTY) as Browser
     }
   )

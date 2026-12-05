@@ -24,7 +24,7 @@ message Album {
   repeated int32 p = 8;
   /** 作者下标数组 (见 ALBUM_AUTHORS, 收录作者 top100) */
   repeated int32 a = 9;
-  /** 类型下标 (见 ALBUM_CATES: 文库 / 画集 / 写真集 / 公式书 / 其他; 1-based, 0/缺席 = 无) */
+  /** 类型下标 (见 ALBUM_CATES: 其他 / 文库 / 画集 / 写真集 / 公式书; 1-based, 0/缺席 = 无) */
   int32 c = 10;
 }
 

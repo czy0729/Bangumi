@@ -41,10 +41,11 @@ const FORM_INDEX_MAP = new Map<string, number>(REAL_FORM.map((name, index) => [n
 
 /** g / f 维度匹配: 「其他」命中缺席 (proto3 默认值编码后缺席), 其余按下标 + 1 */
 function matchIndexed(value: number | undefined, name: string, map: Map<string, number>) {
+  // 「其他」代表该维度缺席, 按名字判断而不依赖映射表的末位顺序
+  if (name === '其他') return !value
+
   const index = map.get(name)
-  if (typeof index !== 'number') return false
-  if (index === map.size - 1) return !value
-  return value === index + 1
+  return typeof index === 'number' && value === index + 1
 }
 
 function getData() {
@@ -102,8 +103,10 @@ export function search(query: Query, max: number = SEARCH_RESULT_LIMIT): SearchR
     if (match && form) match = matchIndexed(item.f, form, FORM_INDEX_MAP)
     if (match && year) match = yearReg.test(item.d)
 
-    // x: '限制' = NSFW, '未知' = 全年龄
-    if (match && x) match = x === '限制' ? item.x === 1 : x === '未知' ? !item.x : true
+    // x: '限制' = NSFW, '未知' = 全年龄; 未知取值不应落空成「命中全部」
+    if (match && x) {
+      match = x === '限制' ? item.x === 1 : x === '未知' ? !item.x : false
+    }
 
     if (match) _list.push(index)
   })

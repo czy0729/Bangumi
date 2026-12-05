@@ -240,7 +240,7 @@ export const ALBUM_AUTHORS = [
   '押井守',
   '狗神煌',
   '矢吹健太朗',
-  'B\'s-LOG編集部',
+  "B's-LOG編集部",
   'いとうのいぢ',
   'たかみち',
   'へんりいだ',
@@ -323,7 +323,11 @@ export const ALBUM_AUTHORS = [
   '九井諒子'
 ] as const
 
-/** 类型筛选 (bgm 书籍 platform 分类, 值即 bin 的 c; 顺序与 web/standalone/album 的 PLATFORMS 一致) */
+/**
+ * 类型筛选 (bgm 书籍 platform 分类)
+ * 顺序即 bin 的 c 编码: 1 其他 / 2 文库 / 3 画集 / 4 写真集 / 5 公式书
+ * 生成侧 PLATFORMS 为整数键 (0 = 其他), Object.values 把 0 排在首位
+ */
 export const ALBUM_CATES = ['其他', '文库', '画集', '写真集', '公式书'] as const
 
 /** 年份筛选, 复用动画年份列表 */

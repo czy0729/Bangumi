@@ -45,18 +45,14 @@ jest.mock('@constants/device', () => ({
 }))
 
 // 完整覆盖 src/utils/dev 全部导出, 测试文件无需再局部 mock;
-// 需断言日志时直接 import { logger } from '@utils/dev' (mock 按 resolved 路径注册, 相对路径导入同样生效);
-// 用 doMock 而非 mock: 路径参数引用 mockRootDir, mock 会被 babel-plugin-jest-hoist 提升到声明之前
+// createLogger 走真实实现 (与生产同步), 只把底层 logger 的 7 个方法换成 spy 拦截输出
 jest.doMock(mockRootDir + '/src/utils/dev', () => {
-  const logger = {
-    log: jest.fn(),
-    info: jest.fn(),
-    success: jest.fn(),
-    warn: jest.fn(),
-    error: jest.fn(),
-    yellow: jest.fn(),
-    purple: jest.fn()
-  }
+  const actual = jest.requireActual(mockRootDir + '/src/utils/dev/logger')
+  const { logger, createLogger } = actual
+  const names = ['log', 'info', 'success', 'warn', 'error', 'yellow', 'purple']
+  names.forEach(name => {
+    if (!jest.isMockFunction(logger[name])) jest.spyOn(logger, name).mockImplementation(() => {})
+  })
 
   return {
     __esModule: true,
@@ -71,16 +67,7 @@ jest.doMock(mockRootDir + '/src/utils/dev', () => {
     fill: (str = '') => String(str),
     logger,
     isTestEnv: () => true,
-    createLogger: (TAG, level = 'log', options = {}) => {
-      const print = logger[level]
-      const { filter } = options
-
-      return {
-        log: (method, ...others) =>
-          print(TAG, method, ...(filter ? others.filter(Boolean) : others)),
-        err: (method, ...others) => logger.error(TAG, method, ...others)
-      }
-    }
+    createLogger
   }
 })
 
@@ -105,7 +92,8 @@ jest.mock(
     const { decodeEntitiesLoose } = require(mockRootDir + '/src/utils/thirdParty/html/decode-loose')
     const { removeHTMLTag, HTMLTrim } = require(mockRootDir + '/src/utils/thirdParty/html/tag')
     const { asc, desc } = require(mockRootDir + '/src/utils/utils/sort')
-    const { clamp, safeObject, titleCase, trim } = require(mockRootDir + '/src/utils/utils/base')
+    const { clamp, createItemKey, safeObject, titleCase, trim } = require(mockRootDir +
+      '/src/utils/utils/base')
     // date 为真实实现 (格式化算术需与生产一致); getTimestamp 仍为固定值, 二者时间源不同, 勿在同一断言混用
     const { date } = require(mockRootDir + '/src/utils/thirdParty/date')
     const { getAdaptiveFontSize } = require(mockRootDir + '/src/utils/app/font-size')
@@ -169,6 +157,7 @@ jest.mock(
       postTask,
       date,
       clamp,
+      createItemKey,
       getAdaptiveFontSize,
       navigationReference: jest.fn(),
       HTMLDecode,
