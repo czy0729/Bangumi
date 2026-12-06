@@ -157,11 +157,18 @@ describe('CacheEntry.getPath', () => {
   const URI_A = 'https://lain.bgm.tv/pic/cover/a.jpg'
 
   it('索引构建时一次性清理旧版缓存目录 (孤儿迁移)', async () => {
-    await getEntry(URI_A, {}).getPath()
+    // legacyCleaned 是模块级的一次性开关, 只有首次 getPath 触发, 需独立模块实例
+    await jest.isolateModulesAsync(async () => {
+      const fsMock = require('expo-file-system/legacy') as FsMock
+      const { getEntry: getEntryFresh } = require('../utils') as typeof import('../utils')
 
-    expect(fs.deleteAsync).toHaveBeenCalledTimes(1)
-    expect(fs.deleteAsync).toHaveBeenCalledWith('/legacy-cache/expo-image-cache/', {
-      idempotent: true
+      fsMock.deleteAsync.mockClear()
+      await getEntryFresh(URI_A, {}).getPath()
+
+      expect(fsMock.deleteAsync).toHaveBeenCalledTimes(1)
+      expect(fsMock.deleteAsync).toHaveBeenCalledWith('/legacy-cache/expo-image-cache/', {
+        idempotent: true
+      })
     })
   })
 
@@ -262,7 +269,12 @@ describe('cleanupCache', () => {
     await cleanupCache()
 
     expect(fs.getInfoAsync).not.toHaveBeenCalled()
-    expect(fs.deleteAsync).not.toHaveBeenCalled()
+    // 旧版目录的一次性清理与本用例无关, 只看缓存目录
+    expect(
+      fs.deleteAsync.mock.calls.filter(call =>
+        String(call[0]).startsWith('/cache/expo-image-cache/')
+      )
+    ).toHaveLength(0)
     expect(logger.warn).toHaveBeenCalledWith('@utils/image-cache', 'counters', {
       hits: 0,
       writes: 0,
@@ -282,7 +294,9 @@ describe('cleanupCache', () => {
 
     await cleanupCache()
 
-    const removed = fs.deleteAsync.mock.calls.map(call => call[0])
+    const removed = fs.deleteAsync.mock.calls
+      .map(call => call[0])
+      .filter(uri => String(uri).startsWith('/cache/expo-image-cache/'))
     expect(removed).toContain('/cache/expo-image-cache/stale.tmp')
     expect(removed).not.toContain('/cache/expo-image-cache/fresh.tmp')
     expect(removed).not.toContain('/cache/expo-image-cache/a.jpg')
@@ -300,8 +314,10 @@ describe('cleanupCache', () => {
 
     await cleanupCache()
 
-    // MAX_CACHE_FILES=2: f3/f2 保留, f1 最旧被淘汰
-    const removed = fs.deleteAsync.mock.calls.map(call => call[0])
+    // MAX_CACHE_FILES=2: f3/f2 保留, f1 最旧被淘汰 (旧版目录的一次性清理不计入)
+    const removed = fs.deleteAsync.mock.calls
+      .map(call => call[0])
+      .filter(uri => String(uri).startsWith('/cache/expo-image-cache/'))
     expect(removed).toEqual(['/cache/expo-image-cache/f1.jpg'])
   })
 

@@ -3,7 +3,7 @@
  * @Author: czy0729
  * @Date: 2024-09-09 16:28:07
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-11-13 12:18:07
+ * @Last Modified time: 2026-12-07 10:00:00
  */
 import type {
   CollectionStatusCn,
@@ -63,14 +63,14 @@ export type ResponseUserProgress = UserProgress | UserProgress[] | null
 /** `${API_HOST}/v0/episodes?subject_id=${subjectId}&type=0&limit=100&offset=1000` */
 export type ResponseV0Episodes = {
   data: {
-    airdate: any
-    comment: any
-    duration: any
-    id: any
-    name: any
-    name_cn: any
-    sort: any
-    type: any
+    airdate: string
+    comment: number
+    duration: string
+    id: number
+    name: string
+    name_cn: string
+    sort: number
+    type: number
   }[]
 }
 

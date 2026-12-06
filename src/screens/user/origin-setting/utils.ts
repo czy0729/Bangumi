@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-03-22 17:49:04
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-02 20:34:29
+ * @Last Modified time: 2026-12-07 15:00:00
  *
  * 构造自定义播放源头数据
  * 包括APP自维护数据 + 用户自定义数据
@@ -159,7 +159,8 @@ export function replaceOriginUrl(
       ALBUM_DECODE: String(item.ALBUM || '')
     } as const
 
-    return url.replace(/\[([A-Z_]+)\]/g, (_: string, key: string) => {
+    // 占位符含数字 (如 CN_S2T), 不能用 [A-Z_]
+    return url.replace(/\[([A-Z0-9_]+)\]/g, (_: string, key: string) => {
       const val = replacements[key] ?? ''
 
       // 如果 key 以 _DECODE 结尾，直接返回原值，否则执行编码

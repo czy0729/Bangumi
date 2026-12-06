@@ -24,8 +24,8 @@ export const PING_COUNTS = 4
 /** 单次检测超时 (毫秒) */
 export const PING_TIMEOUT = 5000
 
-/** 平均延迟低于此值显示绿色 (毫秒) */
+/** 平均延迟不高于此值显示绿色 (毫秒) */
 export const STATUS_FAST = 150
 
-/** 平均延迟低于此值显示黄色, 超过或失败显示红色 (毫秒) */
+/** 平均延迟不高于此值显示黄色, 超过或失败显示红色 (毫秒) */
 export const STATUS_OK = 1000

@@ -2,17 +2,12 @@
  * @Author: czy0729
  * @Date: 2024-03-10 16:53:07
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-04 05:36:32
+ * @Last Modified time: 2026-12-07 20:00:00
  */
+import { stripCharacterPrefix, toCharacterId } from '@utils/app/tinygrail'
 import { t } from '@utils/fetch'
 
 import type { MonoId, Navigation, Paths } from '@types'
-
-/** 入参类型标成 MonoId, 但调用方既传纯 id 也传带前缀值, 统一剥掉一次前缀 */
-function toCharacterId(charaId: string) {
-  const value = String(charaId)
-  return value.startsWith('character/') ? value.slice(10) : value
-}
 
 export function getOnPress(charaId: MonoId, go: string, navigation: Navigation) {
   return () => {
@@ -48,7 +43,7 @@ export function getOnPress(charaId: MonoId, go: string, navigation: Navigation) 
 
     t('资金日志.跳转', {
       to,
-      monoId: charaId
+      monoId: stripCharacterPrefix(charaId)
     })
 
     navigation.push(to, {

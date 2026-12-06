@@ -2,17 +2,45 @@
  * @Author: czy0729
  * @Date: 2026-07-19 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-02 12:00:00
+ * @Last Modified time: 2026-12-07 19:00:00
  */
 import { systemStore } from '@stores'
 import { SEASON_LABELS } from './ds'
 
 import type { Ep } from '@stores/subject/types'
 
+/**
+ * 按本地日期解析 YYYY-MM-DD, 不能用 new Date() (会按 UTC 零点解析)
+ *
+ * @param allowPartial 允许 YYYY-MM / YYYY, 缺月缺日按 1 补 (放送日期存在这两种形态)
+ */
+function parseLocalDate(value: string, allowPartial: boolean = false): number {
+  const [y, rawMonth, rawDay] = String(value)
+    .split('-')
+    .map(item => Number(item))
+  const m = rawMonth || (allowPartial ? 1 : NaN)
+  const d = rawDay || (allowPartial ? 1 : NaN)
+  if (!y || !m || !d) return NaN
+
+  const date = new Date(y, m - 1, d)
+  if (isNaN(date.getTime()) || date.getMonth() !== m - 1) return NaN
+
+  return date.getTime()
+}
+
+/** 本地零点时间戳 */
+function localDayStart(time: number): number {
+  const date = new Date(time)
+  date.setHours(0, 0, 0, 0)
+  return date.getTime()
+}
+
 /** 根据放送日期计算所属季度（分界线前 10 天归入下季） */
 export function calcSeason(airDate: string) {
-  const d = new Date(airDate)
-  if (isNaN(d.getTime())) return { year: 0, quarter: 1 }
+  const time = parseLocalDate(airDate, true)
+  if (isNaN(time)) return { year: 0, quarter: 1 }
+
+  const d = new Date(time)
   let year = d.getFullYear()
   const month = d.getMonth() + 1
   const day = d.getDate()
@@ -47,17 +75,19 @@ export function getLeftText(
 export function getNextInfo(eps: Ep[], showSplit: boolean = true) {
   if (!eps.length) return ''
 
+  const today = localDayStart(Date.now())
   const nextEp = eps.find(ep => {
     if (!ep.airdate) return false
-    const t = new Date(ep.airdate + 'T00:00:00Z').getTime()
-    if (isNaN(t)) return false
-    return Math.round((t - Date.now()) / 86400000) > 0
+
+    // 按本地日历日比较: 当天开播算未开播, 前一天已播的集数不再返回
+    const time = parseLocalDate(ep.airdate)
+    return !isNaN(time) && time >= today
   })
   if (!nextEp?.airdate) return '完结'
 
-  const nextTime = new Date(nextEp.airdate + 'T00:00:00Z').getTime()
+  const nextTime = parseLocalDate(nextEp.airdate)
   if (isNaN(nextTime)) return ''
-  const days = Math.round((nextTime - Date.now()) / 86400000)
+  const days = Math.round((nextTime - today) / 86400000)
   let info = `ep${nextEp.sort}${showSplit ? ' · ' : ' '}${String(nextEp.airdate).slice(2)}`
   if (days > 0) info += ` (${days} 天后)`
   return info

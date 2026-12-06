@@ -2,10 +2,23 @@
  * @Author: czy0729
  * @Date: 2026-09-08
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-08
+ * @Last Modified time: 2026-12-07 20:00:00
  *
- * 小圣杯工具（ICO 等级计算、OSS 图片修正、时间格式化, 拆分自 app.ts）
+ * 小圣杯工具（ICO 等级计算、OSS 图片修正、时间格式化、id 前缀处理, 拆分自 app.ts）
  */
+import type { Id } from '@types'
+
+/** 剥掉一次 character/ 前缀, 非字符串或已裸 id 原样返回 */
+export function stripCharacterPrefix(charaId: Id): Id {
+  if (typeof charaId !== 'string' || !charaId.startsWith('character/')) return charaId
+
+  return charaId.slice(10)
+}
+
+/** 拼路由参数用的裸 id */
+export function toCharacterId(charaId: Id) {
+  return String(stripCharacterPrefix(charaId))
+}
 
 /** 小圣杯时间格式化 */
 export function formatTime(time: string | number | Date) {

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-09-08
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-08
+ * @Last Modified time: 2026-12-07 19:00:00
  *
  * 敏感条目判断（nsfw ID 集合 + 关键词, 归并自 data-source.ts）
  */
@@ -28,7 +28,10 @@ export function x18(subjectId: SubjectId, title?: string): boolean {
   // 懒加载敏感 ID 集合（空数组时允许重试）
   if (!NSFW_SET || !NSFW_SET.size) {
     const ids: number[] = getJSON('nsfw_id_distribution', [], true)
-    if (!ids.length) return false
+    if (!ids.length) {
+      // ID 集合不可用时仍按 title 关键词判定
+      return title ? NSFW_KEYWORDS.some(keyword => title.includes(keyword)) : false
+    }
     NSFW_SET = new Set(ids)
   }
 

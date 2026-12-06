@@ -2,15 +2,16 @@
  * @Author: czy0729
  * @Date: 2022-11-07 16:48:52
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-05-19 11:14:22
+ * @Last Modified time: 2026-12-07 19:00:00
  */
+import { stripCharacterPrefix, toCharacterId } from '@utils/app/tinygrail'
 import { t } from '@utils/fetch'
 
-import type { EventKeys, MonoId, Navigation, Paths } from '@types'
+import type { EventKeys, Id, Navigation, Paths } from '@types'
 
 /** 路由跳转复写 */
 export function getOnPress(
-  charaId: MonoId,
+  charaId: Id,
   go: string,
   navigation: Navigation,
   eventId?: EventKeys,
@@ -50,13 +51,13 @@ export function getOnPress(
     if (eventId) {
       t(eventId, {
         to,
-        monoId: charaId,
+        monoId: stripCharacterPrefix(charaId),
         ...eventData
       })
     }
 
     navigation.push(to, {
-      monoId: `character/${charaId}`,
+      monoId: `character/${toCharacterId(charaId)}`,
       ...params,
       _props: props
     })

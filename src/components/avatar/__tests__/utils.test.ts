@@ -146,6 +146,11 @@ describe('getAvatar', () => {
 })
 
 describe('getOnPress', () => {
+  // 埋点断言依赖调用次数, 每条用例都要从零开始
+  beforeEach(() => {
+    jest.clearAllMocks()
+  })
+
   it('无 onPress 且无 navigation 与 userId 返回 undefined', () => {
     expect(getOnPress(undefined, {})).toBeUndefined()
   })

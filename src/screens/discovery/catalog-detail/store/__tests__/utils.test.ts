@@ -161,6 +161,20 @@ describe('enrichListWithScore', () => {
     expect(mockRatingScore).toHaveBeenNthCalledWith(2, 2)
     expect(result).not.toBe(list)
     expect(result.map(({ score }) => score)).toEqual([8.2, 9.9])
+    expect(result.map(({ rank }) => rank)).toEqual([11, 22])
+    expect(result.map(({ total }) => total)).toEqual([101, 202])
+  })
+
+  it('只有 total 变化时也返回新数组', () => {
+    mockRatingScore.mockReturnValue(8.1)
+    mockRatingRank.mockReturnValue(10)
+    mockRatingTotal.mockReturnValue(999)
+
+    const list = [item({ id: 1, score: 8.1, rank: 10, total: 100 })]
+    const result = enrichListWithScore(list)
+
+    expect(result).not.toBe(list)
+    expect(result[0].total).toBe(999)
   })
 
   it('列表含空项时不崩, 并原样保留', () => {

@@ -23,8 +23,14 @@ jest.mock('../ds', () => ({
   X18S_CACHE_MAX: 500
 }))
 
-import { NSFW_CACHE_MAP } from '../ds'
+import { NSFW_CACHE_MAP, X18S_CACHE_MAP } from '../ds'
 import { x18, x18s } from '../x18'
+
+// 缓存是模块级的, 用例执行顺序不固定, 每条都从干净状态开始
+beforeEach(() => {
+  NSFW_CACHE_MAP.clear()
+  X18S_CACHE_MAP.clear()
+})
 
 describe('x18', () => {
   it('ID 命中敏感集合', () => {

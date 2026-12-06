@@ -2,12 +2,13 @@
  * @Author: czy0729
  * @Date: 2019-08-25 19:51:55
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-12 03:24:54
+ * @Last Modified time: 2026-12-07 19:00:00
  */
 import { observer } from 'mobx-react'
 import { Flex, flexStyle, Touchable } from '@components'
 import { _, useStore } from '@stores'
 import { stl } from '@utils'
+import { stripCharacterPrefix, toCharacterId } from '@utils/app/tinygrail'
 import { t } from '@utils/fetch'
 import { EVENT } from '@constants'
 import Icon from '../icon'
@@ -18,9 +19,9 @@ import Title from './title'
 import { getOnPress } from './utils'
 import { memoStyles } from './styles'
 
-import type { Ctx } from './types'
+import type { Ctx, Props } from './types'
 
-function Item(props) {
+function Item(props: Props) {
   const { $, navigation } = useStore<Ctx>()
 
   const styles = memoStyles()
@@ -29,14 +30,15 @@ function Item(props) {
   const handlePress = () => {
     if (!!end) {
       // ICO 不受复写 go 参数影响跳转
+      const charaId = toCharacterId(monoId || id)
       t(event.id, {
         to: 'TinygrailICODeal',
-        monoId: monoId || id,
+        monoId: stripCharacterPrefix(monoId || id),
         ...event.data
       })
 
       navigation.push('TinygrailICODeal', {
-        monoId: `character/${monoId || id}`
+        monoId: `character/${charaId}`
       })
       return
     }
@@ -48,20 +50,31 @@ function Item(props) {
       return
     }
 
+    const charaId = toCharacterId(idValue)
     t(event.id, {
       to: 'TinygrailDeal',
-      monoId: idValue,
+      monoId: stripCharacterPrefix(idValue),
       ...event.data
     })
 
     navigation.push('TinygrailDeal', {
-      monoId: `character/${idValue}`
+      monoId: `character/${charaId}`
     })
   }
 
   return (
     <Flex style={stl(styles.container, style)} align='start'>
-      <Icon key={props.id} {...props} style={_.mt.md} />
+      <Icon
+        key={props.id}
+        id={props.id}
+        monoId={props.monoId}
+        name={props.name}
+        icon={props.icon}
+        size={props.size}
+        radius={props.radius}
+        event={event}
+        style={_.mt.md}
+      />
       <Flex.Item>
         <Flex align='start'>
           <Flex.Item style={_.mr.sm}>
@@ -71,10 +84,19 @@ function Item(props) {
               onPress={handlePress}
             >
               <Flex.Item>
-                <Title {...props} />
+                <Title
+                  rank={props.rank}
+                  topWeekRank={props.topWeekRank}
+                  name={props.name}
+                  level={props.level}
+                  cLevel={props.cLevel}
+                  crown={props.crown}
+                />
                 <Detail {...props} />
               </Flex.Item>
-              {type === 'auction' && <Auction {...props} />}
+              {type === 'auction' && (
+                <Auction price={props.price} state={props.state} amount={props.amount} />
+              )}
             </Touchable>
           </Flex.Item>
         </Flex>

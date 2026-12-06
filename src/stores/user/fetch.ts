@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2023-04-22 16:34:52
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-07 22:36:39
+ * @Last Modified time: 2026-12-06 14:00:00
  */
 import { toJS } from 'mobx'
 import { getTimestamp, HTMLDecode, HTMLTrim } from '@utils'
@@ -41,7 +41,6 @@ import { DEFAULT_SCOPE, NAMESPACE } from './init'
 
 import type {
   CollectionStatusCn,
-  CollectionStatusValue,
   Id,
   ResponseUserProgress,
   SubjectId,
@@ -201,26 +200,20 @@ export default class Fetch extends Computed {
 
   /** 获取登录用户条目章节收藏状态 */
   fetchUserProgressV0 = async (subjectId: SubjectId) => {
-    const data: any = await fetchUserProgressV0(subjectId)
+    const data = await fetchUserProgressV0(subjectId)
+
+    // 请求失败时保留已有进度, 不用空进度覆盖
+    if (!Array.isArray(data?.data)) return this.userProgress(subjectId)
 
     const userProgress: UserProgress = {
       _loaded: getTimestamp()
     }
 
-    if (Array.isArray(data?.data)) {
-      ;(
-        data.data as {
-          episode: {
-            id: number
-          }
-          type: CollectionStatusValue
-        }[]
-      ).forEach(item => {
-        userProgress[item.episode.id] = MODEL_COLLECTION_STATUS.getLabel<CollectionStatusCn>(
-          item.type
-        )
-      })
-    }
+    data.data.forEach(item => {
+      userProgress[item.episode.id] = MODEL_COLLECTION_STATUS.getLabel<CollectionStatusCn>(
+        item.type
+      )
+    })
 
     this.setState({
       userProgress: {

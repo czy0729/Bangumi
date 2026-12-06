@@ -2,14 +2,15 @@
  * @Author: czy0729
  * @Date: 2021-03-03 22:48:48
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-03 23:21:08
+ * @Last Modified time: 2026-12-07 20:30:00
  */
-import React, { useCallback } from 'react'
+import { useCallback } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Avatar } from '@components'
 import { systemStore, tinygrailStore } from '@stores'
 import { tinygrailOSS } from '@utils'
+import { stripCharacterPrefix, toCharacterId } from '@utils/app/tinygrail'
 import { CDN_OSS_MAGMA_MONO } from '@utils/cdn'
 import { t } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
@@ -35,14 +36,14 @@ function Icon({ style, id, monoId, name, icon, size, radius, event }: Props) {
 
   const handlePress = useCallback(() => {
     navigation.push('Mono', {
-      monoId: `character/${monoId || id}`,
+      monoId: `character/${toCharacterId(monoId || id)}`,
       _name: name
     })
 
     if (event) {
       t(event.id, {
         to: 'Mono',
-        monoId: monoId || id,
+        monoId: stripCharacterPrefix(monoId || id),
         ...event.data
       })
     }

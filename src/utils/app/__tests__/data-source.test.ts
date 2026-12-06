@@ -108,12 +108,7 @@ jest.mock('../ds', () => ({
   X18S_CACHE_MAX: 500
 }))
 
-import {
-  FIND_SUBJECT_CN_CACHE_MAP,
-  FIND_SUBJECT_JP_CACHE_MAP,
-  GET_AVATAR_CACHE_MAP,
-  NSFW_CACHE_MAP
-} from '../ds'
+import { FIND_SUBJECT_CN_CACHE_MAP, FIND_SUBJECT_JP_CACHE_MAP, GET_AVATAR_CACHE_MAP } from '../ds'
 import {
   cnjp,
   findSubjectCn,
@@ -145,7 +140,6 @@ import {
   sliceByVisualLength,
   unzipBangumiData,
   updateVisibleBottom,
-  x18,
   x18s
 } from '../data-source'
 
@@ -816,45 +810,70 @@ describe('x18s', () => {
 })
 
 describe('x18', () => {
-  beforeEach(() => {
-    NSFW_CACHE_MAP.clear()
-  })
+  /**
+   * 每条用例独立加载模块: NSFW_SET 是模块级缓存, 一旦被别的用例用其它 ID 集合加载,
+   * 「空集合返回 false」「id 命中」这类断言就会随执行顺序变化
+   */
+  function withX18(
+    cb: (ctx: {
+      x18: typeof import('../x18').x18
+      cache: Map<number, boolean>
+      getJSON: jest.Mock
+    }) => void
+  ) {
+    jest.isolateModules(() => {
+      const { x18 } = require('../x18') as typeof import('../x18')
+      const { NSFW_CACHE_MAP: cache } = require('../ds') as {
+        NSFW_CACHE_MAP: Map<number, boolean>
+      }
+      const { getJSON } = require('@assets/json') as { getJSON: jest.Mock }
+
+      cb({ x18, cache, getJSON })
+    })
+  }
 
   it('空 subjectId 返回 false', () => {
-    expect(x18(0)).toBe(false)
+    withX18(({ x18 }) => expect(x18(0)).toBe(false))
   })
 
-  // [问题] NSFW_IDS 为空时即使 title 含敏感词也返回 false
-  it('[问题] NSFW_IDS 为空时即使 title 含敏感词也返回 false', () => {
-    expect(x18(12345, '乳頭')).toBe(false)
+  it('NSFW_IDS 为空时仍按 title 关键词判定', () => {
+    withX18(({ x18 }) => expect(x18(12345, '乳頭')).toBe(true))
   })
 
   it('NSFW_IDS 有数据且 subjectId 命中时返回 true', () => {
-    const { getJSON } = require('@assets/json')
-    getJSON.mockReturnValueOnce([88888])
-    expect(x18(88888)).toBe(true)
+    withX18(({ x18, getJSON }) => {
+      getJSON.mockReturnValueOnce([88888])
+      expect(x18(88888)).toBe(true)
+    })
   })
 
   it('字符串格式 subjectId 正确解析', () => {
-    // NSFW_IDS 已由上一个测试加载 [88888]，使用同一 ID 测试字符串解析
-    expect(x18('/subject/88888' as any)).toBe(true)
+    withX18(({ x18, getJSON }) => {
+      getJSON.mockReturnValueOnce([88888])
+      expect(x18('/subject/88888' as any)).toBe(true)
+    })
   })
 
   it('title 包含敏感关键词时返回 true', () => {
-    const { getJSON } = require('@assets/json')
-    getJSON.mockReturnValueOnce([11111])
-    expect(x18(66666, '某作品乳')).toBe(true)
+    withX18(({ x18, getJSON }) => {
+      getJSON.mockReturnValueOnce([11111])
+      expect(x18(66666, '某作品乳')).toBe(true)
+    })
   })
 
   it('title 不包含敏感关键词时返回 false', () => {
-    const { getJSON } = require('@assets/json')
-    getJSON.mockReturnValueOnce([11111])
-    expect(x18(55555, '正常作品')).toBe(false)
+    withX18(({ x18, getJSON }) => {
+      getJSON.mockReturnValueOnce([11111])
+      expect(x18(55555, '正常作品')).toBe(false)
+    })
   })
 
   it('已缓存的结果直接返回', () => {
-    NSFW_CACHE_MAP.set(33333, true)
-    expect(x18(33333)).toBe(true)
+    withX18(({ x18, cache, getJSON }) => {
+      getJSON.mockReturnValueOnce([11111])
+      cache.set(33333, true)
+      expect(x18(33333)).toBe(true)
+    })
   })
 })
 

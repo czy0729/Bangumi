@@ -10,7 +10,10 @@ jest.mock('@utils/fetch', () => ({
   t: jest.fn()
 }))
 
+import { t } from '@utils/fetch'
 import { calculatePricePerShare, getOnPress, insertNewlineBeforeSecondBracket } from '../utils'
+
+const mockT = t as jest.Mock
 
 describe('insertNewlineBeforeSecondBracket', () => {
   it('第二个「前插入换行', () => {
@@ -80,6 +83,8 @@ describe('getOnPress', () => {
     getOnPress('character/1' as Parameters<typeof getOnPress>[0], 'K线', navigation)()
 
     expect(navigation.push).toHaveBeenCalledWith('TinygrailTrade', { monoId: 'character/1' })
+    // 埋点上报裸 id
+    expect(mockT).toHaveBeenCalledWith('资金日志.跳转', { to: 'TinygrailTrade', monoId: '1' })
   })
 
   it('未识别动作不跳转', () => {

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-07-06 23:18:49
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-28 22:00:00
+ * @Last Modified time: 2026-12-07 19:00:00
  *
  * 评分图表数值计算 (柱高 / 标准差 / 争议度)
  */
@@ -16,7 +16,9 @@ export function getHeight(total: string | number, current: number): RNViewStyle[
   if (!total || !current) return 0
   let percent = current / Number(total)
   if (percent > 0 && percent < MIN_PERCENT) percent = MIN_PERCENT
-  return `${Math.min(percent * 1.44 || MIN_PERCENT, 0.66) * 100}%`
+
+  const value = Math.round(Math.min(percent * 1.44 || MIN_PERCENT, 0.66) * 100 * 1000) / 1000
+  return `${value}%`
 }
 
 /** 计算标准差 */

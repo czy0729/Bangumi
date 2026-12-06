@@ -2,16 +2,16 @@
  * @Author: czy0729
  * @Date: 2023-11-27 16:28:34
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-16 20:50:12
+ * @Last Modified time: 2026-12-07 10:00:00
  */
-import React, { useCallback, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import {
   Avatar,
   Component,
   Flex,
-  Header,
+  HeaderV2 as Header,
   Iconfont,
   Input,
   Mesume,
@@ -63,12 +63,14 @@ const LoginToken = () => {
     userStore.updateAccessToken(accessToken)
 
     // 尝试请求登录用户信息
-    const userInfo: any = await fetchMeV0()
+    const userInfo = await fetchMeV0()
     if (userInfo?.id && userInfo?.username) {
       info('更新成功')
 
       userStore.updateUserInfo({
         ...userInfo,
+        username: String(userInfo.username),
+        usergroup: String(userInfo.user_group || ''),
         _loaded: getTimestamp()
       })
       userStore.updateAccessToken({

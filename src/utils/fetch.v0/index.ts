@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-01-30 22:14:41
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-17 22:40:56
+ * @Last Modified time: 2026-12-07 10:00:00
  *
  * API v0 接口
  *  - https://bangumi.github.io/api
@@ -34,7 +34,8 @@ import type {
   V0Episodes,
   V0RelationItem,
   V0Subject,
-  V0SubjectRelation
+  V0SubjectRelation,
+  V0UserProgress
 } from './types'
 
 /**
@@ -268,7 +269,7 @@ export async function fetchCollectionSingleV0(
 /** 获取用户信息 (需登录) */
 export async function fetchMeV0() {
   try {
-    return request(API_ME())
+    return request<Users>(API_ME())
   } catch {
     return null
   }
@@ -277,7 +278,7 @@ export async function fetchMeV0() {
 /** 获取用户条目章节收藏状态 (需登录) */
 export async function fetchUserProgressV0(subjectId: SubjectId) {
   try {
-    return request(API_EPS_COLLECTION(subjectId))
+    return request<V0UserProgress>(API_EPS_COLLECTION(subjectId))
   } catch {
     return null
   }

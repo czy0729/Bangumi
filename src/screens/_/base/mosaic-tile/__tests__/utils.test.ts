@@ -80,6 +80,16 @@ describe('getMonthColumns', () => {
     expect(getMonthColumns(days)).toEqual({ 12: 0, 1: 0 })
   })
 
+  it('跨月时按 7 天为一列计算下标', () => {
+    const days = [
+      ...Array.from({ length: 14 }, (_, index) => `2026-12-${String(index + 1).padStart(2, '0')}`),
+      '2027-01-01'
+    ]
+
+    // 第 15 天落在第 3 列 (下标 2), 列宽写成 8 会得到 1
+    expect(getMonthColumns(days)).toEqual({ 12: 0, 1: 2 })
+  })
+
   it('空数组返回空对象', () => {
     expect(getMonthColumns([])).toEqual({})
   })

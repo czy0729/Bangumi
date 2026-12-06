@@ -5,6 +5,7 @@
 - `yarn test` 是 `jest`（并行）。**不要在日常跑 `--detectOpenHandles`**：它强制单 worker 串行并持续等待句柄，全量会长时间无输出
 - 排查句柄泄漏用 `yarn test:open`（已带 `--forceExit`），只对怀疑的目录跑，如 `yarn test:open src/utils/storage`
 - 性能基准 `perf.test.ts` / `engine-benchmark.test.ts` 默认不参与 `yarn test`（单个 30s+），用 `yarn test:perf` 单独跑
+- 排查执行顺序依赖用 `yarn test:random`（`jest --randomize`），判定标准是 `yarn test:random --seed=3` / `11` / `2024` / `42` 与默认顺序结果一致；不带 `--seed` 时每次随机，问题只在某个种子下复现
 - 模块顶层常驻定时器必须在 jest 环境跳过，否则 worker 无法退出：`src/utils/storage/index.ts`（定时落盘）、`src/utils/dev/ds.ts`（rerender 统计）已改用 `isTestEnv()` 守卫（由 `@utils/dev` 导出，实现位于无依赖的 `@utils/dev/env`），新增同类定时器统一用它，不要各写 `typeof jest`
 
 - `it()` / `test()` 描述使用**中文**，格式为简洁的行为描述
@@ -20,6 +21,9 @@
   - 异常处理：`async executor` 反模式、空 catch 吞掉错误
   - 边界情况：switch 无 default、空值/undefined 未处理
 - **依赖模块级单例状态的用例用 `jest.isolateModules`**：如「懒加载只解密/解码一次」「首次失败后重试」这类用例，若直接依赖「本文件第一个执行」，`-t` 单跑或 `--randomize` 会失效；isolate 块内 require 的 mock 若与外部共用实例，结束时需恢复默认实现
+- **`jest.clearAllMocks()` 不清除实现**：`mockRejectedValue` / `mockResolvedValueOnce` 会残留到后续用例，`--randomize` 下才暴露；每条用例在 `beforeEach` 里先 `mockReset()` 再设默认实现
+- **模块级一次性开关用 `jest.isolateModulesAsync`**：如「索引构建时只清理一次旧目录」，在 isolate 内 `require` 目标模块与它用到的 mock（同样的 mock 实例），不要复用文件顶层的 import
+- **无时区后缀的日期串按本地时间构造**：`new Date('2026-03-21')` 按 UTC 零点解析，负时区下取到的本地日会早一天；统一用 `new Date(y, m - 1, d)`，用例夹具也按本地日期生成，避免依赖运行机器时区。`YYYY-MM` / `YYYY` 这类不完整日期要单独按缺省 1 号兼容（放送日期常见这两种形态），且该兼容在 UTC / 东八区与旧实现等价，用例只能约束到「不崩、不落兜底」，无法区分是否为本地解析
 - **不要在测试文件里局部 mock `@utils/dev`**：jest.setup.js 已按 resolved 路径全局注册完整 mock（含全部导出与 logger 七个方法），相对路径导入同样生效；需要断言日志时直接 `import { logger } from '@utils/dev'` 后对 jest.fn 断言
 - **拦截相对导入必须按相对路径注册 mock**：`jest.setup.js` 中带 `virtual: true` 的注册按 specifier 字面量记 mock，生产代码里 `'../fetch'` 这类相对导入拦截不到；测试文件需用从测试目录出发的相对路径注册（如 `jest.mock('../../fetch')`），并让 import 引用同一份注册。`@utils/async` / `@utils/proxy` / `@utils/thirdParty` 已改为按真实解析路径注册（非 virtual），别名与相对导入都能拦截；`@utils` / `@constants` / `@stores` / `@utils/fetch` 仍保留 virtual（现有消费方均走别名导入），若需拦截指向这几个 barrel 的相对导入，在测试文件内按相对路径局部注册
 - **`@constants` 虚拟 mock 有 barrel 一致性测试**（`src/constants/__tests__/barrel.test.ts`）：mock 的每个 key 必须存在于真实 barrel，新增 mock 导出前先确认真实 barrel 是否导出该常量

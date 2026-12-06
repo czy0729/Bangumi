@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-07-16 07:29:32
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-19 09:42:06
+ * @Last Modified time: 2026-12-07 10:00:00
  */
 import type {
   Collection as BaseCollection,
@@ -88,6 +88,28 @@ export type V0Subject = {
 
 export type V0Episodes = {
   data?: unknown[]
+}
+
+/** v0 单个条目的收藏 (只声明消费到的字段) */
+export type V0UserSubjectCollection = {
+  updated_at?: string
+  comment?: string
+  rate?: number
+  type?: CollectionStatusValue
+  private?: boolean
+  tags?: string[]
+  ep_status?: number
+  vol_status?: number
+}
+
+/** v0 条目章节收藏状态 */
+export type V0UserProgress = {
+  data?: {
+    episode: {
+      id: number
+    }
+    type: CollectionStatusValue
+  }[]
 }
 
 /** v0 条目角色 / 职员响应元素的最小类型 */

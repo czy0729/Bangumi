@@ -77,9 +77,13 @@ describe('getKatakanaText', () => {
 
 describe('getCache', () => {
   beforeEach(async () => {
+    // mockReset 清掉实现: 不重置时前一条用例的 mockRejectedValue 会漏到下一条
     jest.clearAllMocks()
+    decodeMock.mockReset()
     decodeMock.mockResolvedValue({ アニメ: 'Anime' })
+    getStorageMock.mockReset()
     getStorageMock.mockResolvedValue({ テスト: 'Test' })
+    baiduTranslateMock.mockReset()
     baiduTranslateMock.mockImplementation(defaultBaidu)
     await getCache()
   })
@@ -111,7 +115,11 @@ describe('getCache', () => {
 describe('translate', () => {
   beforeEach(async () => {
     jest.clearAllMocks()
+    decodeMock.mockReset()
+    decodeMock.mockResolvedValue({})
+    getStorageMock.mockReset()
     getStorageMock.mockResolvedValue({})
+    baiduTranslateMock.mockReset()
     baiduTranslateMock.mockImplementation(defaultBaidu)
     await getCache()
   })
@@ -155,8 +163,11 @@ describe('translate', () => {
 describe('translateAll 与全局队列', () => {
   beforeEach(async () => {
     jest.clearAllMocks()
+    decodeMock.mockReset()
     decodeMock.mockResolvedValue({})
+    getStorageMock.mockReset()
     getStorageMock.mockResolvedValue({})
+    baiduTranslateMock.mockReset()
     baiduTranslateMock.mockImplementation(defaultBaidu)
     await getCache()
   })

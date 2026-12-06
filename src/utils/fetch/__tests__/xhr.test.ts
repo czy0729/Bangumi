@@ -22,7 +22,7 @@ jest.mock('../utils', () => ({
 }))
 
 import { FETCH_TIMEOUT } from '../ds'
-import { xhrCustom } from '../xhr'
+import { ping, xhrCustom } from '../xhr'
 
 class FakeXMLHttpRequest {
   static last: FakeXMLHttpRequest
@@ -39,6 +39,7 @@ class FakeXMLHttpRequest {
   onerror: (() => void) | null = null
   ontimeout: (() => void) | null = null
   onabort: (() => void) | null = null
+  abort = jest.fn()
 
   constructor() {
     FakeXMLHttpRequest.last = this
@@ -56,11 +57,11 @@ class FakeXMLHttpRequest {
 
   send() {}
 
-  /** 模拟响应到达 */
-  respond(status: number, responseText: string = '') {
+  /** 模拟响应到达 (默认 DONE, 可传 HEADERS_RECEIVED 验证 headers 模式) */
+  respond(status: number, responseText: string = '', readyState: number = 4) {
     this.status = status
     this.responseText = responseText
-    this.readyState = 4
+    this.readyState = readyState
     this.onreadystatechange?.()
   }
 }
@@ -108,5 +109,34 @@ describe('xhrCustom', () => {
     FakeXMLHttpRequest.last.ontimeout?.()
 
     await expect(promise).rejects.toThrow('xhrCustom onTimeout')
+  })
+})
+
+describe('ping', () => {
+  it('complete 模式在 DONE 结算, 非 200 返回 0 并 abort', async () => {
+    const promise = ping('https://bgm.tv/a')
+    const request = FakeXMLHttpRequest.last
+    expect(request.timeout).toBe(3000)
+
+    request.respond(404)
+    await expect(promise).resolves.toBe(0)
+    expect(request.abort).toHaveBeenCalled()
+  })
+
+  it('headers 模式在 HEADERS_RECEIVED 结算', async () => {
+    const promise = ping('https://bgm.tv/b', {}, 1000, 'headers')
+
+    FakeXMLHttpRequest.last.respond(200, '', 2)
+    await expect(promise).resolves.toBeGreaterThanOrEqual(0)
+  })
+
+  it('网络错误与超时按 0 处理', async () => {
+    const onError = ping('https://bgm.tv/c')
+    FakeXMLHttpRequest.last.onerror?.()
+    await expect(onError).resolves.toBe(0)
+
+    const onTimeout = ping('https://bgm.tv/d')
+    FakeXMLHttpRequest.last.ontimeout?.()
+    await expect(onTimeout).resolves.toBe(0)
   })
 })

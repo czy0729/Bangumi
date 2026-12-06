@@ -21,6 +21,7 @@
     "build:ipa": "cd ios && xcodebuild -workspace Bangumi.xcworkspace -scheme Bangumi -configuration Release -sdk iphoneos CODE_SIGN_IDENTITY=\"\" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO -derivedDataPath build",
     "make:ipa": "node web/ipa.js",
     "test": "jest",
+    "test:random": "jest --randomize",
     "test:open": "jest --detectOpenHandles --forceExit",
     "test:perf": "jest --config jest.perf.config.js",
     "test:watch": "jest --watch --forceExit",

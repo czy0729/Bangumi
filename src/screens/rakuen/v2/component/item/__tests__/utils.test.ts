@@ -29,6 +29,7 @@ jest.mock('../ds', () => ({
 
 import { rakuenStore } from '@stores'
 import { getIsBlocked, getIsBlockedUser } from '@utils'
+import { IMG_DEFAULT_AVATAR } from '@constants'
 import { AD_REPLIES_COUNT } from '../ds'
 import { getIsGroup, getReplyCount, getTopicId, getUserId, isTopicBlocked } from '../utils'
 
@@ -112,22 +113,47 @@ describe('isTopicBlocked', () => {
 
     expect(isTopicBlocked(...args())).toBe(true)
     expect(mockGetIsBlocked).toHaveBeenCalledWith(['转载'], '标题', 'Rakuen|group/1|0')
+    // 关键词已命中, 不再检查小组与用户
+    expect(mockGetIsBlocked).toHaveBeenCalledTimes(1)
+    expect(mockGetIsBlockedUser).not.toHaveBeenCalled()
+  })
+
+  it('小组命中即屏蔽', () => {
+    store.setting = { blockGroups: ['小组'] }
+    mockGetIsBlocked.mockReturnValueOnce(false).mockReturnValueOnce(true)
+
+    expect(isTopicBlocked(...args())).toBe(true)
+    expect(mockGetIsBlocked).toHaveBeenLastCalledWith(['小组'], '小组', 'Rakuen|group/1|0')
+    expect(mockGetIsBlockedUser).not.toHaveBeenCalled()
   })
 
   it('屏蔽用户命中即屏蔽', () => {
-    mockGetIsBlockedUser.mockReturnValue(true)
+    store.blockUserIds = ['1']
+    mockGetIsBlockedUser.mockReturnValueOnce(true)
 
     expect(isTopicBlocked(...args())).toBe(true)
-    expect(mockGetIsBlockedUser).toHaveBeenCalledWith([], '用户', '1', 'Rakuen|group/1|0')
+    expect(mockGetIsBlockedUser).toHaveBeenCalledWith(['1'], '用户', '1', 'Rakuen|group/1|0')
   })
 
   it('默认头像且回复数低于门槛时屏蔽', () => {
     store.setting = { isBlockDefaultUser: true }
 
-    expect(isTopicBlocked(...args({ avatar: 'default-avatar', replyCount: 0 }))).toBe(true)
+    expect(isTopicBlocked(...args({ avatar: IMG_DEFAULT_AVATAR, replyCount: 0 }))).toBe(true)
+    // 回复数刚好卡在门槛前 1 条仍应屏蔽
     expect(
-      isTopicBlocked(...args({ avatar: 'default-avatar', replyCount: AD_REPLIES_COUNT }))
+      isTopicBlocked(...args({ avatar: IMG_DEFAULT_AVATAR, replyCount: AD_REPLIES_COUNT - 1 }))
+    ).toBe(true)
+    expect(
+      isTopicBlocked(...args({ avatar: IMG_DEFAULT_AVATAR, replyCount: AD_REPLIES_COUNT }))
     ).toBe(false)
+    // 非默认头像不参与本条判定
+    expect(isTopicBlocked(...args({ avatar: 'https://x/1.jpg', replyCount: 0 }))).toBe(false)
+  })
+
+  it('开关关闭时不按默认头像屏蔽', () => {
+    store.setting = { isBlockDefaultUser: false }
+
+    expect(isTopicBlocked(...args({ avatar: IMG_DEFAULT_AVATAR, replyCount: 0 }))).toBe(false)
   })
 
   it('都未命中时保留', () => {

@@ -782,19 +782,22 @@ describe('interceptor', () => {
     jest.useRealTimers()
   })
 
+  // 拦截记录是模块级的, 每条用例用独立 key, 避免执行顺序影响结果
   it('首次调用返回 false', () => {
-    expect(interceptor('test', {}, 1000)).toBe(false)
+    expect(interceptor('first', {}, 1000)).toBe(false)
   })
 
   it('距离内重复调用返回 true', () => {
-    interceptor('test', {}, 1000)
-    expect(interceptor('test', {}, 1000)).toBe(true)
+    interceptor('dup', {}, 1000)
+    expect(interceptor('dup', {}, 1000)).toBe(true)
   })
 
   it('距离过期后允许调用', () => {
-    interceptor('test', {}, 1000)
+    expect(interceptor('expire', {}, 1000)).toBe(false)
+    expect(interceptor('expire', {}, 1000)).toBe(true)
+
     jest.advanceTimersByTime(1000)
-    expect(interceptor('test', {}, 1000)).toBe(true)
+    expect(interceptor('expire', {}, 1000)).toBe(false)
   })
 
   it('处理空键', () => {
@@ -803,14 +806,14 @@ describe('interceptor', () => {
   })
 
   it('处理 distance=0', () => {
-    interceptor('test', {}, 0)
-    expect(interceptor('test', {}, 0)).toBe(true)
+    interceptor('zero', {}, 0)
+    expect(interceptor('zero', {}, 0)).toBe(true)
   })
 
   it('处理循环引用', () => {
     const obj: any = {}
     obj.self = obj
-    expect(() => interceptor('test', obj, 1000)).toThrow()
+    expect(() => interceptor('circular', obj, 1000)).toThrow()
   })
 })
 

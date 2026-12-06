@@ -45,6 +45,8 @@ describe('detectSensitiveWords', () => {
   })
 
   it('成功加载后不再重复解密', () => {
+    // 先确保词库已加载, 不依赖本用例之外的执行顺序
+    detectSensitiveWords('先加载词库')
     const calls = mockGet.mock.calls.length
     detectSensitiveWords('再次包含敏感词')
 

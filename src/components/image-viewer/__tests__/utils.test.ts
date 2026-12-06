@@ -16,6 +16,11 @@ jest.mock('@utils/proxy', () => ({
 const mockApplyLainProxy = applyLainProxy as jest.Mock
 
 describe('getProxyImageUrls', () => {
+  // 断言按调用序号, 每条用例都要从零开始计数
+  beforeEach(() => {
+    mockApplyLainProxy.mockClear()
+  })
+
   it('空数组返回空数组', () => {
     expect(getProxyImageUrls([])).toEqual([])
   })

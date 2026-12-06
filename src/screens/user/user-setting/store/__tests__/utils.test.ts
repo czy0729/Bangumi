@@ -73,6 +73,14 @@ describe('normalizeSign', () => {
     expect(normalizeSign(once)).toBe(once)
   })
 
+  it('代理地址只有协议时原样返回', () => {
+    setting.workerProxy = 'https://'
+
+    expect(normalizeSign('[bg]https://proxy.example.com/a.png[/bg]')).toBe(
+      '[bg]https://proxy.example.com/a.png[/bg]'
+    )
+  })
+
   it('正文里出现同一域名时保持原样', () => {
     setting.workerProxy = 'https://proxy.example.com'
 
@@ -124,8 +132,10 @@ describe('buildSign', () => {
   it('写入前先归一镜像站域名', () => {
     setting.workerProxy = 'https://proxy.example.com'
 
-    const result = buildSign('[bg]https://proxy.example.com/a.png[/bg]', '', 'b.png')
+    // 正文里的镜像站地址不在 [bg] / [avatar] 替换范围内, 才能观察到 normalizeSign 的效果
+    const result = buildSign('封面 https://proxy.example.com/a.png', '', 'b.png')
 
-    expect(result.newbio).toBe('[bg]b.png[/bg]')
+    expect(result.newbio).toContain('https://bgm.tv/a.png')
+    expect(result.newbio).not.toContain('proxy.example.com')
   })
 })
