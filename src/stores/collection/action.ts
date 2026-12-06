@@ -2,10 +2,10 @@
  * @Author: czy0729
  * @Date: 2023-04-24 03:04:28
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-16 07:11:22
+ * @Last Modified time: 2026-12-06 03:12:13
  */
 import { toJS } from 'mobx'
-import { confirm } from '@utils'
+import { confirm, sleep } from '@utils'
 import { logger } from '@utils/dev'
 import fetch, { xhr } from '@utils/fetch'
 import { fetchCollectionSingleV0 } from '@utils/fetch.v0'
@@ -31,7 +31,11 @@ import type {
   UserId
 } from '@types'
 import type { HeatmapType } from '@utils/kv/type'
-import type { UpdateCollectionPrivacy, UpdateCollectionStatus } from './types'
+import type {
+  CollectionUpdateResult,
+  UpdateCollectionPrivacy,
+  UpdateCollectionStatus
+} from './types'
 
 export default class Action extends Fetch {
   /** 设置瓷砖数据类型: 全应用唯一, 本地化保存 */
@@ -161,7 +165,11 @@ export default class Action extends Fetch {
   // -------------------- action --------------------
   private showFailNotice = true
 
-  /** 条目管理 */
+  /**
+   * 提交条目收藏
+   *  - success 确认成功, failed 明确失败, unknown 无法确认
+   *  - 网络异常与网页兜底先回查真实状态再定论
+   */
   doUpdateCollection = (args: {
     subjectId: SubjectId
     status?: UpdateCollectionStatus
@@ -173,7 +181,10 @@ export default class Action extends Fetch {
   }) => {
     const { subjectId, status, tags, comment, rating, privacy, noConsole = false } = args || {}
 
-    return new Promise(async resolve => {
+    // 提交前状态: 回查只有在该状态确实变化时才能证明本次提交生效
+    const before = this.collection(subjectId)?.status?.type || ''
+
+    return new Promise<CollectionUpdateResult>(async resolve => {
       let data: { code?: number; error?: string } | undefined
       try {
         data = (await fetch({
@@ -189,9 +200,13 @@ export default class Action extends Fetch {
           noConsole
         })) as { code?: number; error?: string } | undefined
       } catch (error) {
-        // 网络失败不能当成功, 交由调用方提示失败
         logger.error('Collection', 'doUpdateCollection', error)
-        return resolve(false)
+
+        // 请求被本地拦截, 确认未送达服务端
+        if ((error as Error)?.message === 'denied') return resolve('failed')
+
+        // 已发出但结果未知 (断网 / 超时 / 响应异常), 回查真实状态确认
+        return resolve(await this.verifyCollection(subjectId, status, before))
       }
 
       // @todo 20220216 以下旧 API 不再响应敏感条目, 暂时使用请求网页代替
@@ -213,8 +228,8 @@ export default class Action extends Fetch {
           )
         }
 
-        // 网页兜底依赖 xhr readyState 收尾且无超时, 连接停滞时兜底 resolve, 避免提交永久挂起
-        const fallbackTimeout = setTimeout(() => resolve(false), 15000)
+        // 网页兜底依赖 xhr readyState 收尾且无超时, 连接停滞时按结果未确认收尾
+        const fallbackTimeout = setTimeout(() => resolve('unknown'), 15000)
 
         xhr(
           {
@@ -232,34 +247,61 @@ export default class Action extends Fetch {
           async () => {
             clearTimeout(fallbackTimeout)
 
-            const collection = await fetchCollectionSingleV0(userStore.myId, subjectId)
-
-            // 更新后状态与提交的不一致: 按失败收尾 (confirm 解释原因, 弹窗层保持打开并轻提示)
-            if (collection?.type && Number(collection.type) !== Number(interest)) {
-              failCallback()
-              return resolve(false)
-            }
-
-            return resolve(true)
+            // 兜底已返回 200, 回查只需排除「未生效」;
+            // 回查非成功时解释原因 (登录过期 / 受限条目对当前账号不可见)
+            const result = await this.verifyCollection(subjectId, status)
+            if (result !== 'success') failCallback()
+            resolve(result)
           },
           () => {
             clearTimeout(fallbackTimeout)
             failCallback()
-            // 网页兜底提交失败: 按失败收尾, 弹窗层保持打开并提示重试
-            return resolve(false)
+            return resolve('failed')
           }
         )
-        // 网页兜底完成前不 resolve (15s 超时兜底), 失败按失败收尾, 不再当成功
+        // 网页兜底完成前不 resolve (15s 超时兜底)
         return
       }
 
-      // 接口明确返回错误 (如授权失效), 不再当成功
+      // 接口明确返回错误 (如授权失效)
       if (data?.error) {
-        return resolve(false)
+        return resolve('failed')
       }
 
-      return resolve(true)
+      return resolve('success')
     })
+  }
+
+  /**
+   * 回查条目收藏状态 (v0 单条查询: 最快且支持受限条目)
+   *  - v0 的 type 是数字 title ('1'~'5'), 与提交状态 value 需经 getTitle 换算
+   *  - 传入提交前状态时, 前后一致则回查无法区分本次是否生效, 直接判 unknown
+   *  - 首次不一致时等待后复查一次, 覆盖服务端写入延迟
+   */
+  private verifyCollection = async (
+    subjectId: SubjectId,
+    status?: UpdateCollectionStatus,
+    before?: CollectionStatus | ''
+  ): Promise<CollectionUpdateResult> => {
+    const toTitle = (value?: UpdateCollectionStatus) =>
+      String(MODEL_COLLECTION_STATUS.getTitle<CollectionStatusValue>(value) || '')
+
+    const expected = toTitle(status)
+    if (!expected || expected === toTitle(before)) return 'unknown'
+
+    const readType = async (): Promise<string | null> => {
+      const collection = await fetchCollectionSingleV0(userStore.myId, subjectId)
+      return collection ? String(collection.type ?? '') : null
+    }
+
+    const first = await readType()
+    if (first === null) return 'unknown'
+    if (first === expected) return 'success'
+
+    await sleep(600)
+    const second = await readType()
+    if (second === null) return 'unknown'
+    return second === expected ? 'success' : 'failed'
   }
 
   /** 更新书籍章节 */

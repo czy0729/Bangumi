@@ -2,8 +2,9 @@
  * @Author: czy0729
  * @Date: 2022-06-14 15:39:17
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-16 06:37:39
+ * @Last Modified time: 2026-12-06 03:31:49
  */
+import type { CollectionUpdateResult } from '@stores/collection/types'
 import type { CollectionStatus, Private, RatingStatus, SubjectActions, SubjectId } from '@types'
 
 export type Props = {
@@ -23,7 +24,7 @@ export type Props = {
     status: RatingStatus | CollectionStatus | ''
     privacy: Private
     comment: string
-  }) => boolean | void | Promise<boolean | void>
+  }) => CollectionUpdateResult | boolean | void | Promise<CollectionUpdateResult | boolean | void>
   onClose?: () => void
   onAutoCompleteEps?: () => void
 

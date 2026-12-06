@@ -24,8 +24,8 @@ export default class Collection extends Ui {
       noConsole: true
     })
 
-    // 失败: 弹窗层统一提示, 不关弹窗可直接重试
-    if (!result) return false
+    // 失败 / 结果未确认: 弹窗层统一提示, 不关弹窗可直接重试
+    if (result !== 'success') return result
 
     // 不是在看的话要删掉对应条目信息
     if (values.status !== MODEL_COLLECTION_STATUS.getValue<RatingStatus>('在看')) {

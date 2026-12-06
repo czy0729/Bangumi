@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2023-04-25 14:48:38
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-16 06:38:58
+ * @Last Modified time: 2026-12-06 02:23:21
  */
 import { appNavigate, getTimestamp, info, matchBgmUrl, navigationReference } from '@utils'
 import { t } from '@utils/fetch'
@@ -312,8 +312,8 @@ export default class Action extends Computed {
     const result = await collectionStore.doUpdateCollection(values)
     this.enabledManageModal()
 
-    // 失败: 弹窗层统一提示, 不关弹窗可直接重试
-    if (!result) return false
+    // 失败 / 结果未确认: 弹窗层统一提示, 不关弹窗可直接重试
+    if (result !== 'success') return result
 
     await this.callManageModalCallback(values)
     this.closeManageModal()

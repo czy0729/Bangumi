@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-05-27 04:40:59
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-03-24 06:36:13
+ * @Last Modified time: 2026-12-06 02:23:15
  */
 import type {
   CollectionsOrder,
@@ -24,6 +24,9 @@ export type UpdateCollectionStatus = RatingStatus | CollectionStatus | ''
 
 /** 条目管理提交的隐私设置 */
 export type UpdateCollectionPrivacy = 0 | 1 | '0' | '1'
+
+/** 条目管理提交结果: 成功 / 明确失败 / 结果未确认 (请求异常时实际可能已保存) */
+export type CollectionUpdateResult = 'success' | 'failed' | 'unknown'
 
 /** 条目收藏信息 */
 export type Collection = {

@@ -310,11 +310,11 @@ export default class Action extends Fetch {
       // 响应状态码失败 (如 cookie 失效后 bgm 返回 4xx), 提示重新登录, 保留现有登录信息不清除
       const status = Number((error as TypeError)?.message)
       if (Number.isFinite(status) && status >= 400) {
-        info('重新授权失败，请重新登录')
+        info('重新授权失败，请尝试重新登录，也可能是官方接口出错')
         return false
       }
 
-      info('重新授权失败，请检查网络后重试')
+      info('重新授权失败，请检查网络后重试，也可能是官方接口出错')
       return false
     }
   }

@@ -162,20 +162,33 @@ export async function submitCollection({
     // 会话代际守卫: 等待期间弹窗被关闭重开 (flipKey 递增) 即视为放弃上一会话, 后续翻面 / 提示 / 关窗一并跳过
     if (stateRef.current.flipKey !== flipKeyAtSubmit) return
 
-    // 失败: 统一在此提示, 不关弹窗, 可直接重试; 提交中已被用户主动放弃的只记日志 (弹窗已关, 无处重试)
-    if (result === false) {
+    // 失败 / 结果未确认: 统一在此提示, 不关弹窗, 可直接重试; 提交中已被用户主动放弃的只记日志 (弹窗已关, 无处重试)
+    if (result === false || result === 'failed') {
       submittedRef.current = false
       if (!closedRef.current) info('更新失败，请重试')
+      return
+    }
+
+    if (result === 'unknown') {
+      submittedRef.current = false
+      if (!closedRef.current) info('已提交，结果未确认，请稍后刷新查看')
       return
     }
 
     // 成功: 需要翻面反馈的入口, 取最新真实收藏状态后提交按钮翻面 (更新 → 真实状态) + 震动;
     // 等待期内被用户主动关闭的放弃翻面 (数据同步由入口自行完成)
     if (flipOnSubmit && !closedRef.current) {
-      const latest = await collectionStore.fetchCollection(subjectId)
-      const realStatus = latest?.status?.type
-        ? MODEL_COLLECTION_STATUS.getLabel(latest.status.type)
-        : ''
+      let realStatus = ''
+      try {
+        const latest = await collectionStore.fetchCollection(subjectId)
+        realStatus = latest?.status?.type
+          ? MODEL_COLLECTION_STATUS.getLabel(latest.status.type)
+          : ''
+      } catch (error) {
+        // 回查失败不影响已成功的提交, 退化为通用文案
+        logger.error(COMPONENT, 'handleSubmit', error)
+      }
+
       updateState({
         flipLabel: realStatus ? realStatus.replace('看', action) : '已更新'
       })
