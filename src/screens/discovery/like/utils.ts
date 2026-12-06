@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2023-06-10 15:07:58
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-30 21:43:00
+ * @Last Modified time: 2026-12-06 13:00:00
  */
 import { systemStore } from '@stores'
 import { desc } from '@utils'
@@ -60,10 +60,10 @@ export function calc(item: CollectionsItem, length: number = 1, extraScore: numb
         reasons.push(10)
       } else if (rank <= 2000) {
         reasons.push(5)
-      } else if (rank >= 4000) {
-        reasons.push(-5)
       } else if (rank >= 5000) {
         reasons.push(-10)
+      } else if (rank >= 4000) {
+        reasons.push(-5)
       } else {
         reasons.push(0)
       }

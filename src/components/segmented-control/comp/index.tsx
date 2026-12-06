@@ -2,9 +2,9 @@
  * @Author: czy0729
  * @Date: 2020-06-24 16:50:02
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-16 22:33:15
+ * @Last Modified time: 2026-12-06 13:00:00
  */
-import React, { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { View } from 'react-native'
 import Animated, {
   Easing,
@@ -36,6 +36,16 @@ function SegmentedControlComp<T extends DataSource>({
   const [segmentWidth, setSegmentWidth] = useState(0)
 
   const animation = useSharedValue(0)
+
+  /** 延迟回调的定时器, 连点与卸载都需要清掉上一次 */
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current)
+    },
+    []
+  )
 
   useEffect(() => {
     setCurrentSelectedIndex(selectedIndex)
@@ -76,7 +86,9 @@ function SegmentedControlComp<T extends DataSource>({
         }
       }
 
-      setTimeout(() => {
+      if (timer.current) clearTimeout(timer.current)
+      timer.current = setTimeout(() => {
+        timer.current = null
         onChange && onChange(event)
         onValueChange && onValueChange(values[index])
       }, 300)

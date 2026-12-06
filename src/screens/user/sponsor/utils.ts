@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-09-07 00:56:03
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-05 12:00:00
+ * @Last Modified time: 2026-12-06 13:00:00
  *
  * 支持者名单查询、档位与 treemap 排布计算
  */
@@ -137,7 +137,10 @@ export function squarifyNodes(nodes: Node[], width: number, height: number) {
         },
         nodes
       },
-      (x, y, w, h, node) =>
+      (x, y, w, h, node) => {
+        /** 回调会先对根节点调用一次, 根节点没有业务数据 */
+        if (!node.data) return
+
         data.push({
           data: node.data,
           price: node.price,
@@ -147,6 +150,7 @@ export function squarifyNodes(nodes: Node[], width: number, height: number) {
           w: parseFloat(toFixed(w, 3)),
           h: parseFloat(toFixed(h, 3))
         })
+      }
     )
   } catch {}
 

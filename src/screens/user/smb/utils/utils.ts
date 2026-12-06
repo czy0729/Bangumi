@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2023-09-23 05:22:58
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-05-08 00:02:52
+ * @Last Modified time: 2026-12-06 13:00:00
  */
 import { Linking } from 'react-native'
 import { desc } from '@utils'
@@ -11,7 +11,7 @@ import { DICT, DICT_ORDER } from '../ds'
 
 /** 根据文件名匹配相关标签 */
 export function matchTags(name: string): string[] {
-  const tags = []
+  const tags: string[] = []
   if (!name) return tags
 
   DICT.forEach(item => {
@@ -22,7 +22,7 @@ export function matchTags(name: string): string[] {
 }
 
 /** 获取文件类型 */
-export function getFileMediaType(filename: any) {
+export function getFileMediaType(filename: unknown) {
   const _filename = String(filename).toLocaleLowerCase()
   if (/\.(mp4|m4v|mkv|avi|rmvb|mov|flv)$/.test(_filename)) return 'video'
   if (/\.(mp3|m4a|aac|flac|ape|wav)$/.test(_filename)) return 'music'
@@ -44,7 +44,7 @@ export function formatFileSize(size: number) {
     return `${Math.floor(size / (1024 * 1024))} MB`
   }
 
-  return `${Math.floor(size / 1024)} KB`
+  return `${Math.max(1, Math.floor(size / 1024))} KB`
 }
 
 /** 根据平台信息修正链接 */

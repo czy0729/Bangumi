@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-05-19 08:33:10
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-19 22:25:59
+ * @Last Modified time: 2026-12-06 12:00:00
  */
 import { tinygrailStore } from '@stores'
 import {
@@ -71,11 +71,23 @@ export default class Action extends Fetch {
       isSale
     })
 
-    const { State, Value, Message } = await tinygrailStore.doSacrifice({
-      monoId: this.monoId,
-      amount,
-      isSale
-    })
+    const result = await tinygrailStore
+      .doSacrifice({
+        monoId: this.monoId,
+        amount,
+        isSale
+      })
+      .catch(() => null)
+
+    if (!result) {
+      info('操作失败，或授权状态已过期')
+      this.setState({
+        loading: false
+      })
+      return
+    }
+
+    const { State, Value, Message } = result
     feedback()
 
     if (State !== 0) {
@@ -116,11 +128,23 @@ export default class Action extends Fetch {
       amount: this.testAmount
     })
 
-    const { State, Value, Message } = await tinygrailStore.doSacrifice({
-      monoId: this.monoId,
-      amount: this.testAmount,
-      isSale: false
-    })
+    const result = await tinygrailStore
+      .doSacrifice({
+        monoId: this.monoId,
+        amount: this.testAmount,
+        isSale: false
+      })
+      .catch(() => null)
+
+    if (!result) {
+      info('操作失败，或授权状态已过期')
+      this.setState({
+        loading: false
+      })
+      return
+    }
+
+    const { State, Value, Message } = result
     feedback()
 
     if (State !== 0) {
@@ -167,11 +191,23 @@ export default class Action extends Fetch {
       monoId: this.monoId
     })
 
-    const { State, Value, Message } = await tinygrailStore.doAuction({
-      monoId: this.monoId,
-      price: auctionPrice,
-      amount: auctionAmount
-    })
+    const result = await tinygrailStore
+      .doAuction({
+        monoId: this.monoId,
+        price: auctionPrice,
+        amount: auctionAmount
+      })
+      .catch(() => null)
+
+    if (!result) {
+      info('操作失败，或授权状态已过期')
+      this.setState({
+        auctionLoading: false
+      })
+      return
+    }
+
+    const { State, Value, Message } = result
     feedback()
 
     if (State !== 0) {
@@ -215,10 +251,22 @@ export default class Action extends Fetch {
       amount: starForcesValue
     })
 
-    const { State, Message } = await tinygrailStore.doStarForces({
-      monoId: this.monoId,
-      amount: starForcesValue
-    })
+    const result = await tinygrailStore
+      .doStarForces({
+        monoId: this.monoId,
+        amount: starForcesValue
+      })
+      .catch(() => null)
+
+    if (!result) {
+      info('操作失败，或授权状态已过期')
+      this.setState({
+        loading: false
+      })
+      return
+    }
+
+    const { State, Message } = result
     feedback()
 
     if (State !== 0) {
@@ -296,10 +344,22 @@ export default class Action extends Fetch {
       loadingRefine: true
     })
 
-    const { Value, Message } = await tinygrailStore.doMagic({
-      monoId: this.monoId,
-      type: 'refine'
-    })
+    const result = await tinygrailStore
+      .doMagic({
+        monoId: this.monoId,
+        type: 'refine'
+      })
+      .catch(() => null)
+
+    if (!result) {
+      info('操作失败，或授权状态已过期')
+      this.setState({
+        loadingRefine: false
+      })
+      return
+    }
+
+    const { Value, Message } = result
     feedback()
     t('资产重组.使用道具', {
       type: '精炼',

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-07-29 19:28:14
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-10-12 05:56:21
+ * @Last Modified time: 2026-12-06 13:00:00
  *
  * 目录详情派生: 列表 / 类型筛选 / 排序
  */
@@ -66,7 +66,10 @@ export default class Computed extends State {
 
   /** 目录详情列表 */
   @computed get list() {
-    const key = `${NAMESPACE}|${this.catalogId}`
+    const { collect, sort } = this.state
+
+    // 键带上筛选条件, 拉取期间读到的是同一筛选下的旧结果
+    const key = `${NAMESPACE}|${this.catalogId}|${collect}|${sort}`
     if (this.state.progress.fetching) {
       const data = cacheManager.get<List>(key)
       if (data) return data
@@ -83,7 +86,6 @@ export default class Computed extends State {
     list = enrichListWithScore(list)
 
     // 收藏
-    const { collect, sort } = this.state
     if (collect === 'collected') {
       list = list.filter(item => item.isCollect)
     } else if (collect === 'uncollect') {
@@ -193,9 +195,7 @@ export default class Computed extends State {
     const { reverse } = this.state
     return [
       `${TEXT_MENU_LAYOUT_SHORT}${withSplit(this.isList ? TEXT_MENU_LIST : TEXT_MENU_GRID)}`,
-      `${TEXT_MENU_ORDER}${withSplit(
-        reverse ? TEXT_MENU_ORDER_DESC : TEXT_MENU_ORDER_ASC
-      )}`
+      `${TEXT_MENU_ORDER}${withSplit(reverse ? TEXT_MENU_ORDER_DESC : TEXT_MENU_ORDER_ASC)}`
     ]
   }
 

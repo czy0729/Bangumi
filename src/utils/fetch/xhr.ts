@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-08-06 12:21:40
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-17 06:18:03
+ * @Last Modified time: 2026-12-06 12:00:00
  *
  * 使用 new XMLHttpRequest 的请求
  */
@@ -13,6 +13,7 @@ import { FROZEN_FN } from '@constants/init'
 import { syncUserStore } from '../async'
 import { loading } from '../ui'
 import { urlStringify } from '../utils'
+import { FETCH_TIMEOUT } from './ds'
 import { checkDenied, err, log } from './utils'
 
 import type { XHRArgs, XHRCustomArgs } from './types'
@@ -111,9 +112,7 @@ export function xhrCustom(args: XHRCustomArgs): Promise<{ _response: string }> {
         requestUrl,
         responseText
       })
-      if (request.status === 404 || request.status === 500) {
-        reject(new TypeError(String(request.status)))
-      }
+      reject(new TypeError(String(request.status)))
     }
 
     request.onerror = () => {
@@ -129,6 +128,7 @@ export function xhrCustom(args: XHRCustomArgs): Promise<{ _response: string }> {
     }
 
     request.open(method, requestUrl, true)
+    request.timeout = FETCH_TIMEOUT
     request.withCredentials = withCredentials
     if (responseType) request.responseType = responseType
 
@@ -153,7 +153,7 @@ export function xhrCustom(args: XHRCustomArgs): Promise<{ _response: string }> {
 const XHR_TIMEOUT = 8000
 
 /**
- * 带超时兜底的请求: xhrCustom 对 403 等状态码会永久挂起, 超时与失败同义 (不要改成重试)
+ * 带超时兜底的请求: XHR 在部分平台失败时可能不触发任何回调, 超时与失败同义 (不要改成重试)
  * */
 export function xhrTimeout(
   url: string,

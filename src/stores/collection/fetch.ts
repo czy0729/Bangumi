@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2023-04-24 03:01:50
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-04 07:30:21
+ * @Last Modified time: 2026-12-06 13:00:00
  */
 import { getTimestamp, info, queue, sleep } from '@utils'
 import { fetchHTML } from '@utils/fetch'
@@ -310,7 +310,7 @@ export default class Fetch extends Computed {
         const { pagination } = data
         const { page, pageTotal } = pagination
 
-        // 列表未到底就一直请求, 最多请求到10页
+        // 已加载不足10页时补齐到最后一页; 不限制总页数, 否则第10页之后的条目没有收藏标记
         if (page < pageTotal && page < 10) {
           for (let i = page - 1; i < pageTotal; i += 1) {
             if (showLoading) info(`[${item.value}]: 页码${i + 1}`)

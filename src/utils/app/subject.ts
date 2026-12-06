@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-09-08
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-08
+ * @Last Modified time: 2026-12-06 13:00:00
  *
  * 条目与链接解析（bgm 链接路由匹配、条目中/日文名查找、评分与颜色映射、站点链接模板, 拆分自 data-source.ts）
  */
@@ -104,7 +104,9 @@ export function getAction(typeCn: SubjectTypeCn) {
 export function findSubjectCn(jp: string = '', subjectId?: SubjectId): string {
   if (!getSetting()?.cnFirst) return jp
 
-  if (FIND_SUBJECT_CN_CACHE_MAP.has(jp)) return FIND_SUBJECT_CN_CACHE_MAP.get(jp)
+  // 结果依赖 subjectId, 缓存键需带上, 否则无 id 的调用会把兜底值写进同一键
+  const cacheKey = subjectId ? `${jp}|${subjectId}` : jp
+  if (FIND_SUBJECT_CN_CACHE_MAP.has(cacheKey)) return FIND_SUBJECT_CN_CACHE_MAP.get(cacheKey)
 
   const bangumiData = (get('bangumi-data') || []) as readonly BangumiDataItem[]
   if (!bangumiData.length) return jp
@@ -121,13 +123,13 @@ export function findSubjectCn(jp: string = '', subjectId?: SubjectId): string {
   if (item) {
     const cn = item.c || ''
     if (cn) {
-      FIND_SUBJECT_CN_CACHE_MAP.set(jp, cn)
+      FIND_SUBJECT_CN_CACHE_MAP.set(cacheKey, cn)
       ensureCacheLimit(FIND_SUBJECT_CN_CACHE_MAP, FIND_SUBJECT_CN_CACHE_MAX)
       return cn
     }
   }
 
-  FIND_SUBJECT_CN_CACHE_MAP.set(jp, jp)
+  FIND_SUBJECT_CN_CACHE_MAP.set(cacheKey, jp)
   ensureCacheLimit(FIND_SUBJECT_CN_CACHE_MAP, FIND_SUBJECT_CN_CACHE_MAX)
   return jp
 }
@@ -137,7 +139,9 @@ export function findSubjectCn(jp: string = '', subjectId?: SubjectId): string {
  *  - 有 subjectId 时按 id 匹配, 否则按中文名匹配, 两者都命中取数组中更靠前者
  */
 export function findSubjectJp(cn: string = '', subjectId?: SubjectId): string {
-  if (FIND_SUBJECT_JP_CACHE_MAP.has(cn)) return FIND_SUBJECT_JP_CACHE_MAP.get(cn)
+  // 结果依赖 subjectId, 缓存键需带上, 否则无 id 的调用会把兜底值写进同一键
+  const cacheKey = subjectId ? `${cn}|${subjectId}` : cn
+  if (FIND_SUBJECT_JP_CACHE_MAP.has(cacheKey)) return FIND_SUBJECT_JP_CACHE_MAP.get(cacheKey)
 
   const bangumiData = (get('bangumi-data') || []) as readonly BangumiDataItem[]
   if (!bangumiData.length) return cn
@@ -153,13 +157,13 @@ export function findSubjectJp(cn: string = '', subjectId?: SubjectId): string {
   if (item) {
     const jp = item.j || ''
     if (jp) {
-      FIND_SUBJECT_JP_CACHE_MAP.set(cn, jp)
+      FIND_SUBJECT_JP_CACHE_MAP.set(cacheKey, jp)
       ensureCacheLimit(FIND_SUBJECT_JP_CACHE_MAP, FIND_SUBJECT_JP_CACHE_MAX)
       return jp
     }
   }
 
-  FIND_SUBJECT_JP_CACHE_MAP.set(cn, cn)
+  FIND_SUBJECT_JP_CACHE_MAP.set(cacheKey, cn)
   ensureCacheLimit(FIND_SUBJECT_JP_CACHE_MAP, FIND_SUBJECT_JP_CACHE_MAX)
   return cn
 }

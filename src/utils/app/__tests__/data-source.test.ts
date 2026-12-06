@@ -1045,7 +1045,8 @@ describe('findSubjectCn', () => {
     mockGet.mockReturnValueOnce([{ id: 200, j: '日文', c: '' }])
     const result = findSubjectCn('日文', 200)
     expect(result).toBe('日文')
-    expect(FIND_SUBJECT_CN_CACHE_MAP.get('日文')).toBe('日文')
+    // 带 subjectId 的缓存键带 id, 避免与无 id 的兜底结果互相覆盖
+    expect(FIND_SUBJECT_CN_CACHE_MAP.get('日文|200')).toBe('日文')
   })
 
   it('同名不同 subjectId 时取数组中更靠前的匹配项 (与原 find 短路一致)', () => {

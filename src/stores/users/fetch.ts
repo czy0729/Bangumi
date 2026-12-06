@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2023-04-25 14:03:45
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-03 23:25:44
+ * @Last Modified time: 2026-12-06 13:00:00
  */
 import { getTimestamp } from '@utils'
 import { fetchHTML } from '@utils/fetch'
@@ -286,6 +286,8 @@ export default class Fetch extends Computed {
       // 翻页期间目录可能新增, 同一项会跨页重复出现, 按 id 去重
       const seen = new Set<Id>()
       const catalogs = (refresh ? next : [...list, ...next]).filter(item => {
+        // 缺 id 的行无法区分, 不参与去重, 否则会被合并成一条
+        if (!item.id) return true
         if (seen.has(item.id)) return false
         seen.add(item.id)
         return true

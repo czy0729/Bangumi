@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2025-06-09 14:51:34
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-10-15 12:00:00
+ * @Last Modified time: 2026-12-06 13:00:00
  *
  * 图集数据请求
  */
@@ -68,15 +68,24 @@ export default class Fetch extends Computed {
 
     globalFetching = true
 
-    const result = await tag(
-      this.keyword,
-      page,
-      this.onListProgress,
-      this.onSrcsProgress,
-      forceRefresh
-    )
-
-    globalFetching = false
+    let result: Awaited<ReturnType<typeof tag>>
+    try {
+      result = await tag(
+        this.keyword,
+        page,
+        this.onListProgress,
+        this.onSrcsProgress,
+        forceRefresh
+      )
+    } catch {
+      this.setState({
+        fetching: false,
+        percent: ''
+      })
+      return false
+    } finally {
+      globalFetching = false
+    }
 
     if (!result) {
       this.setState({
@@ -85,7 +94,8 @@ export default class Fetch extends Computed {
         empty: true
       })
 
-      if (page === 1) {
+      // 只有解析确认无结果 (null) 才写 7 天缓存, 请求失败 (false) 下次仍会重试
+      if (page === 1 && result === null) {
         update(encodeKey(key), {
           ts: getTimestamp()
         })
@@ -129,16 +139,19 @@ export default class Fetch extends Computed {
 
     globalFetching = true
 
-    const srcs = await src(fetchIds, this.onSrcsProgress)
-
-    globalFetching = false
-
-    this.setState({
-      srcs,
-      fetching: false,
-      percent: ''
-    })
-    this.save()
+    try {
+      const srcs = await src(fetchIds, this.onSrcsProgress)
+      this.setState({
+        srcs
+      })
+      this.save()
+    } finally {
+      globalFetching = false
+      this.setState({
+        fetching: false,
+        percent: ''
+      })
+    }
   }
 
   /** 提前更新列表数据 */

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-10-30 04:27:30
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-09-05 15:35:44
+ * @Last Modified time: 2026-12-06 13:00:00
  */
 import { WEB } from '@constants'
 
@@ -152,7 +152,7 @@ export const DICT = [
 ] as const
 
 /** 标签排序规则 */
-export const DICT_ORDER = {
+export const DICT_ORDER: Record<string, number> = {
   条目: 1101,
   文件夹: 1100,
 

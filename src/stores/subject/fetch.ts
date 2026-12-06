@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2023-04-16 13:33:56
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-12 05:23:23
+ * @Last Modified time: 2026-12-06 13:00:00
  */
 import { getTimestamp, HTMLTrim, omit, queue } from '@utils'
 import { getBucketId } from '@utils/bucket'
@@ -180,15 +180,18 @@ export default class Fetch extends Computed {
       const key = `subjectV2${getBucketId(subjectId)}` as `subjectV2${number}`
       const now = getTimestamp()
       if (!data?.id) {
-        this.setState({
-          [key]: {
-            [subjectId]: {
-              ...INIT_SUBJECT_V2,
-              _loaded: now
+        // 已有快照 (id 非空) 时保留, 避免一次失败清空; 没有缓存才记 _loaded, 维持原口径
+        if (!this.subjectV2(subjectId).id) {
+          this.setState({
+            [key]: {
+              [subjectId]: {
+                ...INIT_SUBJECT_V2,
+                _loaded: now
+              }
             }
-          }
-        })
-        this.save(key)
+          })
+          this.save(key)
+        }
         return false
       }
 
@@ -613,9 +616,15 @@ export default class Fetch extends Computed {
     }
   }
 
+  /** 人物作品最近一次请求的筛选, 用于丢弃切换筛选后迟到的响应 */
+  private _monoWorksFilter: Record<string, string> = {}
+
   /** 人物作品 */
   fetchMonoWorks = async (args: FetchMonoWorksArgs, refresh?: boolean) => {
     const { monoId, position, order } = args || {}
+    const FILTER_KEY = `${position || ''}|${order || ''}`
+    this._monoWorksFilter[monoId] = FILTER_KEY
+
     const STATE_KEY = 'monoWorks'
     const ITEM_KEY = monoId
     const LIMIT = 24
@@ -628,6 +637,10 @@ export default class Fetch extends Computed {
       })
 
       const next = cheerioMonoWorks(html)
+
+      // 请求期间已切换筛选, 迟到的响应不写入
+      if (this._monoWorksFilter[monoId] !== FILTER_KEY) return this[STATE_KEY](ITEM_KEY)
+
       this.setState({
         [STATE_KEY]: {
           [ITEM_KEY]: {

@@ -2,9 +2,9 @@
  * @Author: czy0729
  * @Date: 2019-12-11 14:50:17
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-03-18 04:44:19
+ * @Last Modified time: 2026-12-06 13:00:00
  */
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { observer } from 'mobx-react'
 import { getTimestamp } from '@utils'
 import { r } from '@utils/dev'
@@ -29,7 +29,7 @@ export const CountDown = observer(({ end, ...other }: CountDownProps) => {
   }, [])
 
   const distance = end - now
-  if (!distance) return null
+  if (distance <= 0) return null
 
   const d = (distance / 86400) | 0
   const h = ((distance - d * 86400) / 3600) | 0

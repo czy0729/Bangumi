@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-05-16 19:56:46
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-10-30 00:00:00
+ * @Last Modified time: 2026-12-06 12:00:00
  *
  * 超展开页业务逻辑
  */
@@ -328,27 +328,33 @@ export default class Action extends Fetch {
       prefetchCurrent
     })
 
-    for (const topicId of _ids) {
-      const { prefetching } = this.state
+    try {
+      for (const topicId of _ids) {
+        const { prefetching } = this.state
 
-      // 这里需要能中断, 所以就不用queue了
-      if (prefetching) {
-        info(`缓存中... ${prefetchCurrent}`)
+        // 这里需要能中断, 所以就不用 queue 了
+        if (prefetching) {
+          info(`缓存中... ${prefetchCurrent}`)
 
-        await rakuenStore.fetchTopic({
-          topicId
-        })
+          try {
+            await rakuenStore.fetchTopic({
+              topicId
+            })
+          } catch {
+            /** 单个帖子失败不中断余下缓存 */
+          }
 
-        prefetchCurrent += 1
-        this.setState({
-          prefetchCurrent
-        })
+          prefetchCurrent += 1
+          this.setState({
+            prefetchCurrent
+          })
+        }
       }
+    } finally {
+      this.setState({
+        ...INIT_PREFETCH_STATE
+      })
     }
-
-    this.setState({
-      ...INIT_PREFETCH_STATE
-    })
     info('缓存完毕')
   }
 
