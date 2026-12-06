@@ -2,12 +2,13 @@
  * @Author: czy0729
  * @Date: 2025-07-08 16:10:38
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-07-08 18:04:57
+ * @Last Modified time: 2026-12-07 06:35:26
  */
 import { tinygrailStore } from '@stores'
 import { getTimestamp, info } from '@utils'
-import { Balance } from '../types'
 import Computed from './computed'
+
+import type { Balance } from '../types'
 
 export default class Fetch extends Computed {
   /** 番市首富 */

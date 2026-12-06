@@ -2,13 +2,14 @@
  * @Author: czy0729
  * @Date: 2022-10-30 06:58:16
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-09-02 15:53:53
+ * @Last Modified time: 2026-12-07 06:37:57
  */
 import { rc } from '@utils/dev'
 import { FROZEN_FN } from '@constants'
-import { StoreType as $ } from '../../types'
 import { COMPONENT as PARENT } from '../ds'
-import { memoStyles } from './styles'
+
+import type { memoStyles } from './styles'
+import type { StoreType as $ } from '../../types'
 
 export const COMPONENT = rc(PARENT, 'Form')
 

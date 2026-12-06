@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-09-13 21:03:42
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-10-04 05:10:27
+ * @Last Modified time: 2026-12-07 21:00:00
  */
 import { ANIME_COLLECTED, ANIME_YEAR } from '../anime'
 
@@ -12,6 +12,7 @@ export const ADV_YEAR = ANIME_YEAR
 /** 收藏筛选, 复用动画 */
 export const ADV_COLLECTED = ANIME_COLLECTED
 
+/** 开发商, bin 的 d 存 index + 1 (1-based) */
 export const ADV_DEV = [
   'アパタイト',
   'Miel',

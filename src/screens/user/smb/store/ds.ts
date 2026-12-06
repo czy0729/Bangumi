@@ -2,10 +2,9 @@
  * @Author: czy0729
  * @Date: 2022-10-30 04:27:30
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-09-05 00:06:30
+ * @Last Modified time: 2026-12-07 06:38:43
  */
 import { IOS, WEB } from '@constants'
-import { Id, Loaded, SubjectId } from '@types'
 import {
   ACTIONS_SORT,
   COMPONENT,
@@ -13,7 +12,9 @@ import {
   URL_SMB_DEFAULT,
   URL_WEBDAV_DEFAULT
 } from '../ds'
-import { SubjectOSS } from '../types'
+
+import type { Id, Loaded, SubjectId } from '@types'
+import type { SubjectOSS } from '../types'
 
 /** 本地化保存空间 */
 export const NAMESPACE = `Screen${COMPONENT}` as const

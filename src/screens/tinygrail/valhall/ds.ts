@@ -2,9 +2,9 @@
  * @Author: czy0729
  * @Date: 2024-11-20 11:24:58
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-12-17 15:59:17
+ * @Last Modified time: 2026-12-07 06:37:35
  */
-import { Loaded } from '@types'
+import type { Loaded } from '@types'
 
 export const NAMESPACE = 'ScreenTinygrailValhall'
 

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-10-04 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-10-06 07:37:46
+ * @Last Modified time: 2026-12-07 21:00:00
  */
 import { ANIME_COLLECTED, ANIME_YEAR } from '../anime'
 
@@ -322,7 +322,7 @@ export const WENKU_AUTHORS = [
   '三河ごーすと'
 ] as const
 
-/** 文库方筛选 (全量轻小说条目 infobox 文库字段出现次数 top100, 值即 bin 的 c) */
+/** 文库方筛选 (全量轻小说条目 infobox 文库字段出现次数 top100, 值即 bin 的 c, 1-based, 0 表示无) */
 export const WENKU_CATES = [
   '電撃文庫',
   '富士見ファンタジア文庫',
@@ -441,7 +441,6 @@ export const WENKU_COLLECTED = ANIME_COLLECTED
 
 /** 排序, 顺序即筛选组展示顺序 */
 export const WENKU_SORT = ['排名', '评分人数', '发售时间', '更新时间', '随机'] as const
-
 
 /** 卷数档位 → [最小值, 最大值] (0 表示无界) */
 export const WENKU_VOL_RANGE: Record<string, [number, number]> = {

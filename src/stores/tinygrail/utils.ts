@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2021-03-06 16:26:10
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-06-19 16:56:48
+ * @Last Modified time: 2026-12-08 00:30:00
  */
 import { ToastAndroid } from 'react-native'
 import { getTimestamp, throttle, titleCase, toFixed } from '@utils'
@@ -69,7 +69,8 @@ const TO_CHARACTER_KEYS = Object.keys(INIT_CHARACTERS_ITEM)
 
 /** 把服务器的返回结果后处理成 APP 内使用的结构 */
 export function toCharacter(item: any, keys = TO_CHARACTER_KEYS) {
-  const data = {
+  // 字段由 keys 动态写入, 用索引签名保留各字段的读取类型
+  const data: Record<string, any> = {
     _loaded: getTimestamp()
   }
 

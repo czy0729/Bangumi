@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-05-10 17:23:15
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-18 04:32:17
+ * @Last Modified time: 2026-12-08 00:30:00
  */
 
 // 与 RN StyleSheet.flatten 语义一致: falsy 返回 undefined, 对象原样返回, 数组递归展开后后者覆盖前者
@@ -44,15 +44,19 @@ module.exports = {
   PermissionsAndroid: {
     // 用 Proxy 对齐真实 RN: 任意权限名都映射为 android.permission.<NAME> 真值,
     // 未列出的权限不再拿到 undefined
-    PERMISSIONS: new Proxy(
-      {},
-      { get: (_, key) => `android.permission.${String(key)}` }
-    ),
+    PERMISSIONS: new Proxy({}, { get: (_, key) => `android.permission.${String(key)}` }),
     check: jest.fn(() => Promise.resolve(false)),
     request: jest.fn(() => Promise.resolve('granted'))
   },
   Alert: {
     alert: jest.fn()
+  },
+  // 部分模块在顶层用 ToastAndroid.SHORT 作为节流间隔
+  ToastAndroid: {
+    SHORT: 0,
+    LONG: 1,
+    show: jest.fn(),
+    showWithGravity: jest.fn()
   },
   NativeModules: {},
   UIManager: {},

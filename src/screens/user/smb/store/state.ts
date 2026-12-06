@@ -2,12 +2,13 @@
  * @Author: czy0729
  * @Date: 2024-09-04 23:34:45
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-09-05 15:15:20
+ * @Last Modified time: 2026-12-07 06:38:50
  */
 import { observable } from 'mobx'
 import Store from '@utils/store'
-import { MergeListItem, SMBListItem } from '../types'
 import { EXCLUDE_STATE, NAMESPACE, STATE } from './ds'
+
+import type { MergeListItem, SMBListItem } from '../types'
 
 export default class State extends Store<typeof STATE> {
   state = observable(STATE)

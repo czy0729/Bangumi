@@ -2,12 +2,13 @@
  * @Author: czy0729
  * @Date: 2025-01-14 16:39:37
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-01-14 16:40:10
+ * @Last Modified time: 2026-12-07 06:33:34
  */
 import { tinygrailStore } from '@stores'
 import { queue } from '@utils'
-import { TabsKeys } from '../types'
 import Computed from './computed'
+
+import type { TabsKeys } from '../types'
 
 export default class Fetch extends Computed {
   fetchList = (key?: TabsKeys) => {

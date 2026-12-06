@@ -23,6 +23,7 @@
 - **依赖模块级单例状态的用例用 `jest.isolateModules`**：如「懒加载只解密/解码一次」「首次失败后重试」这类用例，若直接依赖「本文件第一个执行」，`-t` 单跑或 `--randomize` 会失效；isolate 块内 require 的 mock 若与外部共用实例，结束时需恢复默认实现
 - **`jest.clearAllMocks()` 不清除实现**：`mockRejectedValue` / `mockResolvedValueOnce` 会残留到后续用例，`--randomize` 下才暴露；每条用例在 `beforeEach` 里先 `mockReset()` 再设默认实现
 - **模块级一次性开关用 `jest.isolateModulesAsync`**：如「索引构建时只清理一次旧目录」，在 isolate 内 `require` 目标模块与它用到的 mock（同样的 mock 实例），不要复用文件顶层的 import
+- **快照只用于「顺序即语义」的表**：如 `src/utils/subject/__tests__/order-tables.test.ts` 的编码表，用 `toMatchSnapshot()` 钉住逐项顺序；新增或变更后本地 `npx jest <path> -u` 更新并提交 `.snap` 文件，`--ci` 下出现新快照或过期快照会直接失败；不带 `--ci` 时删掉的快照文件会被静默重建，不能当作「通过」
 - **无时区后缀的日期串按本地时间构造**：`new Date('2026-03-21')` 按 UTC 零点解析，负时区下取到的本地日会早一天；统一用 `new Date(y, m - 1, d)`，用例夹具也按本地日期生成，避免依赖运行机器时区。`YYYY-MM` / `YYYY` 这类不完整日期要单独按缺省 1 号兼容（放送日期常见这两种形态），且该兼容在 UTC / 东八区与旧实现等价，用例只能约束到「不崩、不落兜底」，无法区分是否为本地解析
 - **不要在测试文件里局部 mock `@utils/dev`**：jest.setup.js 已按 resolved 路径全局注册完整 mock（含全部导出与 logger 七个方法），相对路径导入同样生效；需要断言日志时直接 `import { logger } from '@utils/dev'` 后对 jest.fn 断言
 - **拦截相对导入必须按相对路径注册 mock**：`jest.setup.js` 中带 `virtual: true` 的注册按 specifier 字面量记 mock，生产代码里 `'../fetch'` 这类相对导入拦截不到；测试文件需用从测试目录出发的相对路径注册（如 `jest.mock('../../fetch')`），并让 import 引用同一份注册。`@utils/async` / `@utils/proxy` / `@utils/thirdParty` 已改为按真实解析路径注册（非 virtual），别名与相对导入都能拦截；`@utils` / `@constants` / `@stores` / `@utils/fetch` 仍保留 virtual（现有消费方均走别名导入），若需拦截指向这几个 barrel 的相对导入，在测试文件内按相对路径局部注册

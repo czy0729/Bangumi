@@ -2,13 +2,14 @@
  * @Author: czy0729
  * @Date: 2024-03-11 08:29:34
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-11-19 11:39:43
+ * @Last Modified time: 2026-12-07 06:33:57
  */
 import { useInitStore } from '@stores'
 import { usePageLifecycle } from '@utils/hooks'
-import { NavigationProps } from '@types'
 import store from './store'
-import { Ctx } from './types'
+
+import type { NavigationProps } from '@types'
+import type { Ctx } from './types'
 
 /** ICO 榜单页面逻辑 */
 export function useTinygrailICOPage(props: NavigationProps) {

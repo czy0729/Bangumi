@@ -2,11 +2,11 @@
  * @Author: czy0729
  * @Date: 2022-11-08 05:49:15
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-01-14 16:44:16
+ * @Last Modified time: 2026-12-07 06:32:49
  */
-import { WithNavigation } from '@types'
-import Store from './store'
-import { TABS } from './ds'
+import type { WithNavigation } from '@types'
+import type Store from './store'
+import type { TABS } from './ds'
 
 export type Ctx = WithNavigation<{
   $: InstanceType<typeof Store>

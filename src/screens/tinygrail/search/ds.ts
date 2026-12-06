@@ -2,9 +2,9 @@
  * @Author: czy0729
  * @Date: 2023-12-17 04:57:22
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-04-04 07:37:11
+ * @Last Modified time: 2026-12-07 06:35:30
  */
-import { Loaded } from '@types'
+import type { Loaded } from '@types'
 
 export const NAMESPACE = 'ScreenTinygrailSearch'
 

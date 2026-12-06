@@ -2,9 +2,9 @@
  * @Author: czy0729
  * @Date: 2024-11-19 06:50:49
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-12-17 05:09:19
+ * @Last Modified time: 2026-12-07 06:32:19
  */
-import { Loaded } from '@types'
+import type { Loaded } from '@types'
 
 export const EXCLUDE_STATE = {
   level: '',

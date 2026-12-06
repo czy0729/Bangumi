@@ -2,16 +2,21 @@
  * @Author: czy0729
  * @Date: 2022-10-30 04:26:23
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-05-08 00:02:36
+ * @Last Modified time: 2026-12-07 06:37:53
  */
-import { factory } from '@utils'
-import { Cover, Expand, Navigation, Override, Rating, SubjectId, SubjectTypeValue } from '@types'
-import Store from './store'
-import { ACTIONS_SORT } from './ds'
+import type {
+  Cover,
+  Expand,
+  Navigation,
+  Override,
+  Rating,
+  SubjectId,
+  SubjectTypeValue
+} from '@types'
+import type Store from './store'
+import type { ACTIONS_SORT } from './ds'
 
-const f = factory(Store)
-
-export type StoreType = typeof f
+export type StoreType = InstanceType<typeof Store>
 
 export type Ctx = {
   $: StoreType

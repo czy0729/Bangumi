@@ -2,16 +2,17 @@
  * @Author: czy0729
  * @Date: 2025-01-14 16:40:36
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-08-28 06:09:45
+ * @Last Modified time: 2026-12-07 06:33:02
  */
 import { tinygrailStore } from '@stores'
 import { t } from '@utils/fetch'
 import { feedback, info } from '@utils/ui'
 import { throttleInfo } from '@tinygrail/_/utils'
-import { Id } from '@types'
 import { TABS } from '../ds'
-import { Direction } from '../types'
 import Fetch from './fetch'
+
+import type { Id } from '@types'
+import type { Direction } from '../types'
 
 export default class Action extends Fetch {
   onChange = (page: number) => {

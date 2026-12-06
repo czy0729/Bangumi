@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-10-06 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-10-07 01:53:09
+ * @Last Modified time: 2026-12-08 00:30:00
  *
  * 找XX 筛选项一致性校验 (只读)
  * 用法: node scripts/tag-verify.js [channel ...]
@@ -61,7 +61,13 @@ const CHANNELS = {
   real: {
     cache: 'web/standalone/real/cache/real.json',
     fields: { tags: 'REAL_TAGS' },
-    binFields: [{ key: 't', table: 'REAL_TAGS' }]
+    extraTables: ['REAL_REGION', 'REAL_FORM'],
+    binFields: [
+      { key: 't', table: 'REAL_TAGS' },
+      /** g / f 存 index + 1, 0/缺席表示其他 */
+      { key: 'g', table: 'REAL_REGION', base: 1 },
+      { key: 'f', table: 'REAL_FORM', base: 1 }
+    ]
   },
   album: {
     cache: 'web/standalone/album/cache/album.json',
@@ -86,12 +92,30 @@ const CHANNELS = {
   game: {
     cache: 'web/standalone/game/cache/game-tags.json',
     fields: { tags: 'GAME_TAGS' },
-    binFields: [{ key: 'tg', table: 'GAME_TAGS' }]
+    extraTables: ['GAME_PLATFORM', 'GAME_CATE', 'GAME_DEV', 'GAME_PUB'],
+    extraCaches: [
+      { table: 'GAME_DEV', file: 'web/standalone/game/devs.json', key: 'dev.list' },
+      { table: 'GAME_PUB', file: 'web/standalone/game/devs.json', key: 'pub.list' }
+    ],
+    binFields: [
+      { key: 'tg', table: 'GAME_TAGS' },
+      { key: 'pl', table: 'GAME_PLATFORM' },
+      { key: 'ta', table: 'GAME_CATE' },
+      { key: 'd', table: 'GAME_DEV' },
+      { key: 'p', table: 'GAME_PUB' }
+    ]
   },
   adv: {
     cache: 'web/standalone/adv/cache/adv-tags.json',
     fields: { tags: 'ADV_TAGS' },
-    binFields: [{ key: 'ta', table: 'ADV_TAGS' }]
+    extraTables: ['ADV_DEV', 'ADV_PLATFORM'],
+    extraCaches: [{ table: 'ADV_DEV', file: 'web/standalone/adv/devs.json', key: 'list' }],
+    binFields: [
+      { key: 'ta', table: 'ADV_TAGS' },
+      /** d 存 index + 1, 0/缺席表示无 */
+      { key: 'd', table: 'ADV_DEV', base: 1 },
+      { key: 'pl', table: 'ADV_PLATFORM' }
+    ]
   }
 }
 
@@ -123,6 +147,9 @@ function pass(channel, message) {
 }
 
 function run(channel) {
+  /** 前面已报错的频道不再补一条 ✔, 避免失败与通过同时出现 */
+  const failedBefore = failed
+
   const config = CHANNELS[channel]
   if (!config) {
     fail(channel, '未配置校验规则')
@@ -137,6 +164,26 @@ function run(channel) {
 
   const source = fs.readFileSync(dsPath, 'utf-8')
   const tables = {}
+
+  /** 生成侧 cache 缺失/损坏属于校验前提不成立, 必须报错而不是跳过 */
+  const cachePath = path.join(ROOT, config.cache)
+  const hasCache = fs.existsSync(cachePath)
+  let raw = null
+  if (hasCache) {
+    try {
+      raw = JSON.parse(fs.readFileSync(cachePath, 'utf-8'))
+      /** null / 0 / '' 这类假值会让逐项比对整体跳过, 与缺失同样处理 */
+      if (!raw || typeof raw !== 'object') {
+        fail(channel, `生成侧 cache 内容不是对象或数组: ${config.cache}`)
+        raw = null
+      }
+    } catch (error) {
+      fail(channel, `生成侧 cache 解析失败: ${error.message}`)
+    }
+  } else {
+    fail(channel, `生成侧 cache 缺失: ${config.cache}`)
+  }
+
   Object.keys(config.fields).forEach(field => {
     const name = config.fields[field]
     const list = parseConst(source, name)
@@ -146,14 +193,14 @@ function run(channel) {
     }
 
     tables[name] = list
+    if (!raw) return
 
     /** 与生成侧表逐项比对 */
-    const cachePath = path.join(ROOT, config.cache)
-    if (!fs.existsSync(cachePath)) return
-
-    const raw = JSON.parse(fs.readFileSync(cachePath, 'utf-8'))
     const cacheList = Array.isArray(raw) ? raw : raw[field]
-    if (!Array.isArray(cacheList)) return
+    if (!Array.isArray(cacheList)) {
+      fail(channel, `${name} 生成侧表不是数组: ${config.cache}`)
+      return
+    }
 
     const same =
       cacheList.length === list.length && cacheList.every((item, index) => item === list[index])
@@ -161,6 +208,55 @@ function run(channel) {
       fail(
         channel,
         `${name} 与生成侧表不一致 (ds ${list.length} 项 / cache ${cacheList.length} 项)`
+      )
+    }
+  })
+
+  /** 只参与 bin 下标校验的表, 不与生成侧 cache 比对 */
+  ;(config.extraTables || []).forEach(name => {
+    const list = parseConst(source, name)
+    if (!list) {
+      fail(channel, `${name} 解析失败`)
+      return
+    }
+
+    tables[name] = list
+  })
+
+  /** 名单类字段的生成侧数据不在 cache 目录, 单独逐项比对 */
+  ;(config.extraCaches || []).forEach(({ table, file, key }) => {
+    const list = tables[table]
+    if (!list) {
+      fail(channel, `${table} 解析失败`)
+      return
+    }
+
+    const filePath = path.join(ROOT, file)
+    if (!fs.existsSync(filePath)) {
+      fail(channel, `生成侧名单缺失: ${file}`)
+      return
+    }
+
+    let cacheList
+    try {
+      const data = JSON.parse(fs.readFileSync(filePath, 'utf-8'))
+      cacheList = key.split('.').reduce((acc, item) => (acc ? acc[item] : undefined), data)
+    } catch (error) {
+      fail(channel, `生成侧名单解析失败: ${file} (${error.message})`)
+      return
+    }
+
+    if (!Array.isArray(cacheList)) {
+      fail(channel, `${table} 生成侧名单不是数组: ${file}#${key}`)
+      return
+    }
+
+    const same =
+      cacheList.length === list.length && cacheList.every((item, index) => item === list[index])
+    if (!same) {
+      fail(
+        channel,
+        `${table} 与生成侧名单不一致 (ds ${list.length} 项 / ${file}#${key} ${cacheList.length} 项)`
       )
     }
   })
@@ -193,9 +289,15 @@ function run(channel) {
     return
   }
 
+  /** 表没解析到会导致下标校验整体跳过, 需要显式报错 */
+  const missingTables = [
+    ...new Set([...(config.binFields || []), ...(config.binSingle || [])].map(item => item.table))
+  ].filter(table => !tables[table])
+  if (missingTables.length) fail(channel, `bin 校验缺表: ${missingTables.join(', ')}`)
+
   const overs = []
   payload.forEach(item => {
-    ;(config.binFields || []).forEach(({ key, table }) => {
+    ;(config.binFields || []).forEach(({ key, table, base = 0 }) => {
       const list = tables[table]
       if (!list) return
 
@@ -204,7 +306,7 @@ function run(channel) {
 
       const array = Array.isArray(values) ? values : [values]
       array.forEach(index => {
-        if (typeof index !== 'number' || index < 0 || index >= list.length) {
+        if (typeof index !== 'number' || index < 0 || index >= list.length + base) {
           overs.push(`${key}=${index}`)
         }
       })
@@ -221,7 +323,7 @@ function run(channel) {
 
   if (overs.length) {
     fail(channel, `bin 下标越界 ${overs.length} 处: ${overs.slice(0, 10).join(' / ')}`)
-  } else {
+  } else if (failed === failedBefore) {
     pass(channel, `${payload.length} 条, 下标全部命中 (${Object.keys(tables).length} 张表)`)
   }
 }

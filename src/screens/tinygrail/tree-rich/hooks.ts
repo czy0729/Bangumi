@@ -2,16 +2,17 @@
  * @Author: czy0729
  * @Date: 2024-11-19 18:58:46
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-11-20 09:50:32
+ * @Last Modified time: 2026-12-07 06:37:29
  */
 import { useCallback, useState } from 'react'
 import { useInitStore } from '@stores'
 import { info } from '@utils'
 import { t } from '@utils/fetch'
 import { useRunAfter } from '@utils/hooks'
-import { NavigationProps } from '@types'
 import store from './store'
-import { Ctx } from './types'
+
+import type { NavigationProps } from '@types'
+import type { Ctx } from './types'
 
 /** 前百首富页面逻辑 */
 export function useTinygrailTreeRichPage(props: NavigationProps) {

@@ -2,9 +2,9 @@
  * @Author: czy0729
  * @Date: 2024-11-19 09:33:46
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-04-04 07:15:13
+ * @Last Modified time: 2026-12-07 06:33:41
  */
-import { Loaded, MonoId } from '@types'
+import type { Loaded, MonoId } from '@types'
 
 export const COMPONENT = 'TinygrailClipboard'
 

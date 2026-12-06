@@ -2,12 +2,13 @@
  * @Author: czy0729
  * @Date: 2023-05-24 11:41:03
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-09-16 20:25:09
+ * @Last Modified time: 2026-12-07 06:24:25
  */
 import { _ } from '@stores'
 import { WEB } from '@constants'
 import { HOST_PROXY } from '@src/config'
-import { Loaded } from '@types'
+
+import type { Loaded } from '@types'
 
 export const COMPONENT = 'Recommend'
 

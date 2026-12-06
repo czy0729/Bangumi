@@ -2,10 +2,11 @@
  * @Author: czy0729
  * @Date: 2021-03-05 14:43:48
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-01-14 07:01:32
+ * @Last Modified time: 2026-12-07 06:34:04
  */
-import { Loaded } from '@types'
 import { COMPONENT } from '../ds'
+
+import type { Loaded } from '@types'
 
 export const NAMESPACE = `Screen${COMPONENT}` as const
 

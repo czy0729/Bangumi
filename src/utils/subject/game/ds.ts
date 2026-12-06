@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-09-13 21:03:42
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-10-06 07:37:37
+ * @Last Modified time: 2026-12-07 21:00:00
  */
 import { ANIME_COLLECTED, ANIME_YEAR } from '../anime'
 
@@ -15,6 +15,7 @@ export const GAME_COLLECTED = ANIME_COLLECTED
 /** 分级筛选 (「全部」由通用筛选组提供, 点击时写入空串) */
 export const GAME_NSFW = ['限制', '未知'] as const
 
+/** 平台, 顺序即 bin 的 pl 下标 (0-based) */
 export const GAME_PLATFORM = [
   'PC',
   'NS',
@@ -57,7 +58,7 @@ GAME_PLATFORM.forEach((item, index) => {
 
 export { GAME_PLATFORM_MAP }
 
-/** 分类, 顺序即 GAME_CATE_MAP 的序号 */
+/** 分类, 顺序即 GAME_CATE_MAP 的序号与 bin 的 ta 下标 (0-based) */
 export const GAME_CATE = [
   '动作',
   '角色扮演',
@@ -112,7 +113,7 @@ export const GAME_CATE_MAP = Object.fromEntries(
   GAME_CATE.map((item, index) => [item, index])
 ) as Record<(typeof GAME_CATE)[number], number>
 
-/** 开发商, 顺序即 GAME_DEV_MAP 的序号 */
+/** 开发商, 顺序即 GAME_DEV_MAP 的序号与 bin 的 d 下标 (0-based) */
 export const GAME_DEV = [
   'CAPCOM',
   'Nintendo',

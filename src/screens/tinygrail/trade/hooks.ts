@@ -2,15 +2,16 @@
  * @Author: czy0729
  * @Date: 2024-11-20 11:38:11
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-03-04 19:33:46
+ * @Last Modified time: 2026-12-07 06:36:34
  */
 import { useCallback, useState } from 'react'
 import { useInitStore } from '@stores'
 import { hm, t } from '@utils/fetch'
 import { useIsFocused, useRunAfter } from '@utils/hooks'
-import { NavigationProps } from '@types'
 import store from './store'
-import { Ctx } from './types'
+
+import type { NavigationProps } from '@types'
+import type { Ctx } from './types'
 
 /** K 线页面逻辑 */
 export function useTinygrailTradePage(props: NavigationProps) {

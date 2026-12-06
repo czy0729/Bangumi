@@ -2,12 +2,13 @@
  * @Author: czy0729
  * @Date: 2024-12-31 00:49:31
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-12-31 01:10:28
+ * @Last Modified time: 2026-12-07 06:34:37
  */
 import { computed } from 'mobx'
 import { subjectStore, systemStore, tinygrailStore, userStore } from '@stores'
-import { Id } from '@types'
 import State from './state'
+
+import type { Id } from '@types'
 
 export default class Computed extends State {
   @computed get short() {

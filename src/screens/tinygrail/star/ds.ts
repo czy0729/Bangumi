@@ -2,9 +2,9 @@
  * @Author: czy0729
  * @Date: 2024-03-09 05:08:54
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-04-13 17:50:56
+ * @Last Modified time: 2026-12-07 06:35:43
  */
-import { Loaded } from '@types'
+import type { Loaded } from '@types'
 
 export const COMPONENT = 'TinygrailStar'
 

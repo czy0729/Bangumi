@@ -2,12 +2,13 @@
  * @Author: czy0729
  * @Date: 2023-11-15 21:28:17
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-05-08 00:02:45
+ * @Last Modified time: 2026-12-07 06:38:53
  */
 import { findJA } from '@utils/thirdParty/ja'
-import { SubjectId } from '@types'
-import { SMBListItem } from '../types'
 import { formatFileSize, getFileMediaType, matchTags } from './utils'
+
+import type { SubjectId } from '@types'
+import type { SMBListItem } from '../types'
 
 /** input 选择文件夹的结果转换为 smb 一样的输入数据 */
 export function transformData(

@@ -1,14 +1,15 @@
 /*
  * @Author: czy0729
  * @Date: 2024-11-19 15:29:17
- * @Last Modified by:   czy0729
- * @Last Modified time: 2024-11-19 15:29:17
+ * @Last Modified by: czy0729
+ * @Last Modified time: 2026-12-07 06:34:47
  */
 import { useInitStore } from '@stores'
 import { useRunAfter } from '@utils/hooks'
-import { NavigationProps } from '@types'
 import store from './store'
-import { Ctx } from './types'
+
+import type { NavigationProps } from '@types'
+import type { Ctx } from './types'
 
 /** 新番榜单页面逻辑 */
 export function useTinygrailNewPage(props: NavigationProps) {

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-11-19 18:58:46
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-11-20 09:09:43
+ * @Last Modified time: 2026-12-07 06:37:23
  */
 import { useCallback, useState } from 'react'
 import { useInitStore } from '@stores'
@@ -10,9 +10,10 @@ import { alert, info } from '@utils'
 import { t } from '@utils/fetch'
 import { useRunAfter } from '@utils/hooks'
 import i18n from '@constants/i18n'
-import { NavigationProps } from '@types'
 import store from './store'
-import { Ctx } from './types'
+
+import type { NavigationProps } from '@types'
+import type { Ctx } from './types'
 
 /** 资产分析页面逻辑 */
 export function useTinygrailTreePage(props: NavigationProps) {

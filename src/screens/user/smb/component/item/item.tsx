@@ -2,19 +2,19 @@
  * @Author: czy0729
  * @Date: 2022-10-30 15:21:55
  * @Last Modified by: czy0729
- * @Last Modified time: 2023-11-27 16:02:29
+ * @Last Modified time: 2026-12-07 06:38:26
  */
-import React from 'react'
 import { View } from 'react-native'
 import { Flex, Text } from '@components'
 import { memo } from '@utils/decorators'
 import { MODEL_SUBJECT_TYPE } from '@constants'
-import { SubjectTypeCn } from '@types'
 import Subject from '../subject'
 import Cover from './cover'
 import DevJA from './dev-ja'
 import Folders from './folders'
 import { DEFAULT_PROPS } from './ds'
+
+import type { SubjectTypeCn } from '@types'
 
 export default memo(
   ({
