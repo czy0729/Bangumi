@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2023-12-09 16:46:36
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-18 08:29:58
+ * @Last Modified time: 2026-12-08 22:30:00
  */
 import { getCover400, matchCoverUrl } from '@utils'
 import { IMG_DEFAULT, WEB } from '@constants'
@@ -15,8 +15,12 @@ export function getCoverSrc(src: Props['src'], width: number, cdn?: boolean, noD
   if (typeof src !== 'string') return IMG_DEFAULT
 
   const { prefix, size } = getCoverPramas(width)
-  const url = cdn !== false ? matchCoverUrl(src, noDefault, prefix) : src
-  return getCover400(url, size) || IMG_DEFAULT
+  const matched = cdn !== false ? matchCoverUrl(src, noDefault, prefix) : src
+  // matchCoverUrl 的返回类型含 number, 这里只接受字符串结果
+  const url = typeof matched === 'string' ? matched : src
+  const cover = getCover400(url, size)
+  // noDefault 要贯穿到兜底, 否则空串又会被换回默认封面
+  return cover || (noDefault ? '' : IMG_DEFAULT)
 }
 
 /** 相册模式强制大图 */

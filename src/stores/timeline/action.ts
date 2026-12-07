@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2023-04-25 16:37:34
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-27 05:20:12
+ * @Last Modified time: 2026-12-08 19:00:00
  */
 import { getTimestamp } from '@utils'
 import { xhr } from '@utils/fetch'
@@ -240,9 +240,7 @@ export default class Action extends Fetch {
           const reaction = currentReactions[targetValue]
           reaction.total = Math.max(0, (Number(reaction.total) || 1) - 1)
           reaction.selected = false
-          reaction.users = (reaction.users || []).filter(
-            (u) => u.username !== userInfo.username
-          )
+          reaction.users = (reaction.users || []).filter(u => u.username !== userInfo.username)
 
           if (reaction.total === 0) {
             delete currentReactions[targetValue]
@@ -255,7 +253,7 @@ export default class Action extends Fetch {
             prevReaction.total = Math.max(0, (Number(prevReaction.total) || 1) - 1)
             prevReaction.selected = false
             prevReaction.users = (prevReaction.users || []).filter(
-              (u) => u.username !== userInfo.username
+              u => u.username !== userInfo.username
             )
             if (prevReaction.total === 0) delete currentReactions[prevSelectedValue]
           }
@@ -315,7 +313,10 @@ export default class Action extends Fetch {
             }
             if (typeof callback === 'function') callback()
           }
-        } catch {}
+        } catch (error) {
+          // 点赞响应解析失败: 页面状态已按乐观更新处理, 这里只留痕
+          this.error('doLike', error)
+        }
       },
       () => {
         if (typeof callback === 'function') callback()
@@ -336,7 +337,9 @@ export default class Action extends Fetch {
         responseText => {
           try {
             if (JSON.parse(responseText)?.status === 'ok') return resolve(true)
-          } catch {}
+          } catch (error) {
+            this.error('doConnect', error)
+          }
 
           resolve(false)
         },

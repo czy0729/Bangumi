@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-08-22 08:43:20
  * @Last Modified by:   czy0729
- * @Last Modified time: 2026-08-22 08:43:20
+ * @Last Modified time: 2026-12-08 18:00:00
  */
 import { AhoCorasick } from '../aho-corasick'
 
@@ -78,7 +78,7 @@ describe('AhoCorasick', () => {
       expect(ac.search('芙莉莲和芙莉莲和芙莉莲')).toEqual(['芙莉莲'])
     })
 
-    it('[问题] 命中词的更短后缀词也应命中', () => {
+    it('命中词的更短后缀词也应命中', () => {
       // 芙莉莲是「葬送的芙莉莲」的后缀, 失配链必须把两者都收集到
       const ac = new AhoCorasick()
       ac.addWords(['葬送的芙莉莲', '芙莉莲'])
@@ -87,7 +87,7 @@ describe('AhoCorasick', () => {
       expect(sorted(result)).toEqual(sorted(['葬送的芙莉莲', '芙莉莲']))
     })
 
-    it('[问题] 命中词的前缀词也应命中', () => {
+    it('命中词的前缀词也应命中', () => {
       const ac = new AhoCorasick()
       ac.addWords(['孤独摇滚', '孤独摇滚剧场版'])
       ac.build()
@@ -126,7 +126,7 @@ describe('AhoCorasick', () => {
       expect(ac.search('Cxx和axb')).toEqual([])
     })
 
-    it('[问题] 含增补平面字符(emoji)的词正常命中', () => {
+    it('含增补平面字符(emoji)的词正常命中', () => {
       // addWords 与 search 必须同为 UTF-16 单元迭代, 否则代理对词永远无法命中
       const ac = new AhoCorasick()
       ac.addWords(['芙莉莲🎉', '👍👍'])

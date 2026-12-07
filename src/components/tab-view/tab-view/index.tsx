@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-11-15 14:30:08
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-21 02:44:36
+ * @Last Modified time: 2026-12-08 09:00:00
  */
 import { useCallback, useContext } from 'react'
 import { StyleSheet, View } from 'react-native'
@@ -130,7 +130,8 @@ export default function TabView<T extends Route>({
       keepFrom,
       keepTo,
       jumpTo,
-      registerJumpTo
+      registerJumpTo,
+      parentSceneActive
     ]
   )
 

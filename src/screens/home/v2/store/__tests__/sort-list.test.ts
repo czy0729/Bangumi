@@ -2,12 +2,12 @@
  * @Author: czy0729
  * @Date: 2026-08-08 12:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-15 00:46:26
+ * @Last Modified time: 2026-12-07 22:57:25
  */
 import { getSeasonKey, getTopMap, sortByIds } from '../utils'
 
 import type { SubjectId } from '@types'
-import type { UserCollectionItem } from '@utils/fetch.v0/types'
+import type { UserCollectionItem } from '@types'
 
 /** 构造最小收藏条目 */
 function makeItem(

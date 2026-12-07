@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2023-05-24 12:33:03
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-10 12:00:00
+ * @Last Modified time: 2026-12-08 20:00:00
  */
 import { useCallback, useMemo } from 'react'
 import { View } from 'react-native'
@@ -26,6 +26,9 @@ type RecommendItem = {
   score: string
 }
 
+/** 空列表用固定引用, 避免缺失分类时每次渲染都让 useMemo 重算 */
+const EMPTY_RECOMMEND_LIST: RecommendItem[] = []
+
 function List() {
   const { $, navigation } = useStore<Ctx>(COMPONENT)
 
@@ -33,7 +36,7 @@ function List() {
   const { cat } = $.state
 
   // v2 推荐结果由 ScrollView 全量渲染改为 ListView 虚拟化, 屏幕外条目不再挂载 (及其封面)
-  const v2List = ($.state.dataV2[cat] || []) as RecommendItem[]
+  const v2List = ($.state.dataV2[cat] || EMPTY_RECOMMEND_LIST) as RecommendItem[]
   const v2Data = useMemo(() => ({ list: v2List }), [v2List])
 
   const v2KeyExtractor = useCallback((item: RecommendItem) => String(item.sid), [])

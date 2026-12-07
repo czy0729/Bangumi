@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2023-04-24 03:01:50
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-07 10:00:00
+ * @Last Modified time: 2026-12-07 22:58:46
  */
 import { getTimestamp, info, queue, sleep } from '@utils'
 import { fetchHTML } from '@utils/fetch'
@@ -24,7 +24,6 @@ import { cheerioUserCollections, cheerioUserCollectionsTags } from './common'
 import Computed from './computed'
 import { DEFAULT_COLLECTION_STATUS, DEFAULT_ORDER, DEFAULT_SUBJECT_TYPE, NAMESPACE } from './init'
 
-import type { UserCollectionItem, V0UserSubjectCollection } from '@utils/fetch.v0/types'
 import type {
   CollectionStatus,
   CollectionStatusCn,
@@ -34,7 +33,9 @@ import type {
   SubjectType,
   SubjectTypeCn,
   SubjectTypeValue,
-  UserId
+  UserCollectionItem,
+  UserId,
+  V0UserSubjectCollection
 } from '@types'
 import type {
   Collection,

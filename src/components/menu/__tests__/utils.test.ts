@@ -11,7 +11,7 @@ describe('removeDuplicateStrings', () => {
     expect(removeDuplicateStrings(['a', 'b', 'a', 'c', 'b'])).toEqual(['a', 'b', 'c'])
   })
 
-  it('[问题] 非 string 项 (divider / 自定义标题) 不被过滤掉', () => {
+  it('非 string 项 (divider / 自定义标题) 原样保留', () => {
     const divider = { type: 'divider' }
     const title = { title: '自定义' }
     expect(removeDuplicateStrings(['a', divider, 'a', title])).toEqual(['a', divider, title])

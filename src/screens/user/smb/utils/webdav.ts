@@ -2,10 +2,11 @@
  * @Author: czy0729
  * @Date: 2023-09-23 05:28:31
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-05-30 05:22:17
+ * @Last Modified time: 2026-12-08 19:30:00
  */
 import { getDirectoryContents } from '@utils/thirdParty/webdav'
 import { alert, asc, desc, info, loading } from '@utils'
+import { createLogger } from '@utils/dev'
 import { queue } from '@utils/fetch'
 import { getFileMediaType, matchTags } from './utils'
 
@@ -17,6 +18,11 @@ type WebDAVClientOptions = {
   username?: string
   password?: string
 }
+
+/** 连接后延迟扫描, 给客户端登录握手留时间 */
+export const WEBDAV_CONNECT_DELAY = 1000
+
+const { err } = createLogger('SMB/webdav', 'info')
 
 let webDAVClientOptions: WebDAVClientOptions | null = null
 
@@ -51,16 +57,23 @@ export function webDAVList(
     info('连接 webDAV...')
 
     setTimeout(async () => {
-      const data = []
-      const _path = config.path.split(',')
-      for (let i = 0; i < _path.length; i += 1) {
-        const list = await _webDAVList(_path[i])
-        if (list) data.push(...list)
+      const data: SMBListItem[] = []
+      try {
+        // path 缺失时 split 会抛错, 必须保证外层 Promise 一定 settle, 否则连接一直等待
+        const _path = String(config.path || '')
+          .split(',')
+          .filter(Boolean)
+        for (let i = 0; i < _path.length; i += 1) {
+          const list = await _webDAVList(_path[i])
+          if (list) data.push(...list)
+        }
+      } catch (error) {
+        err('webDAVList', error)
+      } finally {
+        webDAVClientOptions = null
+        resolve(data)
       }
-
-      resolve(data)
-      webDAVClientOptions = null
-    }, 1000)
+    }, WEBDAV_CONNECT_DELAY)
   })
 }
 

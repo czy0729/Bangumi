@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2023-04-22 16:34:52
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-06 14:00:00
+ * @Last Modified time: 2026-12-08 13:00:00
  */
 import { toJS } from 'mobx'
 import { getTimestamp, HTMLDecode, HTMLTrim } from '@utils'
@@ -246,7 +246,7 @@ export default class Fetch extends Computed {
       list: [],
       _loaded: getTimestamp()
     }
-    if (data) {
+    if (Array.isArray(data?.[0]?.collects)) {
       data[0].collects.forEach(item => {
         collections.list.push({
           list: item.list.map(i => i.subject),

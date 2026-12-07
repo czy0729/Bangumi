@@ -108,7 +108,7 @@ describe('isBadCatalog', () => {
     expect(isBadCatalog({ ...base, ossTotal: 8 })).toBe(false)
   })
 
-  it('[问题] 详情与快照都未加载时不能判定 (避免加载前误杀)', () => {
+  it('详情与快照都未加载时不能判定 (避免加载前误杀)', () => {
     expect(isBadCatalog({ ...base, detailLoaded: false, ossLoaded: false })).toBe(false)
   })
 })
@@ -153,7 +153,7 @@ describe('getCatalogDesc', () => {
     expect(getCatalogDesc('第一行\n第二行\r\n第三行')).toBe('第一行 第二行 第三行')
   })
 
-  it('[问题] 无效值返回空串而非字符串 undefined', () => {
+  it('无效值返回空串而非字符串 undefined', () => {
     expect(getCatalogDesc(undefined, undefined, undefined)).toBe('')
   })
 })

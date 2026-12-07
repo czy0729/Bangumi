@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-09-26 16:05:51
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-04 19:15:25
+ * @Last Modified time: 2026-12-08 15:30:00
  */
 import { rakuenStore, subjectStore, usersStore } from '@stores'
 import { cnjp, feedback, getTimestamp, info, queue } from '@utils'
@@ -14,8 +14,7 @@ import { D, DEV, MODEL_SUBJECT_TYPE } from '@constants'
 import Computed from './computed'
 import { COLLECTION_STATUS_PAGES } from './ds'
 
-import type { Loaded } from '@types'
-import type { Collection } from '@utils/fetch.v0/types'
+import type { Loaded, V0Collection as Collection } from '@types'
 import type { CutList } from '../types'
 import type { ResultData } from '@utils/kv/type'
 

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-08-27 02:30:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-28 10:00:00
+ * @Last Modified time: 2026-12-07 22:58:06
  *
  * 首页列表筛选纯函数: 文字 / x18 / 排除已看
  */
@@ -14,8 +14,7 @@ import { TABS_ITEM } from '../../ds'
 import type { OriginItem } from '@src/screens/user/origin-setting/utils'
 import type { UserProgress } from '@stores/user/types'
 import type { Ep } from '@stores/subject/types'
-import type { UserCollectionItem } from '@utils/fetch.v0/types'
-import type { Origin } from '@types'
+import type { Origin, UserCollectionItem } from '@types'
 import type { Tabs } from '../../types'
 
 /** 计算已看章节数量（排除 SP） */

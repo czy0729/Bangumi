@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2021-10-07 06:37:41
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-04 00:55:20
+ * @Last Modified time: 2026-12-08 23:00:00
  */
 import { Linking } from 'react-native'
 import * as WebBrowser from 'expo-web-browser'
@@ -82,24 +82,25 @@ export function mapStringLeaves(
   return children
 }
 
-/** 深拷贝 */
-export function deepClone<T extends object>(obj: T): T {
+/** 深拷贝 (基本类型原样返回) */
+export function deepClone<T>(obj: T): T {
   if (obj === null || typeof obj !== 'object') {
     return obj
   }
 
+  const source = obj as unknown as Record<string, unknown>
   const clone: Record<string, unknown> | unknown[] = Array.isArray(obj) ? [] : {}
-  for (const key in obj) {
-    if (Object.prototype.hasOwnProperty.call(obj, key)) {
+  for (const key in source) {
+    if (Object.prototype.hasOwnProperty.call(source, key)) {
       if (Array.isArray(clone)) {
-        clone[Number(key)] = deepClone((obj as Record<string, unknown>)[key] as object)
+        clone[Number(key)] = deepClone(source[key])
       } else {
-        clone[key] = deepClone((obj as Record<string, unknown>)[key] as object)
+        clone[key] = deepClone(source[key])
       }
     }
   }
 
-  return clone as T
+  return clone as unknown as T
 }
 
 /**
@@ -267,10 +268,27 @@ async function openSelfHostPage(url: string) {
   log('openSelfHost', 'give up:', url)
 }
 
+/** 内容里的链接不应交给系统的协议 */
+const OPEN_BLOCKED_PROTOCOLS = ['javascript:', 'data:', 'file:', 'intent:', 'vbscript:', 'about:']
+
 /** 浏览器打开网页 */
 export function open(url: string, encode: boolean = false): boolean {
   if (!url || typeof url !== 'string') {
     info('地址不合法')
+    return false
+  }
+
+  // 内容里的地址可能夹带控制字符或首尾空白 (浏览器解析时会剥离), 先归一再判定并传递
+  url = url.replace(/[\x00-\x1f\x7f]/g, '').trim()
+  if (!url) {
+    info('地址不合法')
+    return false
+  }
+
+  /** 帖子正文里的协议不可信, 拦截已知危险协议 (http(s) / 应用自有协议不受影响) */
+  const protocol = url.toLowerCase()
+  if (OPEN_BLOCKED_PROTOCOLS.some(item => protocol.startsWith(item))) {
+    log('open', 'blocked:', url)
     return false
   }
 
@@ -282,15 +300,17 @@ export function open(url: string, encode: boolean = false): boolean {
   url = restoreNativeUrl(applyProxy(url).url)
 
   if (IOS && url.indexOf('http') === 0) {
-    WebBrowser.openBrowserAsync(url, {
-      enableBarCollapsing: true,
-      showInRecents: true
-    })
+    Promise.resolve(
+      WebBrowser.openBrowserAsync(url, {
+        enableBarCollapsing: true,
+        showInRecents: true
+      })
+    ).catch(error => log('open', 'openBrowserAsync failed:', error))
   } else if (ANDROID && SELF_HOST_REG.test(url)) {
     // 本站域名已被客户端自身的 intent-filter 注册, 不能走 openURL
     openSelfHostPage(url)
   } else {
-    Linking.openURL(url)
+    Promise.resolve(Linking.openURL(url)).catch(error => log('open', 'openURL failed:', error))
   }
 
   log('open', url)

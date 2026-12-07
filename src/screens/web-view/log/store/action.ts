@@ -2,13 +2,16 @@
  * @Author: czy0729
  * @Date: 2025-02-19 07:52:03
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-08 11:40:00
+ * @Last Modified time: 2026-12-08 12:00:00
  */
 import { Clipboard } from 'react-native'
 import { copy, info, pick } from '@utils'
+import { createLogger } from '@utils/dev'
 import Fetch from './fetch'
 
 import type { STATE } from './ds'
+
+const { err } = createLogger('WebViewLog', 'info')
 
 /** 可复制 / 粘贴的字段白名单 */
 const KEYS: (keyof typeof STATE)[] = [
@@ -91,7 +94,10 @@ export default class Action extends Fetch {
           return
         }
       }
-    } catch {}
+    } catch (error) {
+      // 剪贴板内容可能是任意文本, 只记录解析失败本身
+      err('onPaste', error)
+    }
 
     info('应用失败')
   }

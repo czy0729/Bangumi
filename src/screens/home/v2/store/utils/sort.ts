@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-08-27 02:30:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-29 21:00:00
+ * @Last Modified time: 2026-12-07 22:58:16
  *
  * 首页列表排序纯函数
  */
@@ -10,8 +10,7 @@ import { systemStore } from '@stores'
 import { date, desc, freeze } from '@utils'
 import { getDaysUntilNext, isOnairNextDay, isOnairToday } from './date'
 
-import type { UserCollectionItem } from '@utils/fetch.v0/types'
-import type { SubjectId } from '@types'
+import type { SubjectId, UserCollectionItem } from '@types'
 
 /** 获取置顶映射 */
 export function getTopMap(topList: SubjectId[]) {

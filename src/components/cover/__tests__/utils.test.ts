@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-08-18 08:21:49
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-18 08:23:13
+ * @Last Modified time: 2026-12-08 20:00:00
  */
 jest.mock('@utils', () => ({
   getCover400: (src, size) =>
@@ -12,8 +12,11 @@ jest.mock('@utils', () => ({
           `lain.bgm.tv/r/${size}/pic/cover/l/`
         )
       : src,
-  matchCoverUrl: src =>
-    typeof src === 'string' ? src.replace(/\/g\/|\/s\/|\/m\/|\/l\//, '/c/') : src
+  matchCoverUrl: (src, noDefault) => {
+    if (typeof src !== 'string') return src
+    if (noDefault && src.includes('NO_IMGS')) return ''
+    return src.replace(/\/g\/|\/s\/|\/m\/|\/l\//, '/c/')
+  }
 }))
 
 jest.mock('@constants', () => ({
@@ -31,6 +34,11 @@ describe('getCoverSrc', () => {
 
   it('空字符串返回默认图', () => {
     expect(getCoverSrc('', 100)).toBe('IMG_DEFAULT')
+  })
+
+  it('noDefault=true 时空结果不再被换成默认图', () => {
+    // mock 的 matchCoverUrl 在 noDefault=true 且命中 NO_IMGS 时返回空串
+    expect(getCoverSrc('https://lain.bgm.tv/NO_IMGS', 100, true, true)).toBe('')
   })
 
   it('小尺寸使用 r/100 缩略图', () => {

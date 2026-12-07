@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-06-23 01:47:51
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-10-29 00:00:00
+ * @Last Modified time: 2026-12-08 16:30:00
  */
 import Constants from 'expo-constants'
 import { WEB } from '@constants/device'
@@ -777,7 +777,8 @@ async function searchEncore<T>(
   endpoint: SearchEndpoint,
   options: SearchOptions = {}
 ): Promise<ResultSearch<T> | null> {
-  if (isDevtoolsOpen()) return Promise.reject('denied')
+  // 声明返回 null, 这里也按 null 处理, 调用方无需为 devtools 场景单独 catch
+  if (isDevtoolsOpen()) return null
 
   const { q = '', sort = 'match', limit = 20, offset = 0, source } = options
 

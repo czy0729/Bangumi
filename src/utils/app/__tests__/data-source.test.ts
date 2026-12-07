@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-09-03 23:27:12
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-21 06:08:05
+ * @Last Modified time: 2026-12-08 19:30:00
  *
  * data-source.ts 单元测试
  */
@@ -760,8 +760,9 @@ describe('cnjp', () => {
   })
 })
 
+// 本段 mock 了 ../ds, 词表只有 ['nsfw', '18+'], 断言的是命中规则而不是线上词表
 describe('x18s', () => {
-  it('包含 nsfw 返回 true', () => {
+  it('命中 mock 词表条目返回 true', () => {
     expect(x18s('this is nsfw content')).toBe(true)
   })
 
@@ -769,13 +770,20 @@ describe('x18s', () => {
     expect(x18s('rated 18+')).toBe(true)
   })
 
-  it('不包含关键词返回 false', () => {
+  it('未命中 mock 词表返回 false', () => {
     expect(x18s('normal content')).toBe(false)
   })
 
   it('大小写不敏感', () => {
     expect(x18s('NSFW')).toBe(true)
     expect(x18s('18+')).toBe(true)
+  })
+
+  it('ASCII 关键词只匹配词首', () => {
+    expect(x18s('nsfw')).toBe(true)
+    expect(x18s('nsfw-like')).toBe(true)
+    expect(x18s('unsfw')).toBe(false)
+    expect(x18s('xnsfw')).toBe(false)
   })
 
   it('非字符串输入转为字符串', () => {
@@ -997,10 +1005,7 @@ describe('matchCoverUrl', () => {
   })
 
   it('noDefault=true 且 src 在 NO_IMGS 中返回空字符串', () => {
-    // [问题] 实际代码中 NO_IMGS 分支返回 IMG_DEFAULT || fallback，
-    // 当 noDefault=true 时 fallback=''，但 IMG_DEFAULT 有值所以仍返回 IMG_DEFAULT
-    const result = matchCoverUrl('//lain.bgm.tv/pic/cover/c/', true)
-    expect(result).toBe('https://lain.bgm.tv/img/default_cover.jpg')
+    expect(matchCoverUrl('//lain.bgm.tv/pic/cover/c/', true)).toBe('')
   })
 
   it('大图（含 /l/）不替换质量', () => {

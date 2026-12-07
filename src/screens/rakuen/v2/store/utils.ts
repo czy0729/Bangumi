@@ -2,12 +2,13 @@
  * @Author: czy0729
  * @Date: 2026-06-29 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-05 01:25:00
+ * @Last Modified time: 2026-12-08 11:00:00
  *
  * 超展开页列表筛选与数据映射工具
  */
 import { systemStore, userStore } from '@stores'
 import { lastDate } from '@utils'
+import { matchBlockedKeyword } from '@utils/app/keyword'
 import { URL_DEFAULT_AVATAR } from '@constants'
 import { WATAAME_LIMIT } from './ds'
 
@@ -41,23 +42,6 @@ const HIGHLIGHT_RE = /[\uE000\uE001]/g
 
 /** 18x 关键字列表 */
 const BLOCKED_KEYWORDS = ['gal', '性', '癖', '里番'] as const
-
-/**
- * 关键字命中判定
- * - 纯英文关键字只匹配词首: galgame 命中, legal / Portugal 不命中
- * - 逐位置查找而不是拼正则, 关键字含正则元字符时不会静默失效
- */
-function matchBlockedKeyword(group: string, keyword: string) {
-  if (!/^[a-z]+$/i.test(keyword)) return group.includes(keyword)
-
-  let index = group.indexOf(keyword)
-  while (index !== -1) {
-    if (index === 0 || !/[a-z]/.test(group[index - 1])) return true
-    index = group.indexOf(keyword, index + 1)
-  }
-
-  return false
-}
 
 /**
  * 检查是否需要筛选帖子列表

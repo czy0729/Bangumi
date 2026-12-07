@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2023-04-16 13:33:56
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-06 13:00:00
+ * @Last Modified time: 2026-12-07 22:59:05
  */
 import { getTimestamp, HTMLTrim, omit, queue } from '@utils'
 import { getBucketId } from '@utils/bucket'
@@ -53,7 +53,8 @@ import {
 } from './init'
 import { isRankFresh, isSnapshotFresh, mapV0Episodes, RANK_KV_LIMIT, uniqById } from './utils'
 
-import type { EpId, MonoId, RatingStatus, ResponseV0Episodes, SubjectId } from '@types'
+import type { ResultData } from '@utils/kv/type'
+import type { V0Subject, EpId, MonoId, RatingStatus, ResponseV0Episodes, SubjectId } from '@types'
 import type { STATE } from './init'
 import type {
   ApiSubjectResponse,
@@ -67,8 +68,6 @@ import type {
   SubjectFormCDN,
   SubjectRank
 } from './types'
-import type { V0Subject } from '@utils/fetch.v0/types'
-import type { ResultData } from '@utils/kv/type'
 
 export default class Fetch extends Computed {
   /** 条目信息 */
@@ -509,7 +508,7 @@ export default class Fetch extends Computed {
         3
       )) || []
     const success = results.filter(
-      (item): item is Exclude<typeof results[number], null> => item !== null
+      (item): item is Exclude<(typeof results)[number], null> => item !== null
     )
     success.sort((a, b) => a.page - b.page)
     if (!success.length) return this.subjectComments(subjectId)
@@ -906,7 +905,7 @@ export default class Fetch extends Computed {
     return true
   }
 
-  updateVIB = (subjectId: SubjectId, data: Partial<typeof STATE.vib[0]>) => {
+  updateVIB = (subjectId: SubjectId, data: Partial<(typeof STATE.vib)[0]>) => {
     const key = 'vib'
     this.setState({
       [key]: {

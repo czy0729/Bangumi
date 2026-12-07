@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-08-27 02:35:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-29 20:10:00
+ * @Last Modified time: 2026-12-07 22:57:36
  *
  * 首页基础派生: 登录态 / 标签页配置 / 集合数据源
  */
@@ -16,8 +16,7 @@ import { INIT_ITEM } from '../ds'
 import { getCollection, getTabs, getTopMap, matchFilter } from '../utils'
 
 import type { UserCollections, UserCollectionsItem } from '@stores/collection/types'
-import type { UserCollectionItem } from '@utils/fetch.v0/types'
-import type { CollectionStatus, SubjectId, SubjectType } from '@types'
+import type { UserCollectionItem, CollectionStatus, SubjectId, SubjectType } from '@types'
 import type { TabsLabel } from '../../types'
 
 export default class Base extends State {

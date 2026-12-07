@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-03-07 15:18:55
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-20 00:49:12
+ * @Last Modified time: 2026-12-08 21:00:00
  */
 import { useState } from 'react'
 import { loadAsync } from 'expo-font'
@@ -31,21 +31,37 @@ async function loadBaseFonts(): Promise<boolean> {
 }
 
 let loadAppFontsLoaded = false
+let loadAppFontsPromise: Promise<boolean> | null = null
 
-/** 加载思源幼圆子集字体 (已加载过直接返回) */
-export async function loadAppFonts(): Promise<boolean> {
-  if (loadAppFontsLoaded) return true
+/** 加载思源幼圆子集字体 (已加载过直接返回, 并发调用共用同一次加载) */
+export function loadAppFonts(): Promise<boolean> {
+  if (loadAppFontsLoaded) return Promise.resolve(true)
 
-  loadAppFontsLoaded = true
+  if (!loadAppFontsPromise) {
+    loadAppFontsPromise = loadAppFontsOnce().finally(() => {
+      loadAppFontsPromise = null
+    })
+  }
 
+  return loadAppFontsPromise
+}
+
+async function loadAppFontsOnce(): Promise<boolean> {
   // 思源幼圆 (Resource Han Rounded CN)，原始文件约 13-14MB
   // 经 pyftsubset 子集化裁剪至 ~3MB，仅保留 GB2312 一级+二级常用字 (6,763 字)
   // 如需更新字表或重新生成，见 web/fontmin/subset.sh
-  await loadAsync({
-    rhrm: require('@assets/fonts/ResourceHanRoundedCN-Medium.min.ttf') as number,
-    rhrb: require('@assets/fonts/ResourceHanRoundedCN-Bold.min.ttf') as number
-  })
+  try {
+    await loadAsync({
+      rhrm: require('@assets/fonts/ResourceHanRoundedCN-Medium.min.ttf') as number,
+      rhrb: require('@assets/fonts/ResourceHanRoundedCN-Bold.min.ttf') as number
+    })
+  } catch (error) {
+    // 失败时不置位, 下次进入可重试; 异常照旧上抛给调用方
+    logger.warn('useCachedResources', 'loadAppFonts failed:', error)
+    throw error
+  }
 
+  loadAppFontsLoaded = true
   return true
 }
 
@@ -114,9 +130,11 @@ export default function useCachedResources(): LoadingResult {
         // 注册生命周期监听: 后台→前台时自动检查 / 重建代理
         setupEchLifecycle()
 
-        // 加载 bgm 表情特殊字体
+        // 加载 bgm 表情特殊字体 (失败只告警, 不能变成 unhandled rejection)
         postTask(() => {
-          loadBaseFonts()
+          loadBaseFonts().catch(e => {
+            logger.warn('useCachedResources', 'loadBaseFonts failed:', e)
+          })
         })
         setState(2)
 

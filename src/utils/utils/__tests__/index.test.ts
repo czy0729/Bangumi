@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-09-03 23:32:49
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-29 19:35:00
+ * @Last Modified time: 2026-12-08 23:00:00
  */
 jest.mock('../../ui', () => ({
   info: jest.fn()
@@ -1035,5 +1035,70 @@ describe('arrayBufferToBase64', () => {
     view[2] = 0
     const result = arrayBufferToBase64(buffer)
     expect(result).toBe('AAAA')
+  })
+})
+
+describe('open', () => {
+  /* eslint-disable @typescript-eslint/no-var-requires */
+  const { Linking } = require('react-native') as { Linking: { openURL: jest.Mock } }
+  const WebBrowser = require('expo-web-browser') as { openBrowserAsync: jest.Mock }
+  /* eslint-enable @typescript-eslint/no-var-requires */
+
+  /** iOS 走 WebBrowser, 其它平台走 Linking, 断言两者合计 */
+  const openedCount = () =>
+    WebBrowser.openBrowserAsync.mock.calls.length + Linking.openURL.mock.calls.length
+
+  beforeEach(() => {
+    Linking.openURL.mockClear()
+    WebBrowser.openBrowserAsync.mockClear()
+  })
+
+  it('拒绝危险协议, 不交给系统', () => {
+    ;[
+      'javascript:alert(1)',
+      'data:text/html;base64,xx',
+      'file:///etc/passwd',
+      'intent://x#Intent;end',
+      // 前导控制字符不能绕过协议检查
+      '\x00javascript:alert(1)',
+      '\x01data:text/html;base64,xx',
+      // 嵌入 tab / 换行时浏览器会剥离, 同样不能绕过
+      'java\tscript:alert(1)',
+      'java\nscript:alert(1)',
+      // 首尾空白同样会被浏览器剥离
+      ' javascript:alert(1)',
+      '\u00a0javascript:alert(1)',
+      'javascript:alert(1) '
+    ].forEach(url => expect(open(url)).toBe(false))
+
+    expect(openedCount()).toBe(0)
+  })
+
+  it('只剩控制字符或空白的地址不交给系统', () => {
+    expect(open('\x00')).toBe(false)
+    expect(open('   ')).toBe(false)
+    expect(open('\u00a0')).toBe(false)
+    expect(openedCount()).toBe(0)
+  })
+
+  it('首尾空白被清理后再交给系统', async () => {
+    expect(open('  https://bgm.tv/x  ')).toBe(true)
+
+    const urls = [
+      ...WebBrowser.openBrowserAsync.mock.calls.map(call => call[0]),
+      ...Linking.openURL.mock.calls.map(call => call[0])
+    ]
+    expect(urls).toContain('https://bgm.tv/x')
+  })
+
+  it('http(s) 与省协议地址仍然放行', () => {
+    expect(open('https://bgm.tv/a')).toBe(true)
+    expect(open('//bgm.tv/b')).toBe(true)
+    expect(openedCount()).toBe(2)
+  })
+
+  it('空值仍然返回 false', () => {
+    expect(open('')).toBe(false)
+    expect(openedCount()).toBe(0)
   })
 })

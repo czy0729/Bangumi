@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-09-08
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-21 06:08:05
+ * @Last Modified time: 2026-12-08 17:30:00
  *
  * 封面与图片地址处理（CDN 匹配、质量切换、远程地址修复、本地头像, 拆分自 data-source.ts）
  */
@@ -28,7 +28,8 @@ export function matchCoverUrl<T>(
   const fallback = noDefault ? '' : IMG_DEFAULT
 
   /** 有些情况图片地址分析错误, 排除掉 */
-  if (NO_IMGS.includes(src)) return IMG_DEFAULT || fallback
+  // noDefault 为真时调用方会自己渲染占位, 这里不能强行返回默认图
+  if (NO_IMGS.includes(src)) return noDefault ? fallback : IMG_DEFAULT
 
   /** magma 高级会员图片源 */
   if (cdn && cdnOrigin === 'magma' && typeof src === 'string' && src.includes(HOST_IMAGE)) {

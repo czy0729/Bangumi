@@ -27,9 +27,8 @@ describe('normalPercent', () => {
     expect(normalPercent(120)).toBe(100)
   })
 
-  it('[问题] 非数字输入不做 NaN 校验', () => {
-    const result = normalPercent(NaN)
-    expect(Number.isNaN(result)).toBe(false)
+  it('非数字输入返回 0', () => {
+    expect(normalPercent(NaN)).toBe(0)
   })
 })
 

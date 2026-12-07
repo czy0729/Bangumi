@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-09-14 07:13:13
  * @Last Modified by: czy0729
- * @Last Modified time:  2026-11-01 04:45:48
+ * @Last Modified time: 2026-12-08 15:30:00
  *
  * 本地备份页请求
  */
@@ -18,13 +18,13 @@ import { actionStatus } from '../utils'
 import Computed from './computed'
 import { EXCLUDE_STATE } from './ds'
 
-import type { Collection } from '@utils/fetch.v0/types'
 import type {
   CollectionStatusValue,
   SubjectId,
   SubjectType,
   SubjectTypeCn,
-  SubjectTypeValue
+  SubjectTypeValue,
+  V0Collection as Collection
 } from '@types'
 
 export default class Fetch extends Computed {

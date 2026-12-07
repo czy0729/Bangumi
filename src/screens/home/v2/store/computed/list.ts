@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-08-27 02:35:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-27 00:00:00
+ * @Last Modified time: 2026-12-07 22:57:46
  *
  * 首页列表派生: 按当前 Tab 与设置筛选排序后的条目列表
  */
@@ -15,8 +15,7 @@ import { getSubjectFilterName, matchFilter, sortByIds } from '../utils'
 import Air from './air'
 
 import type { UserCollection } from '@stores/user/types'
-import type { UserCollectionItem } from '@utils/fetch.v0/types'
-import type { SettingHomeSorting, SubjectId, SubjectTypeValue } from '@types'
+import type { UserCollectionItem, SettingHomeSorting, SubjectId, SubjectTypeValue } from '@types'
 import type { TabsLabel } from '../../types'
 
 export default class List extends Air {

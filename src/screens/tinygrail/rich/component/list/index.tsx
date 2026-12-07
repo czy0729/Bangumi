@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2019-08-25 19:50:36
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-09 13:49:02
+ * @Last Modified time: 2026-12-08 09:00:00
  */
 import { useCallback } from 'react'
 import { toJS } from 'mobx'
@@ -25,9 +25,9 @@ function List({ id, title = '全部' }) {
     ({ item, index }) => (
       <Item index={index} title={title} page={parseInt(page)} limit={parseInt(limit)} {...item} />
     ),
-    [limit, page]
+    [limit, page, title]
   )
-  const handleRefreshHeader = useCallback(() => $.fetchRich(id), [])
+  const handleRefreshHeader = useCallback(() => $.fetchRich(id), [$, id])
 
   const rich = $.rich(id)
   if (!rich._loaded) return <Loading style={_.container.flex} color={_.colorTinygrailText} />

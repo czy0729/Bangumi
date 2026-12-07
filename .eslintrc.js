@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2019-03-13 05:15:36
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-22 05:22:06
+ * @Last Modified time: 2026-12-08 21:00:00
  */
 module.exports = {
   root: true,
@@ -16,6 +16,7 @@ module.exports = {
     '/eslint-rules',
     '/ext',
     '/node_modules',
+    '/src/assets/**/*.web.ts',
     '/src/utils/thirdParty/*',
     '/workers/*',
     'babel.config.js',

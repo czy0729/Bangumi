@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2023-12-23 07:58:40
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-04 19:17:00
+ * @Last Modified time: 2026-12-08 17:00:00
  *
  * 放送时间与日历日程（onAir 组合判断、日历添加、ics 时间生成）
  */
@@ -24,8 +24,10 @@ export function getOnAir(onAir: Record<string, unknown>, onAirUser: Record<strin
   let weekDay = isNull(weekDayCN) ? weekDayJP : weekDayCN
   const isOnair = !!(weekDay !== undefined && weekDay !== '' && (timeCN || timeJP))
 
-  let h = typeof time === 'string' ? time.slice(0, 2) : ''
-  let m = typeof time === 'string' ? time.slice(2, 4) : ''
+  // 兼容数字形态的 timeCN (如 2330), 先补成 4 位字符串再切片
+  const timeText = typeof time === 'number' ? String(time).padStart(4, '0') : time
+  let h = typeof timeText === 'string' ? timeText.slice(0, 2) : ''
+  let m = typeof timeText === 'string' ? timeText.slice(2, 4) : ''
   const isCustom = !!onAirUser?._loaded
   if (!isCustom) {
     const onAirLocal = toLocal(weekDay, `${h}${m}`)

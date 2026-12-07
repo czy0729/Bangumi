@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2023-04-23 15:15:19
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-28 01:10:29
+ * @Last Modified time: 2026-12-08 19:30:00
  */
 import Constants from 'expo-constants'
 import { getTimestamp, info } from '@utils'
@@ -127,7 +127,17 @@ export default class Fetch extends Computed {
   fetchServerStatus = async () => {
     const STATE_KEY = 'serverStatus'
 
-    if (!userAgent) userAgent = await Constants.getWebViewUserAgentAsync()
+    if (!userAgent) {
+      try {
+        userAgent = await Constants.getWebViewUserAgentAsync()
+      } catch (error) {
+        // 取不到 UA 不阻断调用方, 下次调用再试; 包在 try 里避免周期性 unhandled rejection
+        this.error('fetchServerStatus', error)
+      }
+    }
+
+    // 服务端按 UA 区分端, 空 UA 的请求没有意义, 还会周期性刷错误日志
+    if (!userAgent) return
 
     try {
       const response = await axios({

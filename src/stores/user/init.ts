@@ -2,12 +2,20 @@
  * @Author: czy0729
  * @Date: 2019-07-10 16:01:43
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-10-09 01:38:42
+ * @Last Modified time: 2026-12-08 19:30:00
  */
 import { LIST_EMPTY, MODEL_SUBJECT_TYPE } from '@constants'
 
-import type { UserCollection as UserCollectionV2 } from '@utils/fetch.v0/types'
-import type { Id, ImagesAvatar, ListEmpty, Loaded, SubjectId, SubjectType, UserId } from '@types'
+import type {
+  Id,
+  ImagesAvatar,
+  ListEmpty,
+  Loaded,
+  SubjectId,
+  SubjectType,
+  V0UserCollection as UserCollectionV2,
+  UserId
+} from '@types'
 import type {
   Pm,
   PmDetail,

@@ -23,7 +23,7 @@ import {
 
 import type { Ep } from '@stores/subject/types'
 import type { UserProgress } from '@stores/user/types'
-import type { UserCollectionItem } from '@utils/fetch.v0/types'
+import type { UserCollectionItem } from '@types'
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const items: UserCollectionItem[] = require('./json/collection.json').list

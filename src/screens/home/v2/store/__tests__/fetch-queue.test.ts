@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-08-24 12:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-17 20:39:37
+ * @Last Modified time: 2026-12-07 22:57:21
  *
  * 验证 fetchSubjectsQueue 的 progress 复位保障:
  * 任一请求 reject 时不能让 progress.fetching 卡在 true,
@@ -37,8 +37,8 @@ jest.mock('@utils/thirdParty/protobuf', () => ({
 jest.mock('@utils/fetch', () => ({ t: jest.fn() }))
 
 import { subjectStore } from '@stores'
-import Fetch from '../fetch'
 import Ui from '../action/ui'
+import Fetch from '../fetch'
 
 // 用例内会改写模块级桩, 结束后恢复默认实现
 afterEach(() => {
@@ -46,7 +46,7 @@ afterEach(() => {
   ;(subjectStore.fetchSubject as jest.Mock).mockImplementation(async () => true)
 })
 
-import type { UserCollectionItem } from '@utils/fetch.v0/types'
+import type { UserCollectionItem } from '@types'
 
 /** 构造最小收藏项 */
 function makeItem(subjectId: number) {

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-04-13 04:14:20
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-04 00:55:15
+ * @Last Modified time: 2026-12-08 23:30:00
  *
  * 本地化
  *  - 写入本地动作会有合并逻辑和时间间隔，目的是避免短时间过度写入
@@ -11,6 +11,7 @@
  */
 import { AppState } from 'react-native'
 import pLimit from '@utils/thirdParty/p-limit'
+import { createLogger } from '@utils/dev'
 import { WEB } from '@constants/device'
 import { isTestEnv } from '../dev/env'
 import { getItem, multiGet, setItem } from './utils'
@@ -23,6 +24,20 @@ import {
 } from './ds'
 
 import type { TimerRef } from '@types'
+
+const { err } = createLogger('@utils/storage', 'info')
+
+/** 大小键共用一条写队列, 避免两条路径交错让旧值后写覆盖新值 */
+const writeLimit = pLimit(1)
+
+function writeStorage(key: string, data: string): Promise<void> {
+  return writeLimit(() => setItem(key, data))
+}
+
+/** 小键写失败后转交 CACHE_MAP 等下一次 flush; 期间已有新值入队则丢弃这一份 */
+function retryWrite(key: string, data: string) {
+  if (!PENDING_MAP.has(key) && !CACHE_MAP.has(key)) CACHE_MAP.set(key, data)
+}
 
 let setStorageInterval: TimerRef
 if (setStorageInterval) clearInterval(setStorageInterval)
@@ -64,6 +79,8 @@ export async function getStorageValues(keys: readonly string[]): Promise<(string
 export async function setStorage(key: string, data: unknown) {
   if (!key) return
 
+  // 新值入队即作废旧快照, 否则失败重试留下的旧值会在下次 flush 覆盖它
+  CACHE_MAP.delete(key)
   PENDING_MAP.set(key, data)
 
   // 已知大键: 不单独调度, 引用交给定时 flush 统一序列化, 间隔内多次保存合并为一次
@@ -100,10 +117,13 @@ function stringifyPending() {
         return
       }
 
-      try {
-        setItem(key, _data)
-      } catch {}
-    } catch {}
+      writeStorage(key, _data).catch(error => {
+        err('setItem', key, error)
+        retryWrite(key, _data)
+      })
+    } catch (error) {
+      err('stringifyPending', 'serialize', key, error)
+    }
   })
 }
 
@@ -120,14 +140,17 @@ export async function flushPendingStorage() {
   CACHE_MAP.forEach((value, key) => {
     setItems.push(async () => {
       try {
-        await setItem(key, value)
-      } catch {}
-      CACHE_MAP.delete(key)
+        await writeStorage(key, value)
+        // flush 期间可能已有更新的值入队, 只删本次写出的这份
+        if (CACHE_MAP.get(key) === value) CACHE_MAP.delete(key)
+      } catch (error) {
+        // 写失败保留在队列, 下一次 flush 重试
+        err('setItem', key, error)
+      }
     })
   })
 
-  const limit = pLimit(1)
-  await Promise.all(setItems.map(fn => limit(fn)))
+  await Promise.all(setItems.map(fn => fn()))
 }
 
 if (!isTestEnv()) {

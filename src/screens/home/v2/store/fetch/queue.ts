@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-11-27 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-27 00:00:00
+ * @Last Modified time: 2026-12-07 22:57:58
  *
  * 首页条目队列请求: 队列代号 / 条目进度指示位 / 条目信息并发队列
  */
@@ -13,8 +13,7 @@ import { H6 } from '@constants'
 import { EXCLUDE_STATE, NAMESPACE } from '../ds'
 import FetchProgress from './progress'
 
-import type { UserCollectionItem } from '@utils/fetch.v0/types'
-import type { SubjectId } from '@types'
+import type { SubjectId, UserCollectionItem } from '@types'
 
 export default class FetchQueue extends FetchProgress {
   /** 队列代号, 登录态切换时自增, 用于作废旧队列的进度写入与快照清理 */

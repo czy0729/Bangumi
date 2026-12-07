@@ -133,7 +133,7 @@ describe('useReplyHistory', () => {
     expect(result.current.lockHistory).toBe('')
   })
 
-  it('[问题] 锁定空文本不生效', () => {
+  it('空文本不锁定', () => {
     const { result } = renderHook(() => useReplyHistory(), undefined)
 
     act(() => {

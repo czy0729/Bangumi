@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2023-04-24 14:26:25
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-22 06:32:09
+ * @Last Modified time: 2026-12-08 19:00:00
  */
 import { getTimestamp, HTMLTrim } from '@utils'
 import { getBucketId } from '@utils/bucket'
@@ -290,7 +290,9 @@ export default class Fetch extends Computed {
             reject
           )
         })
-      } catch {}
+      } catch (error) {
+        this.error('fetchNotify', error)
+      }
 
       const res = await fetchHTML({
         url: HTML_NOTIFY(),

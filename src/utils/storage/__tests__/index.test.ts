@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-08-30 23:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-31 03:33:38
+ * @Last Modified time: 2026-12-08 23:00:00
  *
  * setStorage 延迟序列化与合并行为测试
  *  - mock 底层 getItem/setItem, 使用真实 JSON.stringify
@@ -175,5 +175,128 @@ describe('getStorage', () => {
     getItemMock.mockResolvedValue('not json')
 
     await expect(getStorage('k')).resolves.toBeNull()
+  })
+})
+
+describe('写盘失败', () => {
+  it('大键写失败保留在队列, 下次 flush 重试', async () => {
+    const { logger } = require('@utils/dev') as { logger: { error: jest.Mock } }
+    const setItemMock = require('../utils').setItem as jest.Mock
+
+    setItemMock.mockRejectedValueOnce(new Error('disk full'))
+    setStorage('fail', bigData())
+    await new Promise(resolve => setTimeout(resolve, 5))
+
+    await expect(flushPendingStorage()).resolves.toBeUndefined()
+    expect(CACHE_MAP.has('fail')).toBe(true)
+    expect(logger.error).toHaveBeenCalled()
+
+    setItemMock.mockClear()
+    await flushPendingStorage()
+    expect(CACHE_MAP.has('fail')).toBe(false)
+  })
+
+  it('失败回调执行期间有新写入时不把旧值放回队列', async () => {
+    const setItemMock = require('../utils').setItem as jest.Mock
+    let rejectPending!: (error: Error) => void
+    setItemMock.mockImplementationOnce(
+      () => new Promise<void>((_, reject) => (rejectPending = reject))
+    )
+
+    setStorage('race', { v: 'old' })
+    await new Promise(resolve => setTimeout(resolve, 5))
+    setStorage('race', { v: 'new' })
+    rejectPending(new Error('disk full'))
+    await Promise.resolve()
+    await Promise.resolve()
+
+    expect(CACHE_MAP.has('race')).toBe(false)
+
+    setItemMock.mockClear()
+    await flushPendingStorage()
+    expect(setItemMock).toHaveBeenLastCalledWith('race', '{"v":"new"}')
+  })
+})
+
+describe('序列化失败', () => {
+  it('记录日志且不向外抛', async () => {
+    const { logger } = require('@utils/dev') as { logger: { error: jest.Mock } }
+    const spy = jest.spyOn(JSON, 'stringify').mockImplementation(() => {
+      throw new Error('cyclic')
+    })
+
+    expect(() => setStorage('cyclic', { v: 1 })).not.toThrow()
+    await new Promise(resolve => setTimeout(resolve, 5))
+    spy.mockRestore()
+
+    expect(logger.error).toHaveBeenCalled()
+  })
+})
+
+describe('写盘失败重试', () => {
+  it('小键写失败转入延迟队列, 下次 flush 重试成功', async () => {
+    const { setItem } = require('../utils') as { setItem: jest.Mock }
+
+    setItem.mockRejectedValueOnce(new Error('disk full'))
+    setStorage('small', { v: 1 })
+    await new Promise(resolve => setTimeout(resolve, 5))
+
+    expect(CACHE_MAP.has('small')).toBe(true)
+
+    setItem.mockClear()
+    await flushPendingStorage()
+
+    expect(setItem).toHaveBeenCalledWith('small', '{"v":1}')
+    expect(CACHE_MAP.has('small')).toBe(false)
+  })
+})
+
+describe('写失败与新写入的竞态', () => {
+  it('失败重试留下的旧快照会被新写入作废', async () => {
+    const setItemMock = require('../utils').setItem as jest.Mock
+    let rejectOld!: (error: Error) => void
+    setItemMock.mockImplementationOnce(() => new Promise<void>((_, reject) => (rejectOld = reject)))
+
+    setStorage('stale', { v: 'old' })
+    await new Promise(resolve => setTimeout(resolve, 5))
+    rejectOld(new Error('disk full'))
+    // 写队列与 .catch 多一层微任务, 等一轮宏任务再检查
+    await new Promise(resolve => setTimeout(resolve, 5))
+    expect(CACHE_MAP.has('stale')).toBe(true)
+
+    setStorage('stale', { v: 'new' })
+    expect(CACHE_MAP.has('stale')).toBe(false)
+
+    await new Promise(resolve => setTimeout(resolve, 5))
+    setItemMock.mockClear()
+    await flushPendingStorage()
+    expect(setItemMock).not.toHaveBeenCalledWith('stale', '{"v":"old"}')
+  })
+
+  it('flush 期间写入的新大值不会被旧写入的删除清掉', async () => {
+    const setItemMock = require('../utils').setItem as jest.Mock
+    let resolveOld!: () => void
+    let resolveNew!: () => void
+    setItemMock.mockImplementationOnce(() => new Promise<void>(resolve => (resolveOld = resolve)))
+    setItemMock.mockImplementationOnce(() => new Promise<void>(resolve => (resolveNew = resolve)))
+
+    const newValue = { v: 'y'.repeat(LAZY_SET_STORAGE_SIZE + 1024) }
+    setStorage('big-race', bigData())
+    const flushingOld = flushPendingStorage()
+    await new Promise(resolve => setTimeout(resolve, 0))
+
+    setStorage('big-race', newValue)
+    const flushingNew = flushPendingStorage()
+    await new Promise(resolve => setTimeout(resolve, 0))
+
+    // 新值已进入 CACHE_MAP, 旧写入成功不能把它删掉
+    expect(CACHE_MAP.get('big-race')).toBe(JSON.stringify(newValue))
+    resolveOld()
+    await flushingOld
+    expect(CACHE_MAP.get('big-race')).toBe(JSON.stringify(newValue))
+
+    resolveNew()
+    await flushingNew
+    expect(CACHE_MAP.has('big-race')).toBe(false)
   })
 })
