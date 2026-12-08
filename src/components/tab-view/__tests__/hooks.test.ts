@@ -184,7 +184,7 @@ describe('useTabViewSwipe', () => {
     expect(uiStore.setScrolling).toHaveBeenLastCalledWith(false)
   })
 
-  it('[问题] 快速连续滑动时, 上一轮收尾放行计时不应打断新一轮的点击保护', () => {
+  it('快速连续滑动时, 上一轮收尾放行计时不应打断新一轮的点击保护', () => {
     const onSwipeEnd = jest.fn()
     const { result } = renderHook(() => useTabViewSwipe({ onSwipeEnd }))
 
@@ -209,7 +209,7 @@ describe('useTabViewSwipe', () => {
     expect(uiStore.setScrolling).toHaveBeenLastCalledWith(true)
   })
 
-  it('[问题] 卸载后清理收尾定时器, 不再触发回调与滚动复位', () => {
+  it('卸载后清理收尾定时器, 不再触发回调与滚动复位', () => {
     const onSwipeEnd = jest.fn()
     const { result, unmount } = renderHook(() => useTabViewSwipe({ onSwipeEnd }))
 

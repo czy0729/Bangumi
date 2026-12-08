@@ -139,4 +139,18 @@ describe('getMosaicFrame', () => {
     expect(first.days.length).toBeGreaterThan(0)
     expect(first.monthColumns).toEqual(getMonthColumns(first.days))
   })
+
+  it('跨天后重建缓存', () => {
+    jest.useFakeTimers()
+    jest.setSystemTime(new Date(2026, 11, 1, 12))
+    const firstDays = getMosaicFrame().days
+
+    jest.setSystemTime(new Date(2026, 11, 2, 12))
+    const frame = getMosaicFrame()
+
+    // 缓存对象是原地复用的, 用 days 数组的引用变化判断是否重建
+    expect(frame.days).not.toBe(firstDays)
+    expect(frame.todayStr).toBe('2026-12-02')
+    jest.useRealTimers()
+  })
 })

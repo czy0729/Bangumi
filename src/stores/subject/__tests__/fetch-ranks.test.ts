@@ -93,6 +93,19 @@ describe('fetchRanks', () => {
     expect($.state.nsfw[1]).toBe(true)
   })
 
+  it('超过 24h 的过期项直接删除 (setState 只合并子键)', async () => {
+    const $ = createStore()
+    $.state.rank = {
+      1: { s: 8, _loaded: mockNow - 100 },
+      2: { s: 7, _loaded: mockNow - 1000000 }
+    }
+
+    await $.fetchRanks([1])
+
+    expect($.state.rank[1]).toMatchObject({ s: 8 })
+    expect($.state.rank[2]).toBeUndefined()
+  })
+
   it('刷新失败时保留旧分数, 不用更旧的本地评分覆盖', async () => {
     const $ = createStore()
     $.state.rank = { 1: { s: 7, r: 300, _loaded: mockNow - 100000 } }

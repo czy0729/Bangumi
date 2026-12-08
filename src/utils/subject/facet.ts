@@ -258,7 +258,7 @@ export function createFacetCounter<I>(getData: () => readonly I[], dims: readonl
   function counts(query: Record<string, unknown> | undefined): FacetCounts | null {
     const finger = JSON.stringify(query || {})
 
-    // 索引有效性须在缓存命中前判定: 数据替换 (长度变化) 时重建索引并作废全部指纹缓存,
+    // 索引有效性须在缓存命中前判定: 数据替换时重建索引并作废全部指纹缓存,
     // 否则同指纹查询会在缓存命中处直接返回旧数据结果, 走不到重建分支
     const data = getData()
     if (data !== indexData) {

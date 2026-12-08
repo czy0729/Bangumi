@@ -29,6 +29,12 @@ describe('insertNewlineBeforeSecondBracket', () => {
     const text = `${'「a」'.repeat(15)}`
     expect(insertNewlineBeforeSecondBracket(text)).toBe(text)
   })
+
+  it('长度恰好 40 时不处理', () => {
+    const text = `${'「a」'.repeat(13)}x`
+    expect(text).toHaveLength(40)
+    expect(insertNewlineBeforeSecondBracket(text)).toBe(text)
+  })
 })
 
 describe('calculatePricePerShare', () => {
@@ -51,7 +57,7 @@ describe('calculatePricePerShare', () => {
 
 describe('getOnPress', () => {
   /** 生产侧传的是从描述里解析出的纯 id, 入参类型却标成 MonoId (带 character/ 前缀) */
-  const charaId = 1 as unknown as Parameters<typeof getOnPress>[0]
+  const charaId = '1' as unknown as Parameters<typeof getOnPress>[0]
 
   /** 构造只记录 push 的导航替身 */
   function createNavigation() {
@@ -66,6 +72,7 @@ describe('getOnPress', () => {
       monoId: 'character/1',
       type: 'bid'
     })
+    expect(mockT).toHaveBeenCalledWith('资金日志.跳转', { to: 'TinygrailDeal', monoId: '1' })
   })
 
   it('卖出使用 asks 方向', () => {
@@ -85,6 +92,13 @@ describe('getOnPress', () => {
     expect(navigation.push).toHaveBeenCalledWith('TinygrailTrade', { monoId: 'character/1' })
     // 埋点上报裸 id
     expect(mockT).toHaveBeenCalledWith('资金日志.跳转', { to: 'TinygrailTrade', monoId: '1' })
+  })
+
+  it('资产重组跳转献祭页', () => {
+    const navigation = createNavigation()
+    getOnPress(charaId, '资产重组', navigation)()
+
+    expect(navigation.push).toHaveBeenCalledWith('TinygrailSacrifice', { monoId: 'character/1' })
   })
 
   it('未识别动作不跳转', () => {

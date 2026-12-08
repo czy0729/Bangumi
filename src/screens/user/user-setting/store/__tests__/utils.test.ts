@@ -66,11 +66,13 @@ describe('normalizeSign', () => {
     )
   })
 
-  it('重复归一结果不再变化', () => {
+  it('主机名中的正则元字符按字面匹配', () => {
     setting.workerProxy = 'https://proxy.example.com'
 
-    const once = normalizeSign('[bg]https://proxy.example.com/a.png[/bg]')
-    expect(normalizeSign(once)).toBe(once)
+    // 未转义时 '.' 会匹配任意字符, 把 proxyXexample.com 也替换掉
+    expect(normalizeSign('[bg]https://proxyXexample.com/a.png[/bg]')).toBe(
+      '[bg]https://proxyXexample.com/a.png[/bg]'
+    )
   })
 
   it('代理地址只有协议时原样返回', () => {

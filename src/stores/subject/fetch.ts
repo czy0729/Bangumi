@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2023-04-16 13:33:56
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-07 22:59:05
+ * @Last Modified time: 2026-12-08 07:02:44
  */
 import { getTimestamp, HTMLTrim, omit, queue } from '@utils'
 import { getBucketId } from '@utils/bucket'
@@ -895,6 +895,17 @@ export default class Fetch extends Computed {
 
     const key = 'rank'
     const key2 = 'nsfw'
+
+    // setState 对 observable 对象只合并子键, 过期项需在 observable 上直接删除
+    const currentRank = this.state[key] as Record<string | number, SubjectRank | undefined>
+    Object.keys(currentRank).forEach(itemKey => {
+      if (!state[itemKey]) delete currentRank[itemKey]
+    })
+    const currentNsfw = this.state[key2] as Record<string | number, boolean | undefined>
+    Object.keys(currentNsfw).forEach(itemKey => {
+      if (!nsfw[itemKey]) delete currentNsfw[itemKey]
+    })
+
     this.setState({
       [key]: state,
       [key2]: nsfw

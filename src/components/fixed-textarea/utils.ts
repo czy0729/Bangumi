@@ -90,7 +90,9 @@ export function upsertReplyHistory(
 ): string[] {
   const next = upsertHistory(replyHistory, value, maxCount)
   if (lockHistory && !next.includes(lockHistory)) next.unshift(lockHistory)
-  return next
+
+  // 锁定文本优先, 补入后从头裁剪, 保持在 maxCount 内
+  return next.length > maxCount ? next.slice(0, maxCount) : next
 }
 
 /**

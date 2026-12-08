@@ -47,7 +47,7 @@ describe('getBgmLabel', () => {
     expect(getBgmLabel(123)).toBe('(bgm123)')
   })
 
-  it('[问题] 边界值 599/699/999 不串组', () => {
+  it('边界值 599/699/999 不串组', () => {
     expect(getBgmLabel(599)).toBe('(bgm599)')
     expect(getBgmLabel(699)).toBe('(musume_99)')
     expect(getBgmLabel(999)).toBe('(blake_99)')
@@ -126,9 +126,9 @@ describe('upsertHistory', () => {
     expect(upsertHistory(['a'], 'b', 0)).toEqual([])
   })
 
-  it('[问题] 不修改原列表引用', () => {
+  it('不修改原列表引用', () => {
     const list = ['a', 'b']
-    upsertHistory(list, 'c', 20)
+    expect(upsertHistory(list, 'c', 20)).toEqual(['c', 'a', 'b'])
     expect(list).toEqual(['a', 'b'])
   })
 })
@@ -144,10 +144,8 @@ describe('upsertReplyHistory', () => {
     expect(result).toEqual(['z', 'c', 'a', 'b'])
   })
 
-  it('[问题] 补入锁定文本后不二次裁剪, 可能超出上限一条', () => {
-    const result = upsertReplyHistory(['a', 'b'], 'c', 'z', 2)
-    expect(result).toEqual(['z', 'c', 'a'])
-    expect(result.length).toBe(3)
+  it('补入锁定文本后仍按上限裁剪', () => {
+    expect(upsertReplyHistory(['a', 'b'], 'c', 'z', 2)).toEqual(['z', 'c'])
   })
 
   it('无锁定文本时按上限裁剪', () => {
@@ -181,7 +179,7 @@ describe('getKeyboardSpaceHeight', () => {
     expect(getKeyboardSpaceHeight(300, true, 0)).toEqual({ height: 336, maxHeight: 276 })
   })
 
-  it('[问题] 高度低于历史最大值时 iOS 也不会回落', () => {
+  it('高度低于历史最大值时 iOS 也不会回落', () => {
     expect(getKeyboardSpaceHeight(300, true, 776)).toEqual({ height: 776, maxHeight: 776 })
   })
 })

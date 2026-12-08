@@ -81,6 +81,16 @@ describe('sortByTimestamp', () => {
     expect(sortByTimestamp(list).map(({ id }) => id)).toEqual([1, 2])
   })
 
+  it('括号内的日期不参与解析', () => {
+    const list = [
+      item({ id: 1, info: '（2024年1月1日）2025年9月26日' }),
+      item({ id: 2, info: '2024年6月1日' })
+    ]
+
+    // 剥离括号后取 2025-09-26, 未剥离会误取括号内的 2024-01-01
+    expect(sortByTimestamp(list).map(({ id }) => id)).toEqual([1, 2])
+  })
+
   it('ISO 与仅年份格式都能解析', () => {
     const list = [item({ id: 1, info: '2013-3-31' }), item({ id: 2, info: '2023' })]
 

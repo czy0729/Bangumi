@@ -65,6 +65,7 @@ describe('x18s', () => {
   it('词库命中即敏感, 大小写不敏感', () => {
     expect(x18s('里番')).toBe(true)
     expect(x18s('18x')).toBe(true)
+    expect(x18s('18X')).toBe(true)
     expect(x18s('普通标签')).toBe(false)
   })
 })

@@ -169,7 +169,7 @@ describe('fetchVndbData', () => {
     await expect(fetchVndbData('v17')).resolves.toBeNull()
   })
 
-  it('[问题] length_minutes 缺失时返回 0 而非 undefined', async () => {
+  it('length_minutes 缺失时返回 0 而非 undefined', async () => {
     const vn = { id: 'v17', screenshots: [] } as VndbVnResult
     mockedAxios.mockResolvedValue({ data: { results: [vn] } })
 

@@ -46,6 +46,12 @@ describe('getData', () => {
     await expect(getData()).resolves.toEqual({})
   })
 
+  it('data 为 null 时兜底为空对象', async () => {
+    mockAxios.mockResolvedValue({ data: null })
+
+    await expect(getData()).resolves.toEqual({})
+  })
+
   it('请求异常时兜底为空对象', async () => {
     mockAxios.mockRejectedValue(new Error('network'))
 

@@ -53,6 +53,21 @@ describe('getType', () => {
     expect(getType('停用')).toBe('danger')
     expect(getType('不存在')).toBe('')
   })
+
+  it.each([
+    ['想读', 'mainActive'],
+    ['想听', 'mainActive'],
+    ['想玩', 'mainActive'],
+    ['已收藏', 'mainActive'],
+    ['读过', 'warningActive'],
+    ['听过', 'warningActive'],
+    ['玩过', 'warningActive'],
+    ['在读', 'primaryActive'],
+    ['在听', 'primaryActive'],
+    ['在玩', 'primaryActive']
+  ])('%s 归为 %s', (label, expected) => {
+    expect(getType(label as never)).toBe(expected)
+  })
 })
 
 describe('getTagType', () => {

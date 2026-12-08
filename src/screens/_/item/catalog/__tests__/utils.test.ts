@@ -91,7 +91,7 @@ describe('isBadCatalog', () => {
     expect(isBadCatalog(base)).toBe(true)
   })
 
-  it('[问题] 自己创建的不受影响 (数字 Id 与字符串 Id 等价比较)', () => {
+  it('自己创建的不受影响 (数字 Id 与字符串 Id 等价比较)', () => {
     expect(isBadCatalog({ ...base, selfIds: ['123'] })).toBe(false)
     expect(isBadCatalog({ ...base, selfIds: ['123'], userId: '123' })).toBe(false)
   })

@@ -1062,7 +1062,7 @@ describe('findSubjectCn', () => {
     expect(findSubjectCn('日文', 100)).toBe('中文名')
   })
 
-  it('[问题] cnFirst=true 且匹配但 c 为空时缓存并返回 jp', () => {
+  it('cnFirst=true 且匹配但 c 为空时缓存并返回 jp', () => {
     const { getSetting: mockGetSetting } = require('../utils')
     const { get: mockGet } = require('../../thirdParty/protobuf')
     mockGetSetting.mockReturnValueOnce({ cnFirst: true })

@@ -40,11 +40,18 @@ describe('getTotal', () => {
 })
 
 describe('getDay', () => {
-  it('返回 6 位年月日键', () => {
-    expect(getDay()).toMatch(/^\d{6}$/)
+  beforeEach(() => {
+    jest.useFakeTimers()
+    jest.setSystemTime(new Date(2026, 11, 6, 12))
   })
 
-  it('前推不同天数得到不同键', () => {
-    expect(getDay(0)).not.toBe(getDay(1))
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+
+  it('返回 YYMMDD 形式的键', () => {
+    expect(getDay()).toBe('261206')
+    expect(getDay(1)).toBe('261205')
+    expect(getDay(7)).toBe('261129')
   })
 })

@@ -66,7 +66,7 @@ describe('useCatalogData', () => {
     expect(result.current.selfIds).toEqual(['123', 'renamed'])
   })
 
-  it('[问题] 未登录时 selfIds 为空串占位而不是 undefined', () => {
+  it('未登录时 selfIds 为空串占位而不是 undefined', () => {
     const { result } = renderHook(() => useCatalogData(44079))
     expect(result.current.selfIds).toEqual(['', ''])
   })

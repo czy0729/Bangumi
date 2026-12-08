@@ -545,13 +545,3 @@ describe('异常被静默吞掉', () => {
     ).not.toThrow()
   })
 })
-
-describe('[问题] htmlMatch 正则特殊字符', () => {
-  // it('[问题] start 含 [ 时被当作正则语法处理', () => {
-  //   // htmlMatch 直接将 start 拼接为正则，未转义特殊字符
-  //   // [ 被当作字符类开头，导致匹配错误
-  //   const html = '<div>[test]content[/test]</div>'
-  //   const result = htmlMatch(html, '[test]', '[/test]')
-  //   expect(result).toBe('[test]content[/test]')
-  // })
-})

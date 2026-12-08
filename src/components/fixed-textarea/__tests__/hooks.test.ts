@@ -155,7 +155,7 @@ describe('useReplyHistory', () => {
     expect(setStorage).toHaveBeenCalledWith(NAMESPACE, [20, 38].join())
   })
 
-  it('[问题] 超出上限从尾部裁剪, 持久化内容同步裁剪', () => {
+  it('超出上限从尾部裁剪, 持久化内容同步裁剪', () => {
     const { result } = renderHook(() => useReplyHistory(), undefined)
 
     act(() => {
@@ -405,7 +405,7 @@ describe('usePanelController', () => {
     expect(textAreaRef.current.focus).toHaveBeenCalled()
   })
 
-  it('[问题] 卸载后遗留定时器被清理, 不再触发聚焦', () => {
+  it('卸载后遗留定时器被清理, 不再触发聚焦', () => {
     const { options, textAreaRef } = createOptions()
     const { result, unmount } = renderHook(props => usePanelController(props), options)
 

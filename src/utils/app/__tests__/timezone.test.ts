@@ -257,7 +257,7 @@ describe('getOnAir', () => {
     expect(result.m).toBe('30')
   })
 
-  it('[问题] onAirUser._loaded 存在但 timeCN/weekDayCN 为 undefined 时 isOnair 为 false', () => {
+  it('onAirUser._loaded 存在但 timeCN/weekDayCN 为 undefined 时 isOnair 为 false', () => {
     const onAir = {}
     const onAirUser = { _loaded: true }
     const result = getOnAir(onAir, onAirUser)
@@ -315,7 +315,7 @@ describe('saveCalenderEvent', () => {
     expect(require('../../ui').confirm).not.toHaveBeenCalled()
   })
 
-  it('[问题] duration 格式不匹配正则时 dateEnd 不增加', async () => {
+  it('duration 格式不匹配正则时 dateEnd 不增加', async () => {
     const { calendarEventsRequestPermissions, calendarEventsSaveEvent } = require('../../calendar')
     calendarEventsRequestPermissions.mockResolvedValueOnce('authorized')
     calendarEventsSaveEvent.mockResolvedValueOnce('cal-id-1')

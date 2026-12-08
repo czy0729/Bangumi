@@ -48,7 +48,7 @@ describe('isTimelineLike', () => {
   })
 
   it('入参为数字字符串时弱相等判定为 true (调用方需先 Number 转换)', () => {
-    // [问题] 弱相等依赖调用方保证类型, 若直接传 HTML 解析出的字符串会误判
+    // 弱相等依赖调用方保证类型, 直接传 HTML 解析出的字符串会误判
     expect(isTimelineLike(String(LIKE_TYPE_TIMELINE))).toBe(true)
   })
 

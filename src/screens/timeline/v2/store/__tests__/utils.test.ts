@@ -82,6 +82,13 @@ describe('filter18xContent', () => {
     ).toBe(true)
   })
 
+  it('标题缺失时传空串而不是 undefined', () => {
+    mockX18.mockReturnValue(true)
+
+    expect(filter18xContent(item({ p3: { url: ['https://bgm.tv/subject/123'] } }))).toBe(false)
+    expect(mockX18).toHaveBeenCalledWith('123', '')
+  })
+
   it('非主站域名的链接也能取出条目 ID', () => {
     mockX18.mockReturnValue(true)
 

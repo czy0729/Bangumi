@@ -12,7 +12,7 @@ jest.mock('@stores', () => ({
 }))
 
 jest.mock('@constants', () => ({
-  URL_DEFAULT_AVATAR: 'noavatar'
+  URL_DEFAULT_AVATAR: jest.requireActual('@constants/host').URL_DEFAULT_AVATAR
 }))
 
 // 分页断言依赖固定页长, 断开 ds 对页面常量的依赖
@@ -71,7 +71,7 @@ describe('shouldFilterRakuen', () => {
 
 describe('filterRakuenList', () => {
   it('全关时原样返回同一数组', () => {
-    const list = [item({ avatar: 'noavatar' })]
+    const list = [item({ avatar: '/icon.jpg' })]
 
     expect(filterRakuenList(list)).toBe(list)
   })
@@ -80,7 +80,7 @@ describe('filterRakuenList', () => {
     store.setting = { filterDefault: true }
 
     const list = [
-      item({ avatar: 'https://lain.bgm.tv/noavatar' }),
+      item({ avatar: 'https://lain.bgm.tv/icon.jpg' }),
       item({ avatar: 'https://a.jpg' })
     ]
     expect(filterRakuenList(list)).toHaveLength(1)
@@ -105,9 +105,9 @@ describe('filterRakuenList', () => {
   it('过滤保持剩余项的相对顺序, 且重复过滤结果不变', () => {
     store.setting = { filterDefault: true }
     const list = [
-      item({ href: '/a', avatar: 'noavatar' }),
+      item({ href: '/a', avatar: '/icon.jpg' }),
       item({ href: '/b', avatar: 'https://a.jpg' }),
-      item({ href: '/c', avatar: 'noavatar' }),
+      item({ href: '/c', avatar: '/icon.jpg' }),
       item({ href: '/d', avatar: 'https://b.jpg' })
     ]
 
@@ -120,7 +120,7 @@ describe('filterRakuenList', () => {
     user.isLimit = true
 
     const list = [
-      item({ avatar: 'noavatar' }),
+      item({ avatar: '/icon.jpg' }),
       item({ group: '里番' }),
       item({ group: '正常', avatar: 'https://a.jpg' })
     ]
@@ -131,6 +131,7 @@ describe('filterRakuenList', () => {
 describe('回复类型解析', () => {
   it('识别「我回复」类型并解析来源', () => {
     expect(isReplyType('subject_reply')).toBe(true)
+    expect(isReplyType('mono_reply_character')).toBe(true)
     expect(isReplyType('all_hot')).toBe(false)
     expect(getReplySource('mono_reply_character')).toBe('character')
     expect(getReplySource('unknown')).toBe('')
@@ -154,6 +155,22 @@ describe('回复类型解析', () => {
 })
 
 describe('mapGroupTopics', () => {
+  it('剥离高亮标记, 缺失字段走回退', () => {
+    const [first] = mapGroupTopics([
+      {
+        id: 10,
+        title: '\uE000标题\uE001',
+        group: { name: 'g1' },
+        creator: { id: 3, username: 'u1' }
+      } as never
+    ])
+
+    expect(first.group).toBe('g1')
+    expect(first.groupHref).toBe('/group/g1')
+    expect(first.userName).toBe('u1')
+    expect(first.title).toBe('标题')
+  })
+
   it('映射字段并把毫秒时间归一为秒', () => {
     const [first] = mapGroupTopics([
       {

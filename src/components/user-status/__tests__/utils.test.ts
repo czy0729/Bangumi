@@ -76,7 +76,7 @@ describe('getUserStatusByData', () => {
     expect(getUserStatusByData(true, 100, 100 + D3 + 1)).toBe(false)
   })
 
-  it('[问题] 距离恰好 D3 时视为离线', () => {
+  it('距离恰好 D3 时视为离线', () => {
     expect(getUserStatusByData(true, 100, 100 + D3)).toBe(false)
   })
 })

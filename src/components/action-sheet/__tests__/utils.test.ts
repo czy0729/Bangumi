@@ -55,7 +55,7 @@ describe('shouldCloseOnDragEnd', () => {
     expect(shouldCloseOnDragEnd(0, -DRAG_THRESHOLD, DRAG_THRESHOLD)).toBe(false)
   })
 
-  it('[问题] 下拉过程中滚动位置回到 0 以下时仍可收起', () => {
+  it('下拉过程中滚动位置回到 0 以下时仍可收起', () => {
     expect(shouldCloseOnDragEnd(-10, -90, DRAG_THRESHOLD)).toBe(true)
   })
 })
