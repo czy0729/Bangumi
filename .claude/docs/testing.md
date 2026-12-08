@@ -1,5 +1,10 @@
 # 测试规范
 
+## 测试范围选择
+
+- 优先给工具型 / 通用型函数补测试：`src/utils/**`、`@utils`、`stores/*/utils.ts` 等纯函数
+- 页面逻辑与 screen 内 store 编排经常变化，不专项铺测试；触碰时抽成纯函数再补
+
 ## 运行与耗时
 
 - `yarn test` 是 `jest`（并行）。**不要在日常跑 `--detectOpenHandles`**：它强制单 worker 串行并持续等待句柄，全量会长时间无输出

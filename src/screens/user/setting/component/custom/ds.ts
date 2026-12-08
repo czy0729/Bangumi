@@ -18,7 +18,7 @@ export const TEXTS = {
     hd: '隐藏评分'
   },
   filterDefault: {
-    hd: '屏蔽无头像用户相关信息',
+    hd: '屏蔽默认头像用户相关信息',
     information: '请注意，若你注册至今从未在网页端更改过头像，启动后可能会把自己的信息都屏蔽掉'
   },
   filter18x: {

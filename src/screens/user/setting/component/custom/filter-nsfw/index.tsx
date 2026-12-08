@@ -22,7 +22,6 @@ function FilterNSFW({ filter }: WithFilterProps) {
   return (
     <ItemSetting
       icon={<IconBan />}
-      hd='屏蔽敏感内容'
       ft={
         <SwitchPro
           style={commonStyles.switch}

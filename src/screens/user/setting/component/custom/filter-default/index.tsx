@@ -16,7 +16,7 @@ import { getYuqueThumbs } from '../../../utils'
 
 import type { WithFilterProps } from '../../../types'
 
-/** 屏蔽无头像用户相关信息 */
+/** 屏蔽默认头像用户相关信息 */
 function FilterDefault({ filter }: WithFilterProps) {
   const { value, handleSwitch } = useAsyncSwitchSetting('filterDefault')
 
