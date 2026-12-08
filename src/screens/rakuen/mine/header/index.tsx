@@ -8,15 +8,12 @@ import { useCallback } from 'react'
 import { observer } from 'mobx-react'
 import { HeaderV2, HeaderV2Popover } from '@components'
 import { open } from '@utils'
-import { r } from '@utils/dev'
 import { t } from '@utils/fetch'
 import { HTML_GROUP_MINE, TEXT_MENU_BROWSER } from '@constants'
 import Extra from '../component/extra'
-import { COMPONENT, DATA, HM } from './ds'
+import { DATA, HM } from './ds'
 
 function Header() {
-  r(COMPONENT)
-
   const handleHeaderRight = useCallback(
     () => (
       <>

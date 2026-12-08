@@ -7,10 +7,6 @@
  * 列表布局条目组件常量
  */
 import { _ } from '@stores'
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'ItemList')
 
 export const THUMB_WIDTH = _.device(114, Math.floor(_.window.contentWidth * 0.4))
 

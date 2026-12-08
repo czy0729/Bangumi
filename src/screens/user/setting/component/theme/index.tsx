@@ -8,7 +8,6 @@ import { observer } from 'mobx-react'
 import { ActionSheet } from '@components'
 import { ItemSetting } from '@_'
 import { systemStore } from '@stores'
-import { r } from '@utils/dev'
 import { useBoolean } from '@utils/hooks'
 import { IOS, IS_BEFORE_ANDROID_10, WEB } from '@constants'
 import { IconPalette } from '../icons'
@@ -18,14 +17,12 @@ import AndroidBlurLayout from './android-blur-layout'
 import AppTheme from './app-theme'
 import AutoColorScheme from './auto-color-scheme'
 import LogoToggleTheme from './logo-toggle-theme'
-import { COMPONENT, TEXTS } from './ds'
+import { TEXTS } from './ds'
 
 import type { WithFilterProps } from '../../types'
 
 /** 主题 */
 function Theme({ filter }: WithFilterProps) {
-  r(COMPONENT)
-
   const { state, setTrue, setFalse } = useBoolean(false)
   const shows = getShows(filter, TEXTS)
 

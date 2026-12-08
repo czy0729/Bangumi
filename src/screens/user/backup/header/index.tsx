@@ -14,10 +14,10 @@ import { _ } from '@stores'
 import { useNavigation } from '@utils/hooks'
 import { ANDROID } from '@constants'
 import { openDownloadDir } from '../export'
-import { COMPONENT, HM } from './ds'
+import { HM } from './ds'
 
 function Header() {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const handleHeaderRight = useCallback(
     () => (

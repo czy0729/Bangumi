@@ -17,7 +17,6 @@ import { HIT_SLOP } from '../ds'
 import { memoStyles } from '../styles'
 import Option from '../option'
 import {
-  COMPONENT,
   ITEM_WIDTH,
   SCROLL_INITIAL_DELAY,
   WIDE_ITEM_TITLES,
@@ -28,7 +27,7 @@ import type { Ctx } from '../types'
 import type { OptionValue, Props } from './types'
 
 function Row({ item, counts, eventId }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
   const styles = memoStyles()
   const query = ($?.state?.query || {}) as Record<string, unknown>
   const state: unknown = query[item.type]

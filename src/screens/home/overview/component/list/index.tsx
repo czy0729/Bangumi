@@ -10,12 +10,11 @@ import { observer } from 'mobx-react'
 import { ScrollView } from '@components'
 import { _, useStore } from '@stores'
 import Item from '../item'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function List() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <ScrollView contentContainerStyle={_.container.bottom} onScroll={$.onScroll}>

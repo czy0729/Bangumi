@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-04-03 18:43:23
  */
-import React, { useRef } from 'react'
+import { useRef } from 'react'
 import { View } from 'react-native'
 import { logger } from '@utils/dev'
 

@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-19 14:32:39
  */
-import React from 'react'
 import { TouchableOpacity as RNTouchableOpacity } from 'react-native'
 import { Component } from '../../component'
 import './index.scss'

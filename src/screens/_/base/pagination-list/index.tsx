@@ -9,10 +9,8 @@
 import React from 'react'
 import { observer } from 'mobx-react'
 import { Component, ListView } from '@components'
-import { r } from '@utils/dev'
 import { WEB } from '@constants'
 import { usePagination } from './hooks'
-import { COMPONENT } from './ds'
 
 import type { ListEmpty } from '@types'
 import type { Props as PaginationListProps } from './types'
@@ -29,8 +27,6 @@ function PaginationListComponent<ItemT = unknown>({
   onFooterRefresh,
   ...other
 }: PaginationListProps<ItemT>) {
-  r(COMPONENT)
-
   // 网页端因为页面滚动状态不能保存, 故不使用下拉更多加载
   const limit = WEB ? 100 : _limit
 

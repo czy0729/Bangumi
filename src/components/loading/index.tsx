@@ -8,9 +8,7 @@ import { ActivityIndicator } from 'react-native'
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { Component } from '../component'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props as LoadingProps, ILoading } from './types'
@@ -18,22 +16,16 @@ export type { LoadingProps, ILoading }
 
 /** Loading (原始) */
 const Raw = observer(({ color, size = 'large' }: LoadingProps) => {
-  r(COMPONENT)
-
   return <ActivityIndicator color={color || _.colorSub} size={size} />
 })
 
 /** Loading (中) */
 const Normal = observer(({ style, color, size = 'small' }: LoadingProps) => {
-  r(COMPONENT)
-
   return <ActivityIndicator style={style} color={color || _.colorSub} size={size} />
 })
 
 /** Loading (中) */
 const Medium = observer(({ style, color, size = 'small' }: LoadingProps) => {
-  r(COMPONENT)
-
   return (
     <Component id='component-loading' style={stl(styles.medium, style)}>
       <ActivityIndicator color={color || _.colorSub} size={size} />
@@ -43,8 +35,6 @@ const Medium = observer(({ style, color, size = 'small' }: LoadingProps) => {
 
 /** Loading (小) */
 const Mini = observer(({ style, color, size = 'small' }: LoadingProps) => {
-  r(COMPONENT)
-
   return (
     <Component id='component-loading' style={stl(styles.mini, style)}>
       <ActivityIndicator color={color || _.colorSub} size={size} />
@@ -54,8 +44,6 @@ const Mini = observer(({ style, color, size = 'small' }: LoadingProps) => {
 
 /** Loading */
 const Loading: ILoading = observer(({ style, color, size = 'large', children }) => {
-  r(COMPONENT)
-
   return (
     <Component id='component-loading' style={stl(_.container.column, styles.loading, style)}>
       <Raw color={color || _.colorSub} size={size} />

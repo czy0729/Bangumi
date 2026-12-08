@@ -7,7 +7,6 @@
 import { observer } from 'mobx-react'
 import { collectionStore, systemStore, useStore } from '@stores'
 import ItemLine from './item-line'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../../types'
 import type { ItemView } from '../types'
@@ -24,7 +23,7 @@ function ItemLineWrap({
   total,
   index
 }: ItemView) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <ItemLine

@@ -12,13 +12,12 @@ import { TapListener } from '@_'
 import { uiStore, useStore } from '@stores'
 import { keyExtractor } from '@utils'
 import { renderItem, renderSectionHeader } from './utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function TimelineList() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
 

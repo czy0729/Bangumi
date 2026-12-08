@@ -30,7 +30,6 @@ import Split from '../split'
 import Preview from './preview'
 import { prioritizeByKeywords } from './utils'
 import Video from './video'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { ReactNode } from '@types'
@@ -38,7 +37,7 @@ import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Thumbs({ onBlockRef }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const [scrolled, setScrolled] = useState(false)
 

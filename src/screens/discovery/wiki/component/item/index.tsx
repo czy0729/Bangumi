@@ -12,13 +12,12 @@ import { Divider, Flex, Text, Touchable } from '@components'
 import { _ } from '@stores'
 import { appNavigate, findSubjectCn } from '@utils'
 import { useNavigation } from '@utils/hooks'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
 
 function Item({ id, name, detail, userName, userId, time }: Props) {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const styles = memoStyles()
 

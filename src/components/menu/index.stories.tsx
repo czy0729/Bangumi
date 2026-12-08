@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-19 01:52:17
  */
-import React from 'react'
 import { StorybookPage } from '@components/storybook'
 import { Menu as Component } from './index'
 

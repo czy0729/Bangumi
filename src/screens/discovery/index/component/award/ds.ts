@@ -4,10 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2024-01-04 14:26:48
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Award')
 
 export const YEARS_LEFT = [2022] as const
 

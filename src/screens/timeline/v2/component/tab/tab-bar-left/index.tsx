@@ -11,14 +11,14 @@ import { Button, Flex, Heatmap } from '@components'
 import { Popover } from '@_'
 import { useStore } from '@stores'
 import { MODEL_TIMELINE_SCOPE } from '@constants'
-import { COMPONENT, DATA } from './ds'
+import { DATA } from './ds'
 import { styles } from './styles'
 
 import type { TimeLineScopeCn } from '@types'
 import type { Ctx } from '../../../types'
 
 function TabBarLeft() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <Popover data={DATA} onSelect={$.onSelectScope}>

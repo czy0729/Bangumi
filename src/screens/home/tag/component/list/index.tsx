@@ -16,7 +16,6 @@ import { TEXT_18X } from '@constants'
 import ToolBar from '../tool-bar'
 import GridItem from './grid'
 import ListItem from './list'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { TagItem } from '@stores/tag/types'
@@ -24,7 +23,7 @@ import type { RenderItem } from '@types'
 import type { Ctx } from '../../types'
 
 function List() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { list, fixed, meta, order } = $.state
 

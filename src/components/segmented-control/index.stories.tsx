@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2024-04-26 04:40:03
  */
-import React from 'react'
 import { StorybookPage } from '@components/storybook'
 import { SegmentedControl as Component } from './index'
 

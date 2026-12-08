@@ -6,14 +6,11 @@
  */
 import { observer } from 'mobx-react'
 import { ItemNotify as ItemNotifyComp } from '@_'
-import { r } from '@utils/dev'
-import { COMPONENT, EVENT } from './ds'
+import { EVENT } from './ds'
 
 import type { Props } from './types'
 
 function ItemNotify({ item, index }: Props) {
-  r(COMPONENT)
-
   return (
     <ItemNotifyComp
       {...item}

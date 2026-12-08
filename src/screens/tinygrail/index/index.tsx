@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-04-20 17:48:50
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Component } from '@components/component'
 import { StatusBarPlaceholder } from '@_/base/status-bar-placeholder'

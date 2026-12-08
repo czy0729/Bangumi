@@ -4,13 +4,10 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-12 11:00:00
  */
-import React from 'react'
 import { View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { observer } from 'mobx-react'
-import { r } from '@utils/dev'
 import { useProgress } from './hooks'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props as ProgressBarProps } from './types'
@@ -29,8 +26,6 @@ export const ProgressBar = observer(
     unfilled = true,
     appearTransition = false
   }: ProgressBarProps) => {
-    r(COMPONENT)
-
     const { targetWidth, animatedStyle, handleLayout } = useProgress(
       percent,
       wrapWidth,

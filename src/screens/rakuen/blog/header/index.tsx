@@ -12,13 +12,12 @@ import IconFavor from '../component/favor'
 import HeaderTitle from '../component/header-title'
 import Menu from '../component/menu'
 import MesumeChat from '../component/mesume-chat'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../types'
 
 function Header() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const elHeaderTitle = useMemo(() => <HeaderTitle />, [])
 

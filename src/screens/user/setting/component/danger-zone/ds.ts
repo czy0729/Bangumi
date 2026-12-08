@@ -4,11 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-06-03 16:03:09
  */
-import { rc } from '@utils/dev'
 import i18n from '@constants/i18n'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'DangerZone')
 
 export const TEXTS = {
   dangerZone: {

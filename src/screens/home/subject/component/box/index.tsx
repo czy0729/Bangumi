@@ -11,14 +11,13 @@ import { TITLE_BOX } from '../../ds'
 import BlockAnchor from '../block-anchor'
 import Split from '../split'
 import Box from './box'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function BoxWrap({ onBlockRef }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   return (
     <Component id='screen-subject-box'>

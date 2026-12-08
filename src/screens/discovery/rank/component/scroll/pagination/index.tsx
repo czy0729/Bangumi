@@ -7,12 +7,12 @@
 import { observer } from 'mobx-react'
 import { Pagination as PaginationComp } from '@components'
 import { _, useStore } from '@stores'
-import { COMPONENT, HEATMAPS } from './ds'
+import { HEATMAPS } from './ds'
 
 import type { Ctx } from '../../../types'
 
 function Pagination() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <PaginationComp

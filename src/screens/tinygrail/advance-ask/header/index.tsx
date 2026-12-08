@@ -4,17 +4,17 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2024-12-17 00:01:41
  */
-import React, { useCallback } from 'react'
+import { useCallback } from 'react'
 import { observer } from 'mobx-react'
 import { IconHeader } from '@_'
 import { _ } from '@stores'
 import { t } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
 import TinygrailHeader from '@tinygrail/_/header'
-import { COMPONENT, HM } from './ds'
+import { HM } from './ds'
 
 function Header() {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const handleHeaderRight = useCallback(
     () => (

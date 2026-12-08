@@ -15,14 +15,13 @@ import { _, systemStore, useStore } from '@stores'
 import { findSubjectCn, HTMLDecode, stl, x18 } from '@utils'
 import { t } from '@utils/fetch'
 import { SCRIM_HEIGHT_SM } from '../../ds'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../../types'
 import type { Props } from './types'
 
 function ItemXs({ item, index, y }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const styles = memoStyles()
 

@@ -11,20 +11,17 @@ import { Heatmap, Text, Touchable } from '@components'
 import { ItemSetting } from '@_'
 import { _, userStore } from '@stores'
 import { confirm, desc, feedback, stl, TZ } from '@utils'
-import { r } from '@utils/dev'
 import { t } from '@utils/fetch'
 import { TIMEZONE } from '@constants'
 import { IconGlobe } from '../icons'
 import { getShows } from '../../utils'
-import { COMPONENT, TEXTS } from './ds'
+import { TEXTS } from './ds'
 import { memoStyles } from './styles'
 
 import type { WithFilterProps } from '../../types'
 
 /** 时区 (渲染在「高级」面板内) */
 function Timezone({ filter }: WithFilterProps) {
-  r(COMPONENT)
-
   const [setting, setSetting] = useState({
     formhash: '',
     nickname: '',

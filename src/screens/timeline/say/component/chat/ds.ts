@@ -6,10 +6,6 @@
  *
  * 对话列表标识
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Chat')
 
 /** 列表挂载后滚动到底部的延时 */
 export const DELAY_INIT_SCROLL = 480

@@ -12,14 +12,13 @@ import { Rank } from '@_'
 import { useStore } from '@stores'
 import { TITLE_RATING } from '../../../ds'
 import BlockTitle from '../../block-title'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../../types'
 import type { Props } from './types'
 
 function Title({ showScore }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const showRating = $.showRating[0]
 

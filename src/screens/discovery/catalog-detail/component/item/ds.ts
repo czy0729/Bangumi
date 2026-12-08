@@ -6,10 +6,6 @@
  *
  * 条目组件标识与埋点
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Item')
 
 export const EVENT = {
   id: '目录详情.跳转'

@@ -13,13 +13,13 @@ import { HTMLDecode } from '@utils'
 import Menu from '../menu'
 import Mono from '../mono'
 import Users from '../users'
-import { COMPONENT, ITEM_HEIGHT } from './ds'
+import { ITEM_HEIGHT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Item({ id, index }) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const detail = $.detail(id)
   if (!detail) return null

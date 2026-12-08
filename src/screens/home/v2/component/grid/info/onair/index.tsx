@@ -8,13 +8,12 @@ import { observer } from 'mobx-react'
 import { Text } from '@components'
 import { _, systemStore, useStore } from '@stores'
 import { WEEK_DAY_MAP } from '../../../ds'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../../../types'
 import type { Props } from './types'
 
 function Onair({ subjectId }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const style = _.isMobileLanscape ? _.mt.xs : _.mt.md
   if ($.isToday(subjectId)) {

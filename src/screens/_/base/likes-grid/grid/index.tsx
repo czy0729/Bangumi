@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-19 17:06:08
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Bgm, BgmText, Flex, Touchable } from '@components'
 import { rakuenStore, timelineStore, uiStore, userStore } from '@stores'

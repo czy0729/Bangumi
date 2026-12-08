@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-11-17 10:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-19 15:20:00
+ * @Last Modified time: 2026-12-09 01:58:06
  *
  * observer: 替代 mobx-react 的 observer
  *  - 函数组件: render 包进 Reaction.track (./hooks), 以 useSyncExternalStore 订阅
@@ -12,7 +12,7 @@
 import { forwardRef, memo } from 'react'
 import { observeClassComponent } from './class'
 import { useAdm } from './hooks'
-import { isClassComponent, isExoticComponent, isForwardRefComponent } from './utils'
+import { isClassComponent, isExoticComponent, isForwardRefComponent, propsEqual } from './utils'
 
 import type { AnyComponent, RenderFn } from './types'
 
@@ -52,8 +52,8 @@ export function observer<T extends AnyComponent>(component: T): T {
       }
   ;(Component as any).displayName = name
 
-  // memo 的收益是跳过整次渲染 (含 track 的依赖收集), 是这套实现里最大的单点收益
-  const Wrapped = memo(Component as any)
+  // memo 的收益是跳过整次渲染 (含 track 的依赖收集), 比较器做 props 值比较
+  const Wrapped = memo(Component as any, propsEqual)
   Wrapped.displayName = `observer(${name})`
   return Wrapped as unknown as T
 }

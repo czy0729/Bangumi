@@ -8,13 +8,12 @@ import { observer } from 'mobx-react'
 import { IconAssets } from '@_'
 import { useStore } from '@stores'
 import { t } from '@utils/fetch'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function WordCloud() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   if ($.isEp) return null
 

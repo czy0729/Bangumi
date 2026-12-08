@@ -5,19 +5,15 @@
  * @Last Modified time: 2026-08-08 00:00:00
  */
 import { observer } from 'mobx-react'
-import { r } from '@utils/dev'
 import { DEV } from '@constants'
 import { Flex } from '../../flex'
 import { Text } from '../../text'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props } from './types'
 
 /** InView 开发调试信息覆盖层 */
 function Log({ hasY, y, currentY, index }: Props) {
-  r(COMPONENT)
-
   const logText: string[] = []
   if (DEV) {
     if (hasY) {

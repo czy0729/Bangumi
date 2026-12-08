@@ -8,7 +8,7 @@ import React, { useCallback, useRef } from 'react'
 import { observer } from 'mobx-react'
 import { _, rakuenStore, systemStore } from '@stores'
 import { open } from '@utils'
-import { logger, r } from '@utils/dev'
+import { logger } from '@utils/dev'
 import { FROZEN_FN } from '@constants'
 import { Component } from '../component'
 import { ErrorBoundary } from '../error-boundary'
@@ -74,8 +74,6 @@ const RenderHtmlContent = observer(
     katakana,
     ...other
   }: RenderHtmlProps) => {
-    r(COMPONENT)
-
     const katakanaResult = useKatakana(html, katakana)
     const maxImagesWidth = imagesMaxWidth === undefined ? _.window.width - 2 * _.wind : imagesMaxWidth
 

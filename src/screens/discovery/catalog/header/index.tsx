@@ -22,12 +22,12 @@ import {
   TEXT_UPDATE_CATALOGS,
   URL_SPA
 } from '@constants'
-import { COMPONENT, DATA, HM } from './ds'
+import { DATA, HM } from './ds'
 
 import type { Ctx } from '../types'
 
 function Header() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const { toolBar } = $
   const memoData = useMemo(() => [...DATA, TEXT_MENU_SPLIT, ...toolBar], [toolBar])

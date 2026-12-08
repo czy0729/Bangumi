@@ -4,15 +4,12 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-19 02:22:45
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { Component } from '../component'
 import { ErrorBoundary } from '../error-boundary'
 import { Loading } from '../loading'
-import { COMPONENT } from './ds'
 import './index.scss'
 
 import type { Props as PageProps } from './types'
@@ -28,8 +25,6 @@ export const Page = observer(
     children,
     ...other
   }: PageProps) => {
-    r(COMPONENT)
-
     const _style = stl(_.container.plain, style)
 
     return (

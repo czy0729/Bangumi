@@ -9,14 +9,13 @@
 import { observer } from 'mobx-react'
 import { useStore } from '@stores'
 import Item from './item'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { RenderItem } from '@types'
 import type { Ctx, DoubanItem } from '../../types'
 
 function ItemWrap({ item }: RenderItem<DoubanItem>) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const { subjectId } = item
 

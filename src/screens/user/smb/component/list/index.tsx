@@ -14,13 +14,12 @@ import Top from '../top'
 import Empty from './empty'
 import Grids from './grids'
 import Lists from './lists'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function List() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <View>

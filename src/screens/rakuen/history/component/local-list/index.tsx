@@ -8,12 +8,11 @@ import { observer } from 'mobx-react'
 import { ListView } from '@components'
 import { _, useStore } from '@stores'
 import { keyExtractor, renderItem, renderSectionHeader } from './utils'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function LocalList() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <ListView

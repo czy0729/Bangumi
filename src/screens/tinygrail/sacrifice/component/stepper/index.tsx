@@ -4,19 +4,17 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-01-14 08:18:18
  */
-import React from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, Input, Touchable } from '@components'
 import { _, tinygrailStore, useStore } from '@stores'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { WithViewStyles } from '@types'
 import type { Ctx } from '../../types'
 
 function Stepper({ style }: WithViewStyles) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
   const { auctionPrice } = $.state

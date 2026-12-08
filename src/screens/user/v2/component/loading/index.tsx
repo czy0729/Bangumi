@@ -6,13 +6,9 @@
  */
 import { observer } from 'mobx-react'
 import { Loading as LoadingComp } from '@components'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 function Loading() {
-  r(COMPONENT)
-
   const styles = memoStyles()
 
   return <LoadingComp style={styles.loading} />

@@ -34,14 +34,14 @@ import {
   WEB
 } from '@constants'
 import { getThumbs, toArray } from './utils'
-import { COMPONENT, THUMB_HEIGHT, THUMB_WIDTH } from './ds'
+import { THUMB_HEIGHT, THUMB_WIDTH } from './ds'
 import { memoStyles } from './styles'
 
 import type { CollectionStatus } from '@types'
 import type { Props } from '../types'
 
 function ItemList({ index, pickIndex }: Props) {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const styles = memoStyles()
   const subjectId = otaStore.gameSubjectId(pickIndex)

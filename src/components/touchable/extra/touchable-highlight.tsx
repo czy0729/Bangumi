@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-07-26 01:15:46
  */
-import React from 'react'
 import { TouchableHighlight as RNTouchableHighlight, View } from 'react-native'
 import { TouchableHighlight as GHTouchableHighlight } from 'react-native-gesture-handler'
 import { _ } from '@stores'

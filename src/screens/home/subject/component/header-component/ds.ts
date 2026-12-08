@@ -4,8 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-25 05:11:25
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
 import Anitabi from '../anitabi'
 import Blog from '../blog'
 import Box from '../box'
@@ -28,8 +26,6 @@ import Tags from '../tags'
 import Thumbs from '../thumbs'
 import Topic from '../topic'
 import TrackComment from '../track-comment'
-
-export const COMPONENT = rc(PARENT, 'HeaderComponent')
 
 /**
  * 顶部区块 (按渲染顺序)

@@ -13,14 +13,14 @@ import { EmptyCompact } from '@_'
 import { _, useStore } from '@stores'
 import { LIST_EMPTY } from '@constants'
 import Item from '../item'
-import { COMPONENT, ENTERING_ANIMATIONS_NUM } from './ds'
+import { ENTERING_ANIMATIONS_NUM } from './ds'
 
 import type { Board, BoardItem } from '@stores/rakuen/types'
 import type { RenderItem } from '@types'
 import type { Ctx } from '../../types'
 
 function List() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   /** 首帧渲染空数据, 让列表容器与 cell 分两批挂载 (同批挂载的 cell 会被 skipEntering 跳过进场动画) */
   const [ready, setReady] = useState(false)

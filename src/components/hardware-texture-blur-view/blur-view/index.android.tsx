@@ -8,9 +8,8 @@ import { View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { _ } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { BlurLayer } from '../../blur-layer'
-import { COMPONENT, DEFAULT_NODE_NAME } from '../ds'
+import { DEFAULT_NODE_NAME } from '../ds'
 
 import type { ViewStyle } from 'react-native'
 import type { HardwareTextureBlurViewProps } from '../type'
@@ -53,8 +52,6 @@ export const HardwareTextureBlurView = ({
   edgeBottom = false,
   edgeColor
 }: HardwareTextureBlurViewProps) => {
-  r(COMPONENT)
-
   return (
     <Animated.View style={style} pointerEvents='none' removeClippedSubviews>
       <BlurLayer blurNode={name} radius={BLUR_RADIUS} style={_.absoluteFill}>

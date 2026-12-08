@@ -11,13 +11,13 @@ import { Flex, Text } from '@components'
 import { IconTouchable, Popover } from '@_'
 import { _, useStore } from '@stores'
 import { HOUR_DS, MINUTE_DS, WEEK_DAY_DS, WEEK_DAY_MAP } from '../ds'
-import { COMPONENT, REVERSE_WEEK_DAY_MAP } from './ds'
+import { REVERSE_WEEK_DAY_MAP } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../../types'
 
 function OnairCustom() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
   const { weekDay, h, m, isCustom } = $.onAirCustom

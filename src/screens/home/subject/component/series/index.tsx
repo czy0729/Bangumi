@@ -14,7 +14,6 @@ import { systemStore, useStore } from '@stores'
 import { cnjp } from '@utils'
 import Relation from './relation'
 import SeriesLink from './series-link'
-import { COMPONENT } from './ds'
 import { getRelations } from './utils'
 import { styles } from './styles'
 
@@ -22,7 +21,7 @@ import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function SeriesWrap({ size }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { showRelation } = systemStore.setting
   if (showRelation === -1) return null

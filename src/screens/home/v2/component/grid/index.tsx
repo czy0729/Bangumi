@@ -13,7 +13,6 @@ import { useListStyle } from '../list/hooks'
 import Layout from './layout'
 import Linear from './linear'
 import List from './list'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx, TabsLabel } from '../../types'
@@ -22,7 +21,7 @@ import type { Props } from './types'
 const RENDERED = new Map<TabsLabel, true>()
 
 function Grid({ title = '全部' }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { paddingTop } = useListStyle($.tabs.length <= 1)
 

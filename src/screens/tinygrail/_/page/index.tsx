@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-04-22 05:04:12
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Page } from '@components'
 import { _, useStore } from '@stores'

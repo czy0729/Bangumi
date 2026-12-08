@@ -8,14 +8,13 @@ import { observer } from 'mobx-react'
 import { Text } from '@components'
 import { systemStore, useStore } from '@stores'
 import { WEEK_DAY_MAP } from '../../ds'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../../types'
 import type { Props } from './types'
 
 function OnAir({ subjectId, typeCn }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if (typeCn !== '动画' && typeCn !== '三次元') return null
 

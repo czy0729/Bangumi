@@ -12,18 +12,15 @@ import { observer } from 'mobx-react'
 import Constants from 'expo-constants'
 import { _, userStore } from '@stores'
 import { date, omit, pick } from '@utils'
-import { r } from '@utils/dev'
 import { useMount } from '@utils/hooks'
 import { get } from '@utils/kv'
 import Block from './block'
-import { COMPONENT, KEYS } from './ds'
+import { KEYS } from './ds'
 import { formatString } from './utils'
 
 import type { Props } from './types'
 
 function Detail({ userId }: Props) {
-  r(COMPONENT)
-
   const [value, setValue] = useState<Record<string, any>>({})
 
   useMount(() => {

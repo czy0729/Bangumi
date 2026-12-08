@@ -7,14 +7,10 @@
 import { observer } from 'mobx-react'
 import { LinearGradient } from 'expo-linear-gradient'
 import { _, systemStore } from '@stores'
-import { r } from '@utils/dev'
 import { IOS } from '@constants'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 function Linear() {
-  r(COMPONENT)
-
   if (!_.isDark) return null
 
   const colorRaw = IOS && systemStore.setting.homeLayout === 'list' ? _.colorBgRaw : _.colorPlainRaw

@@ -16,14 +16,13 @@ import Split from '../split'
 import BookEp from './book-ep'
 import Disc from './disc'
 import Ep from './ep'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function EpWrap({ onBlockRef, onScrollIntoViewIfNeeded }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const typeCn = $.type || MODEL_SUBJECT_TYPE.getTitle(subjectStore.type($.subjectId))
 

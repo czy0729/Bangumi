@@ -8,13 +8,12 @@ import { observer } from 'mobx-react'
 import { Flex, Heatmap, Text } from '@components'
 import { _, useStore } from '@stores'
 import BtnBookNext from '../btn-book-next'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../../types'
 import type { Props } from './types'
 
 function CountBook({ subjectId, isFirst }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { ep_status: epStatus, vol_status: volStatus } = $.collectionMap[subjectId] || {}
   const subject = $.subject(subjectId)

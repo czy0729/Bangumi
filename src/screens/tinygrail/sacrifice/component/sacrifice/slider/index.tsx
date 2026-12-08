@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-01-14 08:14:53
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Flex, Slider as SliderComp, Text, Touchable } from '@components'
 import { _, useStore } from '@stores'

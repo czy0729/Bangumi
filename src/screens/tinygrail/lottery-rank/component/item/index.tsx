@@ -11,13 +11,13 @@ import { _, useStore } from '@stores'
 import { decimal, desc, formatNumber, tinygrailOSS } from '@utils'
 import TinygrailAvatar from '@tinygrail/_/avatar'
 import TinygrailLevel from '@tinygrail/_/level'
-import { COMPONENT, COVER_HEIGHT, COVER_WIDTH } from './ds'
+import { COVER_HEIGHT, COVER_WIDTH } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Item({ item }) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const styles = memoStyles()
   const { price, total, list, user } = $.detail(item)

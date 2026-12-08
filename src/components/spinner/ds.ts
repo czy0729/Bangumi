@@ -4,10 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2024-01-15 02:26:07
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Spinner')
 
 export const HALF_CIRCLE = {
   // eslint-disable-next-line max-len

@@ -10,7 +10,6 @@ import { useCallback } from 'react'
 import { observer } from 'mobx-react'
 import { Flex, TabBar, Text } from '@components'
 import { _, useStore } from '@stores'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { TabBarProps } from '@components'
@@ -18,7 +17,7 @@ import type { Ctx } from '../../types'
 import type { Props, RenderLabel, TabRoute } from './types'
 
 function TabBarView(props: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
   const listLength = $.list.length

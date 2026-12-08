@@ -8,12 +8,8 @@
  */
 import { observer } from 'mobx-react'
 import { Heatmap } from '@components'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 
 function Heatmaps({ index }: { index: number }) {
-  r(COMPONENT)
-
   return (
     <>
       {index === 2 && <Heatmap id='人物.跳转' from='吐槽' />}

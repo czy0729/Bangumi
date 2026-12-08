@@ -9,17 +9,13 @@ import { observer } from 'mobx-react'
 import { Flex, flexStyle, Iconfont, Input, Touchable } from '@components'
 import { _, rakuenStore } from '@stores'
 import { info, stl } from '@utils'
-import { r } from '@utils/dev'
 import Block from '@screens/user/setting/component/block'
 import History from '../history'
 import { handleDeleteKeyword } from './utils'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 /** 屏蔽关键字 */
 function BlockedKeyword() {
-  r(COMPONENT)
-
   const [keyword, setKeyword] = useState('')
 
   const handleChange = useCallback((keyword: string) => {

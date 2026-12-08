@@ -9,11 +9,9 @@ import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import Dropdown from 'rc-dropdown'
 import 'rc-dropdown/assets/index.css'
-import { r } from '@utils/dev'
 import { Component } from '../component'
 import { Menu } from '../menu'
 import { usePopoverDropdown } from './hooks'
-import { COMPONENT } from './ds'
 import './index.scss'
 
 import type { PopoverComponent, PopoverData, Props as PopoverProps } from './types'
@@ -28,8 +26,6 @@ function Popover<Data extends PopoverData>({
   onSelect,
   children
 }: PopoverProps<Data>) {
-  r(COMPONENT)
-
   const { visible, onVisibleChange, handleSelect } = usePopoverDropdown({ onSelect })
 
   /**

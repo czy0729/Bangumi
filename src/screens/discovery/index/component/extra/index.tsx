@@ -7,12 +7,9 @@
 import { observer } from 'mobx-react'
 import { Heatmap, Track } from '@components'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
-import { COMPONENT, HM } from './ds'
+import { HM } from './ds'
 
 function Extra() {
-  r(COMPONENT)
-
   return (
     <>
       <Track title='发现' hm={HM} />

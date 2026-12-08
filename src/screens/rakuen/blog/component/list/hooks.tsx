@@ -13,7 +13,6 @@ import { info, postTask } from '@utils'
 import { logger } from '@utils/dev'
 import { t } from '@utils/fetch'
 import { HEADER_HEIGHT } from '@styles'
-import { COMPONENT } from './ds'
 
 import type { FixedTextareaInstance, ListViewInstance } from '@components'
 import type { EventType, TimerRef } from '@types'
@@ -22,7 +21,7 @@ import type { Ctx } from '../../types'
 
 /** 列表滚动: 引用、楼层跳转与失败重试 */
 export function useListScroll() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   /** 长列表引用 */
   const listView = useRef<ListViewInstance | null>(null)
@@ -162,7 +161,7 @@ export function useListScroll() {
 
 /** 列表项渲染与底部评论框 */
 export function useListElements() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   /** 底部回复框引用 */
   const fixedTextareaRef = useRef<FixedTextareaInstance | null>(null)

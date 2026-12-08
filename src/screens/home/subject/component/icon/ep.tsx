@@ -9,12 +9,11 @@ import { Heatmap } from '@components'
 import { IconTouchable } from '@_'
 import { _, useStore } from '@stores'
 import { t } from '@utils/fetch'
-import { COMPONENT_EP } from './ds'
 
 import type { Ctx } from '../../types'
 
 function IconEp() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT_EP)
+  const { $, navigation } = useStore<Ctx>()
 
   return (
     <IconTouchable

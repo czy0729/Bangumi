@@ -7,10 +7,8 @@
 import { useEffect, useState } from 'react'
 import { ScrollView } from 'react-native'
 import { observer } from 'mobx-react'
-import { r } from '@utils/dev'
 import { useDom } from '@utils/hooks'
 import { SCROLL_VIEW_RESET_PROPS } from '@constants'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 import './index.scss'
 
@@ -20,8 +18,6 @@ import type { ScrollViewProps } from '@components'
 const cls = 'scroll-view-horizontal'
 
 function ScrollViewHorizontal({ children, ...other }: ScrollViewProps) {
-  r(COMPONENT)
-
   const ref = useDom(cls)
   const [isDown, setIsDown] = useState(false)
   const [startX, setStartX] = useState(0)

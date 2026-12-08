@@ -8,18 +8,14 @@ import { useMemo } from 'react'
 import { observer } from 'mobx-react'
 import { SwitchPro } from '@components'
 import { ItemSetting } from '@_'
-import { r } from '@utils/dev'
 import { t } from '@utils/fetch'
 import Block from '@screens/user/setting/component/block'
 import { IconBan, IconClock, IconFilter } from '@screens/user/setting/component/icons'
 import { styles } from '../styles'
 import { useAsyncSwitchSetting } from '../../hooks'
-import { COMPONENT } from './ds'
 
 /** 基本设置 */
 function Base() {
-  r(COMPONENT)
-
   const { value: filterDelete, handleSwitch: handleSwitchFilterDelete } =
     useAsyncSwitchSetting('filterDelete')
   const { value: isBlockDefaultUser, handleSwitch: handleSwitchIsBlockDefaultUser } =

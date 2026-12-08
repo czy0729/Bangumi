@@ -4,17 +4,15 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2024-04-02 12:02:18
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Flex, Text } from '@components'
 import { _, useStore } from '@stores'
 import { TINYGRAIL_ASSETS_LIMIT } from '@constants'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../../types'
 
 function Label({ route, focused }) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   let count: string | number
   switch (route.key) {

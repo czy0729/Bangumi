@@ -11,13 +11,12 @@ import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Button, Heatmap } from '@components'
 import { _, useStore } from '@stores'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function BtnSubmit() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const handlePress = useCallback(() => {
     $.onSubmit(navigation)

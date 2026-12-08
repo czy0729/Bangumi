@@ -4,11 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-09-23 12:00:00
  */
-import { rc } from '@utils/dev'
 import { MODEL_SETTING_TRANSITION, SETTING_TRANSITION } from '@constants'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'UI')
 
 export const TEXTS = {
   ui: {

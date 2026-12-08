@@ -4,20 +4,18 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-04-20 17:56:56
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Flex, Iconfont, Text, Touchable } from '@components'
 import { _ } from '@stores'
 import { stl } from '@utils'
 import { t } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
 
 function MenuItem({ style, index, iconStyle, pathname, config, title, icon }: Props) {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const styles = memoStyles()
   const num = _.portrait(2, 4)

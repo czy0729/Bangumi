@@ -12,7 +12,6 @@ import { _, useStore } from '@stores'
 import { getVisualLength, stl } from '@utils'
 import { IMG_SUBJECT_ONLY, MODEL_SUBJECT_TYPE } from '@constants'
 import { getExtraText } from './utils'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { ImageProps } from '@components'
@@ -20,7 +19,7 @@ import type { Ctx, SubTitle } from '../../types'
 import type { Props } from './types'
 
 function Item({ item, index }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   // 使用预计算的数据 (titleDecoded 已跟随 cnFirst 设置)
   const { titleDecoded, titleVisualLength } = item

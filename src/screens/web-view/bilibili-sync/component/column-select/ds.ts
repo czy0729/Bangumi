@@ -4,10 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2024-09-14 16:16:07
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'ColumnSelect')
 
 export const COLOR_SUCCESS = 'rgb(1, 173, 145)'
 

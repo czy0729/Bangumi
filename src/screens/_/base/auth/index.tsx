@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-07-23 06:56:33
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Button, Component, Flex, Iconfont, Text, Touchable } from '@components'
 import { _ } from '@stores'
@@ -14,12 +13,11 @@ import { URL_ZHINAN, WEB } from '@constants'
 import i18n from '@constants/i18n'
 import { IconTouchable } from '../../icon/touchable'
 import { StatusBarPlaceholder } from '../status-bar-placeholder'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 /** 未登录 */
 export const Auth = observer(() => {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const styles = memoStyles()
 

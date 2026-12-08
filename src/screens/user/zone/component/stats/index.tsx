@@ -14,14 +14,13 @@ import { ANDROID, SCROLL_VIEW_RESET_PROPS, USE_NATIVE_DRIVER } from '@constants'
 import { TAB_PAGE } from '../../ds'
 import Chart from './chart'
 import Counts from './counts'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx, ForwardRefTarget } from '../../types'
 import type { Props } from './types'
 
 function Stats(props: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   /** iOS 才需要 scroll 同步 */
   const handleScrollEvent = useMemo(() => {

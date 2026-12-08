@@ -9,7 +9,6 @@ import { KeyboardAvoidingView } from 'react-native'
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
 import { feedback, stl } from '@utils'
-import { r } from '@utils/dev'
 import { FROZEN_FN, IOS } from '@constants'
 import { Component } from '../component'
 import { Flex, flexStyle } from '../flex'
@@ -19,7 +18,6 @@ import { Input } from '../input'
 import { KeyboardSpacer } from '../keyboard-spacer'
 import { SafeAreaBottom } from '../safe-area-bottom'
 import { Touchable } from '../touchable'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { EventKeys } from '@constants'
@@ -39,8 +37,6 @@ export const Pagination = observer(
     onChange = FROZEN_FN,
     onSearch = FROZEN_FN
   }: PaginationProps) => {
-    r(COMPONENT)
-
     const [isFocused, setIsFocused] = useState(false)
 
     const styles = memoStyles()

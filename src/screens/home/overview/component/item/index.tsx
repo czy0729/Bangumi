@@ -15,13 +15,12 @@ import { _ } from '@stores'
 import { getCoverLarge, x18 } from '@utils'
 import { t } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props } from './types'
 
 function Item({ item, index }: Props) {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const subjectId = item.id
   const isMusic = getTypeCn(item.name, item.desc) === '音乐'

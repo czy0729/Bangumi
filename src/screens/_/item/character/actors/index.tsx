@@ -6,7 +6,6 @@
  *
  * 角色/声优条目内的声优列表, 每个声优一个 Popover 菜单
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Flex } from '@components'
 import { _ } from '@stores'

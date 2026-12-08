@@ -10,13 +10,12 @@ import { SectionTitle as SectionTitleComp } from '@_'
 import { _ } from '@stores'
 import { withT } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
 
 function SectionTitle({ title, type }: Props) {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const styles = memoStyles()
 

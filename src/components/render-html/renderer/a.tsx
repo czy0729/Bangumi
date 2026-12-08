@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2024-08-14 07:40:40
  */
-import React from 'react'
 import A from '../a'
 
 import type { ARendererProps } from './types'

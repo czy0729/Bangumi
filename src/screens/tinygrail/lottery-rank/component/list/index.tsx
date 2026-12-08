@@ -8,12 +8,11 @@ import { observer } from 'mobx-react'
 import { PaginationList } from '@_'
 import { _, useStore } from '@stores'
 import { keyExtractor, renderItem } from './utils'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function List() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <PaginationList

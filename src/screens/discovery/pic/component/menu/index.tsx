@@ -9,12 +9,11 @@
 import { observer } from 'mobx-react'
 import { HeaderV2Popover } from '@components'
 import { _, useStore } from '@stores'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function Menu() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if (!$.list?.length) return null
 

@@ -11,16 +11,12 @@ import { Flex, Text } from '@components'
 import { IconTouchable } from '@_'
 import { _ } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props } from './types'
 
 /** 说明条 */
 function Notice({ value, onClose }: Props) {
-  r(COMPONENT)
-
   if (!value) return null
 
   return (

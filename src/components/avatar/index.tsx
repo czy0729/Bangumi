@@ -2,20 +2,17 @@
  * @Author: czy0729
  * @Date: 2019-05-19 17:10:16
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-18 11:00:00
+ * @Last Modified time: 2026-12-09 04:41:14
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { _, systemStore } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { FROZEN_OBJECT, HOST_CDN, IMG_DEFAULT } from '@constants'
 import { Component } from '../component'
 import { Touchable } from '../touchable'
 import AvatarImage from './avatar-image'
 import { useAvatar, useAvatarLongPress, useAvatarPress } from './hooks'
 import { fixedAll, fixedHD, fixedSize, getAvatar, getRadius } from './utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props as AvatarProps } from './types'
@@ -45,8 +42,6 @@ export const Avatar = observer(
     onPress,
     onLongPress
   }: AvatarProps) => {
-    r(COMPONENT)
-
     const url = useAvatar(src, userId)
 
     const styles = memoStyles()

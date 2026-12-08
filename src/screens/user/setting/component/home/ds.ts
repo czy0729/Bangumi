@@ -4,11 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-07-20 00:24:42
  */
-import { rc } from '@utils/dev'
 import { SETTING_HOME_GRID_COVER_LAYOUT } from '@constants'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Home')
 
 export const HOME_COUNT_VIEW = {
   A: '4 / 12',

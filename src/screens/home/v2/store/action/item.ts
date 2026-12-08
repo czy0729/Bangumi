@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-11-27 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-27 00:00:00
+ * @Last Modified time: 2026-12-09 01:39:25
  *
  * 首页条目操作: 展开收起 / 置顶 / 全部展开关闭 / 格子布局选择
  */
@@ -18,7 +18,7 @@ import type { SubjectId } from '@types'
 export default class Item extends Modal {
   /** 展开或收起 Item */
   itemToggleExpand = (subjectId: SubjectId) => {
-    const state = this.$Item(subjectId)
+    const state = this.itemState(subjectId)
     const { expand } = state
     this.setState({
       item: {

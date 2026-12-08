@@ -5,8 +5,6 @@
  * @Last Modified time: 2026-09-08 21:39:35
  */
 import React from 'react'
-import { DEV } from '@src/config'
-import { withDev } from '../utils'
 import { memoCompare } from './utils'
 
 import type { CustemCompareFn } from './types'
@@ -63,7 +61,7 @@ export default function memo<P, T extends React.FunctionComponent<P>>(
 
   // @ts-expect-error
   return React.memo(
-    DEV && devRerenderKey ? withDev(Component, devRerenderKey) : Component,
+    Component,
     (prevProps: P, nextProps: P) => {
       if (typeof customCompareFn === 'function') {
         return memoCompare(

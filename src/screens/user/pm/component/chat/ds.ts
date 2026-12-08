@@ -6,10 +6,6 @@
  *
  * 组件标识、埋点与入场动画条数
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Chat')
 
 export const EVENT = {
   id: '短信.跳转'

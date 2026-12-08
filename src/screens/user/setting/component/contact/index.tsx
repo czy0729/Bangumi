@@ -5,20 +5,17 @@
  * @Last Modified time: 2026-09-13 21:35:00
  */
 import { observer } from 'mobx-react'
-import { r } from '@utils/dev'
 import { getShows } from '../../utils'
 import Feedback from './feedback'
 import Qiafan from './qiafan'
 import Sponsor from './sponsor'
 import Versions from './versions'
-import { COMPONENT, TEXTS } from './ds'
+import { TEXTS } from './ds'
 
 import type { WithFilterProps } from '../../types'
 
 /** 反馈与支持 */
 function Contact({ filter }: WithFilterProps) {
-  r(COMPONENT)
-
   const shows = getShows(filter, TEXTS)
 
   if (!shows) return null

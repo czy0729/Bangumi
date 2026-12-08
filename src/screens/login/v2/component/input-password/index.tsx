@@ -11,8 +11,6 @@ import { observer } from 'mobx-react'
 import { Flex, Input } from '@components'
 import { IconTouchable } from '@_'
 import { feedback } from '@utils'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props } from './types'
@@ -26,8 +24,6 @@ function InputPassword({
   onChange,
   onSubmitEditing
 }: Props) {
-  r(COMPONENT)
-
   const [visible, setVisible] = useState(false)
 
   return (

@@ -6,10 +6,6 @@
  *
  * 好友最近关注组件常量
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Friends')
 
 /** 展示数量 (一行三个, 两行) */
 export const FRIENDS_SIZE = 6

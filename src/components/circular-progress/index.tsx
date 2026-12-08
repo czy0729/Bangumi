@@ -15,11 +15,10 @@ import { Animated, View } from 'react-native'
 import Svg, { Circle, G } from 'react-native-svg'
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
 import { Text } from '../text'
 import { useSpin } from './hooks'
 import { clampPercent, getCircularMetrics, getDashOffset } from './utils'
-import { COMPONENT, INDETERMINATE_PERCENT, TRACK_OPACITY } from './ds'
+import { INDETERMINATE_PERCENT, TRACK_OPACITY } from './ds'
 import { styles } from './styles'
 
 import type { Props } from './types'
@@ -34,8 +33,6 @@ export const CircularProgress = observer(
     showText = true,
     style
   }: Props) => {
-    r(COMPONENT)
-
     const indeterminate = typeof percent !== 'number' || !Number.isFinite(percent)
     const { radius, circumference } = getCircularMetrics(size, strokeWidth)
     // 弧长与中心文案共用同一个收敛值, 避免「满环 + 120%」这类不一致

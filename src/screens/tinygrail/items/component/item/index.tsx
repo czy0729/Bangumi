@@ -13,14 +13,13 @@ import { ITEMS_USED } from '@tinygrail/_/characters-modal'
 import { ITEMS_DESC } from '@tinygrail/_/ds'
 import { IMAGE_WIDTH } from '../../ds'
 import Used from '../used'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx, ItemsKeys } from '../../types'
 import type { Props } from './types'
 
 function Item({ item }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
 

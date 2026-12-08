@@ -8,13 +8,12 @@ import { observer } from 'mobx-react'
 import { Image, Link } from '@components'
 import { _, useStore } from '@stores'
 import { GROUP_THUMB_MAP } from '@assets/images'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../../types'
 
 function WordCloud() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
 

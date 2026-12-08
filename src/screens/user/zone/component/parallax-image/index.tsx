@@ -11,14 +11,14 @@ import { _, useStore } from '@stores'
 import { useInsets } from '@utils/hooks'
 import { H_HEADER } from '../../ds'
 import Menu from '../menu'
-import { COMPONENT, Layers } from './ds'
+import { Layers } from './ds'
 import { styles } from './styles'
 
 import type { ViewStyle } from '@types'
 import type { Ctx } from '../../types'
 
 function ParallaxImage() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { headerHeight } = useInsets()
   const topHeaderHeight = Math.max(H_HEADER, headerHeight)

@@ -13,13 +13,13 @@ import { _, systemStore } from '@stores'
 import { cnjp, getCoverMedium, HTMLDecode, x18 } from '@utils'
 import { withT } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
-import { COMPONENT, SCRIM_HEIGHT_RATIO, WEEKDAY_CN } from './ds'
+import { SCRIM_HEIGHT_RATIO, WEEKDAY_CN } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
 
 function CoverToday({ data }: Props) {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const styles = memoStyles()
 

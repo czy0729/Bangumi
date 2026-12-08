@@ -10,12 +10,11 @@ import { _, useStore } from '@stores'
 import Bottom from './bottom'
 import Manage from './manage'
 import Title from './title'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function Subject({ subjectId }) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
   if (!subjectId) return null
 
   const { jp, cn, eps = 0, rank, rating } = $.subjectV2(subjectId)

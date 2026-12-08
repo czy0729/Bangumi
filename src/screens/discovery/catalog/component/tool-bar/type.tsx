@@ -10,7 +10,6 @@ import { observer } from 'mobx-react'
 import { ToolBar } from '@components'
 import { _, useStore } from '@stores'
 import { TYPE_DS } from '../../ds'
-import { COMPONENT_TYPE } from './ds'
 
 import type { Ctx } from '../../types'
 
@@ -22,7 +21,7 @@ type Props = {
 }
 
 function Type({ type }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT_TYPE)
+  const { $ } = useStore<Ctx>()
 
   return (
     <ToolBar.Popover

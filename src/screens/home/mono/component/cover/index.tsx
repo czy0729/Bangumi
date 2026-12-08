@@ -11,15 +11,11 @@ import { observer } from 'mobx-react'
 import { Cover as CoverComp, Flex, Heatmap, Image } from '@components'
 import { _ } from '@stores'
 import { getCoverLarge } from '@utils'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props } from './types'
 
 function Cover({ thumb, src, monoId }: Props) {
-  r(COMPONENT)
-
   const [loaded, setLoaded] = useState(false)
   const event = {
     id: '人物.封面图查看',

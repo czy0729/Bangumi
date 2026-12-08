@@ -14,12 +14,11 @@ import { _, useStore } from '@stores'
 import { keyExtractor } from '@utils/app'
 import ToolBar from '../tool-bar'
 import { renderItem } from './utils'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function List() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { layout, fixed } = $.state
   const { _loaded } = $.list

@@ -1,8 +1,4 @@
-import { rc } from '@utils/dev'
 import { SETTING_FONTSIZE_ADJUST, SETTING_LETTER_SPACING } from '@constants'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Text')
 
 export const TEXTS = {
   text: {

@@ -8,7 +8,6 @@ import { observer } from 'mobx-react'
 import { ActivityIndicator, Component, Flex, Modal, Text } from '@components'
 import { _ } from '@stores'
 import { HTMLDecode } from '@utils'
-import { r } from '@utils/dev'
 import { StarGroup } from '../star-group'
 import CommentInput from './comment-input'
 import { useManageModal } from './hooks'
@@ -16,7 +15,6 @@ import Status from './status'
 import Submit from './submit'
 import Tags from './tags'
 import TagsInput from './tags-input'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props as ManageModalProps } from './types'
@@ -37,8 +35,6 @@ export const ManageModal = observer(
     onAutoCompleteEps,
     flipOnSubmit = false
   }: ManageModalProps) => {
-    r(COMPONENT)
-
     const styles = memoStyles()
     const {
       loading,

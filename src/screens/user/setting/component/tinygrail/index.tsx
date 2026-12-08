@@ -8,7 +8,6 @@ import { observer } from 'mobx-react'
 import { ActionSheet, Text } from '@components'
 import { ItemSetting } from '@_'
 import { systemStore } from '@stores'
-import { r } from '@utils/dev'
 import { useBoolean } from '@utils/hooks'
 import { WEB } from '@constants'
 import { getShows } from '../../utils'
@@ -17,14 +16,12 @@ import { IconTrophy } from '../icons'
 import AppTinygrail from './app-tinygrail'
 import AvatarAlertTinygrailAssets from './avatar-alert-tinygrail-assets'
 import TinygrailMode from './tinygrail-mode'
-import { COMPONENT, TEXTS } from './ds'
+import { TEXTS } from './ds'
 
 import type { Props } from './types'
 
 /** 小圣杯 */
 function Tinygrail({ filter, open = false }: Props) {
-  r(COMPONENT)
-
   const { state, setTrue, setFalse } = useBoolean(open)
   const shows = getShows(filter, TEXTS)
 

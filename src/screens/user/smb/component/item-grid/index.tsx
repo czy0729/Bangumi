@@ -13,7 +13,7 @@ import { _, collectionStore, useStore } from '@stores'
 import { stl, x18 } from '@utils'
 import { t } from '@utils/fetch'
 import { ASSETS_ICONS, MODEL_SUBJECT_TYPE, WEB } from '@constants'
-import { COLORS, COMPONENT } from './ds'
+import { COLORS } from './ds'
 import { memoStyles } from './styles'
 
 import type { HoverProps } from '@components'
@@ -21,7 +21,7 @@ import type { SubjectTypeCn } from '@types'
 import type { Ctx, MergeListItem } from '../../types'
 
 function ItemGrid({ subjectId, merge, ...folder }: MergeListItem) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const styles = memoStyles()
 

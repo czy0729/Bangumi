@@ -4,10 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2024-12-02 18:11:58
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Today')
 
 /** 文字遮罩 / 无图兜底渐变高度比例 (沿用历史值的下半部分) */
 export const SCRIM_HEIGHT_RATIO = 0.5

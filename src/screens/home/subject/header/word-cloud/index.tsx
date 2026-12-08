@@ -9,13 +9,12 @@ import { Image, Touchable } from '@components'
 import { useStore } from '@stores'
 import { t } from '@utils/fetch'
 import { GROUP_THUMB_MAP } from '@assets/images'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function WordCloud() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const styles = memoStyles()
 

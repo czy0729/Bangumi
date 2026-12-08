@@ -14,13 +14,12 @@ import { feedback, findSubjectJp, HTMLDecode } from '@utils'
 import { t } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
 import { IOS } from '@constants'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props } from './types'
 
 function Item({ item, index }: Props) {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const jp = findSubjectJp(item.title, item.id)
 

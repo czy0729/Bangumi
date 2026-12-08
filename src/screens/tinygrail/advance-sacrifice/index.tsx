@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2024-12-17 05:22:03
  */
-import React from 'react'
 import { Component } from '@components'
 import { IconHeader } from '@_'
 import { _, StoreContext } from '@stores'

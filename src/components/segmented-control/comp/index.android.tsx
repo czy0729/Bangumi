@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-07-16 22:33:25
  */
-import React, { useCallback, useEffect } from 'react'
+import { useCallback, useEffect } from 'react'
 import { View } from 'react-native'
 import Animated, {
   Easing,

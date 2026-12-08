@@ -12,14 +12,13 @@ import { InView } from '@_'
 import { _, useStore } from '@stores'
 import { showImageViewer } from '@utils'
 import { WEB } from '@constants'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { ImageProps } from '@components'
 import type { Ctx } from '../../types'
 
 function List() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const styles = memoStyles()
 

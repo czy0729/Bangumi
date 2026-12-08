@@ -16,14 +16,14 @@ import { desc } from '@utils'
 import { useMount } from '@utils/hooks'
 import { get } from '@utils/kv'
 import { WEB } from '@constants'
-import { COMPONENT, FLIPPED } from './ds'
+import { FLIPPED } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Detail({ id }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const [value, setValue] = useState<Record<string, number>>({})
   const [source, setSource] = useState(false)

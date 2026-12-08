@@ -12,13 +12,13 @@ import { Flex, Iconfont, Text } from '@components'
 import { Popover } from '@_'
 import { _, useStore } from '@stores'
 import { MODEL_RATING_STATUS } from '@constants'
-import { COMPONENT, STATUS_DS } from './ds'
+import { STATUS_DS } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function StatusSegement() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { filterStatus } = $.state
   const isAnime = $.action === '看'

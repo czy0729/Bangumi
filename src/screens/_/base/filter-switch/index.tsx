@@ -12,7 +12,7 @@ import { scrollToX, setStorage, stl } from '@utils'
 import { useNavigation } from '@utils/hooks'
 import { SCROLL_VIEW_RESET_PROPS } from '@constants'
 import { getLastPath } from './utils'
-import { COMPONENT, FILTER_SWITCH_DS, FLITER_SWITCH_LAST_PATH_KEY, PATH_MAP, TOTAL } from './ds'
+import { FILTER_SWITCH_DS, FLITER_SWITCH_LAST_PATH_KEY, PATH_MAP, TOTAL } from './ds'
 import { memoStyles } from './styles'
 
 export { getLastPath }
@@ -23,7 +23,7 @@ export type { FilterSwitchProps }
 /** 番剧, 游戏, 漫画, 文库, ADV, Hentai 页面直接切换筛选 */
 export const FilterSwitch = observer(
   ({ title = '频道', name = FILTER_SWITCH_DS[0] }: FilterSwitchProps) => {
-    const navigation = useNavigation(COMPONENT)
+    const navigation = useNavigation()
     const styles = memoStyles()
 
     return (

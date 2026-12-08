@@ -4,11 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-03-18 17:24:15
  */
-import { rc } from '@utils/dev'
 import { IMG_HEIGHT_SM, IMG_WIDTH_SM } from '@constants'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'FolderManageModal')
 
 export const STORAGE_KEY_EXPAND = 'FolderManageModal|expand'
 

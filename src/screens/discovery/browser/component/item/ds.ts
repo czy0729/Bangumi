@@ -6,10 +6,6 @@
  *
  * 条目组件标识与跳转埋点事件名
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Item')
 
 export const EVENT_GRID = {
   id: '索引.跳转',

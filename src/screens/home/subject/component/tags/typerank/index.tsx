@@ -10,13 +10,12 @@ import { observer } from 'mobx-react'
 import { Text } from '@components'
 import { _, useStore } from '@stores'
 import { calc, exist } from '../utils'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../../types'
 import type { Props } from './types'
 
 function Typerank({ tag }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   let text: string
   let percent = 0

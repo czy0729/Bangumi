@@ -11,12 +11,12 @@ import { observer } from 'mobx-react'
 import { Flex, HeaderV2, Text } from '@components'
 import { IconTouchable } from '@_'
 import { _, useStore } from '@stores'
-import { COMPONENT, HM } from './ds'
+import { HM } from './ds'
 
 import type { Ctx } from '../types'
 
 function Header() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { show, visibleBottom, autoRefresh } = $.state
   const { online } = $

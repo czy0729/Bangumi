@@ -7,13 +7,12 @@
 import { observer } from 'mobx-react'
 import { Flex, Text, Touchable } from '@components'
 import { useStore } from '@stores'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Tags() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
   if (!$.memoTags.length) return null
 
   const styles = memoStyles()

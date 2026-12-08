@@ -4,10 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2024-06-05 14:40:39
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Tab')
 
 export const STATUS_MAP = {
   wishes: 'wish',

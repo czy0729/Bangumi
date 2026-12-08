@@ -7,13 +7,12 @@
 import { observer } from 'mobx-react'
 import { Flex, Iconfont, Link, Text } from '@components'
 import { useStore } from '@stores'
-import { COMPONENT_BLOG } from './ds'
 import styles from './styles'
 
 import type { Ctx } from '../../types'
 
 function IconBlog() {
-  const { $ } = useStore<Ctx>(COMPONENT_BLOG)
+  const { $ } = useStore<Ctx>()
 
   if (!$.showBlog[0]) return null
 

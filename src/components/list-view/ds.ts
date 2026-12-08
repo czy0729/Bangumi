@@ -4,12 +4,10 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-06-26 18:00:00
  */
-import { logger, rc } from '@utils/dev'
+import { logger } from '@utils/dev'
 import { DEV, TEXT_EMPTY, TEXT_FAIL, TEXT_NO_MORE, TEXT_REFRESHING } from '@constants'
-import { COMPONENT as PARENT } from '../ds'
 
 /** 组件调试标识 */
-export const COMPONENT = rc(PARENT, 'ListView')
 
 /** 默认属性，避免每次渲染创建新对象 */
 export const DEFAULT_PROPS = {

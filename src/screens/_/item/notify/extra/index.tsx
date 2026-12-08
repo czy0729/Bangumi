@@ -4,12 +4,11 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-20 05:28:02
  */
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { observer } from 'mobx-react'
 import { Button, Flex, Text } from '@components'
 import { _, timelineStore, usersStore } from '@stores'
 import { confirm, feedback, getStorage, setStorage } from '@utils'
-import { r } from '@utils/dev'
 import { t } from '@utils/fetch'
 import { useMount } from '@utils/hooks'
 import { Tag } from '../../../base'
@@ -19,8 +18,6 @@ import { styles } from './styles'
 import type { Props } from './types'
 
 function Extra({ userId, connectUserId, repeat }: Props) {
-  r(COMPONENT)
-
   const [connect, setConnect] = useState<boolean | string>(false)
 
   useMount(() => {

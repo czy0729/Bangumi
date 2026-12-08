@@ -14,11 +14,10 @@ import { _, systemStore } from '@stores'
 import { useBoolean, useNavigation } from '@utils/hooks'
 import { REASONS, REASONS_INFO } from '../../ds'
 import Input from '../input'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 function Setting({ length }: { length: number }) {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
   const { state, setTrue, setFalse } = useBoolean(false)
 
   const styles = memoStyles()

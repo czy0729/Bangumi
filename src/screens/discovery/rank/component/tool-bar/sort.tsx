@@ -9,17 +9,14 @@
 import { observer } from 'mobx-react'
 import { ToolBar } from '@components'
 import { _, useStore } from '@stores'
-import { rc } from '@utils/dev'
 import { MODEL_TAG_ORDERBY } from '@constants'
-import { COMPONENT as PARENT, DATA_SORT } from './ds'
+import { DATA_SORT } from './ds'
 
 import type { Ctx } from '../../types'
 
-const COMPONENT = rc(PARENT, 'Sort')
-
 /** 排序 */
 function Sort() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { sort } = $.state
 

@@ -6,10 +6,6 @@
  *
  * COMPONENT 常量与筛选的全部选项标识
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'ToolBar')
 
 /** 全部选项的展示文案 */
 export const TEXT_ALL = '全部'

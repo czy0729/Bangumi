@@ -4,21 +4,19 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-07-16 05:45:03
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Flex, Text } from '@components'
 import { IconTouchable } from '@_'
 import { _, useStore } from '@stores'
 import { MAX_PREV } from '../../ds'
 import { getWeekData } from './utils'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 /** 工具栏 */
 function ToolBar() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { prev } = $.state
 

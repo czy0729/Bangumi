@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-17 23:56:35
  */
-import React from 'react'
 import { Flex, StorybookList, StorybookPage } from '@components'
 import { ItemComment as Component } from './index'
 import { list } from './index.mock'

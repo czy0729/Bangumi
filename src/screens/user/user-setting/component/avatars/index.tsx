@@ -12,13 +12,12 @@ import { _, useStore } from '@stores'
 import { arrGroup } from '@utils'
 import { fixedRemote } from '@utils/user-setting'
 import { getHeaders } from '../utils'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Avatars({ avatar }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <>

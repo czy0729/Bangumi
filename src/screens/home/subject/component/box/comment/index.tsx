@@ -8,13 +8,12 @@ import { observer } from 'mobx-react'
 import { Comments, Likes } from '@_'
 import { timelineStore, uiStore, userStore, useStore } from '@stores'
 import { LIKE_TYPE_TIMELINE } from '@constants'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../../types'
 
 function Comment() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { comment } = $.collection
   if (!comment) return null

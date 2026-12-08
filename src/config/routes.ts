@@ -2,13 +2,13 @@
  * @Author: czy0729
  * @Date: 2026-09-06 17:28:55
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-06 17:33:31
+ * @Last Modified time: 2026-12-09 05:37:00
  *
  * 默认路由
  */
-import type { Configs } from '@types'
-
 import { ROUTE_HOME_TAB } from './app'
+
+import type { Configs } from '@types'
 
 /** 路由覆盖配置 */
 const CONFIGS: Configs = {

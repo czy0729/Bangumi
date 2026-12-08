@@ -4,10 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-05-05 22:35:46
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Zhinan')
 
 export const TEXTS = {
   topic: {

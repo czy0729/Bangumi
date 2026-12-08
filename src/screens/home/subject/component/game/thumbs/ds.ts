@@ -5,10 +5,6 @@
  * @Last Modified time: 2026-05-25 01:14:59
  */
 import { _ } from '@stores'
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Thumbs')
 
 export const THUMB_WIDTH = _.r(160)
 

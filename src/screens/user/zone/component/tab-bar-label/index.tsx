@@ -11,7 +11,7 @@ import { _, useStore } from '@stores'
 import { USER_STATS_TYPES } from '@stores/users/ds'
 import { MODEL_TIMELINE_TYPE, TIMELINE_TYPE } from '@constants'
 import { COLLECTION_TYPES } from '../../ds'
-import { COLLECTION_PAGE, COMPONENT, STATS_PAGE, TIMELINE_PAGE } from './ds'
+import { COLLECTION_PAGE, STATS_PAGE, TIMELINE_PAGE } from './ds'
 import { styles } from './styles'
 
 import type { TimeLineTypeCn } from '@types'
@@ -27,7 +27,7 @@ type SelectableTabLabel = {
 }
 
 function TabBarLabel({ style, title, tabKey }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const elText = (
     <Text style={style} type='title' size={13} lineHeight={13} noWrap>

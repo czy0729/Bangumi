@@ -5,10 +5,6 @@
  * @Last Modified time: 2026-11-13 12:00:00
  */
 import { _ } from '@stores'
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Drawer')
 
 /** 抽屉宽度 */
 export const DRAWER_WITDH = Math.floor(_.window.contentWidth * 0.75)

@@ -4,20 +4,19 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-04-20 17:54:51
  */
-import React, { useCallback } from 'react'
+import { useCallback } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Button, Flex, Image, Modal, Text, Touchable } from '@components'
 import { _, useStore } from '@stores'
 import { desc, formatNumber, stl, tinygrailOSS, toFixed } from '@utils'
 import { useBackHandler } from '@utils/hooks'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 const BonusModal = () => {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const styles = memoStyles()
 

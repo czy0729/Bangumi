@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { useStore } from '@stores'
 import Item from '../item'
-import { COMPONENT, DELAY_INIT_SCROLL } from './ds'
+import { DELAY_INIT_SCROLL } from './ds'
 
 import type { ListViewScrollMethods } from '@components'
 import type { RenderItem } from '@types'
@@ -18,7 +18,7 @@ import type { Ctx } from '../../types'
 
 /** 列表引用与滚动到底 */
 export function useListScroll() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { length } = $.say.list
 
@@ -59,7 +59,7 @@ export function useListScroll() {
 
 /** 列表行渲染 */
 export function useRenderItem() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { list } = $.say
 

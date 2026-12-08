@@ -12,13 +12,13 @@ import { IconTouchable } from '@_'
 import { _, useStore } from '@stores'
 import { feedback } from '@utils'
 import { getDividerIndex } from '../../component/list/utils'
-import { COMPONENT, ITEM_HEIGHT } from './ds'
+import { ITEM_HEIGHT } from './ds'
 
 import type { Recents } from '@stores/users/types'
 import type { Ctx } from '../../types'
 
 function IconNavigate() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const handleNavigate = useCallback(() => {
     const list = $.list('recents') as Recents

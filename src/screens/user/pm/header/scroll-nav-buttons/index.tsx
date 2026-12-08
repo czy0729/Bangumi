@@ -9,12 +9,11 @@
 import { observer } from 'mobx-react'
 import { IconTouchable } from '@_'
 import { _, useStore } from '@stores'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function ScrollNavButtons() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if ($.threads?.length < 2 && ($.pmList?.list?.length ?? 0) < 8) return null
 

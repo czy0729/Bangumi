@@ -13,14 +13,14 @@ import { Popover, Tag } from '@_'
 import { _, useStore } from '@stores'
 import { confirmDanger, stl } from '@utils'
 import Form from '../form'
-import { COMPONENT, MENU_ACTIVE, MENU_INACTIVE } from './ds'
+import { MENU_ACTIVE, MENU_INACTIVE } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Item({ uuid, active, name, url, sort }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const isActive = !!active
   const isEdit = !!uuid && $.editingUuid === uuid

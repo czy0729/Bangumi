@@ -11,9 +11,7 @@ import RNWebView from 'react-native-webview'
 import { observer } from 'mobx-react'
 import { Flex, KeyboardSpacer } from '@components'
 import { userStore } from '@stores'
-import { r } from '@utils/dev'
 import { hashString, wrapWithGuard } from './utils'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { TimerRef } from '@types'
@@ -22,8 +20,6 @@ import type { Props } from './types'
 
 /** 浏览器 WebView */
 function WebViewComp({ uri, injectedJavaScript = '' }: Props) {
-  r(COMPONENT)
-
   // WebView<{}>: 显式补齐泛型参数, 保留 ref 的 props 类型
   const webViewRef = useRef<WebView<{}>>(null)
   const pageReadyRef = useRef(false)

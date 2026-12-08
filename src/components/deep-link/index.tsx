@@ -6,17 +6,13 @@
  */
 import { useEffect } from 'react'
 import { Linking } from 'react-native'
-import { r } from '@utils/dev'
 import { useInitialURL } from '@utils/hooks'
 import { navigate } from './utils'
-import { COMPONENT } from './ds'
 
 let bind = false
 
 /** 系统外部链接 */
 export function DeepLink() {
-  r(COMPONENT)
-
   const { url: initialUrl } = useInitialURL()
 
   useEffect(() => {

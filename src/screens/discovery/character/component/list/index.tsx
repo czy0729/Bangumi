@@ -14,7 +14,6 @@ import { keyExtractor } from '@utils/app'
 import { ITEM_HEIGHT } from '../item-recents/ds'
 import { ITEM_TEXT_HEIGHT } from '../item/ds'
 import { getDividerIndex, renderItem, renderItemRecents } from './utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Characters, Recents } from '@stores/users/types'
@@ -22,7 +21,7 @@ import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function List({ id }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const handleHeaderRefresh = useCallback(() => $.fetchList(id, true), [$, id])
   const handleFooterRefresh = useCallback(() => $.fetchList(id), [$, id])

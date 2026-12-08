@@ -4,16 +4,13 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-20 05:28:33
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Component, Flex, Link } from '@components'
 import { getUserIdFromAvatar } from '@utils'
-import { r } from '@utils/dev'
 import { EVENT } from '@constants'
 import Avatar from './avatar'
 import Content from './content'
 import Extra from './extra'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 export { ITEM_NOTIFY_HEIGHT } from './ds'
@@ -35,8 +32,6 @@ export const ItemNotify = observer(
     event = EVENT,
     children
   }: ItemNotifyProps) => {
-    r(COMPONENT)
-
     const styles = memoStyles()
 
     let connectUserId = 0

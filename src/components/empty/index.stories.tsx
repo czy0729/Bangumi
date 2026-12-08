@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-18 04:49:11
  */
-import React from 'react'
 import { View } from 'react-native'
 import { StorybookPage } from '@components/storybook'
 import { _ } from '@stores'

@@ -17,7 +17,6 @@ import { useCopyTitle, useHeadData, useHeadRef } from './hooks'
 import Meta from './meta'
 import Release from './release'
 import Title from './title'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
@@ -25,7 +24,7 @@ import type { Props } from './types'
 
 /** 条目头部信息 */
 function Head({ onBlockRef }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
   const blockRef = useHeadRef(onBlockRef)
   const handleCopyTitle = useCopyTitle(Number($.subject.id || $.subjectId))
   const {

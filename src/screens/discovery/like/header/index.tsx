@@ -13,12 +13,12 @@ import { IconTouchable } from '@_'
 import { _, useStore } from '@stores'
 import { WEB } from '@constants'
 import Setting from '../component/setting'
-import { COMPONENT, HM } from './ds'
+import { HM } from './ds'
 
 import type { Ctx } from '../types'
 
 function Header() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { list, type } = $.state
   const length = list?.[type]?.length

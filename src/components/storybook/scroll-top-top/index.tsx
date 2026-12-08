@@ -4,13 +4,9 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2024-08-03 12:01:15
  */
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 
 /** [WEB] 单页面滚动到顶块 */
 export const StorybookScrollToTop = () => {
-  r(COMPONENT)
-
   return null
 }
 

@@ -7,9 +7,7 @@
  * @Last Modified time: 2024-08-03 03:58:41
  */
 import { observer } from 'mobx-react'
-import { r } from '@utils/dev'
 import { scrollToTopCallback } from './utils'
-import { COMPONENT } from './ds'
 
 import type { Props as ScrollToToProps } from './types'
 
@@ -19,8 +17,6 @@ export type { ScrollToToProps }
 
 const ScrollToTop = observer(
   ({ isFocused = true, scrollTo, scrollToIndex, scrollToLocation, onPress }: ScrollToToProps) => {
-    r(COMPONENT)
-
     return null
   }
 )

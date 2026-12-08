@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-14 21:42:51
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Modal as ModalComp } from '@components'
 import { stl } from '@utils'

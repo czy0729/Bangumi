@@ -10,13 +10,12 @@ import { Flex, Text } from '@components'
 import { _, useStore } from '@stores'
 import { MAX_PAGE } from '../../ds'
 import Canvas from './canvas'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Cavans() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if (!$.state._loaded) return null
 

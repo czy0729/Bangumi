@@ -4,23 +4,20 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-19 16:10:45
  */
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { observer } from 'mobx-react'
 import { Flex, Text } from '@components'
 import { _, systemStore, userStore } from '@stores'
-import { r } from '@utils/dev'
 import { ANDROID, IOS, WEB } from '@constants'
 import { IconTouchable } from '../../icon/touchable'
 import { BlurView } from '../blur-view'
-import { COMPONENT, HIT_SLOP } from './ds'
+import { HIT_SLOP } from './ds'
 import { memoStyles } from './styles'
 
 /** 主站 502 轻提示 */
 export const ErrorNotice = observer(() => {
-  r(COMPONENT)
-
   const { bottom } = useSafeAreaInsets()
   const [show, setShow] = useState(true)
 

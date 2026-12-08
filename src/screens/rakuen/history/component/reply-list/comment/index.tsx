@@ -13,7 +13,6 @@ import { getTimestamp, HTMLDecode, lastDate, removeHTMLTag, stl } from '@utils'
 import { LIKE_TYPE_RAKUEN } from '@constants'
 import Title from '../title'
 import { parseEmojis, removeHtmlEntities } from './utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { TopicId } from '@types'
@@ -21,7 +20,7 @@ import type { Ctx } from '../../../types'
 import type { Props } from './types'
 
 function Comment({ topicId }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const data = $.comment(topicId)
   if (!data.length) return null

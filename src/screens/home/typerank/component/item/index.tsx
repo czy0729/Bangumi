@@ -9,13 +9,13 @@
 import { observer } from 'mobx-react'
 import { ItemSubject } from '@_'
 import { useStore } from '@stores'
-import { COMPONENT, EVENT } from './ds'
+import { EVENT } from './ds'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Item({ subjectId, index }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   return (
     <ItemSubject

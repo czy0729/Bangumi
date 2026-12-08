@@ -4,9 +4,8 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2024-10-15 17:23:52
  */
-import React, { Suspense, useCallback } from 'react'
+import { Suspense, useCallback } from 'react'
 import Stores from '@stores'
-import { r } from '@utils/dev'
 import { cleanQuery, isMobile } from '@utils/dom'
 import { useBoolean, useMount } from '@utils/hooks'
 import { Component } from '../../component'
@@ -15,7 +14,6 @@ import { Page } from '../../page'
 import { StorybookBottomTab } from '../bottom-tab'
 import { StorybookPage } from '../page'
 import { StorybookScrollToTop } from '../scroll-top-top'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 import './index.scss'
 
@@ -23,8 +21,6 @@ let inited = false
 
 /** [WEB] 单页面根容器 */
 export const StorybookSPA = ({ children }) => {
-  r(COMPONENT)
-
   // 初始化全局 Stores
   const { state, setTrue } = useBoolean(inited)
   const init = useCallback(async () => {

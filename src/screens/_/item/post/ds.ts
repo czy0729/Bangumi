@@ -15,7 +15,6 @@ import type { Props } from './types'
 
 export const COMPONENT = rc(PARENT, 'ItemPost')
 
-export const COMPONENT_MAIN = rc(COMPONENT)
 
 export const ITEM_POST_HEIGHT = 90
 

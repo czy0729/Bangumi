@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-20 04:35:42
  */
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 import Animated, {
   Easing,
   interpolate,
@@ -14,8 +14,6 @@ import Animated, {
 } from 'react-native-reanimated'
 import { observer } from 'mobx-react'
 import { Touchable } from '@components'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props as IconSensorProps } from './types'
@@ -30,8 +28,6 @@ export const IconSensor = observer(
     rotationAngle = 45,
     tiltAngle = 55
   }: IconSensorProps) => {
-    r(COMPONENT)
-
     const progress = useSharedValue(enabled ? 0 : 1)
 
     useEffect(() => {

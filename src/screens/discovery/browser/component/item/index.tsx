@@ -10,14 +10,14 @@ import { observer } from 'mobx-react'
 import { ItemCollectionsGrid, ItemSearch } from '@_'
 import { _, collectionStore, useStore } from '@stores'
 import { MODEL_SUBJECT_TYPE } from '@constants'
-import { COMPONENT, EVENT_GRID, EVENT_LIST } from './ds'
+import { EVENT_GRID, EVENT_LIST } from './ds'
 
 import type { SubjectTypeCn } from '@types'
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Item({ item, index }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const id = String(item.id).replace('/subject/', '')
   const typeCn = MODEL_SUBJECT_TYPE.getTitle<SubjectTypeCn>($.state.type)

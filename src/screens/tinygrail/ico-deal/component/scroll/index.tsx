@@ -10,12 +10,11 @@ import TinygrailScrollView from '@tinygrail/_/scroll-view'
 import Info from '../info'
 import Initial from '../initial'
 import Slider from '../slider'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function Scroll() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <TinygrailScrollView contentContainerStyle={_.container.bottom} onRefresh={$.refresh}>

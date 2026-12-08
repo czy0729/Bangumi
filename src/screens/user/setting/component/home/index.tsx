@@ -8,7 +8,6 @@ import { observer } from 'mobx-react'
 import { ActionSheet } from '@components'
 import { ItemSetting } from '@_'
 import { systemStore, userStore } from '@stores'
-import { r } from '@utils/dev'
 import { useBoolean } from '@utils/hooks'
 import { MODEL_SETTING_HOME_LAYOUT, MODEL_SETTING_HOME_SORTING, WEB } from '@constants'
 import { getShows } from '../../utils'
@@ -32,14 +31,12 @@ import HomeOrigin from './home-origin'
 import HomeSortSink from './home-sort-sink'
 import HomeSorting from './home-sorting'
 import HomeTabs from './home-tabs'
-import { COMPONENT, TEXTS } from './ds'
+import { TEXTS } from './ds'
 
 import type { WithFilterProps } from '../../types'
 
 /** 进度 */
 function Home({ filter }: WithFilterProps) {
-  r(COMPONENT)
-
   const { state, setTrue, setFalse } = useBoolean(false)
   const shows = getShows(filter, TEXTS)
 

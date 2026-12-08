@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-01-14 08:14:30
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Flex, Switch, Text, Touchable } from '@components'
 import { useStore } from '@stores'

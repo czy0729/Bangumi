@@ -15,13 +15,12 @@ import Ep from './ep'
 import GroupInfo from './group-info'
 import SectionTitle from './section-title'
 import Title from './title'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Top() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
 

@@ -10,13 +10,12 @@ import { Flex, Text, Touchable } from '@components'
 import { _, useStore } from '@stores'
 import { confirm, stl } from '@utils'
 import FormItem from '../form-item'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Form() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
   const { show, showName, showTour, showDefault } = $.state

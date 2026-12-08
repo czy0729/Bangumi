@@ -5,13 +5,11 @@
  * @Last Modified time: 2026-09-09 01:30:00
  */
 import { observer } from 'mobx-react'
-import { r } from '@utils/dev'
 import { Component } from '../../component'
 import { Flex } from '../../flex'
 import Back from '../back'
 import Transition from '../transition'
 import { colors } from '../utils'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 import './index.scss'
 
@@ -29,8 +27,6 @@ function HeaderMode({
   color,
   headerRight
 }: Props) {
-  r(COMPONENT)
-
   const backColor = color || colors[statusBarEventsType]?.(fixed)
 
   return (

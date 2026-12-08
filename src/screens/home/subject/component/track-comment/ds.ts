@@ -4,10 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-05-05 20:33:16
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'TrackComment')
 
 export const POPOVER_DATA = {
   动画: ['取消动画追踪'],

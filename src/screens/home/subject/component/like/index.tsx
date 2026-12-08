@@ -12,13 +12,12 @@ import { TITLE_LIKE } from '../../ds'
 import BlockAnchor from '../block-anchor'
 import Split from '../split'
 import Like from './like'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function LikeWrap({ onBlockRef }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   if (!$.showLike[1]) return null
 

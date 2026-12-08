@@ -9,11 +9,10 @@ import { Flex, Squircle, Text, Touchable } from '@components'
 import { _, systemStore } from '@stores'
 import { withT } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 function More() {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const styles = memoStyles()
   const { width, height } = styles.more

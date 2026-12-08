@@ -11,10 +11,8 @@ import { observer } from 'mobx-react'
 import { Button, Heatmap, Mesume, Page } from '@components'
 import { _ } from '@stores'
 import { open } from '@utils'
-import { r } from '@utils/dev'
 import { HOST, WEB } from '@constants'
 import i18n from '@constants/i18n'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 import Passkey from '../passkey'
 
@@ -22,8 +20,6 @@ import type { Props } from './types'
 
 /** 登录预览 */
 function Preview({ onLogin, onTour, passkey, blocked }: Props) {
-  r(COMPONENT)
-
   const Container = WEB ? Page : View
   return (
     <Container style={_.container.column}>

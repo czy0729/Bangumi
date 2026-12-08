@@ -4,16 +4,14 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-09-10 12:00:00
  */
-import React, { useCallback, useMemo, useRef } from 'react'
+import { useCallback, useMemo, useRef } from 'react'
 import { FlatList } from 'react-native'
 import { observer } from 'mobx-react'
-import { r } from '@utils/dev'
 import { FROZEN_FN, FROZEN_OBJECT } from '@constants'
 import { Component } from '../component'
 import { useHorizontalList } from './hooks'
 import Item from './item'
 import ScrollViewHorizontal from './scroll-view-horizontal'
-import { COMPONENT } from './ds'
 
 export { ScrollViewHorizontal }
 
@@ -62,8 +60,6 @@ export const HorizontalList = observer(
     onPress = FROZEN_FN as HorizontalListProps<T>['onPress'],
     onSubPress
   }: HorizontalListProps<T>) => {
-    r(COMPONENT)
-
     // 排序 (没封面图的置后) 仍由 hook 负责; 截取交给 FlatList 虚拟化, 故不传 initialRenderNums
     const { memoData } = useHorizontalList({
       data,

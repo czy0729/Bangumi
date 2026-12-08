@@ -13,12 +13,12 @@ import { IconTouchable } from '@_'
 import { _, useStore } from '@stores'
 import { confirm } from '@utils'
 import { TEXT_MENU_SPLIT } from '@constants'
-import { COMPONENT, HM } from './ds'
+import { HM } from './ds'
 
 import type { Ctx } from '../types'
 
 function Header() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const handleHeaderRight = useCallback(
     () => (

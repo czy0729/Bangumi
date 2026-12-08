@@ -10,9 +10,7 @@ import { useMemo } from 'react'
 import { observer } from 'mobx-react'
 import { Flex, Text } from '@components'
 import { Popover } from '@_'
-import { r } from '@utils/dev'
 import { WEB } from '@constants'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Model, Props } from './types'
@@ -27,8 +25,6 @@ function Label<T extends Model>({
   activateOn,
   onPress
 }: Props<T>) {
-  r(COMPONENT)
-
   const memoData = useMemo(() => model.data.map(item => item.label), [model.data])
   const subText = subLabel ?? model.getLabel(value)
 

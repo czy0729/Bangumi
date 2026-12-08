@@ -4,15 +4,12 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-09-02 22:30:33
  */
-import React from 'react'
 import { observer } from 'mobx-react'
-import { r } from '@utils/dev'
 import { FROZEN_FN } from '@constants'
 import { useCallOnceInInterval } from './hooks'
 import TouchableOpacity from './touchable-opacity'
 import TouchableWithoutFeedback from './touchable-without-feedback'
 import { defaultHitSlop } from './utils'
-import { COMPONENT } from './ds'
 
 import type { Props as TouchableProps } from './types'
 export type { TouchableProps }
@@ -42,8 +39,6 @@ export const Touchable = observer(
     children,
     ...other
   }: TouchableProps) => {
-    r(COMPONENT)
-
     /** 防双击锁走 ref, 不再回写 disabled, 避免点击路径上的重渲染 */
     const { handlePress } = useCallOnceInInterval(onPress)
 

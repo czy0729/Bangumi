@@ -11,13 +11,12 @@ import { rakuenStore, useStore } from '@stores'
 import { feedback } from '@utils'
 import { useFocusEffect } from '@utils/hooks'
 import List from './list'
-import { COMPONENT } from './ds'
 
 import type { HandleViewableItemsChanged, Props } from './types'
 import type { Ctx } from '../../types'
 
 function ListWrap({ forwardRef, onScrollTo, onShowFixedTextarea, onScrollToIndexFailed }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   /** 当前可见的楼层 id（state 只用于渲染控制） */
   const [viewableItem, setViewableItem] = useState<string>('')

@@ -10,10 +10,9 @@ import { observer } from 'mobx-react'
 import { Avatar, Component, Flex, Link, Text } from '@components'
 import { _ } from '@stores'
 import { HTMLDecode } from '@utils'
-import { r } from '@utils/dev'
 import { EVENT, FROZEN_FN } from '@constants'
 import { InView, Name } from '../../base'
-import { COMPONENT, ITEM_HEIGHT } from './ds'
+import { ITEM_HEIGHT } from './ds'
 import { memoStyles } from './styles'
 
 import type { TimerRef } from '@types'
@@ -34,8 +33,6 @@ export const ItemPM = observer(
     new: isNew,
     onRefresh = FROZEN_FN
   }: ItemPMProps) => {
-    r(COMPONENT)
-
     const styles = memoStyles()
 
     // 延迟刷新的定时器, 卸载时清理, 避免组件销毁后仍触发 onRefresh

@@ -9,13 +9,12 @@
 import { useCallback } from 'react'
 import { pressMenu } from '@_/base/more-menu'
 import { useStore } from '@stores'
-import { COMPONENT } from './ds'
 
 import type { MenuItem } from '@types'
 import type { Ctx } from '../../types'
 
 export function useMenuOnPress(item: MenuItem, from: 'Btn' | 'More' = 'Btn') {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const onPress = useCallback(() => {
     pressMenu(item, {

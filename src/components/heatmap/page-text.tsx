@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-09-03 23:00:17
  */
-import React from 'react'
 import { _ } from '@stores'
 import { formatNumber, toFixed } from '@utils'
 import { EVENTS as events } from '@constants'

@@ -15,7 +15,6 @@ import { appNavigate, getIsBlockedUser, HTMLDecode, info, open, stl } from '@uti
 import { t } from '@utils/fetch'
 import { HOST, LIMIT_TOPIC_PUSH } from '@constants'
 import { formatReplies, parseReplies } from '@screens/rakuen/utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { BoardItem } from '@stores/rakuen/types'
@@ -23,7 +22,7 @@ import type { TopicId } from '@types'
 import type { Ctx } from '../../types'
 
 function Item({ title, href, replies, time, userId, userName }: BoardItem) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   if (getIsBlockedUser(rakuenStore.blockUserIds, userName, userId, `Board|${href}`)) return null
 

@@ -17,13 +17,12 @@ import Input from '../input'
 import RowsCover from './rows-cover'
 import RowsDisplay from './rows-display'
 import SwitchRow from './switch-row'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Options() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { _loaded, show, userInfo, fixedHeader } = $.state
 

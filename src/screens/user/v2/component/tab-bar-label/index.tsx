@@ -8,13 +8,12 @@ import { observer } from 'mobx-react'
 import { useStore } from '@stores'
 import { MODEL_SUBJECT_TYPE } from '@constants'
 import TabBarLabel from './tab-bar-label'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function TabBarLabelWrap({ style, title, focused }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { subjectType } = $.state
 

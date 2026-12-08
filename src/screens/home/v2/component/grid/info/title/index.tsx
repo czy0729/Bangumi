@@ -8,13 +8,12 @@ import { observer } from 'mobx-react'
 import { Text } from '@components'
 import { useStore } from '@stores'
 import { cnjp, HTMLDecode } from '@utils'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../../../types'
 import type { Props } from './types'
 
 function Title({ subjectId, subject = {} }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const current = $.subject(subjectId)
   const title = HTMLDecode(

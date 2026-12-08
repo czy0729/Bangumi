@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-19 17:10:03
  */
-import React from 'react'
 import { Logo as Component } from './index'
 
 import type { LogoProps as Props } from './index'

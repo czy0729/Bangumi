@@ -8,13 +8,13 @@ import { useCallback } from 'react'
 import { observer } from 'mobx-react'
 import { ItemPM as ItemPMComp } from '@_'
 import { useStore } from '@stores'
-import { COMPONENT, EVENT } from './ds'
+import { EVENT } from './ds'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function ItemPM({ id, item, index }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const handleRefresh = useCallback(() => $.fetchPM(true, id), [$, id])
 

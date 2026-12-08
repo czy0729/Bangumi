@@ -10,13 +10,12 @@ import { observer } from 'mobx-react'
 import { Heatmap } from '@components'
 import { MesumeChat } from '@_'
 import { useStore } from '@stores'
-import { COMPONENT } from './ds'
 
 import type { Loaded } from '@types'
 import type { Ctx } from '../../types'
 
 function Extra() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { chatModalVisible, chatLoading, chat } = $.state
   const { index } = chat

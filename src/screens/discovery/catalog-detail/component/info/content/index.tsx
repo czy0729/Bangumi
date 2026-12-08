@@ -10,12 +10,11 @@ import { observer } from 'mobx-react'
 import { Expand, RenderHtml } from '@components'
 import { _, useStore } from '@stores'
 import { appNavigate } from '@utils'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../../types'
 
 function Content() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const { content } = $.detail
   if (!content) return null

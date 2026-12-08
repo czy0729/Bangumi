@@ -13,13 +13,12 @@ import { TITLE_RELATIONS } from '../../ds'
 import BlockAnchor from '../block-anchor'
 import Split from '../split'
 import Relations from './relations'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function RelationsWrap({ onBlockRef }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   if (!$.showRelations[1]) return null
 

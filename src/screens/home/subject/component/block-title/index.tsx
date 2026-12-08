@@ -10,13 +10,12 @@
 import { observer } from 'mobx-react'
 import { SectionTitle } from '@_'
 import { useStore } from '@stores'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function BlockTitle({ layoutKey, ...sectionTitleProps }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   return <SectionTitle popover={$.blockMenu(layoutKey, navigation)} {...sectionTitleProps} />
 }

@@ -11,13 +11,12 @@ import { observer } from 'mobx-react'
 import { Flex, Text, Touchable } from '@components'
 import { useStore } from '@stores'
 import { LIST_LIMIT, MAX_PAGE } from '../../ds'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Pagination() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
   const { page } = $.state

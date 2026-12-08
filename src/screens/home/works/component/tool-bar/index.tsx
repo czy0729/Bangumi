@@ -8,13 +8,12 @@ import { observer } from 'mobx-react'
 import { ToolBar as ToolBarComp } from '@components'
 import { _, useStore } from '@stores'
 import { MODEL_MONO_WORKS_ORDERBY, MONO_WORKS_ORDERBY } from '@constants'
-import { COMPONENT } from './ds'
 
 import type { MonoWorksOrderbyCn } from '@types'
 import type { Ctx } from '../../types'
 
 function ToolBar() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { order, position } = $.state
   const { filters } = $.monoWorks

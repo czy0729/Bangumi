@@ -6,7 +6,6 @@
  *
  * 页面组件标识与年鉴年份常量
  */
-export const COMPONENT = 'YearBook'
 
 /** 各年年鉴入口 (倒序) */
 export const YEARS = [2017, 2016, 2015, 2014, 2013, 2012, 2011, 2010] as const

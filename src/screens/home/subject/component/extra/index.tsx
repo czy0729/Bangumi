@@ -10,13 +10,12 @@ import { Heatmap } from '@components'
 import { MesumeChat } from '@_'
 import { useStore } from '@stores'
 import Modal from '../modal'
-import { COMPONENT } from './ds'
 
 import type { Loaded } from '@types'
 import type { Ctx } from '../../types'
 
 function Extra() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const handleRefresh = useCallback(() => {
     $.doChat(true)

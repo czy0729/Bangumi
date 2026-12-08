@@ -12,13 +12,12 @@ import { Button, Heatmap } from '@components'
 import { Popover } from '@_'
 import { useStore } from '@stores'
 import { SORT_DS, SORT_LABELS } from '../../ds'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Sort() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const handleSelect = useCallback(
     (label?: string) => {

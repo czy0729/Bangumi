@@ -9,14 +9,13 @@ import { observer } from 'mobx-react'
 import { Flex, Heatmap, Iconfont, Touchable } from '@components'
 import { useStore } from '@stores'
 import { getAction } from '@utils'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../../types'
 import type { Props } from './types'
 
 function BtnFavor({ subjectId, name, name_cn, typeCn, isFirst }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const handlePress = useCallback(() => {
     $.showManageModal(subjectId, {

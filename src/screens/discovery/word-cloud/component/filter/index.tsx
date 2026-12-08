@@ -14,13 +14,13 @@ import { _, useStore } from '@stores'
 import { confirm, stl } from '@utils'
 import { MODEL_SUBJECT_TYPE } from '@constants'
 import { CUT_TYPE, METAS } from '../../ds'
-import { COMPONENT, SUBJECT_TYPE_DS } from './ds'
+import { SUBJECT_TYPE_DS } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Filter() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if (!$.userId) return null
 

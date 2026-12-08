@@ -8,13 +8,12 @@ import { observer } from 'mobx-react'
 import { Text } from '@components'
 import { SectionTitle as SectionTitleComp } from '@_'
 import { useStore } from '@stores'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function SectionTitle() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
 

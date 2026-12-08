@@ -7,12 +7,8 @@
 import { observer } from 'mobx-react'
 import { Heatmap } from '@components'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 
 function Extra() {
-  r(COMPONENT)
-
   return (
     <>
       <Heatmap id='登陆.登陆' right={_.wind} bottom={_.bottom + 120} transparent />

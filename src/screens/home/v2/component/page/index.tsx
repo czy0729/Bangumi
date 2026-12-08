@@ -10,14 +10,13 @@ import { observer } from 'mobx-react'
 import { Page as PageComp } from '@components'
 import { _, systemStore, useStore } from '@stores'
 import { IOS, MODEL_SETTING_HOME_LAYOUT } from '@constants'
-import { COMPONENT } from './ds'
 
 import type { PropsWithChildren } from 'react'
 import type { ViewStyle } from '@types'
 import type { Ctx } from '../../types'
 
 function Page({ children }: PropsWithChildren) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   let style: ViewStyle
   if (IOS && systemStore.setting.homeLayout === MODEL_SETTING_HOME_LAYOUT.getValue('列表')) {

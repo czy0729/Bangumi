@@ -10,13 +10,12 @@ import { observer } from 'mobx-react'
 import { Accordion, Flex, Mask, Text } from '@components'
 import { _ } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { useBackHandler } from '@utils/hooks'
 import AvatarPanel from './avatar-panel'
 import { useMesumeChat } from './hooks'
 import ToolBar from './tool-bar'
 import { splitParagraphs } from './utils'
-import { COMPONENT, MUSUME_CONFIG } from './ds'
+import { MUSUME_CONFIG } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props as MesumeChatProps } from './types'
@@ -35,8 +34,6 @@ export const MesumeChat = observer(
     onRefresh,
     onClose
   }: MesumeChatProps) => {
-    r(COMPONENT)
-
     const { musumePrompt, text, size, handleRefresh, handleSelect, handleCopy } = useMesumeChat({
       value,
       placeholder,

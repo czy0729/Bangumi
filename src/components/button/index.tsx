@@ -4,18 +4,15 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-21 09:00:30
  */
-import React from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { Component } from '../component'
 import { Activity } from '../activity'
 import { Flex } from '../flex'
 import { Text } from '../text'
 import { Touchable } from '../touchable'
 import { getButtonStyles } from './utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props as ButtonProps } from './types'
@@ -41,8 +38,6 @@ export const Button = observer(
     'data-title': dataTitle,
     ...other
   }: ButtonProps) => {
-    r(COMPONENT)
-
     const styles = memoStyles()
     const { wrapStyle, textStyle, textBold } = getButtonStyles(
       styles,

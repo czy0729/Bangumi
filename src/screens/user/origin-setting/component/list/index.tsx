@@ -14,14 +14,13 @@ import { TYPES_DS } from '../../ds'
 import Create from '../create'
 import Item from '../item'
 import Title from '../title'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function List({ onScrollIntoViewIfNeeded }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
 

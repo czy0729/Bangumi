@@ -12,14 +12,13 @@ import { TITLE_RATING } from '../../ds'
 import BlockAnchor from '../block-anchor'
 import Split from '../split'
 import Rating from './rating'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function RatingWrap({ onBlockRef }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if (!$.showRating[1]) return null
 

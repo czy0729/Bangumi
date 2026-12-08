@@ -15,7 +15,7 @@ import { t } from '@utils/fetch'
 import ItemLg from './item-lg'
 import ItemSm from './item-sm'
 import ItemXs from './item-xs'
-import { COMPONENT, RANK_SIZE } from './ds'
+import { RANK_SIZE } from './ds'
 import { GAP } from '../ds'
 import { getCoverHeight } from '../utils'
 import { memoStyles } from './styles'
@@ -23,7 +23,7 @@ import { memoStyles } from './styles'
 import type { Ctx } from '../../types'
 
 function Rank() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const styles = memoStyles()
 

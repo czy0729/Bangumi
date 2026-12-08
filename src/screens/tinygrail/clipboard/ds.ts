@@ -6,7 +6,6 @@
  */
 import type { Loaded, MonoId } from '@types'
 
-export const COMPONENT = 'TinygrailClipboard'
 
 export const EXCLUDE_STATE = {
   ids: [] as MonoId[],

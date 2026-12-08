@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2022-08-11 14:01:12
  */
-import React from 'react'
 import { TouchableOpacity, View } from 'react-native'
 import { _ } from '@stores'
 import { Text } from '../../text'

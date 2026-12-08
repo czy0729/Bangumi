@@ -12,18 +12,14 @@ import { flexStyle, HorizontalList, Image, Squircle, Text, Touchable } from '@co
 import { InView } from '@_'
 import { _, userStore } from '@stores'
 import { isArray, showImageViewer, stl } from '@utils'
-import { r } from '@utils/dev'
 import { THUMB_HEIGHT, THUMB_WIDTH } from '../ds'
 import { getThumbs } from '../utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
 
 /** 截图区: 在线截图 (VNDB, 数据侧已过滤 NSFW) 优先, 旧条目回落自建 CDN */
 function Thumbs({ id, length, screens, y }: Props) {
-  r(COMPONENT)
-
   const styles = memoStyles()
 
   /** 统一成 { url 原图, thumbnail 缩略图 } */

@@ -7,21 +7,18 @@
 import { observer } from 'mobx-react'
 import { ActionSheet } from '@components'
 import { ItemSetting } from '@_'
-import { r } from '@utils/dev'
 import { useBoolean } from '@utils/hooks'
 import { IconFilter } from '../icons'
 import { getShows } from '../../utils'
 import FilterDefault from './filter-default'
 import FilterNSFW from './filter-nsfw'
 import HideScore from './hide-score'
-import { COMPONENT, TEXTS } from './ds'
+import { TEXTS } from './ds'
 
 import type { WithFilterProps } from '../../types'
 
 /** 内容过滤 */
 function Custom({ filter }: WithFilterProps) {
-  r(COMPONENT)
-
   const { state, setTrue, setFalse } = useBoolean(false)
   const shows = getShows(filter, TEXTS)
 

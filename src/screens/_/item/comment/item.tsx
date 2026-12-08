@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-12-09 20:37:34
  */
-import React from 'react'
 import { Flex, Text } from '@components'
 import { _, uiStore, userStore } from '@stores'
 import { HTMLDecode, stl } from '@utils'

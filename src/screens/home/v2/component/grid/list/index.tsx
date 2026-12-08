@@ -11,14 +11,13 @@ import { _, systemStore, useStore } from '@stores'
 import { memoStyles } from '../styles'
 import Empty from '../../empty'
 import { keyExtractor, renderItem } from './utils'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../../types'
 import type { ItemType } from '../../list/types'
 import type { Props } from './types'
 
 function List({ title }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   // 收藏未拉回时不渲染空态, 避免闪现「暂无数据」
   if (!$.collection._loaded) return <Loading />

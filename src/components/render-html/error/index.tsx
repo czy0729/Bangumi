@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-19 03:02:34
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Flex } from '../../flex'
 import { Text } from '../../text'

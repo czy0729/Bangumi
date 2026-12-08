@@ -4,11 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-30 07:03:14
  */
-import { rc } from '@utils/dev'
 import { IOS, URL_FEEDBACK } from '@constants'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'FixedTextarea')
 
 export const NAMESPACE = 'c-fixed-textarea'
 

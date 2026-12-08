@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-06-30 19:20:00
  */
-import React from 'react'
 import { Expand } from '../../expand'
 import CodeBlock from '../code-block'
 

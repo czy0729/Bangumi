@@ -10,13 +10,12 @@ import { useMemo } from 'react'
 import { observer } from 'mobx-react'
 import { Flex, SegmentedControl } from '@components'
 import { _, useStore } from '@stores'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../../types'
 
 function Type() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { type, typeData } = $
   const { length } = typeData

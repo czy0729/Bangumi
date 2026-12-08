@@ -11,7 +11,6 @@ import { Flex, Heatmap } from '@components'
 import { IconHeader, IconLayout } from '@_'
 import { _, useStore } from '@stores'
 import { FROZEN_FN } from '@constants'
-import { COMPONENT } from './ds'
 
 import type { Props } from './types'
 import type { Ctx } from '../../types'
@@ -19,7 +18,7 @@ import type { Ctx } from '../../types'
 let isList: boolean
 
 function Extra({ title = 'Anime' }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   // 缓存最近一次的 isList
   if ($) isList = $?.isList

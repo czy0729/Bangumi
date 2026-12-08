@@ -10,17 +10,14 @@ import { observer } from 'mobx-react'
 import { Flex, Loading } from '@components'
 import { ItemCollectionsGrid } from '@_'
 import { _, collectionStore, otaStore } from '@stores'
-import { r } from '@utils/dev'
 import { HOST_BGM_STATIC, IMG_DEFAULT, IMG_HEIGHT_LG } from '@constants'
 import { getColumnNum } from '../ds'
-import { COMPONENT, EVENT } from './ds'
+import { EVENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props } from '../types'
 
 function ItemGrid({ pickIndex, index }: Props) {
-  r(COMPONENT)
-
   const styles = memoStyles()
 
   const subjectId = otaStore.mangaSubjectId(pickIndex)

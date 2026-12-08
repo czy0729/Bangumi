@@ -9,14 +9,13 @@ import { observer } from 'mobx-react'
 import { EmptyCompact, PaginationList } from '@_'
 import { _, useStore } from '@stores'
 import { keyExtractor, renderItem } from './utils'
-import { COMPONENT } from './ds'
 
 import type { ListViewScrollMethods } from '@components'
 import type { GroupItem } from '@stores/rakuen/types'
 import type { Ctx } from '../../../types'
 
 function List() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { replyPage } = $.state
   const { list, _loaded } = $.myReply

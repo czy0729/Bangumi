@@ -8,14 +8,13 @@ import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { useStore } from '@stores'
 import ToolBar from '../tool-bar'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function FixedToolBar({ fixed, page, pageCurrent, pageTotal, onRefreshOffset }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   // 显示容器外固定工具条
   if (fixed) {

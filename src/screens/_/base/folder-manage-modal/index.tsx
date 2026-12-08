@@ -10,13 +10,11 @@ import { ScrollView } from 'react-native'
 import { observer } from 'mobx-react'
 import { Component, Modal } from '@components'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
 import { FROZEN_FN, SCROLL_VIEW_RESET_PROPS } from '@constants'
 import { IconTouchable } from '../../icon/touchable'
 import Create from './create'
 import { useFolderManageModal } from './hooks/useFolderManageModal'
 import List from './list'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 export { default as CatalogFormModal } from './catalog-form'
@@ -28,8 +26,6 @@ export type { FolderManageModalProps }
 
 /** 目录管理弹窗: 创建 / 修改 / 删除目录, 管理目录内的条目 */
 function FolderManageModalComponent(props: FolderManageModalProps) {
-  r(COMPONENT)
-
   const { id = 0, title = '目录', visible = false, onClose = FROZEN_FN } = props
   const styles = memoStyles()
   const vm = useFolderManageModal(props)

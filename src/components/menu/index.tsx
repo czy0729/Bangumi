@@ -4,18 +4,15 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-09-03 05:44:31
  */
-import React from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { FROZEN_FN, WEB } from '@constants'
 import { Component } from '../component'
 import { Text } from '../text'
 import { Touchable } from '../touchable'
 import { platformFix, removeDuplicateStrings } from './utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props as MenuProps } from './types'
@@ -24,8 +21,6 @@ export type { MenuProps }
 /** iOS 风格菜单 */
 export const Menu = observer(
   ({ style, title = [], desc = '', data = [], onSelect = FROZEN_FN }: MenuProps) => {
-    r(COMPONENT)
-
     const styles = memoStyles()
 
     return (

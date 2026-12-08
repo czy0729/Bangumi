@@ -12,14 +12,14 @@ import { HeaderV2 } from '@components'
 import { IconTouchable } from '@_'
 import { _, useStore } from '@stores'
 import { MODEL_SUBJECT_TYPE, TEXT_UPDATE_TYPERANK } from '@constants'
-import { COMPONENT, HM } from './ds'
+import { HM } from './ds'
 import { styles } from './styles'
 
 import type { SubjectTypeCn } from '@types'
 import type { Ctx } from '../types'
 
 function Header() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   /** 进入/返回标签页 */
   const handleTag = useCallback(() => {

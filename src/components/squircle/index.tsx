@@ -13,11 +13,9 @@ import Svg, { ClipPath, Defs, Path } from 'react-native-svg'
 import { observer } from 'mobx-react'
 import MaskedView from '@react-native-masked-view/masked-view'
 import { systemStore } from '@stores'
-import { r } from '@utils/dev'
 import { Component } from '../component'
 import Radius from './radius'
 import { getMaskPath, getSquircleShape } from './utils'
-import { COMPONENT } from './ds'
 
 import type { Props as SquircleProps } from './types'
 export type { SquircleProps }
@@ -30,8 +28,6 @@ export type { SquircleProps }
  * */
 export const Squircle = observer(
   ({ style, width = 0, height = 0, radius, children }: SquircleProps) => {
-    r(COMPONENT)
-
     if (!radius || (!width && !height)) {
       return (
         <Component style={style} id='component-squircle'>

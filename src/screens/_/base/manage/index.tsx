@@ -4,17 +4,15 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-19 17:35:31
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Component, Flex, Touchable } from '@components'
 import { _ } from '@stores'
 import { open, stl } from '@utils'
-import { r } from '@utils/dev'
 import { HOST, WEB } from '@constants'
 import { IconTouchable } from '../../icon/touchable'
 import Content from './content'
 import Flip from './flip'
-import { COMPONENT, HIT_SLOP } from './ds'
+import { HIT_SLOP } from './ds'
 import { styles } from './styles'
 
 import type { TextType } from '@components'
@@ -33,8 +31,6 @@ export const Manage = observer(
     showRedirect,
     onPress
   }: ManageProps) => {
-    r(COMPONENT)
-
     if (WEB) {
       if (!subjectId) return null
 

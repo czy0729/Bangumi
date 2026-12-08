@@ -4,13 +4,11 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-20 00:00:00
  */
-import React from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Avatar, Iconfont, UserStatus } from '@components'
 import { _ } from '@stores'
 import { useNavigation } from '@utils/hooks'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props as UserStatusAvatarProps } from './types'
@@ -31,7 +29,7 @@ export const UserStatusAvatar = observer(
     event,
     onPress
   }: UserStatusAvatarProps) => {
-    const navigationRef = useNavigation(COMPONENT) || navigation
+    const navigationRef = useNavigation() || navigation
 
     const styles = memoStyles()
 

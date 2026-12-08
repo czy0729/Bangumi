@@ -20,14 +20,13 @@ import HeaderComponent from './header-component'
 import TopNavbarComponent from './top-navbar-component'
 import { renderLabel } from './utils'
 import { TABS } from '../ds'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../types'
 
 /** 安卓用 */
 function NestedScroll() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
 

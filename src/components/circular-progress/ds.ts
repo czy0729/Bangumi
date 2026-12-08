@@ -6,10 +6,6 @@
  *
  * 圆环进度的模块级常量
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'CircularProgress')
 
 /** 不确定态旋转一圈的时长 (毫秒) */
 export const SPIN_DURATION = 1000

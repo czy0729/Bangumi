@@ -23,13 +23,13 @@ import { getCoverLarge, getSPAParams, getVisualLength, open } from '@utils'
 import { t } from '@utils/fetch'
 import { HOST, TEXT_MENU_BROWSER, TEXT_MENU_SPA, URL_SPA } from '@constants'
 import IconFavor from '../component/icon-favor'
-import { COMPONENT, DATA, TEXT_COPY } from './ds'
+import { DATA, TEXT_COPY } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../types'
 
 function Header() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const { avatar, userId, title } = $.detail
 

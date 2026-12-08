@@ -12,6 +12,10 @@ module.exports = function (api) {
     plugins: []
   }
 
+  if (process.env.BABEL_ENV !== 'production' && process.env.NODE_ENV !== 'production') {
+    config.plugins.push('./scripts/babel-plugin-rerender.js')
+  }
+
   if (process.env.STORYBOOK) {
     config.plugins.push(
       '@babel/plugin-transform-export-namespace-from',

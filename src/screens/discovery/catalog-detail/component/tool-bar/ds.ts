@@ -6,19 +6,7 @@
  *
  * 工具栏组件标识与菜单数据
  */
-import { rc } from '@utils/dev'
 import { COLLECT_DS, SORT_DS } from '../../ds'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'ToolBar')
-
-export const COMPONENT_SORT = rc(PARENT, 'Sort')
-
-export const COMPONENT_MORE = rc(PARENT, 'More')
-
-export const COMPONENT_COLLECT = rc(PARENT, 'Collect')
-
-export const COMPONENT_UPDATE = rc(PARENT, 'Update')
 
 export const SORT_DATA = SORT_DS.map(item => item.title)
 

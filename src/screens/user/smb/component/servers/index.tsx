@@ -9,12 +9,11 @@ import { observer } from 'mobx-react'
 import { Flex, Iconfont, Text } from '@components'
 import { Popover } from '@_'
 import { _, useStore } from '@stores'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function Servers({ store }: { store: Ctx['$'] }) {
-  let { $ } = useStore<Ctx>(COMPONENT)
+  let { $ } = useStore<Ctx>()
   $ = $?.state ? $ : store
 
   const smb = $.current?.smb

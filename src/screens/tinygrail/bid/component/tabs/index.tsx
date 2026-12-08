@@ -12,12 +12,11 @@ import TinygrailTabs from '@tinygrail/_/tabs-v2'
 import { TABS } from '../../ds'
 import ToolBar from '../tool-bar'
 import { renderItem } from './utils'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function Tabs() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const elToolBar = useMemo(() => <ToolBar />, [])
 

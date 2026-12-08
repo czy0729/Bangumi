@@ -17,14 +17,14 @@ import { useInsets } from '@utils/hooks'
 import { IOS } from '@constants'
 import { IS_IOS_5_6_7_8 } from '@styles'
 import { handleMenuPopoverPress, handleSettingPress, handleUserTimelinePress } from './utils'
-import { COMPONENT, DATA_ME, DATA_OTHER } from './ds'
+import { DATA_ME, DATA_OTHER } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { MenuLabel } from './types'
 
 function Menu() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const { statusBarHeight } = useInsets()
 

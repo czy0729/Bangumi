@@ -11,20 +11,16 @@ import { observer } from 'mobx-react'
 import { Flex, flexStyle, Text, Touchable, UserStatus } from '@components'
 import { _ } from '@stores'
 import { getVisualLength, HTMLDecode, stl } from '@utils'
-import { r } from '@utils/dev'
 import { LEVELS, USERS_MAP } from '../../../ds'
 import { getLevelIndex } from '../../../utils'
 import ItemAvatar from './avatar'
 import { getItemMetrics } from './utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
 
 /** treemap 单个色块 */
 function Item({ w, h, x, y, data, percent, price, isMine, onPress, onLongPress }: Props) {
-  r(COMPONENT)
-
   const styles = memoStyles()
   const { ratio, showAvatar, avatarSize, fontSize } = getItemMetrics(w, h, percent)
 

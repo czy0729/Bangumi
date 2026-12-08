@@ -7,7 +7,6 @@
 import { observer } from 'mobx-react'
 import { ActionSheet } from '@components'
 import { ItemSetting } from '@_'
-import { r } from '@utils/dev'
 import { useBoolean } from '@utils/hooks'
 import { getShows } from '../../utils'
 import { IconMore } from '../icons'
@@ -17,14 +16,12 @@ import RepoGithub from './repo-github'
 import RepoTopic from './repo-topic'
 import ServerStatus from './server-status'
 import Tips from './tips'
-import { COMPONENT, TEXTS } from './ds'
+import { TEXTS } from './ds'
 
 import type { WithFilterProps } from '../../types'
 
 /** 更多 */
 function Zhinan({ filter }: WithFilterProps) {
-  r(COMPONENT)
-
   const { state, setTrue, setFalse } = useBoolean(false)
   const shows = getShows(filter, TEXTS)
 

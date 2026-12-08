@@ -12,13 +12,12 @@ import { DigitClock } from '@_'
 import { _, systemStore, useStore } from '@stores'
 import { feedback, info } from '@utils'
 import { getDevelopers, getGameInfo, getPublishers } from '../utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../../types'
 
 function Details() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
 

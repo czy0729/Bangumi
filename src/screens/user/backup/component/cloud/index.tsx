@@ -13,13 +13,13 @@ import { _, useStore } from '@stores'
 import { confirm } from '@utils'
 import { CSV_HEADS } from '../../ds'
 import Btn from './btn'
-import { COLOR_SUCCESS, COMPONENT } from './ds'
+import { COLOR_SUCCESS } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Cloud() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
   const includeColumnsSet = $.includeColumnsSet

@@ -4,19 +4,17 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-04-20 17:57:08
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { BlurViewBottomTab, BlurViewRoot } from '@_'
 import { useStore } from '@stores'
 import TinygrailScrollView from '@tinygrail/_/scroll-view'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { PropsWithChildren } from 'react'
 import type { Ctx } from '../../types'
 
 function Scroll({ children }: PropsWithChildren) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
 

@@ -7,11 +7,9 @@
 import { Children, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import { observer } from 'mobx-react'
-import { r } from '@utils/dev'
 import { useCarousel } from './hooks'
 import Pagination from './pagination'
 import { getChildrenCount, isInWindow } from './utils'
-import { COMPONENT } from './ds'
 
 import type { Props as CarouselProps } from './types'
 export type { CarouselProps }
@@ -38,8 +36,6 @@ export const Carousel = observer(
     style,
     vertical = false
   }: CarouselProps) => {
-    r(COMPONENT)
-
     const count = getChildrenCount(children)
     const [size, setSize] = useState({ width: 0, height: 0 })
 

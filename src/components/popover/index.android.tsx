@@ -6,10 +6,8 @@
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { r } from '@utils/dev'
 import { Touchable } from '../touchable'
 import { usePopoverPress } from './android'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { PopoverComponent, PopoverData, Props as PopoverProps } from './types'
@@ -28,8 +26,6 @@ function Popover<Data extends PopoverData>({
   onLongPress,
   children
 }: PopoverProps<Data>) {
-  r(COMPONENT)
-
   const {
     anchorRef,
     delayPressIn,

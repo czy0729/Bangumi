@@ -16,7 +16,7 @@ import { cnjp, date, getAction, getTimestamp, HTMLDecode, stl, x18 } from '@util
 import { t } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
 import { IMG_SUBJECT_ONLY, MODEL_COLLECTION_STATUS, MODEL_SUBJECT_TYPE } from '@constants'
-import { COMPONENT, COVER_HEIGHT, COVER_WIDTH } from './ds'
+import { COVER_HEIGHT, COVER_WIDTH } from './ds'
 import { memoStyles } from './styles'
 
 import type { CollectionStatus, MonoId, SubjectTypeCn } from '@types'
@@ -35,7 +35,7 @@ function ItemRecents({
   actors = [],
   showDivider
 }: Props) {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const styles = memoStyles()
 

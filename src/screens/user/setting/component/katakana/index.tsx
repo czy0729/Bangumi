@@ -9,22 +9,19 @@ import { observer } from 'mobx-react'
 import { ActionSheet, Heatmap } from '@components'
 import { ItemSetting } from '@_'
 import { systemStore } from '@stores'
-import { r } from '@utils/dev'
 import { useBoolean } from '@utils/hooks'
 import { getShows } from '../../utils'
 import { IconLanguages } from '../icons'
 import CnFirst from '../ui/cn-first'
 import AppKatakana from './app-katakana'
 import TranslateEngine from './translate-engine'
-import { COMPONENT, TEXTS } from './ds'
+import { TEXTS } from './ds'
 
 import type { ScrollTo } from '@components'
 import type { WithFilterProps } from '../../types'
 
 /** 翻译 (翻译引擎、片假名终结者) */
 function Katakana({ filter }: WithFilterProps) {
-  r(COMPONENT)
-
   const { state, setTrue, setFalse } = useBoolean(false)
   const shows = getShows(filter, TEXTS)
 

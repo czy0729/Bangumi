@@ -4,17 +4,15 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-19 20:29:12
  */
-import React, { useMemo } from 'react'
+import { useMemo } from 'react'
 import Animated from 'react-native-reanimated'
 import { observer } from 'mobx-react'
 import { Component, Flex, getTextStyle, Touchable } from '@components'
 import { _, systemStore } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { s2t } from '@utils/thirdParty/open-cc'
 import { COLLECTION_STATUS, FROZEN_FN } from '@constants'
 import { useStatusBtnGroup } from './hooks'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props as StatusBtnGroupProps } from './types'
@@ -23,8 +21,6 @@ export type { StatusBtnGroupProps }
 /** 条目状态选择按钮组 */
 export const StatusBtnGroup = observer(
   ({ style, value = '', action = '看', onSelect = FROZEN_FN }: StatusBtnGroupProps) => {
-    r(COMPONENT)
-
     const { blockStyle, buttonStyles, handleContainerLayout, handleButtonPress } =
       useStatusBtnGroup(value)
 

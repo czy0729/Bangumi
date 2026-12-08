@@ -10,8 +10,6 @@ import { memo } from 'react'
 import { View } from 'react-native'
 import { Heatmap, Katakana, Text } from '@components'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 
 import type { Props } from './types'
 
@@ -27,8 +25,6 @@ function Title({
   showSubtitle,
   onCopy
 }: Props) {
-  r(COMPONENT)
-
   return (
     <View>
       <Katakana.Provider firstLineStyle={_.mt.xs} size={size} lineHeight={size + 1} bold>

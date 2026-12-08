@@ -8,14 +8,13 @@ import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { InView } from '@_'
 import { useStore } from '@stores'
-import { COMPONENT } from '../ds'
 import { memoStyles } from '../styles'
 
 import type { Props } from './types'
 import type { Ctx } from '../../../types'
 
 function Container({ index, children }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
 

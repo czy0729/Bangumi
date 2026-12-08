@@ -4,19 +4,18 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2024-12-16 21:37:48
  */
-import React, { useCallback } from 'react'
+import { useCallback } from 'react'
 import { observer } from 'mobx-react'
 import { Loading } from '@components'
 import { PaginationList } from '@_'
 import { _, useStore } from '@stores'
 import ItemAdvance from '@tinygrail/_/item-advance'
 import { TINYGRAIL_LIST_PROPS } from '@tinygrail/styles'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function List() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const handleRenderItem = useCallback(
     ({ item, index }) => (

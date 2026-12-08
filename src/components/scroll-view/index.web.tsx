@@ -4,14 +4,11 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-19 03:09:16
  */
-import React from 'react'
 import { ScrollView as RNScrollView } from 'react-native'
 import { observer } from 'mobx-react'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { SCROLL_VIEW_RESET_PROPS } from '@constants'
 import { StorybookScroll } from '../storybook'
-import { COMPONENT } from './ds'
 
 import type { Props as ScrollViewProps } from './types'
 export type { ScrollViewProps }
@@ -34,8 +31,6 @@ export const ScrollView = observer(
     children,
     ...other
   }: ScrollViewProps) => {
-    r(COMPONENT)
-
     // Storybook 中通常最外层就有一层 ScrollView, 所以里面不应再套一层
     if (!horizontal) {
       return (

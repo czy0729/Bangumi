@@ -10,13 +10,12 @@ import { observer } from 'mobx-react'
 import { ScrollView } from '@components'
 import { useStore } from '@stores'
 import Item from '../item'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function List() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <ScrollView contentContainerStyle={styles.contentContainerStyle}>

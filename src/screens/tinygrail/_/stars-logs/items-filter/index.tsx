@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-04-22 05:31:18
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { ITEMS_DS } from '../ds'
 import SegmentedControl from '../../segmented-control'

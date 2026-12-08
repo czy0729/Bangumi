@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-07-16 22:35:46
  */
-import React, { useRef } from 'react'
+import { useRef } from 'react'
 import { observer } from 'mobx-react'
 import { randomSpeech } from '../../mesume/utils'
 import { Text } from '../../text'

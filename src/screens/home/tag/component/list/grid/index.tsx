@@ -10,13 +10,13 @@ import { observer } from 'mobx-react'
 import { ItemCollectionsGrid } from '@_'
 import { _, collectionStore, useStore } from '@stores'
 import { matchYear, stl } from '@utils'
-import { COMPONENT, EVENT } from './ds'
+import { EVENT } from './ds'
 
 import type { Ctx } from '../../../types'
 import type { Props } from './types'
 
 function Grid({ item, index, numColumns }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <ItemCollectionsGrid

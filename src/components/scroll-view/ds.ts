@@ -4,10 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2024-01-15 02:18:07
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'ScrollView')
 
 /** 滑动距离阈值（像素）
  *  - 超过才判定为滚动并锁定点击, 防止小幅抖动/慢滑被误判为滚动

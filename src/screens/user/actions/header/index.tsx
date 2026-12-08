@@ -11,12 +11,12 @@ import { observer } from 'mobx-react'
 import { HeaderV2 } from '@components'
 import { IconTouchable } from '@_'
 import { _, useStore } from '@stores'
-import { COMPONENT, HM } from './ds'
+import { HM } from './ds'
 
 import type { Ctx } from '../types'
 
 function Header() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const handleHeaderRight = useCallback(
     () => (

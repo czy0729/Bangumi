@@ -9,7 +9,6 @@ import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Eps as EpsComp } from '@_'
 import { useStore } from '@stores'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ep } from '@stores/subject/types'
@@ -17,7 +16,7 @@ import type { Ctx } from '../../../../types'
 import type { Props } from './types'
 
 function Eps({ subjectId }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const handleSelect = useCallback(
     (value: string, item: Ep) => {

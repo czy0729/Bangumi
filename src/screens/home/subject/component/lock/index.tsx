@@ -7,13 +7,12 @@
 import { observer } from 'mobx-react'
 import { Component, Flex, Mesume, Text } from '@components'
 import { _, useStore } from '@stores'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Lock() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if (!$.lock) return null
 

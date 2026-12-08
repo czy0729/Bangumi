@@ -4,19 +4,14 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-04-25 14:50:02
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Expand, Text } from '@components'
 import { getVisualLength, sliceByVisualLength } from '@utils'
-import { r } from '@utils/dev'
 import { useComments } from './hooks'
-import { COMPONENT } from './ds'
 
 import type { Props as CommentsProps } from './types'
 
 export const Comments = observer(({ style, numberOfLines, value, maxLength = 0 }: CommentsProps) => {
-  r(COMPONENT)
-
   const {
     lines,
     processedValue,

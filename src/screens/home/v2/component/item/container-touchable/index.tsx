@@ -9,16 +9,13 @@ import { observer } from 'mobx-react'
 import { Link } from '@components'
 import { getCoverSrc } from '@components/cover/utils'
 import { systemStore } from '@stores'
-import { r } from '@utils/dev'
 import { IMG_WIDTH } from '@constants'
-import { COMPONENT, TITLE_HIT_SLOPS } from './ds'
+import { TITLE_HIT_SLOPS } from './ds'
 import { styles } from './styles'
 
 import type { Props } from './types'
 
 function ContainerTouchable({ subjectId, typeCn, name, name_cn, image, children }: Props) {
-  r(COMPONENT)
-
   return (
     <View style={systemStore.setting.homeListCompact ? styles.compact : styles.touch}>
       <Link

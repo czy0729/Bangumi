@@ -13,14 +13,14 @@ import { Avatar, Stars, UserAge } from '@_'
 import { _ } from '@stores'
 import { getVisualLength, simpleTime } from '@utils'
 import { useNavigation } from '@utils/hooks'
-import { COMPONENT, EVENT } from './ds'
+import { EVENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { RatingItem } from '@stores/subject/types'
 import type { WithIndex } from '@types'
 
 function Item({ id, avatar, name, time, star, comment }: WithIndex<RatingItem>) {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const styles = memoStyles()
 

@@ -12,16 +12,13 @@ import { HeaderV2 } from '@components'
 import { IconTouchable } from '@_'
 import { _ } from '@stores'
 import { open } from '@utils'
-import { r } from '@utils/dev'
-import { COMPONENT, HM } from './ds'
+import { HM } from './ds'
 import { styles } from './styles'
 
 import type { Props } from './types'
 
 /** 头部 */
 function Header({ title, url, onRefresh }: Props) {
-  r(COMPONENT)
-
   const handleOpen = useCallback(() => {
     open(url)
   }, [url])

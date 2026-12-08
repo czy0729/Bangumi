@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-12-27 06:34:44
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Component, Flex } from '@components'
 import { _, StoreContext } from '@stores'

@@ -10,12 +10,11 @@ import { observer } from 'mobx-react'
 import { Flex, Loading, Text } from '@components'
 import { _, useStore } from '@stores'
 import User from '../user'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function ListHeader() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { list, _loaded } = $.collections
 

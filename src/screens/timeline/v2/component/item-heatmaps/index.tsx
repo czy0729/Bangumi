@@ -9,12 +9,8 @@
 import { observer } from 'mobx-react'
 import { Heatmap } from '@components'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 
 function ItemHeatmaps() {
-  r(COMPONENT)
-
   return (
     <>
       <Heatmap right={2} bottom={64} id='时间胶囊.删除时间线' transparent />

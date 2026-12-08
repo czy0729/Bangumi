@@ -10,7 +10,6 @@ import { Avatar, InView, Name } from '@_'
 import { _, rakuenStore } from '@stores'
 import { getIsBlockedUser, HTMLDecode } from '@utils'
 import { useNavigation } from '@utils/hooks'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { ReviewsItem } from '@stores/rakuen/types'
@@ -27,7 +26,7 @@ function Item({
   userId,
   userName
 }: WithIndex<ReviewsItem>) {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const styles = memoStyles()
 

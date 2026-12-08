@@ -6,9 +6,5 @@
  *
  * 条目组件常量
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Item')
 
 export const ITEM_HEIGHT = 94

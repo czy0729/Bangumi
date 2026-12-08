@@ -12,14 +12,13 @@ import { x18 } from '@utils'
 import { t } from '@utils/fetch'
 import { IMG_DEFAULT } from '@constants'
 import { COVER_HEIGHT, COVER_WIDTH } from '../ds'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../../types'
 import type { Props } from './types'
 
 function Item({ from, data }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const _from = `系列${from}`
 

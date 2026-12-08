@@ -9,7 +9,6 @@ import Animated from 'react-native-reanimated'
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { Component } from '../component'
 import { Flex, flexStyle } from '../flex'
 import { Iconfont } from '../iconfont'
@@ -20,7 +19,6 @@ import { Touchable } from '../touchable'
 import BtnClose from './btn-close'
 import { useActionSheet } from './hooks'
 import Scroll from './scroll'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 export { ActionSheetStatic } from './api'
@@ -46,8 +44,6 @@ export const ActionSheet = observer(
     onScroll,
     children
   }: ActionSheetProps) => {
-    r(COMPONENT)
-
     const {
       showValue,
       handleClose,

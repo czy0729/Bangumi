@@ -21,7 +21,6 @@ import {
   IMG_WIDTH_LG,
   MODEL_COLLECTION_STATUS
 } from '@constants'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { CollectionStatus } from '@types'
@@ -29,7 +28,7 @@ import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function ItemList({ index, pickIndex }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const styles = memoStyles()
 

@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-30 05:59:09
  */
-import React, { useCallback, useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import { observer } from 'mobx-react'
 import { appNavigate as navigate, open } from '@utils'
 import { logger } from '@utils/dev'
@@ -20,7 +20,7 @@ export type { LinkProps }
 
 /** 路由 */
 export const Link = observer(<T extends Paths>(props: LinkProps<T>) => {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
   const {
     path,
     params,

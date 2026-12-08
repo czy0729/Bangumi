@@ -8,7 +8,6 @@
  */
 import { MODEL_TIMELINE_SCOPE, MODEL_TIMELINE_TYPE } from '@constants'
 
-export const COMPONENT = 'UserTimeline'
 
 /** 默认范围: 自己 */
 export const DEFAULT_SCOPE = MODEL_TIMELINE_SCOPE.getValue('自己')

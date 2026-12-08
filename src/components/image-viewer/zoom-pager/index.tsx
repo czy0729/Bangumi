@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-20 04:08:47
  */
-import React, { memo, useMemo } from 'react'
+import { memo, useMemo } from 'react'
 import { Image, TouchableOpacity, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { Text } from '../../text'

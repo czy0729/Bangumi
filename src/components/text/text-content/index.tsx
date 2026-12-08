@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-18 16:00:00
  */
-import React, { memo } from 'react'
+import { memo } from 'react'
 import { Text as RNText } from 'react-native'
 import { TEXT_STATIC_PROPS } from '../ds'
 

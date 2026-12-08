@@ -7,12 +7,11 @@
 import { observer } from 'mobx-react'
 import { Flex, Iconfont, Text, ToolBar as ToolBarComp } from '@components'
 import { _, useStore } from '@stores'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function ToolBar() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <>

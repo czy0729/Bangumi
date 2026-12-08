@@ -4,19 +4,18 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-06-19 18:30:05
  */
-import React, { useCallback } from 'react'
+import { useCallback } from 'react'
 import { observer } from 'mobx-react'
 import { Flex, HeaderV2, Iconfont, Text, Touchable } from '@components'
 import { _, monoStore, useStore } from '@stores'
 import { getVisualLength, open } from '@utils'
 import { t } from '@utils/fetch'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../types'
 
 function Header() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const picTotal = monoStore.picTotal($.name)
 

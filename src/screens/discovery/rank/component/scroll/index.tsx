@@ -12,13 +12,12 @@ import ToolBar from '../tool-bar'
 import Grid from './grid'
 import List from './list'
 import Pagination from './pagination'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Scroll() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const elToolBar = useMemo(() => <ToolBar />, [])
   const elPagination = useMemo(() => <Pagination />, [])

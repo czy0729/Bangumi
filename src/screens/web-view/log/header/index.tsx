@@ -9,12 +9,11 @@ import { HeaderV2 } from '@components'
 import { IconTouchable } from '@_'
 import { _, useStore } from '@stores'
 import { WEB } from '@constants'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../types'
 
 function Header() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { show, showStats } = $.state
   const itemProps = {

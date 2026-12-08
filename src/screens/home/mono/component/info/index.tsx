@@ -20,13 +20,12 @@ import Jobs from '../jobs'
 import SectionTitle from '../section-title'
 import Voice from '../voice'
 import Works from '../works'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Info() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
 

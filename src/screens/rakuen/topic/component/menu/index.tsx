@@ -11,13 +11,13 @@ import { useStore } from '@stores'
 import { copy, getSPAParams, open } from '@utils'
 import { t } from '@utils/fetch'
 import { HOST, TEXT_MENU_SPA, URL_SPA } from '@constants'
-import { COMPONENT, DATA, TEXT_COPY, TEXT_REPORT, TEXT_SHARE } from './ds'
+import { DATA, TEXT_COPY, TEXT_REPORT, TEXT_SHARE } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Menu() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { topicId, title, url } = $
 

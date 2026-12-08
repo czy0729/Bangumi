@@ -9,15 +9,11 @@
 import { observer } from 'mobx-react'
 import { Loading as LoadingComp, Text } from '@components'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props } from './types'
 
 function Loading({ onOpen }: Props) {
-  r(COMPONENT)
-
   return (
     <LoadingComp style={styles.loading} color={_.__colorPlain__}>
       <Text style={_.mt.md} type='__plain__' size={13}>

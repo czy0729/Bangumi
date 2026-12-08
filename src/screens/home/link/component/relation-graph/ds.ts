@@ -6,10 +6,6 @@
  */
 import { Dimensions } from 'react-native'
 import { _ } from '@stores'
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'RelationGraph')
 
 const { width: screenWidth, height: screenHeight } = Dimensions.get('window')
 

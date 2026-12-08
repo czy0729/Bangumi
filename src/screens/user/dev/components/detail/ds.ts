@@ -12,7 +12,6 @@ import { COMPONENT as PARENT } from '../../ds'
 export const COMPONENT = rc(PARENT, 'Detail')
 
 /** 数据展示块 */
-export const COMPONENT_BLOCK = rc(COMPONENT, 'Block')
 
 /** 快照白名单字段 */
 export const KEYS = ['v', 'a', 'n', 't', 'ipa']

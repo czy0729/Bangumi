@@ -12,12 +12,11 @@ import { Flex, HeaderV2Popover, Text } from '@components'
 import { _, useStore } from '@stores'
 import { open, stl } from '@utils'
 import { TEXT_MENU_BROWSER, TEXT_MENU_SPLIT, TEXT_NEW_TOPIC } from '@constants'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function RelatedPM() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const { threads, url, userId, pmDetail, onThreadChange } = $
   const isNewPM = !!userId

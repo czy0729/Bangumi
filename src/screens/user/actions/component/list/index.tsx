@@ -13,7 +13,6 @@ import { Divider, Flex, SwitchPro, Text } from '@components'
 import { _, systemStore, useStore } from '@stores'
 import { t } from '@utils/fetch'
 import Item from '../item'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
@@ -22,7 +21,7 @@ import type { Ctx } from '../../types'
 type SettingKey = 'focusOrigin' | 'focusAction'
 
 function List() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { focusOrigin, focusAction } = systemStore.setting
 

@@ -6,14 +6,10 @@
  */
 import { observer } from 'mobx-react'
 import { Flex, Text } from '@components'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 
 import type { Props } from './types'
 
 function Column({ style, type, text, right, onPress }: Props) {
-  r(COMPONENT)
-
   return (
     <Flex style={style}>
       <Text size={11} type={!text || text === '/' ? 'sub' : type} onPress={onPress}>

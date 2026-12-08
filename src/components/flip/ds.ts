@@ -5,10 +5,6 @@
  * @Last Modified time: 2024-01-14 15:54:57
  */
 import { Easing } from 'react-native-reanimated'
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Flip')
 
 export const PERSPECTIVE = 2400
 

@@ -4,15 +4,11 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-11-07 20:30:00
  */
-import { rc } from '@utils/dev'
 import { FROZEN_FN } from '@constants'
 import type { InferArray, Navigation } from '@types'
-import { COMPONENT as PARENT } from '../ds'
 import type { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
-
-export const COMPONENT = rc(PARENT, 'Item')
 
 export const BILIBILI_STATUS: Record<number, '想看' | '在看' | '看过'> = {
   1: '想看',

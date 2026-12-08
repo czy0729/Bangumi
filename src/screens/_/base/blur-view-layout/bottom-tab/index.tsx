@@ -4,8 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-19 15:35:06
  */
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 
 /**
  * 底部 Tab 毛玻璃背景
@@ -18,8 +16,6 @@ import { COMPONENT } from './ds'
  *   而距离底部 1pt, 这个问题又好了, 所以给底部增加 1pt 防止这个问题;
  */
 export const BlurViewBottomTab = () => {
-  r(COMPONENT)
-
   return null
 }
 

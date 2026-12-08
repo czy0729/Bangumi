@@ -4,19 +4,14 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-01-04 17:28:42
  */
-import React from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { r } from '@utils/dev'
 import Expand from './expand'
 import Head from './head'
 import List from './list'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 function Users() {
-  r(COMPONENT)
-
   const styles = memoStyles()
 
   return (

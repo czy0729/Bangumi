@@ -17,14 +17,13 @@ import { TABS } from '../ds'
 import List from './list'
 import TopNavbarComponent from './top-navbar-component'
 import { renderLabel } from './utils'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../types'
 
 /** 安卓用 */
 function NestedScroll() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const elHeader = useMemo(
     () => (

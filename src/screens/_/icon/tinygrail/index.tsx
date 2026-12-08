@@ -5,23 +5,18 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-20 04:38:09
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Heatmap } from '@components'
 import { _, systemStore } from '@stores'
-import { r } from '@utils/dev'
 import { t } from '@utils/fetch'
 import { EVENT } from '@constants'
 import { IconTabsHeader } from '../tabs-header'
-import { COMPONENT } from './ds'
 
 import type { Props as IconTinygrailProps } from './types'
 export type { IconTinygrailProps }
 
 export const IconTinygrail = observer(
   ({ style, navigation, color, event = EVENT }: IconTinygrailProps) => {
-    r(COMPONENT)
-
     if (systemStore.setting.tinygrail) {
       return (
         <IconTabsHeader

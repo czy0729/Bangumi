@@ -12,12 +12,11 @@ import { _, useStore } from '@stores'
 import ToolBar from '../tool-bar'
 import ListEmpty from './empty'
 import { renderItem } from './utils'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function List() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if (!$.data.length) return <ListEmpty />
 

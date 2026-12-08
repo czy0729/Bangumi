@@ -7,14 +7,13 @@
 import { observer } from 'mobx-react'
 import { ToolBar } from '@components'
 import { _, useStore } from '@stores'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Onair({ adapt, tag, origin }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   /** 菜单数字与选中联动: 候选沿用全量分布, 数字为「完整条件下去掉自身维, 切换到该选项」的结果数 */
   const { adapts, tags, origins } = $.onAirMenus

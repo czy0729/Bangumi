@@ -9,13 +9,12 @@ import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Avatar, Popover } from '@components'
 import { useStore } from '@stores'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Mono({ id }) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const detail = $.detail(id)
   const data = useMemo(

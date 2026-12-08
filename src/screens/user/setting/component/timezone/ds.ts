@@ -4,11 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-09-04 19:19:53
  */
-import { rc } from '@utils/dev'
 import { TIMEZONE_IS_GMT8 } from '@constants/data'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Timezone')
 
 export const TEXTS = {
   timezone: {

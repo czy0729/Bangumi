@@ -9,19 +9,16 @@ import { Text } from '@components'
 import { IconTouchable, ItemSetting } from '@_'
 import { _, systemStore } from '@stores'
 import { open, stl } from '@utils'
-import { r } from '@utils/dev'
 import { t } from '@utils/fetch'
 import { GITHUB_RELEASE, URL_RELEASE, VERSION_GITHUB_RELEASE } from '@constants'
 import { getShows } from '../../utils'
 import { IconGithub, IconTag } from '../icons'
-import { COMPONENT, TEXTS } from './ds'
+import { TEXTS } from './ds'
 
 import type { WithFilterProps } from '../../types'
 
 /** 版本 */
 function Version({ filter }: WithFilterProps) {
-  r(COMPONENT)
-
   const shows = getShows(filter, TEXTS)
   if (!shows) return null
 

@@ -8,14 +8,14 @@ import { observer } from 'mobx-react'
 import { Button, Flex, Link, Mesume, Text } from '@components'
 import { randomSpeech } from '@components/mesume/utils'
 import { systemStore, useStore } from '@stores'
-import { COMPONENT, FOOTER_EMPTY_TEXT } from './ds'
+import { FOOTER_EMPTY_TEXT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Empty({ title, length }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
 

@@ -13,15 +13,11 @@ import { ActivityIndicator, Flex, Iconfont, Input, Text, Touchable } from '@comp
 import { ItemSetting } from '@_'
 import { _ } from '@stores'
 import { info } from '@utils'
-import { r } from '@utils/dev'
 import { update } from '@utils/kv'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 import { doLogin, getConfig } from './utils'
 
 function UpdateTourist() {
-  r(COMPONENT)
-
   const [show, setShow] = useState(false)
   const [config, setConfig] = useState<{
     ua?: string

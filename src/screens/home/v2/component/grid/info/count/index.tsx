@@ -9,7 +9,6 @@ import { Flex, Text } from '@components'
 import { _, useStore } from '@stores'
 import { MODEL_SUBJECT_TYPE } from '@constants'
 import BookNextBtn from '../book-next-btn'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { SubjectTypeCn } from '@types'
@@ -17,7 +16,7 @@ import type { Ctx } from '../../../../types'
 import type { Props } from './types'
 
 function Count({ subjectId, subject = {}, epStatus, tip }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const current = $.subject(subjectId)
   const label = MODEL_SUBJECT_TYPE.getTitle<SubjectTypeCn>(current?.type || subject?.type)

@@ -9,15 +9,11 @@
 import { observer } from 'mobx-react'
 import { Flex, Text, Touchable } from '@components'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
 
 function Btn({ title, info, onPress }: Props) {
-  r(COMPONENT)
-
   const styles = memoStyles()
 
   return (

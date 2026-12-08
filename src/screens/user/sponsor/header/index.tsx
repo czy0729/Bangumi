@@ -12,13 +12,13 @@ import { HeaderV2 } from '@components'
 import { IconTouchable } from '@_'
 import { _, useStore } from '@stores'
 import { t } from '@utils/fetch'
-import { COMPONENT, HM, getInfoTexts } from './ds'
+import { HM, getInfoTexts } from './ds'
 
 import type { Ctx } from '../types'
 
 /** 支持者头部: 切换布局与说明入口 */
 function Header() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const { list } = $.state
   const handleHeaderRight = useCallback(

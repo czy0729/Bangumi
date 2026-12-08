@@ -9,16 +9,13 @@
 import { observer } from 'mobx-react'
 import { ToolBar } from '@components'
 import { useStore } from '@stores'
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT, DATA_TAG } from './ds'
+import { DATA_TAG } from './ds'
 
 import type { Ctx } from '../../types'
 
-const COMPONENT = rc(PARENT, 'Tag')
-
 /** 公共标签 */
 function Tag() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const typeCn = $.typeCn as '动画' | '游戏'
   const data = DATA_TAG[typeCn]

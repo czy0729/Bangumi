@@ -4,14 +4,10 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-07 06:38:19
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
 
 import type { memoStyles } from './styles'
 import type { Navigation, SubjectId } from '@types'
 import type { SMBListItem, StoreType as $ } from '../../types'
-
-export const COMPONENT = rc(PARENT, 'Item')
 
 type Subject = ReturnType<$['subjectV2']>
 

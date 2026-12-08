@@ -4,15 +4,12 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-20 04:37:09
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Component, Iconfont, Image, Text, Touchable } from '@components'
 import { _ } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { IOS } from '@constants'
 import { GROUP_THUMB_MAP } from '@assets/images'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props as IconTabsHeaderProps } from './types'
@@ -29,8 +26,6 @@ export const IconTabsHeader = observer(
     children,
     onPress
   }: IconTabsHeaderProps) => {
-    r(COMPONENT)
-
     const top = text ? (
       text === '词' ? (
         <Image

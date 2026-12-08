@@ -15,7 +15,7 @@ import { _, useStore } from '@stores'
 import { confirmDanger, stl } from '@utils'
 import { getItemKey } from '../../utils'
 import Form from '../form'
-import { COMPONENT, MENUS } from './ds'
+import { MENUS } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
@@ -33,7 +33,7 @@ function Item({
   sort,
   onScrollIntoViewIfNeeded
 }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
 

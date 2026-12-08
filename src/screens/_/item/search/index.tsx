@@ -4,11 +4,9 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-25 18:12:30
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Component, Flex } from '@components'
 import { getSubjectId } from '@utils'
-import { r } from '@utils/dev'
 import { EVENT, FROZEN_ARRAY, IMG_HEIGHT_LG, IMG_WIDTH_LG } from '@constants'
 import { PreventTouchPlaceholder } from '../../base'
 import Container from './container'
@@ -19,7 +17,6 @@ import Postions from './positions'
 import Rating from './rating'
 import Tip from './tip'
 import Title from './title'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 export { ITEM_SEARCH_HEIGHT } from './ds'
@@ -50,8 +47,6 @@ export const ItemSearch = observer(
     highlight = '',
     event = EVENT
   }: ItemSearchProps) => {
-    r(COMPONENT)
-
     const styles = memoStyles()
 
     const subjectId = getSubjectId(id)

@@ -7,13 +7,13 @@
 import { observer } from 'mobx-react'
 import { SegmentedControl } from '@components'
 import { useStore } from '@stores'
-import { COMPONENT, TYPE_DS } from './ds'
+import { TYPE_DS } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Extra() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { type, _loaded } = $.state
   if (!_loaded) return null

@@ -13,13 +13,13 @@ import { IconTouchable } from '@_'
 import { _, useStore } from '@stores'
 import { open } from '@utils'
 import { HTML_SINGLE_DOC } from '@constants'
-import { COMPONENT, getMenuTitle, HM, MENUS } from './ds'
+import { getMenuTitle, HM, MENUS } from './ds'
 
 import type { Ctx } from '../types'
 
 /** 头部 */
 function Header() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { uri } = $.state
   const menuTitle = getMenuTitle(uri)

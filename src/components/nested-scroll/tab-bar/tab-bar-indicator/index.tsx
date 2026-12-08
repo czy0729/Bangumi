@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-19 02:01:47
  */
-import React from 'react'
 import { Animated } from 'react-native'
 import { observer } from 'mobx-react'
 import { stl } from '@utils'

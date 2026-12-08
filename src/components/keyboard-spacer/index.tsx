@@ -6,9 +6,7 @@
  */
 import { View } from 'react-native'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { IOS } from '@constants'
-import { COMPONENT } from './ds'
 import { useKeyboardSpace } from './hooks'
 import { styles } from './styles'
 
@@ -25,8 +23,6 @@ export const KeyboardSpacer = ({
   animate = true,
   onToggle
 }: KeyboardSpacerProps) => {
-  r(COMPONENT)
-
   const keyboardSpace = useKeyboardSpace({
     topSpacing,
     animate,

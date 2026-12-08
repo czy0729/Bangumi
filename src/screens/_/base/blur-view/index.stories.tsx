@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-12 07:10:50
  */
-import React from 'react'
 import { _ } from '@stores'
 import { Cover } from '../cover'
 import { BlurView as Component } from './index'

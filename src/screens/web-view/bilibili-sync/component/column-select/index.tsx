@@ -9,15 +9,12 @@
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, Iconfont, Touchable } from '@components'
-import { r } from '@utils/dev'
-import { COLOR_SUCCESS, COMPONENT, HIT_SLOP } from './ds'
+import { COLOR_SUCCESS, HIT_SLOP } from './ds'
 import { styles } from './styles'
 
 import type { Props } from './types'
 
 function ColumnSelect({ select, disabled, onPress }: Props) {
-  r(COMPONENT)
-
   if (disabled) {
     return (
       <View style={styles.columnSelect}>

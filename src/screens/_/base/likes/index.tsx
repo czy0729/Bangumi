@@ -9,13 +9,12 @@ import { observer } from 'mobx-react'
 import { Component, flexStyle, Iconfont, ScrollView, Touchable } from '@components'
 import { rakuenStore, timelineStore, uiStore } from '@stores'
 import { feedback, stl } from '@utils'
-import { r } from '@utils/dev'
 import { useBoolean } from '@utils/hooks'
 import { IOS } from '@constants'
 import Btn from './btn'
 import Flip from './flip'
 import { getVisibleLikes, isTimelineLike } from './utils'
-import { COMPONENT, HIT_SLOP, LIMIT } from './ds'
+import { HIT_SLOP, LIMIT } from './ds'
 import { memoStyles } from './styles'
 
 import type { TouchableHandlePress } from '@components'
@@ -40,8 +39,6 @@ export const Likes = observer(
     onPress,
     onLongPress
   }: LikesProps) => {
-    r(COMPONENT)
-
     const { state, setTrue } = useBoolean(show)
 
     /** 是否时间线类贴贴 */

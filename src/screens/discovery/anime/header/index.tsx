@@ -9,16 +9,13 @@
 import { useCallback } from 'react'
 import { observer } from 'mobx-react'
 import { HeaderV2 } from '@components'
-import { r } from '@utils/dev'
 import Extra from '../component/extra'
-import { COMPONENT, HM } from './ds'
+import { HM } from './ds'
 
 import type { Props } from './types'
 
 /** 头部 (多个频道共用) */
 function Header({ title = '找条目', alias = 'Anime', hm }: Props) {
-  r(COMPONENT)
-
   const handleHeaderRight = useCallback(() => <Extra title={alias} />, [alias])
 
   return <HeaderV2 title={title} alias={alias} hm={hm ?? HM} headerRight={handleHeaderRight} />

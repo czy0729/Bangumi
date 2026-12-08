@@ -11,12 +11,11 @@ import { Empty } from '@components'
 import { ITEM_SEARCH_HEIGHT, PaginationList } from '@_'
 import { _, useStore } from '@stores'
 import { keyExtractor, renderItem } from './utils'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function List() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { ids } = $.state
   if (!ids.length) return <Empty text='此标签没有足够的列表数据' />

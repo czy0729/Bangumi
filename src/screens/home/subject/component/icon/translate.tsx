@@ -9,7 +9,6 @@ import { Heatmap } from '@components'
 import { IconTouchable } from '@_'
 import { useStore } from '@stores'
 import { isChineseParagraph } from '@utils'
-import { COMPONENT_TRANSLATE } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
@@ -20,7 +19,7 @@ type Props = {
 }
 
 function IconTranslate({ content = '' }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT_TRANSLATE)
+  const { $ } = useStore<Ctx>()
 
   if (
     !$.showSummary[0] ||

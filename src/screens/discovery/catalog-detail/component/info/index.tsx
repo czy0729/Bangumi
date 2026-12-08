@@ -17,13 +17,12 @@ import Footer from './footer'
 import Progress from './progress'
 import Thumb from './thumb'
 import Type from './type'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Info() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
 

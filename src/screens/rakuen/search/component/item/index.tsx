@@ -12,14 +12,14 @@ import { Flex, Heatmap, Highlight, Text, Touchable } from '@components'
 import { _, useStore } from '@stores'
 import { stl } from '@utils'
 import { t } from '@utils/fetch'
-import { COMPONENT, LENGTH } from './ds'
+import { LENGTH } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Item({ index, id, title, message, userName, time, group, replies }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const styles = memoStyles()
   const { keyword } = $.state

@@ -12,7 +12,7 @@ import { ListView, Loading } from '@components'
 import { _, useStore } from '@stores'
 import { keyExtractor } from '@utils'
 import { MODEL_RATING_STATUS } from '@constants'
-import { COMPONENT, ITEM_HEIGHT } from './ds'
+import { ITEM_HEIGHT } from './ds'
 import { renderItem } from './utils'
 import { memoStyles } from './styles'
 
@@ -21,7 +21,7 @@ import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function List({ title }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const handleHeaderRefresh = useCallback(() => $.fetchRating(true), [$])
 

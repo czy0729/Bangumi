@@ -9,10 +9,8 @@ import { observer } from 'mobx-react'
 import { Avatar, Flex, flexStyle, Text, Touchable } from '@components'
 import { _ } from '@stores'
 import { formatNumber, HTMLDecode, navigationReference, tinygrailOSS } from '@utils'
-import { r } from '@utils/dev'
 import Rank from '../../rank'
 import { getTypeText } from './utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 function Log({
@@ -30,8 +28,6 @@ function Log({
   type,
   onToggle
 }) {
-  r(COMPONENT)
-
   const styles = memoStyles()
 
   const rankChange = oldRank - rank

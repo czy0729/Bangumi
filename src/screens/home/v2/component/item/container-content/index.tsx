@@ -7,15 +7,11 @@
 import { observer } from 'mobx-react'
 import { Flex } from '@components'
 import { systemStore } from '@stores'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { PropsWithChildren } from 'react'
 
 function ContainerContent({ children }: PropsWithChildren) {
-  r(COMPONENT)
-
   return (
     <Flex style={systemStore.setting.homeListCompact ? styles.compact : styles.content}>
       {children}

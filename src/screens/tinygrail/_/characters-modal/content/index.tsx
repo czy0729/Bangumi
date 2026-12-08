@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-07-24 23:03:52
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Flex } from '@components'
 import { memoStyles } from './styles'

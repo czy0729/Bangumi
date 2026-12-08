@@ -9,13 +9,12 @@ import { Avatar, Flex } from '@components'
 import { VerticalAlign } from '@_'
 import { _, useStore } from '@stores'
 import { HTMLDecode } from '@utils'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function TopNavbarComponent() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { avatar, nickname } = $.usersInfo
 

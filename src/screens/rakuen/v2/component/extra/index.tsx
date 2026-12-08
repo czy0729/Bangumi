@@ -8,13 +8,10 @@
  */
 import { observer } from 'mobx-react'
 import { Track } from '@components'
-import { r } from '@utils/dev'
 import Heatmaps from '../heatmaps'
-import { COMPONENT, HM } from './ds'
+import { HM } from './ds'
 
 function Extra() {
-  r(COMPONENT)
-
   return (
     <>
       <Track title='超展开' hm={HM} />

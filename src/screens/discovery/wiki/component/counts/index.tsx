@@ -12,13 +12,12 @@ import { ScrollView, Text } from '@components'
 import { _, systemStore, useStore } from '@stores'
 import { stl } from '@utils'
 import { LABEL_DS } from '../../ds'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Counts() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
   const { counts, lastCounts = [] } = $.wiki

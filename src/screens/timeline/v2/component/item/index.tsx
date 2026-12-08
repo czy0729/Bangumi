@@ -12,13 +12,12 @@ import { rakuenStore, useStore } from '@stores'
 import { getIsBlockedUser } from '@utils'
 import { MODEL_TIMELINE_SCOPE } from '@constants'
 import ItemHeatmaps from '../item-heatmaps'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Item({ title, item, index }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const { p1 } = item
   const url = p1?.url || ''

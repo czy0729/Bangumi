@@ -6,15 +6,11 @@
  */
 import { observer } from 'mobx-react'
 import { BlurViewBottomTab, BlurViewRoot } from '@_'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 
 import type { PropsWithChildren } from 'react'
 
 /** 首页毛玻璃背景容器 */
 function BlurView({ children }: PropsWithChildren) {
-  r(COMPONENT)
-
   return (
     <BlurViewRoot>
       {children}

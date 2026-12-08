@@ -11,12 +11,12 @@ import { useStore } from '@stores'
 import { copy, open } from '@utils'
 import { t } from '@utils/fetch'
 import { TEXT_MENU_BROWSER, TEXT_MENU_COPY_LINK, TEXT_MENU_COPY_SHARE } from '@constants'
-import { COMPONENT, DATA } from './ds'
+import { DATA } from './ds'
 
 import type { Ctx } from '../../types'
 
 function Menu() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const handleSelect = useCallback(
     (title: (typeof DATA)[number]) => {

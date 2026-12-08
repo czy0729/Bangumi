@@ -18,7 +18,6 @@ import {
   TEXT_PIN,
   TEXT_UNPIN
 } from '../../../store/ds'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { SubjectTypeCn } from '@types'
@@ -26,7 +25,7 @@ import type { Ctx } from '../../../types'
 import type { Props } from './types'
 
 function BtnOrigin({ subjectId }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const handleSelect = useCallback(
     (label: string) => {

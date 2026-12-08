@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-07-26 01:15:41
  */
-import React from 'react'
 import { TouchableNativeFeedback as RNTouchableNativeFeedback, View } from 'react-native'
 import { TouchableNativeFeedback as GHTouchableNativeFeedback } from 'react-native-gesture-handler'
 import { separateStyles, styles } from '../utils'

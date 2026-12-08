@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-05-03 16:27:16
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Flex, Iconfont, Input, Touchable } from '@components'
 import { _ } from '@stores'

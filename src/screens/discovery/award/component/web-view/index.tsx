@@ -10,17 +10,13 @@ import WebViewComp from 'react-native-webview'
 import { observer } from 'mobx-react'
 import { SafeAreaView } from '@_'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { useInsets } from '@utils/hooks'
 import { IOS } from '@constants'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props } from './types'
 
 function WebView({ year, source, ...other }: Props) {
-  r(COMPONENT)
-
   const { statusBarHeight, bottom } = useInsets()
 
   const showStatusBar = !IOS && (year === '2023' || year === '2025')

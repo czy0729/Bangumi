@@ -10,14 +10,13 @@ import { _, tinygrailStore, useStore } from '@stores'
 import { HTMLDecode } from '@utils'
 import { ITEMS_TYPE } from '@tinygrail/_/characters-modal'
 import Icon from '@tinygrail/_/icon'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Used({ name }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const memo = $.state.memoItemUsed[ITEMS_TYPE[name]]
   if (!memo.monoId) return null

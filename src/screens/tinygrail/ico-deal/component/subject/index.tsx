@@ -8,12 +8,11 @@ import { observer } from 'mobx-react'
 import { Text, Touchable } from '@components'
 import { _, useStore } from '@stores'
 import { appNavigate } from '@utils'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function Subject() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const subject = $.mono?.jobs?.[0]
   if (!subject) return null

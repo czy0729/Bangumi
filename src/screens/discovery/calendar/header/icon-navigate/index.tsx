@@ -10,13 +10,13 @@ import { IconTouchable } from '@_'
 import { _, useStore } from '@stores'
 import { feedback } from '@utils'
 import { getCurrentHi, getItemTime, getShowPrevDay } from '../../utils'
-import { COMPONENT, ITEM_HEIGHT, SECTION_HEIGHT } from './ds'
+import { ITEM_HEIGHT, SECTION_HEIGHT } from './ds'
 
 import type { Ctx } from '../../types'
 import type { Props } from '../types'
 
 function IconNavigate({ onScrollToOffset }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const sections = $.sections
   const handleNavigate = useCallback(() => {

@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-07-23 06:57:18
  */
-import React from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Avatar, Flex, Text, Touchable } from '@components'
@@ -12,13 +11,12 @@ import { IconBack, IconTouchable } from '@_'
 import { _, systemStore, useStore } from '@stores'
 import { HTMLDecode, tinygrailOSS } from '@utils'
 import Btns from '../btns'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Auth() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const { nickname, avatar } = $.userInfo
   const src = tinygrailOSS(avatar?.large)

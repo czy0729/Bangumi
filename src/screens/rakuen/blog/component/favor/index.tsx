@@ -11,13 +11,12 @@ import { observer } from 'mobx-react'
 import { Text } from '@components'
 import { IconHeader } from '@_'
 import { _, useStore } from '@stores'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Favor() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <View style={$.favorCount ? styles.withCollect : _.mr.xs}>

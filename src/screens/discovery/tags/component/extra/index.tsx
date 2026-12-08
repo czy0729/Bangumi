@@ -9,13 +9,9 @@
 import { observer } from 'mobx-react'
 import { Heatmap } from '@components'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
 import { TABS_HEADER_HEIGHT } from '@styles'
-import { COMPONENT } from './ds'
 
 function Extra() {
-  r(COMPONENT)
-
   return (
     <Heatmap
       right={_.wind}

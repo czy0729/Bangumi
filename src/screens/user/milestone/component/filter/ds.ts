@@ -4,11 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-24 06:59:01
  */
-import { rc } from '@utils/dev'
 import { SUBJECT_TYPE } from '@constants'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Filter')
 
 export const DATA = SUBJECT_TYPE.map(item => item.title)
 

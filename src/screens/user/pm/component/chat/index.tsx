@@ -14,13 +14,13 @@ import { ItemSay } from '@_'
 import { useStore } from '@stores'
 import ThreadLabel from '../thread-label'
 import { getPrevMessage } from './utils'
-import { COMPONENT, ENTERING_EXITING_ANIMATIONS_NUM, EVENT } from './ds'
+import { ENTERING_EXITING_ANIMATIONS_NUM, EVENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Chat() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
   const { list = [] } = $.pmList || {}

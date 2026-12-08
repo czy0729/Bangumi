@@ -6,12 +6,8 @@
  *
  * 筛选组件常量: 说明文案
  */
-import { rc } from '@utils/dev'
 import { TEXT_TOTAL, TEXT_UPDATE_WENKU } from '@constants'
 import { ADVANCE_LIMIT } from '../../ds'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Filter')
 
 export const TEXT_INFORMATION = [
   `数据最后快照于 ${TEXT_UPDATE_WENKU}，在版本更新前数据不会有任何变化。`,

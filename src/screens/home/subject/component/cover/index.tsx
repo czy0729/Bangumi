@@ -7,12 +7,11 @@
 import { observer } from 'mobx-react'
 import { useStore } from '@stores'
 import Cover from './cover'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function CoverWrap() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <Cover

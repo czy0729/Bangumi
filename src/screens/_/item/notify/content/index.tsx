@@ -4,21 +4,16 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-04-20 12:54:40
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Flex, Text } from '@components'
 import { _, timelineStore } from '@stores'
 import { HTMLDecode, removeHTMLTag } from '@utils'
-import { r } from '@utils/dev'
 import { Name } from '../../../base'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
 
 function Content({ userId, userName, title, message, message2, href }: Props) {
-  r(COMPONENT)
-
   const styles = memoStyles()
 
   let sayTitle: string

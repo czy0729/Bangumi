@@ -13,13 +13,12 @@ import { useStore } from '@stores'
 import Extra from '../component/extra'
 import HeaderTitle from '../component/header-title'
 import Menu from './menu'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../types'
 
 function Header() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const elHeaderTitle = useMemo(() => <HeaderTitle />, [])
 

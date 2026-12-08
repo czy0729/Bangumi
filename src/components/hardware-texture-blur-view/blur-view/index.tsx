@@ -8,8 +8,6 @@ import Animated from 'react-native-reanimated'
 import { BlurView } from 'expo-blur'
 import { _ } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
-import { COMPONENT } from '../ds'
 import { BLURVIEW_TINT_DARK, BLURVIEW_TINT_LIGHT } from '../../blur-view'
 
 import type { HardwareTextureBlurViewProps } from '../type'
@@ -19,8 +17,6 @@ export const HardwareTextureBlurView = ({
   style,
   containerStyle
 }: HardwareTextureBlurViewProps) => {
-  r(COMPONENT)
-
   return (
     <Animated.View style={style} pointerEvents='none' removeClippedSubviews>
       <BlurView

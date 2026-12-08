@@ -16,14 +16,13 @@ import Grid from '../grid/index.lazy'
 import { ITEM_HEIGHT, ITEM_HEIGHT_COMPACT, ITEM_HEIGHT_INFO_INLINE } from '../item/ds'
 import { useListElements, useListStyle } from './hooks'
 import { keyExtractor } from './utils'
-import { COMPONENT } from './ds'
 
 import type { ScrollToIndex } from '@components'
 import type { Ctx } from '../../types'
 import type { ItemType, Props } from './types'
 
 function ListWrap({ title = '全部' }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const isSingleTab = $.tabs.length <= 1
   const style = useListStyle(isSingleTab)

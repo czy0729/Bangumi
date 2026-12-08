@@ -1,0 +1,199 @@
+/*
+ * @Author: czy0729
+ * @Date: 2026-12-08
+ * @Last Modified by: czy0729
+ * @Last Modified time: 2026-12-08 20:04:44
+ *
+ * render 采集: useRenderTrace (组件) / rt (手动) / rtProvide (父链)
+ */
+import { createElement, useContext, useRef } from 'react'
+import { DEV } from '@src/config'
+import { push } from './batch'
+import { isChainKey, isWatched, RENDER_TRACE } from './config'
+import { RenderTraceContext } from './context'
+import { diffProps, mountProps } from './diff'
+
+import type { ReactNode } from 'react'
+import type { PropDetail, RenderKind, RenderLayer, RenderRecord, Snapshot } from './types'
+
+/** 组件在渲染树中的路径, 由 Babel 注入后传给 rtProvide */
+export type RenderChain = {
+  path: string
+
+  /** 是否向子树提供父链 */
+  chain: boolean
+}
+
+const NULL_CHAIN: RenderChain = { path: '', chain: false }
+
+/** 本次 App 会话标识, 跨热更新不变, 重载后重新生成 */
+const SESSION: number = (() => {
+  const holder = globalThis as { __RT_SESSION__?: number }
+  if (!holder.__RT_SESSION__) holder.__RT_SESSION__ = Date.now()
+
+  return holder.__RT_SESSION__
+})()
+
+/** 手动埋点的快照, 按 key 记录 */
+const manual = new Map<string, Snapshot>()
+
+/** 同一 key 的实例序号, 挂载时分配, 进程内不复用 */
+const instanceSeq = new Map<string, number>()
+
+function nextInstance(key: string) {
+  const next = (instanceSeq.get(key) || 0) + 1
+  instanceSeq.set(key, next)
+
+  return next
+}
+
+/** 列表标识字段, 优先稳定 id, 再退回 index */
+const IDENT_FIELDS = ['subjectId', 'itemId', 'userId', 'groupId', 'topicId', 'blogId', 'id', 'index']
+
+function pickIdent(record: Record<string, unknown>) {
+  for (const field of IDENT_FIELDS) {
+    const value = record[field]
+    if (typeof value !== 'string' && typeof value !== 'number') continue
+
+    // 点会参与树的分段, 转成下划线保持分组层级稳定
+    const text = String(value).replace(/\./g, '_').slice(0, 32)
+    if (text) return `${field}:${text}`
+  }
+
+  return ''
+}
+
+/** 从 props 推导条目标识, 供按条目聚合; 取不到时由实例序号兜底 */
+function deriveIdent(props: unknown) {
+  if (!props || typeof props !== 'object') return ''
+
+  const record = props as Record<string, unknown>
+  const direct = pickIdent(record)
+  if (direct || !record.item || typeof record.item !== 'object') return direct
+
+  return pickIdent(record.item as Record<string, unknown>)
+}
+
+/** 渲染路径: 有条目标识按条目聚合, 否则按实例序号 */
+function buildPath(key: string, ident: string, instance: number) {
+  if (ident) return `${key}.${ident}`
+
+  return instance ? `${key}#${instance}` : key
+}
+
+function collect(
+  key: string,
+  layer: RenderLayer,
+  instance: number,
+  ident: string,
+  path: string,
+  props: unknown,
+  src: string,
+  parent: string,
+  prev: Snapshot | null
+): { snapshot: Snapshot; record: RenderRecord | null } {
+  const time = Date.now()
+  const gap = prev ? time - prev.time : 0
+  const watched = isWatched(key, { src, layer })
+
+  let changes = ''
+  let detail: PropDetail[] = []
+  if (watched) {
+    const result = prev ? diffProps(prev.props, props) : mountProps(props)
+    changes = result.text
+    detail = result.details
+  }
+
+  const kind: RenderKind = !prev ? 'mount' : changes ? 'props' : 'parent'
+  const snapshot: Snapshot = { count: (prev ? prev.count : 0) + 1, time, props }
+
+  if (!watched) return { snapshot, record: null }
+  // 只看 props 变化时保留有内容的挂载
+  if (RENDER_TRACE.onlyChanged && (kind === 'parent' || !changes)) return { snapshot, record: null }
+
+  return {
+    snapshot,
+    record: {
+      key,
+      layer,
+      instance,
+      session: SESSION,
+      path,
+      ...(ident ? { ident } : {}),
+      src: src || '',
+      parent: parent || '',
+      count: snapshot.count,
+      gap,
+      kind,
+      changes,
+      ...(detail.length ? { detail } : {})
+    }
+  }
+}
+
+/** 组件首行调用 (Babel 注入), 返回当前组件的渲染路径 */
+export function useRenderTrace(
+  key: string,
+  props?: unknown,
+  src?: string,
+  layer: RenderLayer = 'component'
+): RenderChain {
+  const parent = useContext(RenderTraceContext)
+  const ref = useRef<Snapshot | null>(null)
+  const instanceRef = useRef(0)
+
+  if (!DEV) return NULL_CHAIN
+
+  if (!instanceRef.current) instanceRef.current = nextInstance(key)
+
+  const ident = deriveIdent(props)
+  const path = buildPath(key, ident, instanceRef.current)
+  const { snapshot, record } = collect(
+    key,
+    layer,
+    instanceRef.current,
+    ident,
+    path,
+    props,
+    src || '',
+    parent,
+    ref.current
+  )
+  ref.current = snapshot
+  if (record) push(record)
+
+  return { path, chain: isChainKey(key, { src, layer }) }
+}
+
+/** 手动埋点, 供类组件 render 首行等 hook 不可用场景 */
+export function rt(
+  key: string,
+  props?: unknown,
+  src: string = '',
+  layer: RenderLayer = 'component'
+) {
+  if (!DEV) return
+
+  const ident = deriveIdent(props)
+  const path = buildPath(key, ident, 0)
+  const { snapshot, record } = collect(
+    key,
+    layer,
+    0,
+    ident,
+    path,
+    props,
+    src,
+    '',
+    manual.get(key) || null
+  )
+  manual.set(key, snapshot)
+  if (record) push(record)
+}
+
+/** 包裹组件返回值, 向子树传递当前组件的渲染路径 */
+export function rtProvide(trace: RenderChain | null, node: ReactNode): ReactNode {
+  if (!trace || !trace.chain) return node
+
+  return createElement(RenderTraceContext.Provider, { value: trace.path }, node)
+}

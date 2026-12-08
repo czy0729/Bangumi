@@ -15,13 +15,13 @@ import { useStore } from '@stores'
 import { DATA_CATALOG_TYPE_MAP } from '@constants'
 import Pagination from '../pagination'
 import ToolBar from '../tool-bar'
-import { COMPONENT, EVENT } from './ds'
+import { EVENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function List() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { fixedFilter, fixedPagination, show, filterKey } = $.state
   const { list, _loaded: isLoaded } = $.catalog

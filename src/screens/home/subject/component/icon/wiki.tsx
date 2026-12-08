@@ -7,13 +7,12 @@
 import { observer } from 'mobx-react'
 import { Flex, Iconfont, Link, Text } from '@components'
 import { useStore } from '@stores'
-import { COMPONENT_WIKI } from './ds'
 import styles from './styles'
 
 import type { Ctx } from '../../types'
 
 function IconWiki() {
-  const { $ } = useStore<Ctx>(COMPONENT_WIKI)
+  const { $ } = useStore<Ctx>()
 
   if (!$.showInfo[0]) return null
 

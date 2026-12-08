@@ -26,13 +26,12 @@ import Info from '../info'
 import { CATALOG_MONO_HEIGHT } from '../mono/ds'
 import { CATALOG_TOPIC_HEIGHT } from '../topic/ds'
 import { renderBlogItem, renderEpItem, renderItem, renderMonoItem, renderTopicItem } from './utils'
-import { COMPONENT } from './ds'
 
 import type { PaginationListProps } from '@_'
 import type { Ctx, ListData } from '../../types'
 
 function List() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   /** 计算列数：动画类型单独逻辑 */
   const memoNumColumns = useMemo(() => {

@@ -10,14 +10,13 @@ import { observer } from 'mobx-react'
 import { ScrollView } from '@components'
 import { _, useStore } from '@stores'
 import Item from '../item'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function List({ data }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
 

@@ -8,12 +8,11 @@ import { observer } from 'mobx-react'
 import { IconTouchable } from '@_'
 import { _, useStore } from '@stores'
 import { WEB } from '@constants'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function PopToTop() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   if (!WEB) {
     try {

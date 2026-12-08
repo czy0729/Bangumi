@@ -7,17 +7,13 @@
 import { useEffect, useState } from 'react'
 import { observer } from 'mobx-react'
 import { getTimestamp } from '@utils'
-import { r } from '@utils/dev'
 import { Text } from '../text'
-import { COMPONENT } from './ds'
 
 import type { Props as CountDownProps } from './types'
 export type { CountDownProps }
 
 /** 倒数 */
 export const CountDown = observer(({ end, ...other }: CountDownProps) => {
-  r(COMPONENT)
-
   const [now, setNow] = useState(getTimestamp())
 
   useEffect(() => {

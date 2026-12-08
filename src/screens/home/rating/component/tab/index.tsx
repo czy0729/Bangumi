@@ -13,14 +13,14 @@ import { _, useStore } from '@stores'
 import { useInsets } from '@utils/hooks'
 import { TABS } from '../../ds'
 import renderScene from './renderScene'
-import { COMPONENT, STATUS_MAP } from './ds'
+import { STATUS_MAP } from './ds'
 import { memoStyles } from './styles'
 
 import type { RatingStatus } from '@types'
 import type { Ctx } from '../../types'
 
 function Tab() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { headerStyle } = useInsets()
 

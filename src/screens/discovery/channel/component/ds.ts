@@ -8,11 +8,7 @@
  *
  * 间距口径: 版块之间 _.mt.lg; 版块标题与内容 / 卡片内边距 / 卡片之间的间距统一用下方常量; 页面左右边距 _.wind
  */
-import { rc } from '@utils/dev'
 import { _ } from '@stores'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Component')
 
 /** 卡片内边距、版块标题与内容的间距 */
 export const CARD_PADDING = _.sm + _.xs

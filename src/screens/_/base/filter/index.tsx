@@ -15,7 +15,6 @@ import { FilterSwitch } from '../filter-switch'
 import { useOptionCounts } from './hooks'
 import Row from './row'
 import Selected from './selected'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { EventKeys } from '@types'
@@ -33,7 +32,7 @@ export const Filter = observer(
     information = '',
     renderRight
   }: FilterProps) => {
-    const { $ } = useStore<Ctx>(COMPONENT)
+    const { $ } = useStore<Ctx>()
     const navigation = useNavigation()
 
     const styles = memoStyles()

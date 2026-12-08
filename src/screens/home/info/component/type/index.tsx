@@ -10,13 +10,13 @@ import { useCallback } from 'react'
 import { observer } from 'mobx-react'
 import { SegmentedControl } from '@components'
 import { useStore } from '@stores'
-import { COMPONENT, DATA } from './ds'
+import { DATA } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Type() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const handleValueChange = useCallback(
     (type: (typeof DATA)[number]) => {

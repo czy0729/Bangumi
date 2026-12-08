@@ -9,13 +9,12 @@
 import { observer } from 'mobx-react'
 import { FixedTextarea } from '@components'
 import { useStore } from '@stores'
-import { COMPONENT } from './ds'
 
 import type { Props } from './types'
 import type { Ctx } from '../../types'
 
 function Bottom({ fixedTextareaRef }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { placeholder, value } = $.state
   if (!$.isWebLogin) return null

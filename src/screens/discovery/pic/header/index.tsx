@@ -11,13 +11,13 @@ import { observer } from 'mobx-react'
 import { Flex, HeaderV2, Loading, Text } from '@components'
 import { _, useStore } from '@stores'
 import Menu from '../component/menu'
-import { COMPONENT, HM } from './ds'
+import { HM } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../types'
 
 function Header() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
 

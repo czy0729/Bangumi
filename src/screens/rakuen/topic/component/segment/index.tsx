@@ -10,7 +10,6 @@ import { SegmentedControl } from '@components'
 import { _, rakuenStore, userStore, useStore } from '@stores'
 import { feedback, info } from '@utils'
 import {
-  COMPONENT,
   FILTER_ALL,
   FILTER_FOLLOW,
   FILTER_FRIENDS,
@@ -25,7 +24,7 @@ import type { Data } from './types'
 import type { Ctx } from '../../types'
 
 function Segement() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { commentFollowCount, commentMeCount, commentFriendsCount, likesFloorIds } = $
   const { _loaded, filterPost, filterType } = $.state

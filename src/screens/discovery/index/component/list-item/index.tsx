@@ -7,7 +7,6 @@
 import { observer } from 'mobx-react'
 import { useStore } from '@stores'
 import ListItem from './list-item'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
@@ -16,7 +15,7 @@ import type { Props, MainProps } from './types'
 const MEMO_LIST = new Map<Props['type'], MainProps['list']>()
 
 function ListItemWrap({ style, index, type = 'anime' }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if ($.state.dragging) return null
 

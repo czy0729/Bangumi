@@ -11,14 +11,14 @@ import { Heatmap } from '@components'
 import { ItemCollections, ItemCollectionsGrid } from '@_'
 import { _, collectionStore, subjectStore, useStore } from '@stores'
 import { findSubjectCn } from '@utils'
-import { COMPONENT, EVENT } from './ds'
+import { EVENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Item({ index, item }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const id = String(item.id).match(/\d+/)[0]
   const collection = collectionStore.collect(id)

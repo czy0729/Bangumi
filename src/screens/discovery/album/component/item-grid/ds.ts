@@ -6,10 +6,6 @@
  *
  * 网格布局条目组件常量
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'ItemGrid')
 
 /** 跳转埋点 */
 export const EVENT = {

@@ -13,7 +13,6 @@ import { ITEM_CATALOG_HEIGHT } from '@_'
 import { _, useStore } from '@stores'
 import { keyExtractor } from '@utils'
 import { renderItem } from './utils'
-import { COMPONENT } from './ds'
 
 import type { CatalogsItem } from '@stores/users/types'
 import type { RenderItem } from '@types'
@@ -21,7 +20,7 @@ import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function List({ id }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { userId } = $
   const handleRenderItem = useCallback(

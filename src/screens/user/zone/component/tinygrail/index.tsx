@@ -13,7 +13,7 @@ import { decimal, stl } from '@utils'
 import { ANDROID, SCROLL_VIEW_RESET_PROPS } from '@constants'
 import { useRedPacket, useRedPacketLog, useTinygrailScroll } from './hooks'
 import { parseDescription } from './utils'
-import { COMPONENT, MAX_AMOUNT, MIN_AMOUNT } from './ds'
+import { MAX_AMOUNT, MIN_AMOUNT } from './ds'
 import { memoStyles } from './styles'
 
 import type { TinygrailRedPacketLogItem } from '@stores/tinygrail/types'
@@ -21,7 +21,7 @@ import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Tinygrail({ onScroll }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { handleScrollEvent, handleRef, handlePress } = useTinygrailScroll({ onScroll })
   const {

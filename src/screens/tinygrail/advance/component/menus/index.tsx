@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2024-11-20 12:11:07
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Flex } from '@components'
 import MenuItem from '../menu-item'

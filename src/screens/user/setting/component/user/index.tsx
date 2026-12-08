@@ -7,7 +7,6 @@
 import { observer } from 'mobx-react'
 import { ActionSheet } from '@components'
 import { ItemSetting } from '@_'
-import { r } from '@utils/dev'
 import { useBoolean } from '@utils/hooks'
 import { WEB } from '@constants'
 import { getShows } from '../../utils'
@@ -18,7 +17,7 @@ import UserCommentsLines from './user-comments-lines'
 import UserGridNum from './user-grid-num'
 import UserPagination from './user-pagination'
 import UserShowManage from './user-show-manage'
-import { COMPONENT, TEXTS } from './ds'
+import { TEXTS } from './ds'
 
 import type { WithFilterProps } from '../../types'
 
@@ -29,8 +28,6 @@ function User({
 }: WithFilterProps<{
   open: boolean
 }>) {
-  r(COMPONENT)
-
   const { state, setTrue, setFalse } = useBoolean(open)
   const shows = getShows(filter, TEXTS)
 

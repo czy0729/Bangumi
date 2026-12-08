@@ -14,11 +14,11 @@ import { appNavigate, open } from '@utils'
 import { useNavigation } from '@utils/hooks'
 import { DATA } from '../../ds'
 import Bg from '../bg'
-import { COMPONENT, TOPIC_PATH } from './ds'
+import { TOPIC_PATH } from './ds'
 import { memoStyles } from './styles'
 
 function List() {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const styles = memoStyles()
 

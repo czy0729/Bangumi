@@ -8,12 +8,11 @@ import { observer } from 'mobx-react'
 import { Text, Touchable } from '@components'
 import { _, useStore } from '@stores'
 import { copy } from '@utils'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../../types'
 
 function Title() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const replies = $.replies
 

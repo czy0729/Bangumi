@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-11-30 08:25:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-30 20:17:08
+ * @Last Modified time: 2026-12-09 01:58:04
  *
  * compare — store 层依赖的深比较与纯数据克隆语义
  */
@@ -61,6 +61,13 @@ describe('deepEqual', () => {
     expect(deepEqual({ a: 1, b: 2 }, { a: 1, b: 2 })).toBe(true)
     expect(deepEqual({ a: 1 }, { a: 1, b: 2 })).toBe(false)
     expect(deepEqual({ a: undefined }, {})).toBe(false)
+  })
+
+  it('ignoreUndefined 时 undefined 键按不存在处理', () => {
+    expect(deepEqual({ a: undefined }, {}, true)).toBe(true)
+    expect(deepEqual({ a: 1, b: undefined }, { a: 1 }, true)).toBe(true)
+    expect(deepEqual({ a: undefined }, { a: 1 }, true)).toBe(false)
+    expect(deepEqual({ a: { b: undefined } }, { a: {} }, true)).toBe(true)
   })
 
   it('Date 按时间值比较, 无效日期互等', () => {

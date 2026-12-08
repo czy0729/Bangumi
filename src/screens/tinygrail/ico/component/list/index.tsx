@@ -11,12 +11,11 @@ import { PaginationList } from '@_'
 import { _, useStore } from '@stores'
 import { TINYGRAIL_LIST_PROPS } from '@tinygrail/styles'
 import { renderItem } from './utils'
-import { COMPONENT } from './ds'
 
 import type { Ctx, TabsKey } from '../../types'
 
 function List({ id }: { id: TabsKey }) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const list = $.list(id)
   const handleHeaderRefresh = useCallback(() => $.fetchList(id), [$, id])

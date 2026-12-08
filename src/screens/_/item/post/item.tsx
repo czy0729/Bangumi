@@ -4,9 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-10-14 03:21:13
  */
-import React from 'react'
 import { memo } from '@utils/decorators'
-import { r } from '@utils/dev'
 import { EVENT, FROZEN_FN } from '@constants'
 import Avatar from './avatar'
 import Container from './container'
@@ -15,7 +13,7 @@ import FloorDirect from './floor-direct'
 import FloorMain from './floor-main'
 import FloorNew from './floor-new'
 import FloorSub from './floor-sub'
-import { COMPONENT_MAIN, DEFAULT_PROPS } from './ds'
+import { DEFAULT_PROPS } from './ds'
 
 const Item = memo(
   ({
@@ -57,8 +55,6 @@ const Item = memo(
     onShowFixedTextare = FROZEN_FN,
     onToggleExpand = FROZEN_FN
   }) => {
-    r(COMPONENT_MAIN)
-
     return (
       <Container id={id} subLength={sub.length} isNew={newFloorStyle === '背景' && isNew}>
         <ContainerLayout id={id} subLength={sub.length} isJump={isJump}>

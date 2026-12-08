@@ -18,14 +18,14 @@ import {
   TEXT_MENU_MANAGE_TRACK,
   TEXT_MENU_TRACK_COLLECTIONS_TIMELINE
 } from '@constants'
-import { COMPONENT, POPOVER_DATA } from './ds'
+import { POPOVER_DATA } from './ds'
 import { styles } from './styles'
 
 import type { CollectionStatusCn, UserId } from '@types'
 import type { Ctx } from '../../types'
 
 function TrackComment() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   if (!$.subjectTypeValue) return null
 

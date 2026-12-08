@@ -14,11 +14,10 @@ import { withT } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
 import { HOST } from '@constants'
 import { YEARS } from '../../ds'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 function Years() {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const styles = memoStyles()
 

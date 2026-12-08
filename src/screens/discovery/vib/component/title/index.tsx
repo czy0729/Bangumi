@@ -10,16 +10,12 @@ import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, Text } from '@components'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
 
 /** 分块标题 */
 function Title({ text, size }: Props) {
-  r(COMPONENT)
-
   const styles = memoStyles()
   const primary = size === 'primary'
 

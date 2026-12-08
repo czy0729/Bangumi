@@ -8,10 +8,9 @@
  */
 import { useEffect, useRef } from 'react'
 import { Animated, View } from 'react-native'
-import { r } from '@utils/dev'
 import { DURATION_POPOVER, USE_NATIVE_DRIVER } from '@constants'
 import { Component } from '../component'
-import { COMPONENT, TRANSLATE_OFFSET } from './ds'
+import { TRANSLATE_OFFSET } from './ds'
 
 import type { Props as PopoverContentProps } from './types'
 export type { PopoverContentProps }
@@ -22,8 +21,6 @@ export function PopoverContent({
   style,
   children
 }: PopoverContentProps) {
-  r(COMPONENT)
-
   const opacityRef = useRef<Animated.Value | null>(null)
   if (!opacityRef.current) opacityRef.current = new Animated.Value(0)
 

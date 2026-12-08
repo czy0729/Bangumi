@@ -4,12 +4,8 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-24 19:07:23
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
 
 import type { MenuItem } from '@types'
-
-export const COMPONENT = rc(PARENT, 'Header')
 
 export const EVENT = {
   id: '首页.跳转'

@@ -16,7 +16,7 @@ import { IOS, MODEL_TIMELINE_SCOPE, MODEL_TIMELINE_TYPE, PAD } from '@constants'
 import { H_TABBAR, TABS } from '../../ds'
 import Item from '../item'
 import { keyExtractor } from './utils'
-import { COMPONENT, ENTERING_EXITING_ANIMATIONS_NUM } from './ds'
+import { ENTERING_EXITING_ANIMATIONS_NUM } from './ds'
 
 import type { RenderItem, ScrollEvent } from '@types'
 import type { Ctx, ScrollHandle } from '../../types'
@@ -24,7 +24,7 @@ import type { Props } from './types'
 import type { TimelineItem } from '@stores/timeline/types'
 
 function List({ title }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { statusBarHeight, headerHeight } = useInsets()
   const tabBarHeight = H_TABBAR + (IOS && PAD ? statusBarHeight - 8 : 0)

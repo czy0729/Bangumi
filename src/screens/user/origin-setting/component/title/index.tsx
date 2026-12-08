@@ -11,14 +11,14 @@ import { observer } from 'mobx-react'
 import { Flex, Iconfont, Text } from '@components'
 import { Popover } from '@_'
 import { _, useStore } from '@stores'
-import { COMPONENT, EMPTY_MENU } from './ds'
+import { EMPTY_MENU } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx, OriginItem } from '../../types'
 import type { Props } from './types'
 
 function Title({ type, name }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
 

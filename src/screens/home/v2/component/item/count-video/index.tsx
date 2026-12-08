@@ -2,22 +2,21 @@
  * @Author: czy0729
  * @Date: 2021-01-21 15:22:21
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-03-20 07:36:29
+ * @Last Modified time: 2026-12-09 01:39:14
  */
 import { observer } from 'mobx-react'
 import { Flex, Text } from '@components'
 import { IconExpand } from '@_'
 import { useStore } from '@stores'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../../types'
 import type { Props } from './types'
 
 function CountVideo({ subjectId, epStatus }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
-  const { expand } = $.$Item(subjectId)
+  const expand = $.isItemExpanded(subjectId)
 
   return (
     <Flex style={styles.count}>

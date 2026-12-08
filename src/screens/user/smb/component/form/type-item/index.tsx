@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-17 05:42:37
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Flex, SegmentedControl, Text, Touchable } from '@components'
 import { useStore } from '@stores'

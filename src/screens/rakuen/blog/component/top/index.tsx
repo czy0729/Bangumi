@@ -28,14 +28,13 @@ import { t } from '@utils/fetch'
 import { IMG_HEIGHT_SM, IMG_WIDTH_SM } from '@constants'
 import SectionTitle from '../section-title'
 import { getHtmlTextLength } from './utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Blog } from '@stores/rakuen/types'
 import type { Ctx } from '../../types'
 
 function Top() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const { blogId } = $
   const { related, _loaded } = $.blog

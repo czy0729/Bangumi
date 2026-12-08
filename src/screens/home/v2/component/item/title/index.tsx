@@ -9,13 +9,12 @@ import { Highlight, Katakana } from '@components'
 import { systemStore, useStore } from '@stores'
 import { cnjp, getPinYinFilterValue, getVisualLength, HTMLDecode } from '@utils'
 import { MODEL_SETTING_HOME_ANIME_INFO_INLINE } from '@constants'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../../types'
 import type { Props } from './types'
 
 function Title({ subjectId, title, name, name_cn }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const text = HTMLDecode(
     cnjp(name_cn || $.subject(subjectId)?.name_cn, name || $.subject(subjectId)?.name)

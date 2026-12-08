@@ -13,7 +13,6 @@ import { FixedTextarea, Input, Loading, Text } from '@components'
 import { _, useStore } from '@stores'
 import { SCROLL_VIEW_RESET_PROPS } from '@constants'
 import Chat from '../chat'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { ScrollView as RNScrollView } from 'react-native'
@@ -21,7 +20,7 @@ import type { FixedTextareaInstance } from '@components'
 import type { Ctx } from '../../types'
 
 function Scroll() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const styles = memoStyles()
 

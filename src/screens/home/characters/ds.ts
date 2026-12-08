@@ -6,7 +6,6 @@
  *
  * 更多角色页面组件标识与筛选常量
  */
-export const COMPONENT = 'Characters'
 
 /** 筛选全部 */
 export const LABEL_ALL = '全部角色'

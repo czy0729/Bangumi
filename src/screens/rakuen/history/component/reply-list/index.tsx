@@ -8,12 +8,11 @@ import { observer } from 'mobx-react'
 import { Flex, Pagination } from '@components'
 import { _, useStore } from '@stores'
 import List from './list'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function ReplyList() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <>

@@ -9,13 +9,12 @@ import { observer } from 'mobx-react'
 import { _, systemStore, useStore } from '@stores'
 import { stl } from '@utils'
 import SortMenu from './sort-menu'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function SortMenuWrap() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
 

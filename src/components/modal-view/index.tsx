@@ -4,14 +4,11 @@
  * @Last Modified by:   czy0729
  * @Last Modified time: 2026-08-12 10:00:00
  */
-import React from 'react'
 import { TouchableWithoutFeedback, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { observer } from 'mobx-react'
 import { Portal } from '@components/portal'
-import { r } from '@utils/dev'
 import { useModalAnimation } from './hooks'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props as ModalViewProps } from './types'
@@ -34,8 +31,6 @@ export const ModalView = observer(
     wrapStyle,
     children
   }: ModalViewProps) => {
-    r(COMPONENT)
-
     const {
       rendered,
       disabled,

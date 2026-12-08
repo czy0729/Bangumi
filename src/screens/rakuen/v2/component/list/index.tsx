@@ -16,13 +16,13 @@ import { getDataSourceKey, isMyReplyType, isWataameType } from '../../store/util
 import { ITEM_HEIGHT } from '../item/ds'
 import { useListStyle } from './hooks'
 import { keyExtractor, renderItem } from './utils'
-import { COMPONENT, ENTERING_EXITING_ANIMATIONS_NUM, INITIAL_NUM_TO_RENDER } from './ds'
+import { ENTERING_EXITING_ANIMATIONS_NUM, INITIAL_NUM_TO_RENDER } from './ds'
 
 import type { Ctx } from '../../types'
 import type { HandleRef, Props } from './types'
 
 function List({ index }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const style = useListStyle()
 

@@ -10,13 +10,13 @@ import { observer } from 'mobx-react'
 import { Avatar, Flex, Popover, Text } from '@components'
 import { useStore } from '@stores'
 import { HTMLDecode } from '@utils'
-import { COMPONENT, LIMIT } from './ds'
+import { LIMIT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Users({ id }) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const likes = $.likes(id)
   const data = useMemo(

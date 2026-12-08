@@ -4,15 +4,10 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-02-07 08:00:27
  */
-import React from 'react'
 import { Text } from '@components'
 import { _ } from '@stores'
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
 
 import type { MenuItems } from './types'
-
-export const COMPONENT = rc(PARENT, 'Menus')
 
 export const MENU_ITEMS: MenuItems = [
   {

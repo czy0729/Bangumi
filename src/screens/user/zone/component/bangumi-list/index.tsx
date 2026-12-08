@@ -16,7 +16,6 @@ import { ANDROID, USE_NATIVE_DRIVER } from '@constants'
 import { TAB_PAGE } from '../../ds'
 import Footer from './footer'
 import { renderItem, renderSectionHeader } from './utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { ReactElement } from 'react'
@@ -31,7 +30,7 @@ const SectionListView = ListView as unknown as (
 ) => ReactElement
 
 function BangumiList({ ListHeaderComponent, onScroll }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const elFooter = useMemo(() => <Footer />, [])
 

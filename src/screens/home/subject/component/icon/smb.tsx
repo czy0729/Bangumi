@@ -8,13 +8,12 @@ import { observer } from 'mobx-react'
 import { Flex, Iconfont, Link, Text } from '@components'
 import { useStore } from '@stores'
 import { WEB } from '@constants'
-import { COMPONENT_SMB } from './ds'
 import styles from './styles'
 
 import type { Ctx } from '../../types'
 
 function IconSMB() {
-  const { $ } = useStore<Ctx>(COMPONENT_SMB)
+  const { $ } = useStore<Ctx>()
 
   if (WEB || !$.showSMB[0]) return null
 

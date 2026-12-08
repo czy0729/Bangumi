@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-12 07:07:18
  */
-import React from 'react'
 import { Avatar as Component } from './index'
 
 import type { AvatarProps as Props } from './index'

@@ -9,12 +9,12 @@ import { observer } from 'mobx-react'
 import { Segment } from '@_'
 import { systemStore, useStore } from '@stores'
 import { t } from '@utils/fetch'
-import { COMPONENT, DS } from './ds'
+import { DS } from './ds'
 
 import type { Ctx } from '../../../types'
 
 function RecSegement() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const handleSelect = useCallback(() => {
     systemStore.switchSetting('subjectTagsRec')

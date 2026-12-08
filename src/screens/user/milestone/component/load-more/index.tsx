@@ -11,12 +11,11 @@ import { observer } from 'mobx-react'
 import { Flex, Loading, Text, Touchable } from '@components'
 import { _, useStore } from '@stores'
 import { feedback } from '@utils'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function LoadMore() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { fetching, limit } = $.state
   const { list, pagination } = $.data

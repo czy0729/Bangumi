@@ -9,7 +9,6 @@ import { observer } from 'mobx-react'
 import { SegmentedControl, SwitchPro } from '@components'
 import { ItemSetting } from '@_'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
 import { t } from '@utils/fetch'
 import {
   MODEL_RAKUEN_AUTO_LOAD_IMAGE,
@@ -32,12 +31,9 @@ import {
 import { styles } from '../styles'
 import { useAsyncSetSetting, useAsyncSwitchSetting } from '../../hooks'
 import { getYuqueThumbs } from '../utils'
-import { COMPONENT } from './ds'
 
 /** 帖子 */
 function Topic() {
-  r(COMPONENT)
-
   const { value: quote, handleSwitch: handleSwitchQuote } = useAsyncSwitchSetting('quote')
   const { value: quoteAvatar, handleSwitch: handleSwitchQuoteAvatar } =
     useAsyncSwitchSetting('quoteAvatar')

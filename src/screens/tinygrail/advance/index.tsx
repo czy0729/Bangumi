@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2024-12-16 21:32:28
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import TinygrailPage from '@tinygrail/_/page'
 import Menus from './component/menus'

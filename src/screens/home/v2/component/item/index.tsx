@@ -7,13 +7,12 @@
 import { observer } from 'mobx-react'
 import { useStore } from '@stores'
 import Item from './item'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function ItemWrap({ index = 0, subjectId = 0, subject = {}, title, epStatus = '' }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <Item

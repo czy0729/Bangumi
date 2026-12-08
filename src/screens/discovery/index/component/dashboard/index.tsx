@@ -14,13 +14,12 @@ import Live2DMenu from '../live-2d-menu'
 import OnlineStatus from '../online-status'
 import SortMenu from '../sort-menu'
 import Today from '../today'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Dashboard() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
 

@@ -6,12 +6,10 @@
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { r } from '@utils/dev'
 import { IOS } from '@constants'
 import { HoldItem } from '../hold-menu'
 import { Touchable } from '../touchable'
 import { usePopoverItems } from './hooks'
-import { COMPONENT } from './ds'
 
 import type { PopoverComponent, PopoverData, Props as PopoverProps } from './types'
 export type { PopoverProps, PopoverData }
@@ -28,8 +26,6 @@ function Popover<Data extends PopoverData>({
   onLongPress,
   children
 }: PopoverProps<Data>) {
-  r(COMPONENT)
-
   const { items, activateOn: popoverActivateOn } = usePopoverItems({
     data,
     value,

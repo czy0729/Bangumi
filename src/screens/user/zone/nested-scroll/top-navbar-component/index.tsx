@@ -8,13 +8,13 @@ import { observer } from 'mobx-react'
 import { Avatar, Flex } from '@components'
 import { VerticalAlign } from '@_'
 import { _, useStore } from '@stores'
-import { AVATAR_SIZE, COMPONENT } from './ds'
+import { AVATAR_SIZE } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function TopNavbarComponent() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <Flex style={styles.topNavbar}>

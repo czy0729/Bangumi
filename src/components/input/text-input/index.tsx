@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-19 01:24:32
  */
-import React from 'react'
 import { TextInput as RNTextInput } from 'react-native'
 import { observer } from 'mobx-react'
 import { systemStore } from '@stores'

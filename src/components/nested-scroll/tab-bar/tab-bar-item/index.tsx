@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-19 02:05:55
  */
-import React from 'react'
 import { Pressable } from 'react-native'
 import { observer } from 'mobx-react'
 import { stl } from '@utils'

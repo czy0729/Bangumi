@@ -10,13 +10,12 @@ import { Heatmap, Text } from '@components'
 import { IconReverse, SectionTitle as SectionTitleComp } from '@_'
 import { _, useStore } from '@stores'
 import Segment from '../../segment'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../../types'
 
 function SectionTitle() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
   const { list = [] } = $.comments

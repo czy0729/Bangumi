@@ -15,14 +15,13 @@ import { t } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
 import { HOST_BGM_STATIC } from '@constants'
 import { EVENT } from '../../ds'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { RenderItem } from '@types'
 import type { DataItem } from '../../types'
 
 function Item({ item, index }: RenderItem<DataItem>) {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const isCatalog = item.title.includes('【目录】')
   const width = isCatalog ? Math.floor(_.window.contentWidth * 0.8) : _.window.contentWidth

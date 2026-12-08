@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-09-02 14:18:09
  */
-import React, { useCallback, useRef } from 'react'
+import { useCallback, useRef } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { observer } from 'mobx-react'
 import { ListView, Loading } from '@components'

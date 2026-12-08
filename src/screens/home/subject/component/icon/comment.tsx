@@ -9,13 +9,12 @@ import { Heatmap } from '@components'
 import { IconReverse } from '@_'
 import { _, useStore } from '@stores'
 import { stl } from '@utils'
-import { COMPONENT_COMMENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function IconComment() {
-  const { $ } = useStore<Ctx>(COMPONENT_COMMENT)
+  const { $ } = useStore<Ctx>()
 
   const { _reverse } = $.subjectComments
 

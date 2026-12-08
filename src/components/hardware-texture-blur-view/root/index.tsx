@@ -4,12 +4,9 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-06-22 20:03:41
  */
-import React from 'react'
 import { View } from 'react-native'
 import { _ } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
-import { COMPONENT_ROOT } from '../ds'
 
 import type { HardwareTextureRootBlurViewProps } from '../type'
 
@@ -18,7 +15,5 @@ export const HardwareTextureRootBlurView = ({
   style,
   children
 }: HardwareTextureRootBlurViewProps) => {
-  r(COMPONENT_ROOT)
-
   return <View style={stl(_.container.flex, style)}>{children}</View>
 }

@@ -14,12 +14,12 @@ import { open } from '@utils'
 import { t } from '@utils/fetch'
 import { TEXT_MENU_BROWSER } from '@constants'
 import T2S from '../component/t2s'
-import { COMPONENT, DATA } from './ds'
+import { DATA } from './ds'
 
 import type { Ctx } from '../types'
 
 function Header() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const handleHeaderRight = useCallback(
     () => (

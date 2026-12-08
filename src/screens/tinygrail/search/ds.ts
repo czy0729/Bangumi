@@ -8,7 +8,6 @@ import type { Loaded } from '@types'
 
 export const NAMESPACE = 'ScreenTinygrailSearch'
 
-export const COMPONENT = 'ScreenTinygrailSearch'
 
 export const EXCLUDE_STATE = {
   value: '',

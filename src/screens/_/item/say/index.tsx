@@ -13,7 +13,7 @@ import { useNavigation } from '@utils/hooks'
 import { EVENT } from '@constants'
 import { InView, Name } from '../../base'
 import { getBgmHtml } from './utils'
-import { AVATAR_SIZE, COMPONENT } from './ds'
+import { AVATAR_SIZE } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props as ItemSayProps } from './types'
@@ -33,7 +33,7 @@ export const ItemSay = observer(
     format,
     onLongPress
   }: ItemSayProps) => {
-    const navigation = useNavigation(COMPONENT)
+    const navigation = useNavigation()
     const styles = memoStyles()
     const isRight = position === 'right'
 

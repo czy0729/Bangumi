@@ -9,15 +9,11 @@ import { observer } from 'mobx-react'
 import { Divider, Text } from '@components'
 import { _ } from '@stores'
 import { open, stl } from '@utils'
-import { r } from '@utils/dev'
 import TinygrailScrollView from '@tinygrail/_/scroll-view'
 import { DATA } from '../../ds'
 import { startsWithNumberDot, startsWithNumberDotNumber } from '../../utils'
-import { COMPONENT } from './ds'
 
 function Scroll({ forwardRef, forwardItemRef }) {
-  r(COMPONENT)
-
   return (
     <TinygrailScrollView
       forwardRef={forwardRef}

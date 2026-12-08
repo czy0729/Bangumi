@@ -17,7 +17,7 @@ import { TITLE_TAGS } from '../../../ds'
 import Block from '../block'
 import Typerank from '../typerank'
 import { exist, loadTyperankData } from '../utils'
-import { COMPONENT, EXPAND_NUM } from './ds'
+import { EXPAND_NUM } from './ds'
 import { memoStyles } from './styles'
 
 import type { SubjectType } from '@types'
@@ -25,7 +25,7 @@ import type { Ctx } from '../../../types'
 import type { Props } from './types'
 
 function TagList({ showTyperank }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const [expand, setExpand] = useState(false)
   const [loaded, setLoaded] = useState(false)

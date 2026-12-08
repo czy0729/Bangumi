@@ -14,12 +14,11 @@ import { _, systemStore, useStore } from '@stores'
 import { TABS } from '../../ds'
 import { useRenderScene } from './hooks'
 import { renderTabBar } from './utils'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function Tab() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const renderScene = useRenderScene()
   const elBackground = useMemo(() => <BlurViewTab length={TABS.length} />, [])

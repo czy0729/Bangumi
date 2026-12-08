@@ -12,7 +12,7 @@ import { ItemSetting } from '@_'
 import { systemStore, useStore } from '@stores'
 import { info } from '@utils'
 import { LIMIT, NUM_COLUMNS, NUMBER_OF_LINES, SUB_TITLE } from '../../../ds'
-import { COMPONENT, SEGMENTED_WIDTH } from '../ds'
+import { SEGMENTED_WIDTH } from '../ds'
 import { styles } from '../styles'
 import SwitchRow from '../switch-row'
 
@@ -20,7 +20,7 @@ import type { Ctx } from '../../../types'
 
 /** 列表展示设置行 */
 function RowsDisplay() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { advance } = systemStore
   const { numColumns, numberOfLines, titleAutoSize, subTitle, extraTitle, limit, reverse } = $.state

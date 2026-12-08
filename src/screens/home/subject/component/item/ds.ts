@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-05-05 20:33:03
  */
-import { rc } from '@utils/dev'
 import {
   TEXT_MENU_IGNORE,
   TEXT_MENU_MANAGE_TRACK,
@@ -12,9 +11,6 @@ import {
   TEXT_MENU_TRACK_COLLECTIONS_TIMELINE
 } from '@constants'
 import { TEXT_COPY_COMMENT, TEXT_LIKES } from '../../ds'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Item')
 
 const baseActions = [TEXT_LIKES, TEXT_COPY_COMMENT] as const
 

@@ -4,20 +4,18 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-07-16 05:45:25
  */
-import React from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, Image, Text, Touchable } from '@components'
 import { _, useStore } from '@stores'
 import { formatNumber, tinygrailOSS } from '@utils'
 import Stars from '@tinygrail/_/stars'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Item({ id, size, icon, name, rank, stars, starForces, hover, isDisabled }) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   return (
     <View>

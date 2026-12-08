@@ -5,10 +5,6 @@
  * @Last Modified time: 2024-01-14 16:44:02
  */
 import { LayoutAnimation } from 'react-native'
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'KeyboardSpacer')
 
 /** From: https://medium.com/man-moon/writing-modern-react-native-ui-e317ff956f02 */
 export const DEFAULT_ANIMATION = {

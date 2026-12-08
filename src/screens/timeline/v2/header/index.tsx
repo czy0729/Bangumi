@@ -15,13 +15,12 @@ import { info, open } from '@utils'
 import { t } from '@utils/fetch'
 import { HOST, WEB } from '@constants'
 import i18n from '@constants/i18n'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../types'
 
 function Header() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const elRight = useMemo(
     () => (

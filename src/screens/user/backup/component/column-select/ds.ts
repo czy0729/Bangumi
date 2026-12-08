@@ -6,10 +6,6 @@
  *
  * 列同步开关标识与常量
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'ColumnSelect')
 
 export const COLOR_SUCCESS = 'rgb(1, 173, 145)'
 

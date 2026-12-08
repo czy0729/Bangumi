@@ -11,13 +11,13 @@ import { getCDNAvatar } from '@components/avatar/utils'
 import { _, systemStore, useStore } from '@stores'
 import { fixImageProtocol } from '@utils/image'
 import { handleAvatarPress, handleOnlinePress } from './utils'
-import { AVATAR_SIZE, COMPONENT, HIT_SLOP } from './ds'
+import { AVATAR_SIZE, HIT_SLOP } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function CenterAvatar() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const { onlineStatus } = systemStore.setting
   const { avatar } = $.usersInfo

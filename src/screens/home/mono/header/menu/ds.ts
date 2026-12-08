@@ -7,13 +7,9 @@
  * 右上角菜单常量与动作
  */
 import { cnjp, copy } from '@utils'
-import { rc } from '@utils/dev'
 import { TEXT_MENU_COPY_LINK, TEXT_MENU_COPY_SHARE } from '@constants'
-import { COMPONENT as PARENT } from '../ds'
 
 import type { Ctx } from '../../types'
-
-export const COMPONENT = rc(PARENT, 'Menu')
 
 export const MENU_DS = [TEXT_MENU_COPY_LINK, TEXT_MENU_COPY_SHARE] as const
 

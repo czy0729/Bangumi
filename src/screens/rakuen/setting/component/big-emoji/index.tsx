@@ -15,7 +15,6 @@ import {
 } from '@components'
 import { ItemSetting, ItemSettingBlock } from '@_'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
 import { t } from '@utils/fetch'
 import { useStableRandomItem } from '@utils/hooks'
 import { BIG_EMOJI_SIZE } from '@constants'
@@ -23,13 +22,10 @@ import Block from '@screens/user/setting/component/block'
 import { IconAnimation, IconResize } from '@screens/user/setting/component/icons'
 import { styles as commonStyles } from '../styles'
 import { useAsyncSetSetting, useAsyncSwitchSetting } from '../../hooks'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 /** 大表情 */
 function Topic() {
-  r(COMPONENT)
-
   const [bgmIndex] = useStableRandomItem({
     ...BGM_MAP_CATFISH_BLAKE,
     ...BGM_MAP_CATFISH_MUSUME

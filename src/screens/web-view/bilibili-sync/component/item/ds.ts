@@ -6,15 +6,11 @@
  *
  * 组件常量与默认 props
  */
-import { rc } from '@utils/dev'
 import { FROZEN_FN } from '@constants'
-import { COMPONENT as PARENT } from '../ds'
 
 import type { InferArray, Navigation } from '@types'
 import type { Ctx } from '../../types'
 import type { memoStyles } from './styles'
-
-export const COMPONENT = rc(PARENT, 'Item')
 
 export const BILIBILI_STATUS: Record<number, '想看' | '在看' | '看过'> = {
   1: '想看',

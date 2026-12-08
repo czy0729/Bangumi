@@ -4,12 +4,9 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-10 06:37:44
  */
-import React from 'react'
 import Animated from 'react-native-reanimated'
 import { observer } from 'mobx-react'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 import { useCollapsibleAnimation } from './hooks'
 
 import type { Props as CollapsibleProps } from './types'
@@ -33,8 +30,6 @@ export const Collapsible = observer(
     style,
     children
   }: CollapsibleProps) => {
-    r(COMPONENT)
-
     const { renderChildren, animatedStyle, handleLayout, contentStyle } = useCollapsibleAnimation({
       collapsed,
       collapsedHeight,

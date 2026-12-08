@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-07-25 06:26:47
  */
-import React, { useCallback } from 'react'
+import { useCallback } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { useFocusEffect } from '@react-navigation/native'
@@ -14,7 +14,7 @@ import { IOS } from '@constants'
 import { ErrorBoundary } from '../error-boundary'
 import { Loading } from '../loading'
 import { Text } from '../text'
-import { COMPONENT, DEV_DEBUG } from './ds'
+import { DEV_DEBUG } from './ds'
 import { styles } from './styles'
 
 import type { Ctx, Props as PageProps } from './types'
@@ -33,7 +33,7 @@ export const Page = observer(
     statusBarEvent = true,
     ...other
   }: PageProps) => {
-    const { $ } = useStore<Ctx>(COMPONENT)
+    const { $ } = useStore<Ctx>()
 
     useFocusEffect(
       useCallback(() => {

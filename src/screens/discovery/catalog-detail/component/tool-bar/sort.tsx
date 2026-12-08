@@ -10,12 +10,12 @@ import { observer } from 'mobx-react'
 import { ToolBar } from '@components'
 import { _, useStore } from '@stores'
 import { SORT_DS } from '../../ds'
-import { COMPONENT_SORT, SORT_DATA } from './ds'
+import { SORT_DATA } from './ds'
 
 import type { Ctx } from '../../types'
 
 function Sort() {
-  const { $ } = useStore<Ctx>(COMPONENT_SORT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <ToolBar.Popover

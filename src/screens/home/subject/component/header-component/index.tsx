@@ -13,14 +13,14 @@ import { IOS } from '@constants'
 import Bg from '../bg'
 import Head from '../head'
 import Loading from '../loading'
-import { BottomEls, COMPONENT, TopEls } from './ds'
+import { BottomEls, TopEls } from './ds'
 import { useDeferredBlocks } from './hooks'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function HeaderComponent(props: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   // 转场完成后逐帧放行, 已放行数量为 0 表示转场尚未完成
   const deferredCount = useDeferredBlocks($, BottomEls.length)

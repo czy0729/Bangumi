@@ -6,11 +6,7 @@
  *
  * 吐槽页头部常量
  */
-import { rc } from '@utils/dev'
 import { TEXT_MENU_BROWSER } from '@constants'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Header')
 
 export const DATA = [TEXT_MENU_BROWSER] as const
 

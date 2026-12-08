@@ -15,14 +15,14 @@ import { useNavigation } from '@utils/hooks'
 import { LEVELS, USERS_MAP } from '../../ds'
 import { getLevelIndex, getSponsorAvatar } from '../../utils'
 import LevelIcon from '../level-icon'
-import { COMPONENT, IN_VIEW_ROW_HEIGHT } from './ds'
+import { IN_VIEW_ROW_HEIGHT } from './ds'
 import { styles } from './styles'
 
 import type { Props } from './types'
 
 /** 两列列表项 */
 function ListItem({ item, index }: Props) {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const data = USERS_MAP[item.data]
   const userId = item.data

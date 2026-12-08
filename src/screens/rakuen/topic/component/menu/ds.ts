@@ -4,11 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-02-07 06:21:59
  */
-import { rc } from '@utils/dev'
 import { TEXT_MENU_SPA, WEB } from '@constants'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Menu')
 
 export const TEXT_COPY = '复制链接'
 

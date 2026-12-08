@@ -12,14 +12,14 @@ import { stl } from '@utils'
 import { useActive } from '@utils/hooks'
 import { TEXT_ONLY, WEB } from '@constants'
 import { getHtml } from './utils'
-import { COMPONENT, STAGE_HEIGHT, STAGE_WIDTH } from './ds'
+import { STAGE_HEIGHT, STAGE_WIDTH } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Mesume({ forwardRef, loaded, onMessage }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const active = useActive()
 

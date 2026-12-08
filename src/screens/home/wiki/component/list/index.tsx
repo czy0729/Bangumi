@@ -12,14 +12,11 @@ import { Flex, HorizontalList, ScrollView, Text } from '@components'
 import { Cover, Tag } from '@_'
 import { _ } from '@stores'
 import { getCoverLarge, showImageViewer, simpleTime, stl } from '@utils'
-import { r } from '@utils/dev'
-import { COMPONENT, COVER_HEIGHT, COVER_WIDTH } from './ds'
+import { COVER_HEIGHT, COVER_WIDTH } from './ds'
 
 import type { Ctx } from '../../types'
 
 function List({ $, navigation }: Ctx) {
-  r(COMPONENT)
-
   const { covers, edits } = $.wiki
 
   const renderCovers = () => {

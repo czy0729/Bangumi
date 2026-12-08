@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-20 05:42:46
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Component } from '@components'
 import { rakuenStore, uiStore, useStore } from '@stores'
@@ -13,7 +12,6 @@ import { HOST, MODEL_RAKUEN_NEW_FLOOR_STYLE } from '@constants'
 import Item from './item'
 import PlusOne from './plus-one'
 import { deriveFloorState, isBlockUser, isSpecFloor } from './utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 export { ITEM_POST_HEIGHT } from './ds'
@@ -47,7 +45,7 @@ export const ItemPost = observer(
     showFixedTextarea: onShowFixedTextarea,
     onJumpTo
   }: ItemPostProps) => {
-    const { $ } = useStore<Ctx>(COMPONENT)
+    const { $ } = useStore<Ctx>()
 
     // 屏蔽脏数据
     if (!userId) return null

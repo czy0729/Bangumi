@@ -12,7 +12,6 @@ import { _, rakuenStore, systemStore } from '@stores'
 import { stl } from '@utils'
 import { useNavigation } from '@utils/hooks'
 import { API_AVATAR, FROZEN_FN } from '@constants'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { UserId } from '@types'
@@ -27,7 +26,7 @@ function History<T extends HistoryItem = HistoryItem>({
   onNavigate,
   onDelete = FROZEN_FN
 }: Props<T>) {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   /** 分组标题的补充说明, 渲染在列表上方 */
   const elInformation = !!information && (

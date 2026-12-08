@@ -11,13 +11,12 @@ import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { ListView } from '@components'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
 import BlockNewItem from '../block-new/item'
 import BlockTrendItem from '../block-trend/item'
 import Pagination from '../pagination'
 import Title from '../title'
 import { getFlatList } from './utils'
-import { COMPONENT, ITEM_ESTIMATE_HEIGHT } from './ds'
+import { ITEM_ESTIMATE_HEIGHT } from './ds'
 import { memoStyles } from './styles'
 
 import type { ListEmpty } from '@types'
@@ -25,8 +24,6 @@ import type { FlatItem, Props } from './types'
 
 /** 评分月刊列表 */
 function List({ data, index, forwardRef, onSelect, onScroll }: Props) {
-  r(COMPONENT)
-
   const styles = memoStyles()
 
   const current = data[index]

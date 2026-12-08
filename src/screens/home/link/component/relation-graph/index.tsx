@@ -8,22 +8,18 @@
  */
 import { memo } from 'react'
 import { ScrollView, View } from 'react-native'
-import { r } from '@utils/dev'
 import { SCROLL_VIEW_RESET_PROPS } from '@constants'
 import { useRelationGraph } from './hooks'
 import Lines from './lines'
 import Node from './node'
 import OmittedHint from './omitted-hint'
 import YearSection from './year-section'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { RelationGraphProps } from './types'
 import type { NodeItem } from '../../types'
 
 function RelationGraph(props: RelationGraphProps) {
-  r(COMPONENT)
-
   const {
     focusId,
     setFocusId,

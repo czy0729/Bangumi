@@ -8,7 +8,6 @@ import { useCallback } from 'react'
 import { Modal, View } from 'react-native'
 import { observer } from 'mobx-react'
 import { isAnimationDisabled, stl } from '@utils'
-import { r } from '@utils/dev'
 import { FROZEN_FN } from '@constants'
 import { Component } from '../component'
 import { ActivityIndicator } from '../activity-indicator'
@@ -18,7 +17,6 @@ import { Text } from '../text'
 import { Touchable } from '../touchable'
 import { useImageMenus, useImageUrlProxy, useImageVisibleLog } from './hooks'
 import ZoomPager from './zoom-pager'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { RenderImageProps } from './zoom-pager/types'
@@ -38,8 +36,6 @@ export const ImageViewer = observer(
     onCancel = FROZEN_FN,
     ...other
   }: ImageViewerProps) => {
-    r(COMPONENT)
-
     const styles = memoStyles()
 
     const proxyImageUrls = useImageUrlProxy(imageUrls)

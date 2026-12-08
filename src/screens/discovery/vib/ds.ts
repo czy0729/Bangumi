@@ -6,6 +6,5 @@
  */
 import { HOST_DOGE } from '@constants'
 
-export const COMPONENT = 'VIB'
 
 export const URL_SOURCE = `${HOST_DOGE}/vib.json`

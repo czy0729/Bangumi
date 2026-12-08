@@ -8,8 +8,6 @@ import React from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, Iconfont, Input } from '@components'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
@@ -32,8 +30,6 @@ class Filter extends React.Component<Ctx> {
   }
 
   render() {
-    r(COMPONENT)
-
     const { $ } = this.props
     const { _filter } = $.state
     const { focus } = this.state

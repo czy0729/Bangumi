@@ -14,14 +14,13 @@ import { HTMLDecode, stl } from '@utils'
 import { t } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
 import { IMG_INFO_ONLY } from '@constants'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { ImageProps } from '@components'
 import type { Props } from './types'
 
 function Item({ index, id, avatar, name }: Props) {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const styles = memoStyles()
 

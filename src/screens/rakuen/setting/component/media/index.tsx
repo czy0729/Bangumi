@@ -10,7 +10,6 @@ import { Flex, SwitchPro, Text, Touchable } from '@components'
 import { ItemSetting } from '@_'
 import { uiStore } from '@stores'
 import { feedback } from '@utils'
-import { r } from '@utils/dev'
 import { t } from '@utils/fetch'
 import { IOS } from '@constants'
 import Block from '@screens/user/setting/component/block'
@@ -18,12 +17,9 @@ import { IconLink, IconPopover, IconTextSearch } from '@screens/user/setting/com
 import { styles } from '../styles'
 import { useAsyncSwitchSetting } from '../../hooks'
 import { getYuqueThumbs } from '../utils'
-import { COMPONENT } from './ds'
 
 /** 媒体信息块 */
 function Media() {
-  r(COMPONENT)
-
   const { value: matchLink, handleSwitch: handleSwitchMatchLink } =
     useAsyncSwitchSetting('matchLink')
   const { value: acSearchV2, handleSwitch: handleSwitchAcSearch } =

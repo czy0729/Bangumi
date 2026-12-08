@@ -4,20 +4,19 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-04-20 17:55:12
  */
-import React, { useCallback, useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Button, Flex, Iconfont, Touchable } from '@components'
 import { Popover } from '@_'
 import { _, tinygrailStore, useStore } from '@stores'
 import { confirm } from '@utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Btns() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
 

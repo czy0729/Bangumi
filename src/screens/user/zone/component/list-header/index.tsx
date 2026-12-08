@@ -7,13 +7,9 @@
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
 import { H_TABBAR } from '../../ds'
-import { COMPONENT } from './ds'
 
 function ListHeader() {
-  r(COMPONENT)
-
   return (
     <View
       style={{

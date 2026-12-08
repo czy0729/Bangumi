@@ -4,13 +4,9 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-02-28 19:57:01
  */
-import { rc } from '@utils/dev'
 import { IOS } from '@constants'
-import { COMPONENT as PARENT } from '../ds'
 
 import type { Props } from './types'
-
-export const COMPONENT = rc(PARENT, 'BlurView')
 
 export const BLURVIEW_TINT_LIGHT = (IOS ? 'extraLight' : 'light') as Props['tint']
 

@@ -12,12 +12,11 @@ import { FilterText } from '@_'
 import { useStore } from '@stores'
 import { ENTERING_ANIMATIONS_NUM } from '../../ds'
 import Item from '../../item'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../../types'
 
 function List() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { list } = $.list
   const { _filter } = $.rank

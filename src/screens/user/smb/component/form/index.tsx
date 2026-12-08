@@ -7,13 +7,12 @@
 import { observer } from 'mobx-react'
 import { useStore } from '@stores'
 import Form from './form'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 export default observer(() => {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <Form

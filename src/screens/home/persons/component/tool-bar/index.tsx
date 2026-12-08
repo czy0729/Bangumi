@@ -10,12 +10,11 @@ import { observer } from 'mobx-react'
 import { ToolBar as ToolBarComp } from '@components'
 import { useStore } from '@stores'
 import { LABEL_ALL } from '../../ds'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function ToolBar() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if (!$.persons.list.length) return null
 

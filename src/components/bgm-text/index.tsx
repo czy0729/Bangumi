@@ -2,17 +2,16 @@
  * @Author: czy0729
  * @Date: 2019-08-13 19:46:35
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-27 01:04:44
+ * @Last Modified time: 2026-12-09 04:42:00
  */
-import React, { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Text } from 'react-native'
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { subscribeClock } from './clock'
 import { getBgmFrames, getBgmMiddleFrame } from './utils'
-import { BGM_MAP, COMPONENT } from './ds'
+import { BGM_MAP } from './ds'
 import { styles } from './styles'
 
 export { BGM_MAP }
@@ -43,8 +42,6 @@ export const BgmText = observer(
     children,
     ...other
   }: BgmTextProps) => {
-    r(COMPONENT)
-
     // 获取基础字符串 (raw)
     const raw = useMemo(() => {
       if (typeof children === 'string') return children

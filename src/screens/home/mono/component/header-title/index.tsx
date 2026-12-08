@@ -9,12 +9,11 @@
 import { observer } from 'mobx-react'
 import { useStore } from '@stores'
 import HeaderTitle from './header-title'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function HeaderTitleWrap() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <HeaderTitle

@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-10-30 00:08:14
  */
-import React, { useMemo } from 'react'
+import { useMemo } from 'react'
 import { Component, Cover, Flex, Link, Text } from '@components'
 import { getCoverSrc } from '@components/cover/utils'
 import { _ } from '@stores'

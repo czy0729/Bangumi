@@ -11,12 +11,11 @@ import { observer } from 'mobx-react'
 import { Flex, Heatmap } from '@components'
 import { IconHeader } from '@_'
 import { _, useStore } from '@stores'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function Check() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const handleReset = useCallback(() => {
     $.onInit(true)

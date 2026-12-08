@@ -8,9 +8,7 @@ import React from 'react'
 import { AppState, Clipboard } from 'react-native'
 import { Component } from '@components'
 import { appNavigate, confirm, matchBgmUrl, navigationReference } from '@utils'
-import { r } from '@utils/dev'
 import { IOS, WEB } from '@constants'
-import { COMPONENT } from './ds'
 
 import type { AppStateStatus, NativeEventSubscription } from 'react-native'
 
@@ -72,8 +70,6 @@ export const ListenClipboard = class ListenClipboardComponent extends React.Comp
   }
 
   render() {
-    r(COMPONENT)
-
     return <Component id='base-listen-clipboard' />
   }
 }

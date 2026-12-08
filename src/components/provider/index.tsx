@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-12 09:00:00
  */
-import React from 'react'
 import { Portal } from '../portal'
 
 import type { Props } from './types'

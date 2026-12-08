@@ -11,13 +11,13 @@ import { _, useStore } from '@stores'
 import { showImageViewer } from '@utils'
 import { t } from '@utils/fetch'
 import { getThumbs } from './utils'
-import { COMPONENT, THUMB_HEIGHT, THUMB_WIDTH } from './ds'
+import { THUMB_HEIGHT, THUMB_WIDTH } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../../types'
 
 function Thumbs() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const [scrolled, setScrolled] = useState(false)
 

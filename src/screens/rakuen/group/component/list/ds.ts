@@ -4,10 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-10-25 00:00:00
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'List')
 
 /** 需进场动画的列表项数量 */
 export const ENTERING_ANIMATIONS_NUM = 10

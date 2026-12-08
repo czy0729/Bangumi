@@ -5,10 +5,6 @@
  * @Last Modified time: 2026-09-26 21:42:02
  */
 import { _ } from '@stores'
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'ItemCatalog')
 
 /** 单行目录条目估算高度 */
 export const ITEM_CATALOG_HEIGHT = 176

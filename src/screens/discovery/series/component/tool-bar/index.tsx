@@ -8,16 +8,12 @@
  */
 import { observer } from 'mobx-react'
 import { ToolBar as ToolBarComp } from '@components'
-import { r } from '@utils/dev'
 import Filter from './filter'
 import Sort from './sort'
 import Status from './status'
 import Year from './year'
-import { COMPONENT } from './ds'
 
 function ToolBar() {
-  r(COMPONENT)
-
   return (
     <ToolBarComp>
       <Sort />

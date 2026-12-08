@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-01-14 08:42:22
  */
-import React from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { tinygrailStore, useStore } from '@stores'
@@ -15,13 +14,12 @@ import Expand from './expand'
 import Progress from './progress'
 import Starforce from './starforce'
 import Title from './title'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Info() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   useMount(() => {
     $.fetchQueueUnique([

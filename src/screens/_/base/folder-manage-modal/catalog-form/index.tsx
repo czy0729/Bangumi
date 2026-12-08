@@ -12,12 +12,10 @@ import { observer } from 'mobx-react'
 import { Modal } from '@components'
 import { userStore } from '@stores'
 import { feedback, info } from '@utils'
-import { r } from '@utils/dev'
 import { IOS } from '@constants'
 import { memoStyles } from '../styles'
 import Create from '../create'
 import { createCatalog, editCatalog } from '../utils'
-import { COMPONENT } from './ds'
 
 import type { Privacy } from '../types'
 import type { Props } from './types'
@@ -31,8 +29,6 @@ function CatalogFormModal({
   onClose,
   onSuccess
 }: Props) {
-  r(COMPONENT)
-
   const styles = memoStyles()
   const [title, setTitle] = useState(defaultTitle)
   const [desc, setDesc] = useState(defaultDesc)

@@ -8,12 +8,11 @@ import { observer } from 'mobx-react'
 import { HeaderV2 } from '@components'
 import { useStore } from '@stores'
 import { getHeaderTitleSize } from '@utils'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../types'
 
 function Header() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const title = $.params.name || '详情'
 

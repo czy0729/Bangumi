@@ -12,14 +12,14 @@ import { TabView } from '@components'
 import { BlurViewTab } from '@_'
 import { _, systemStore, useStore } from '@stores'
 import { renderTabBar } from './utils'
-import { COMPONENT_MAIN, INITIAL_LAYOUT } from './ds'
+import { INITIAL_LAYOUT } from './ds'
 
 import type { Ctx } from '../../types'
 import type { TabProps } from './types'
 
 /** Tab 主体 */
 function Tab({ renderScene }: TabProps) {
-  const { $ } = useStore<Ctx>(COMPONENT_MAIN)
+  const { $ } = useStore<Ctx>()
 
   const { length } = $.tabs
   const elBackground = useMemo(() => <BlurViewTab length={length} />, [length])

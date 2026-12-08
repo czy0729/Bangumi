@@ -5,7 +5,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2023-04-07 07:09:07
  */
-import React from 'react'
 import { StorybookList, StorybookPage } from '@components/storybook'
 import { RenderHtml as Component } from './index'
 

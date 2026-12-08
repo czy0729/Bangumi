@@ -10,19 +10,15 @@ import { useMemo } from 'react'
 import { observer } from 'mobx-react'
 import { SceneMap } from '@components'
 import { BlurViewTab } from '@_'
-import { r } from '@utils/dev'
 import { TABS_ITEM } from '../../ds'
 import List from '../list'
 import BlurView from './blur-view'
 import Tab from './tab'
-import { COMPONENT } from './ds'
 
 import type { ComponentType } from 'react'
 import type { Props } from './types'
 
 function TabWrap({ keys }: Props) {
-  r(COMPONENT)
-
   const renderScene = useMemo(() => {
     const routes: Record<string, ComponentType> = {}
     keys.forEach(item => {

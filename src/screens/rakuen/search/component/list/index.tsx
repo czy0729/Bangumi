@@ -11,18 +11,16 @@ import { observer } from 'mobx-react'
 import { ListView, Text } from '@components'
 import { _, useStore } from '@stores'
 import { keyExtractor } from '@utils'
-import { r } from '@utils/dev'
 import Item from '../item'
-import { COMPONENT, ENTERING_ANIMATIONS_NUM } from './ds'
+import { ENTERING_ANIMATIONS_NUM } from './ds'
 
 import type { RakuenSearchItem } from '@stores/search/types'
 import type { RenderItem } from '@types'
 import type { Ctx } from '../../types'
 
 function List() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
-  r(COMPONENT)
 
   const { _loaded, _filter = 0 } = $.search
 

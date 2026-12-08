@@ -16,10 +16,9 @@ import Animated, {
 } from 'react-native-reanimated'
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
 import { useActive } from '@utils/hooks'
 import { Flex } from '../flex'
-import { COMPONENT, HALF_CIRCLE } from './ds'
+import { HALF_CIRCLE } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props as SpinnerProps } from './types'
@@ -27,8 +26,6 @@ export type { SpinnerProps }
 
 /** Loading 指示器 (新) */
 export const Spinner = observer(({ style, backgroundColor = 'transparent' }: SpinnerProps) => {
-  r(COMPONENT)
-
   const active = useActive()
 
   const rotation = useSharedValue(0)

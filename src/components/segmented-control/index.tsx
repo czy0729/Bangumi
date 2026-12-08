@@ -4,13 +4,10 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-19 03:09:54
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
 import { Component } from '../component'
 import Comp from './comp'
-import { COMPONENT } from './ds'
 
 import type { DataSource } from '@types'
 import type { Props as SegmentedControlProps } from './types'
@@ -29,8 +26,6 @@ export const SegmentedControl = observer(
     backgroundColor,
     ...other
   }: SegmentedControlProps<T>) => {
-    r(COMPONENT)
-
     return (
       <Component id='component-segmented-control'>
         <Comp

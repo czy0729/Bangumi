@@ -5,13 +5,9 @@
  * @Last Modified time: 2026-09-15 20:54:33
  */
 import { getCoverSrc } from '@components/cover/utils'
-import { rc } from '@utils/dev'
 import { IOS, WEB } from '@constants'
-import { COMPONENT as PARENT } from '../ds'
 
 import type { CoverProps } from '@components'
-
-export const COMPONENT = rc(PARENT, 'CoverBlur')
 
 /**
  * 取封面缩略图的宽度档位

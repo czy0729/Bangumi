@@ -9,16 +9,13 @@
 import { observer } from 'mobx-react'
 import { ToolBar } from '@components'
 import { useStore } from '@stores'
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT, DATA_CLASSIFICATION } from './ds'
+import { DATA_CLASSIFICATION } from './ds'
 
 import type { Ctx } from '../../types'
 
-const COMPONENT = rc(PARENT, 'Classification')
-
 /** 分级 */
 function Classification() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const typeCn = $.typeCn as '游戏'
   const data = DATA_CLASSIFICATION[typeCn]

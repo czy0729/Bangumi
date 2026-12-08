@@ -9,13 +9,12 @@ import { observer } from 'mobx-react'
 import { Avatar, Flex, Heatmap, Text, UserStatus } from '@components'
 import { Name, UserAge } from '@_'
 import { _, systemStore, useStore } from '@stores'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../../types'
 
 function Author() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const [lines, setLines] = useState(1)
 

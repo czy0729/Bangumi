@@ -9,9 +9,7 @@ import { observer } from 'mobx-react'
 import { Component, Flex, flexStyle, Iconfont, Popover, Text, Touchable } from '@components'
 import { _ } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { getSplitStyles } from './utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props as SectionTitleProps } from './types'
@@ -29,8 +27,6 @@ export const SectionTitle = observer(
     onPress,
     popover
   }: SectionTitleProps) => {
-    r(COMPONENT)
-
     const styles = memoStyles()
     const { splitStylesTitle, splitStylesUnderline } = getSplitStyles(splitStyles)
 

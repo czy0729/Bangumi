@@ -6,20 +6,16 @@
  */
 import { observer } from 'mobx-react'
 import { rakuenStore } from '@stores'
-import { r } from '@utils/dev'
 import Block from '@screens/user/setting/component/block'
 import BlockedKeyword from '../blocked-keyword'
 import BlockedUsers from '../blocked-users'
 import History from '../history'
 import { handleDeleteBlockGroup } from './utils'
-import { COMPONENT } from './ds'
 
 import type { Props } from './types'
 
 /** 屏蔽 */
 function Blockeds({ onNavigate }: Props) {
-  r(COMPONENT)
-
   return (
     <>
       <BlockedUsers onNavigate={onNavigate} />

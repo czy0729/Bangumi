@@ -10,14 +10,13 @@ import { Iconfont, Text, Touchable } from '@components'
 import { _, useStore } from '@stores'
 import { stl, toFixed } from '@utils'
 import { getLevelBackground } from '@tinygrail/_/utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Bar({ style, total = 0, level, next = 1 }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
   const { step } = $.state

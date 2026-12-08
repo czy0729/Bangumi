@@ -1,16 +1,13 @@
 /*
  * @Author: czy0729
  * @Date: 2026-08-11 10:00:00
- * @Last Modified by:   czy0729
- * @Last Modified time: 2026-08-11 10:00:00
+ * @Last Modified by: czy0729
+ * @Last Modified time: 2026-12-09 04:41:07
  */
-import React from 'react'
 import { ActivityIndicator as RNActivityIndicator, View } from 'react-native'
 import { observer } from 'mobx-react'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { Text } from '../text'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props as ActivityIndicatorProps } from './types'
@@ -28,8 +25,6 @@ export const ActivityIndicator = observer(
     toast = false,
     text
   }: ActivityIndicatorProps) => {
-    r(COMPONENT)
-
     if (!animating) return null
 
     if (toast) {

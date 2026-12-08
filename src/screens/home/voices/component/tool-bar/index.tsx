@@ -11,12 +11,12 @@ import { Heatmap, ToolBar as ToolBarComp } from '@components'
 import { userStore, useStore } from '@stores'
 import { MODEL_MONO_VOICES_INNER_ORDERBY, MODEL_MONO_VOICES_OUTER_ORDERBY } from '@constants'
 import { DATA_STATUS } from '../../ds'
-import { COMPONENT, DATA_INNER_ORDERBY, DATA_OUTER_ORDERBY } from './ds'
+import { DATA_INNER_ORDERBY, DATA_OUTER_ORDERBY } from './ds'
 
 import type { Ctx } from '../../types'
 
 function ToolBar() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { position, status, outerOrder, innerOrder } = $.state
   const { filters = [] } = $.monoVoices

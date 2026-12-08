@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-02-06 14:57:13
  */
-import React from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, Iconfont, Text, Touchable } from '@components'
@@ -16,7 +15,7 @@ import { TABS } from '../../ds'
 import Avatar from './avatar'
 import Change from './change'
 import { calculatePricePerShare, getOnPress, insertNewlineBeforeSecondBracket } from './utils'
-import { COMPONENT, ITEMS } from './ds'
+import { ITEMS } from './ds'
 import { memoStyles } from './styles'
 
 import type { MonoId } from '@types'
@@ -24,7 +23,7 @@ import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Item({ balance, desc = '', change, time, charaId }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const styles = memoStyles()
 

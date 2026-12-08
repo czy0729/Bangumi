@@ -4,12 +4,10 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-11-27 02:00:00
  */
-import React from 'react'
 import { _ } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { BlurRootView } from '../../blur-layer'
-import { COMPONENT_ROOT, DEFAULT_NODE_NAME } from '../ds'
+import { DEFAULT_NODE_NAME } from '../ds'
 
 import type { HardwareTextureRootBlurViewProps } from '../type'
 
@@ -19,8 +17,6 @@ export const HardwareTextureRootBlurView = ({
   name = DEFAULT_NODE_NAME,
   children
 }: HardwareTextureRootBlurViewProps) => {
-  r(COMPONENT_ROOT)
-
   return (
     <BlurRootView name={name} style={stl(_.container.flex, style)}>
       {children}

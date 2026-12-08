@@ -8,7 +8,6 @@
  */
 import type { Loaded } from '@types'
 
-export const COMPONENT = 'Versions'
 
 export const TABS = [
   {

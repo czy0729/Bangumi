@@ -10,12 +10,11 @@ import { IconHeader } from '@_'
 import { _, useStore } from '@stores'
 import { t } from '@utils/fetch'
 import { HM } from '../ds'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../types'
 
 function Header() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <HeaderV2

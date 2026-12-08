@@ -9,12 +9,11 @@ import { observer } from 'mobx-react'
 import { useStore } from '@stores'
 import { appNavigate } from '@utils'
 import Content from './content'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../../types'
 
 function ContentWrap() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const { topicId } = $
 

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-08-27 02:35:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-07 22:57:36
+ * @Last Modified time: 2026-12-09 01:39:26
  *
  * 首页基础派生: 登录态 / 标签页配置 / 集合数据源
  */
@@ -65,7 +65,17 @@ export default class Base extends State {
   }
 
   /** 收藏项状态 */
-  $Item = computedFn((subjectId: SubjectId) => this.state.item[subjectId] || INIT_ITEM)
+  itemState = computedFn((subjectId: SubjectId) => this.state.item[subjectId] || INIT_ITEM)
+
+  /** 收藏项是否展开 (原始类型结算, 避免 item 状态对象替换导致重渲染) */
+  isItemExpanded = computedFn((subjectId: SubjectId): boolean => this.itemState(subjectId).expand)
+
+  /** 收藏项进度是否在加载 (原始类型结算, 避免全局 id 变化触发全部 Loading 重渲染) */
+  isItemFetching = computedFn((subjectId: SubjectId): boolean => {
+    const { progress } = this.state
+
+    return progress.fetchingSubjectId1 === subjectId || progress.fetchingSubjectId2 === subjectId
+  })
 
   /** 是否登录 (API) */
   @computed get isLogin() {

@@ -14,14 +14,13 @@ import { _, useStore } from '@stores'
 import { t } from '@utils/fetch'
 import { HOST_BGM_STATIC, IMG_INFO_ONLY } from '@constants'
 import { useMonoResult, useResult } from './hooks'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 /** 模糊联想 */
 function Advance() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
   const { cat, value } = $.state
 
   const handleSubmit = useCallback(

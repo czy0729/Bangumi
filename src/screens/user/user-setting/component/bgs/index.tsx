@@ -14,14 +14,13 @@ import { stl } from '@utils'
 import { fixedRemote } from '@utils/user-setting'
 import { IOS } from '@constants'
 import { getHeaders } from '../utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Bgs({ avatar, more, onViewOrigin, onMore }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
   const { bgs } = $.state

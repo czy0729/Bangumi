@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-16 10:00:00
  */
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { observer } from 'mobx-react'
 import { Avatar, Flex, Text, Touchable } from '@components'
 import { _ } from '@stores'

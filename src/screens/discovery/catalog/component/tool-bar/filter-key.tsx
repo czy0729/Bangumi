@@ -11,14 +11,13 @@ import { observer } from 'mobx-react'
 import { ToolBar } from '@components'
 import { _, useStore } from '@stores'
 import { FILTER_KEY_DS } from '../../ds'
-import { COMPONENT_FILTER_KEY } from './ds'
 
 import type { Ctx } from '../../types'
 
 const DATA = FILTER_KEY_DS.map(item => `${item[0]} (${item[1]})`)
 
 function FilterKey() {
-  const { $ } = useStore<Ctx>(COMPONENT_FILTER_KEY)
+  const { $ } = useStore<Ctx>()
 
   const { filterKey } = $.state
 

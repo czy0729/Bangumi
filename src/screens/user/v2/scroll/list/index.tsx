@@ -18,7 +18,6 @@ import FixedToolBar from '../../component/fixed-tool-bar'
 import Item from '../../component/item'
 import Loading from '../../component/loading'
 import Pagination from '../../component/pagination'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { ListViewProps, ListViewScrollMethods } from '@components'
@@ -28,7 +27,7 @@ import type { Props as ItemProps } from '../../component/item/types'
 import type { Props } from './types'
 
 function List({ page, title, scrollY, onScroll, onRefreshOffset }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const handleHeaderRefresh = useCallback(async () => {
     await $.fetchIsNeedToEnd(true)

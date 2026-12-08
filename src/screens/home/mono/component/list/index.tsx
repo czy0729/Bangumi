@@ -15,12 +15,11 @@ import { useInsets } from '@utils/hooks'
 import Info from '../info'
 import { ITEM_HEIGHT } from '../item/ds'
 import { renderItem } from './utils'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function List() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { headerHeight, statusBarHeight } = useInsets()
 

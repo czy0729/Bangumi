@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-07-16 22:30:36
  */
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 import { View } from 'react-native'
 import Animated, {
   cancelAnimation,
@@ -17,16 +17,12 @@ import Animated, {
 import { observer } from 'mobx-react'
 import { _, systemStore } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { useActive } from '@utils/hooks'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props as BreathingLightProps } from './types'
 
 export const BreathingLight = observer(({ style, color, running = true }: BreathingLightProps) => {
-  r(COMPONENT)
-
   const active = useActive()
 
   const opacity = useSharedValue(0.6)

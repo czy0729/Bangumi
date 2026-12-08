@@ -24,7 +24,6 @@ import {
 import { t } from '@utils/fetch'
 import { HOST, LIMIT_TOPIC_PUSH } from '@constants'
 import { formatReplies, parseReplies } from '@screens/rakuen/utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { TopicId } from '@types'
@@ -32,7 +31,7 @@ import type { Ctx } from '../../types'
 import type { ItemProps } from './types'
 
 function Item({ href, title, replies, time, userName, index, group, showLastDate }: ItemProps) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const styles = memoStyles()
   const topicId = href.replace('/group/topic/', 'group/') as TopicId

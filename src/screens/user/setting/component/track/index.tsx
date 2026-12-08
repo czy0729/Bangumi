@@ -8,14 +8,13 @@ import { observer } from 'mobx-react'
 import { ActionSheet } from '@components'
 import { ItemSetting } from '@_'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
 import { useBoolean } from '@utils/hooks'
 import { IconTarget } from '../icons'
 import { getShows } from '../../utils'
 import CollectionTimelines from './collection-timelines'
 import Comment from './comment'
 import Topic from './topic'
-import { COMPONENT, TEXTS } from './ds'
+import { TEXTS } from './ds'
 import { memoStyles } from './styles'
 
 import type { WithFilterProps } from '../../types'
@@ -27,8 +26,6 @@ function Track({
 }: WithFilterProps<{
   open: boolean
 }>) {
-  r(COMPONENT)
-
   const { state, setTrue, setFalse } = useBoolean(open)
   const shows = getShows(filter, TEXTS)
 

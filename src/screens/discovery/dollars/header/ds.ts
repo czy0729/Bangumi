@@ -6,9 +6,5 @@
  *
  * 页面头部常量
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Header')
 
 export const HM = ['dollars', 'Dollars'] as const

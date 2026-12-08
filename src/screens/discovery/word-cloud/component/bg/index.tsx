@@ -8,13 +8,12 @@ import { observer } from 'mobx-react'
 import { BlurView, BLURVIEW_TINT_DARK } from '@components'
 import { useStore } from '@stores'
 import { getMonoCoverSmall } from '@utils'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Bg() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   let src: string = ''
   if ($.subjectId) {

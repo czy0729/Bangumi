@@ -23,14 +23,13 @@ import {
   MODEL_COLLECTION_STATUS,
   TEXT_ONLY
 } from '@constants'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { CollectionStatus } from '@types'
 import type { Props } from '../types'
 
 function ItemList({ pickIndex }: Props) {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const styles = memoStyles()
 

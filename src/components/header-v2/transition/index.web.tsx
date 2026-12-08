@@ -7,20 +7,16 @@
 import Animated from 'react-native-reanimated'
 import { observer } from 'mobx-react'
 import { systemStore } from '@stores'
-import { r } from '@utils/dev'
 import { s2t } from '@utils/thirdParty/open-cc'
 import { ScrollView } from '../../scroll-view'
 import { StorybookState } from '../../storybook'
 import { Text } from '../../text'
 import { useTransitionProgress } from './hooks'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
 
 function Transition({ fixed, title, headerTitle }: Props) {
-  r(COMPONENT)
-
   // 避免页面退后也触发了渐出动画
   const _fixed =
     (StorybookState.navigateAction === 'POP' &&

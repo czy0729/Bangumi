@@ -8,14 +8,10 @@ import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Text } from '@components'
 import { systemStore } from '@stores'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 
 import type { Props } from './types'
 
 function Time({ value }: Props) {
-  r(COMPONENT)
-
   // 装饰文字, 不参与触摸
   return (
     <View

@@ -4,8 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-11-13 11:00:00
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
 
 import type { Props } from './types'
 
@@ -19,7 +17,5 @@ const configs = {
 } as const
 
 type ImageConfig = (typeof configs)[keyof typeof configs]
-
-export const COMPONENT = rc(PARENT, 'IconMenu')
 
 export const IMAGE_CONFIG: Partial<Record<Props['id'], ImageConfig>> = configs

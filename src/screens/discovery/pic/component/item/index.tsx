@@ -14,7 +14,6 @@ import { TEXT_FETCHING_INTERCEPT } from '../../ds'
 import { getURI } from '../../utils'
 import Container from './container'
 import Main from './main'
-import { COMPONENT } from './ds'
 
 import type { ReactNode } from '@types'
 import type { Ctx } from '../../types'
@@ -23,7 +22,7 @@ import type { Props } from './types'
 let hasTrial = false
 
 function Item({ width, height, y, id, tags = '' }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const [error, setError] = useState(false)
 

@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-08-23 04:37:43
  */
-import { rc } from '@utils/dev'
 import {
   TEXT_MENU_BLOGS_SELF,
   TEXT_MENU_CATALOGS_SELF,
@@ -19,9 +18,6 @@ import {
   TEXT_MENU_WORDCLOUD_SELF,
   TEXT_MENU_ZONE_SELF
 } from '@constants'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Menu')
 
 export const DATA_ME = [
   TEXT_MENU_ZONE_SELF,

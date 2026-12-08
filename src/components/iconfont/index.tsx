@@ -11,9 +11,7 @@ import Ionicons from '@components/@/vector-icons/Ionicons'
 import Material from '@components/@/vector-icons/MaterialIcons'
 import { _ } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { getAppIconName, getIconFamily } from './utils'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type {
@@ -37,8 +35,6 @@ export const Iconfont = memo(
     shadow,
     ...other
   }: IconfontProps) {
-    r(COMPONENT)
-
     const sizeValue = size + _.fontSizeAdjust + _.device(0, _.padIncrease)
     const lineHeightValue = lineHeight + _.fontSizeAdjust
 

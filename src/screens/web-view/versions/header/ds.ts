@@ -6,10 +6,7 @@
  *
  * 头部标识 + 埋点路径 + 菜单数据
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT, TABS } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Header')
+import { TABS } from '../ds'
 
 export const HM = ['versions', 'Versions'] as const
 

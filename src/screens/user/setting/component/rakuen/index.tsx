@@ -11,13 +11,13 @@ import { t } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
 import { IconChat } from '../icons'
 import { getShows } from '../../utils'
-import { COMPONENT, TEXTS } from './ds'
+import { TEXTS } from './ds'
 
 import type { WithFilterProps } from '../../types'
 
 /** 超展开 */
 function Rakuen({ filter }: WithFilterProps) {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const shows = getShows(filter, TEXTS)
   if (!shows) return null

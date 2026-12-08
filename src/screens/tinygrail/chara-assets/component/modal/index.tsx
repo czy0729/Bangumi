@@ -4,16 +4,14 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-06-25 22:16:29
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { useStore } from '@stores'
 import TinygrailCharactersModal from '@tinygrail/_/characters-modal'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function Modal() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <TinygrailCharactersModal

@@ -9,16 +9,12 @@
 import { observer } from 'mobx-react'
 import { ToolBar } from '@components'
 import { useStore } from '@stores'
-import { rc } from '@utils/dev'
 import { DATA_STATUS } from '../../ds'
-import { COMPONENT as PARENT } from './ds'
 
 import type { Ctx } from '../../types'
 
-const COMPONENT = rc(PARENT, 'Status')
-
 function Status() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { status } = $.state
 

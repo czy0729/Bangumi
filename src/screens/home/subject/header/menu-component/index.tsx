@@ -13,14 +13,14 @@ import { useStore } from '@stores'
 import { open } from '@utils'
 import { t } from '@utils/fetch'
 import { TEXT_MENU_BROWSER, withSplit } from '@constants'
-import { COMPONENT, MENU_ACTIONS, MENU_DS } from './ds'
+import { MENU_ACTIONS, MENU_DS } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function MenuComponent({ color }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const data = [`${TEXT_MENU_BROWSER}${withSplit($.subjectId)}` as const, ...MENU_DS] as const
 

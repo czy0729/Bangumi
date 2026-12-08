@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-07-27 07:26:13
  */
-import React from 'react'
 import { Animated, TouchableWithoutFeedback } from 'react-native'
 import { stl } from '@utils/utils'
 

@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-10-14 03:04:10
  */
-import React from 'react'
 import { View } from 'react-native'
 import { Avatar, Component, Flex, Text } from '@components'
 import { _, systemStore } from '@stores'

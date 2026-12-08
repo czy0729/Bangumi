@@ -15,13 +15,12 @@ import { _, systemStore, useStore } from '@stores'
 import { open, showImageViewer, stl } from '@utils'
 import { t } from '@utils/fetch'
 import { isNsfwScreenshot } from '@utils/thirdParty/dlsite-vndb'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../../types'
 
 function ExternalThumbs() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const { isAdvance } = systemStore
   const { subjectId, nsfw } = $

@@ -10,12 +10,11 @@ import { observer } from 'mobx-react'
 import { Text } from '@components'
 import { _, useStore } from '@stores'
 import { t } from '@utils/fetch'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../../types'
 
 function Desc() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const { avatar, nickname, userId, time, last } = $.detail
   if (!(nickname || time)) return null

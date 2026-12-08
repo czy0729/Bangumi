@@ -10,10 +10,10 @@ import { _ } from '@stores'
 import { t } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
 import TinygrailHeader from '@tinygrail/_/header'
-import { COMPONENT, HM } from './ds'
+import { HM } from './ds'
 
 function Header() {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   return (
     <TinygrailHeader

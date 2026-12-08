@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-20 05:29:46
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { rakuenStore } from '@stores'
 import { InView, UserStatusAvatar } from '../../../base'

@@ -8,13 +8,12 @@ import { observer } from 'mobx-react'
 import { Flex, Iconfont, Text, Touchable } from '@components'
 import { _, monoStore, useStore } from '@stores'
 import TinygrailHeader from '@tinygrail/_/header'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../types'
 
 function Header() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const { name } = $.chara
   const picTotal = name ? monoStore.picTotal(name) : 0

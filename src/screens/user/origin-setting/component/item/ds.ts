@@ -6,10 +6,6 @@
  *
  * 组件标识与操作菜单
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Item')
 
 /** 操作菜单: 预设项编辑只允许改排序 */
 export const MENUS = {

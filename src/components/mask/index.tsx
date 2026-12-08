@@ -9,11 +9,10 @@ import { observer } from 'mobx-react'
 import { LinearGradient } from 'expo-linear-gradient'
 import { _ } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { Component } from '../component'
 import { Touchable } from '../touchable'
 import { useMask } from './hooks'
-import { COMPONENT, GRADIENT_DARK, GRADIENT_LIGHT } from './ds'
+import { GRADIENT_DARK, GRADIENT_LIGHT } from './ds'
 import { styles } from './styles'
 
 export { useMask, MASK_DURATION } from './hooks'
@@ -23,8 +22,6 @@ export type { MaskProps }
 
 /** 兼容不同客户端的全屏遮罩 */
 export const Mask = observer(({ style, linear, show, onPress }: MaskProps) => {
-  r(COMPONENT)
-
   const { showValue, maskStyle, disabled, staticMaskStyle } = useMask(show ?? true)
 
   /**

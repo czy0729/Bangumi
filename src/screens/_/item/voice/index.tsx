@@ -10,14 +10,13 @@ import { Component, Cover, Expand, Flex, Image, Squircle, Text, Touchable } from
 import { getCoverSrc } from '@components/cover/utils'
 import { _, collectionStore } from '@stores'
 import { cnjp, getMonoCoverSmall, x18 } from '@utils'
-import { r } from '@utils/dev'
 import { t } from '@utils/fetch'
 import { useExpandLazy } from '@utils/hooks'
 import { EVENT, IMG_INFO_ONLY } from '@constants'
 import { InView, Tag } from '../../base'
 import {
   AVATAR_SIZE,
-  COMPONENT,
+  
   COVER_HEIGHT,
   COVER_WIDTH,
   ITEM_HEIGHT,
@@ -50,8 +49,6 @@ export const ItemVoice = observer(
     showSubjectId,
     children
   }: ItemVoiceProps) => {
-    r(COMPONENT)
-
     const { list, onExpand } = useExpandLazy(subject, 4)
 
     const styles = memoStyles()

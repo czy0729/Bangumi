@@ -11,7 +11,6 @@ import { Flex, Text } from '@components'
 import { uiStore, useStore } from '@stores'
 import { desc, feedback, getType, similar } from '@utils'
 import { MODEL_COLLECTION_STATUS } from '@constants'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { TextType } from '@components'
@@ -19,7 +18,7 @@ import type { Ctx } from '../../../types'
 import type { Props } from './types'
 
 function Sub({ name, relates, action }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
 

@@ -19,7 +19,6 @@ import {
   SORT_XX
 } from '@tinygrail/_/utils'
 
-export const COMPONENT = 'TinygrailBid'
 
 export const TABS = [
   {

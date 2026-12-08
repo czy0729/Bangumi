@@ -8,7 +8,6 @@ import { observer } from 'mobx-react'
 import { ActionSheet, Divider } from '@components'
 import { ItemSetting } from '@_'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
 import { useBoolean } from '@utils/hooks'
 import { IconBookOpen } from '../icons'
 import { getShows } from '../../utils'
@@ -21,14 +20,12 @@ import ShowCustomOnair from './show-custom-onair'
 import ShowEpInput from './show-ep-input'
 import SplitStyles from './split-styles'
 import SubjectLayout from './subject-layout'
-import { COMPONENT, TEXTS } from './ds'
+import { TEXTS } from './ds'
 
 import type { Props } from './types'
 
 /** 条目 */
 function Subject({ filter, open = false }: Props) {
-  r(COMPONENT)
-
   const { state, setTrue, setFalse } = useBoolean(open)
   const shows = getShows(filter, TEXTS)
 

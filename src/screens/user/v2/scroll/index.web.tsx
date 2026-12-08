@@ -11,14 +11,14 @@ import { _, useStore } from '@stores'
 import { H_HEADER } from '../ds'
 import ParallaxImage from './parallax-image'
 import Tab from './tab'
-import { COMPONENT, FIXED_OFFSET } from './ds'
+import { FIXED_OFFSET } from './ds'
 
 import type { ScrollEvent } from '@types'
 import type { Ctx } from '../types'
 
 /** WEB 用 */
 function Scroll() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const fixedHeight = $.fixedHeight ?? _.parallaxImageHeight - H_HEADER
 

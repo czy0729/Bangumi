@@ -6,14 +6,10 @@
  */
 import { memo } from 'react'
 import { Component } from '../component'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 import { useBackAndroid } from './hooks'
 
 /** 安卓退后拦截器 */
 export const BackAndroid = memo(() => {
-  r(COMPONENT)
-
   useBackAndroid()
 
   return <Component id='component-back-android' />

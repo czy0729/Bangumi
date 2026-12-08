@@ -12,14 +12,13 @@ import { TITLE_CATALOG } from '../../ds'
 import BlockAnchor from '../block-anchor'
 import Split from '../split'
 import Catalog from './catalog'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function CatalogWrap({ onBlockRef }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if (!$.showCalalog[1]) return null
 

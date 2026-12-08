@@ -21,14 +21,13 @@ import Form from '../form'
 import Preview from '../preview'
 import Refresh from '../refresh'
 import Segmented from '../segmented'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Scroll({ forwardRef, onScroll, onScrollIntoViewIfNeeded, onRefresh }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const [expand, setExpand] = useState(false)
   const [more, setMore] = useState(false)

@@ -7,19 +7,15 @@
 import { observer } from 'mobx-react'
 import { TabBar as TabViewTabBar } from '@components'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
 import { useInsets } from '@utils/hooks'
 import { stl } from '@utils/utils'
 import { renderLabel } from './utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
 
 /** Tab 栏 */
 function TabBar(props: Props) {
-  r(COMPONENT)
-
   const { headerHeight } = useInsets()
 
   const styles = memoStyles()

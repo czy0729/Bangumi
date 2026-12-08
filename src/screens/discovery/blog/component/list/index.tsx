@@ -14,14 +14,13 @@ import { _, useStore } from '@stores'
 import { keyExtractor, stl } from '@utils'
 import Pagination from '../pagination'
 import { renderItem } from './utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function List({ type }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
   const blog = $.blog(type)

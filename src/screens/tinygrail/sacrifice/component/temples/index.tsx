@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-01-14 08:20:41
  */
-import React from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { useStore } from '@stores'
@@ -12,13 +11,12 @@ import { useMount } from '@utils/hooks'
 import Expand from './expand'
 import Head from './head'
 import List from './list'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Temples() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   useMount(() => {
     $.fetchQueueUnique([$.fetchCharaTemple])

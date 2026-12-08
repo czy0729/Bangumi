@@ -16,13 +16,13 @@ import { keyExtractor } from '@utils'
 import { TEXT_18X } from '@constants'
 import HeaderComponent from '../header-component'
 import { renderItem } from './utils'
-import { COMPONENT, refreshControlProps } from './ds'
+import { refreshControlProps } from './ds'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function List({ forwardRef, onScrollIntoViewIfNeeded, onBlockRef }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const elHeader = useMemo(
     () => (

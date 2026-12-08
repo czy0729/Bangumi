@@ -6,9 +6,7 @@
  */
 import { forwardRef, memo, useCallback, useRef } from 'react'
 import { WebView as RNWebView } from 'react-native-webview'
-import { r } from '@utils/dev'
 import { KeyboardSpacer } from '../keyboard-spacer'
-import { COMPONENT } from './ds'
 
 import type { Ref } from 'react'
 import type { WebViewMessageEvent } from 'react-native-webview'
@@ -25,8 +23,6 @@ export const WebView = memo(
     { uri, onMessage, injectedJavaScriptBeforeContentLoaded, ...other }: Props,
     ref: Ref<WebViewRef>
   ) {
-    r(COMPONENT)
-
     /** 消息令牌, 每实例生成一次, 需与注入脚本内的令牌保持一致 */
     const messageToken = useRef(Math.random().toString(36).slice(2, 10)).current
 

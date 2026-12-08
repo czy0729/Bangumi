@@ -10,16 +10,12 @@ import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Button, Text } from '@components'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
 import Guide from './guide'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props } from './types'
 
 function Passkey({ passkey, blocked }: Props) {
-  r(COMPONENT)
-
   if (!passkey.visible) return null
 
   return (

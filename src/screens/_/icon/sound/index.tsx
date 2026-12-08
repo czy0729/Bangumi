@@ -9,18 +9,14 @@ import { observer } from 'mobx-react'
 import { Image, Touchable } from '@components'
 import { _ } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { speak } from '@utils/ui'
 import { GROUP_THUMB_MAP } from '@assets/images'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props as IconSoundProps } from './types'
 export type { IconSoundProps }
 
 export const IconSound = observer(({ style, text }: IconSoundProps) => {
-  r(COMPONENT)
-
   const handlePress = useCallback(() => {
     speak(text)
   }, [text])

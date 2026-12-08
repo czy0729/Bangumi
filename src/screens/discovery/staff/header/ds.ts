@@ -6,10 +6,6 @@
  *
  * 页面头部常量: 右上角菜单
  */
-import { rc } from '@utils/dev'
 import { TEXT_MENU_BROWSER, TEXT_MENU_SPA, WEB } from '@constants'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Header')
 
 export const DATA = WEB ? [TEXT_MENU_BROWSER] : [TEXT_MENU_BROWSER, TEXT_MENU_SPA]

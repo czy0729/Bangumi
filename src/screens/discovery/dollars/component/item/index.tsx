@@ -17,7 +17,7 @@ import { t } from '@utils/fetch'
 import { HOST_IMAGE } from '@constants'
 import { getDollarsUserId } from '@stores/discovery/utils'
 import { extractLinks } from './utils'
-import { COMPONENT, ITEM_HEIGHT } from './ds'
+import { ITEM_HEIGHT } from './ds'
 import { memoStyles } from './styles'
 
 import type { DollarsItem } from '@stores/discovery/types'
@@ -25,7 +25,7 @@ import type { WithIndex } from '@types'
 import type { Ctx } from '../../types'
 
 function Item({ index, id, avatar, nickname, msg, color }: WithIndex<DollarsItem>) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const src = `${HOST_IMAGE}/pic/user/l/${avatar}` as const
   const userId = getDollarsUserId(avatar)

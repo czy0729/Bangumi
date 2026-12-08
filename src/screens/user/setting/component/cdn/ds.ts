@@ -5,11 +5,7 @@
  * @Last Modified time: 2026-09-23 12:00:00
  */
 import { CDN_MAGMA } from '@utils/cdn'
-import { rc } from '@utils/dev'
 import { HOST_BGM_STATIC, IMG_HEIGHT_SM, IMG_WIDTH_SM } from '@constants'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'CDN')
 
 export const URL_LAIN = `${HOST_BGM_STATIC}/pic/cover/c/fa/1d/25833_kZIjD.jpg`
 export const URL_LAIN_NEW = `${HOST_BGM_STATIC}/pic/cover/c/ff/e5/327606_Q11Sq.jpg`

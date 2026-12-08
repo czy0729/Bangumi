@@ -5,10 +5,6 @@
  * @Last Modified time: 2026-08-16 10:00:00
  */
 import { _ } from '@stores'
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'MesumeChat')
 
 /** 蒙层淡入淡出时长 */
 export const ANIMATED_DURATION = 320

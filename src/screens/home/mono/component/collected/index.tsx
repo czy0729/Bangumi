@@ -13,13 +13,12 @@ import { Avatar, InView, PreventTouchPlaceholder, SectionTitle } from '@_'
 import { _, useStore } from '@stores'
 import { t } from '@utils/fetch'
 import { HOST } from '@constants'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Collected() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const { collected } = $.mono
   if (!collected?.length) return null

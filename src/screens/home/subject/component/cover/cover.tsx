@@ -10,9 +10,7 @@ import { observer } from 'mobx-react'
 import { Cover as CoverComp, Heatmap, Squircle } from '@components'
 import { systemStore } from '@stores'
 import { getCoverLarge } from '@utils'
-import { r } from '@utils/dev'
 import { IMG_DEFAULT } from '@constants'
-import { COMPONENT_MAIN } from './ds'
 import { memoStyles } from './styles'
 
 import type { CoverProps } from '@components'
@@ -20,8 +18,6 @@ import type { EventType } from '@types'
 import type { Props } from './types'
 
 function Cover({ image, placeholder, width, height, subjectId, nsfw }: Props) {
-  r(COMPONENT_MAIN)
-
   const event = useMemo<EventType>(
     () => ({
       id: '条目.封面图查看',

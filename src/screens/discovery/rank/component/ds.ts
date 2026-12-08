@@ -6,10 +6,6 @@
  *
  * 区块常量: 私有组件共享标识与网格列数
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Component')
 
 export { getColumnNum } from '../../_/ds'
 

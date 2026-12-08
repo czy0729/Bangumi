@@ -12,13 +12,12 @@ import { TITLE_STAFF } from '../../ds'
 import BlockAnchor from '../block-anchor'
 import Split from '../split'
 import Staff from './staff'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function StaffWrap({ onBlockRef }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   if (!$.showStaff[1]) return null
 

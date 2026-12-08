@@ -9,13 +9,12 @@ import { TouchableWithoutFeedback, View } from 'react-native'
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { FROZEN_FN, IOS } from '@constants'
 import { Component } from '../component'
 import Clear from './clear'
 import { useInputRef, useInputValue } from './hooks'
 import TextInput from './text-input'
-import { CLEAR_PADDING_RIGHT, COMPONENT, INPUT_LINE_HEIGHT } from './ds'
+import { CLEAR_PADDING_RIGHT, INPUT_LINE_HEIGHT } from './ds'
 import { memoStyles } from './styles'
 
 import type { TextInputProps } from 'react-native'
@@ -57,8 +56,6 @@ const InputComponent = React.forwardRef<InputInstance, InputProps>(
     }: InputProps,
     ref
   ) => {
-    r(COMPONENT)
-
     const styles = memoStyles()
     const { text, handleChange, handleClear } = useInputValue({
       value,

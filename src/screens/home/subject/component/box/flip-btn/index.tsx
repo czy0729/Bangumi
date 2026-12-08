@@ -8,13 +8,12 @@ import { observer } from 'mobx-react'
 import { collectionStore, useStore } from '@stores'
 import { WEB } from '@constants'
 import FlipBtn from './flip-btn'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../../types'
 import type { Props } from './types'
 
 function FlipBtnWrap({ onPress }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const {
     status: collectionStatus = { name: '未收藏', type: null },

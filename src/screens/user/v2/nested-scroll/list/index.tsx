@@ -14,7 +14,6 @@ import { getKeyString } from '@utils'
 import { MODEL_COLLECTION_STATUS } from '@constants'
 import { TABS } from '../../ds'
 import List from './list'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { CollectionStatus } from '@types'
@@ -22,7 +21,7 @@ import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function ListWrap({ title }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const handleHeaderRefresh = useCallback(async () => {
     await $.fetchIsNeedToEnd(true)

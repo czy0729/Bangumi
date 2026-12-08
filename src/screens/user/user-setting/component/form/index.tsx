@@ -13,14 +13,14 @@ import { IconTouchable, Notice } from '@_'
 import { _, useStore } from '@stores'
 import { confirm, open, stl } from '@utils'
 import { HOST_IMAGE_UPLOAD_RYMK, IOS } from '@constants'
-import { COMPONENT, FIELDS } from './ds'
+import { FIELDS } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Form({ expand, onExpand, onScrollIntoViewIfNeeded }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const handleShowTip = useCallback(
     (message: string) => () => {

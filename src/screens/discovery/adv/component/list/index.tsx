@@ -14,12 +14,11 @@ import { _, useStore } from '@stores'
 import Filter from '../filter'
 import { getColumnNum } from '../ds'
 import { keyExtractor, renderItem } from './utils'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function List() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { _loaded, layout, data } = $.state
   const isInitialLoading = !_loaded && !data._loaded

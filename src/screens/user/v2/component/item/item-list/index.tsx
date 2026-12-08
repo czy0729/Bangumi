@@ -9,14 +9,14 @@ import { ItemCollections } from '@_'
 import { collectionStore, subjectStore, systemStore, timelineStore, useStore } from '@stores'
 import { MODEL_SUBJECT_TYPE } from '@constants'
 import { H_HEADER, TABS } from '../../../ds'
-import { COMPONENT, EVENT } from './ds'
+import { EVENT } from './ds'
 
 import type { SubjectTypeCn } from '@types'
 import type { Ctx } from '../../../types'
 import type { Props } from './types'
 
 function ItemList({ item, index, page }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const { subjectType, filter } = $.state
   const { key, title } = TABS[page]

@@ -10,14 +10,13 @@ import { observer } from 'mobx-react'
 import { Flex, Iconfont, Link, Text } from '@components'
 import { useStore } from '@stores'
 import { cnjp } from '@utils'
-import { COMPONENT_RELATION } from './ds'
 import styles from './styles'
 
 import type { Ctx } from '../../types'
 import type { RelationProps } from './types'
 
 function IconRelation({ title = '关联', list = [] }: RelationProps) {
-  const { $ } = useStore<Ctx>(COMPONENT_RELATION)
+  const { $ } = useStore<Ctx>()
 
   return (
     <Link

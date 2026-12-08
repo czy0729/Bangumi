@@ -4,21 +4,16 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-06-21 06:06:39
  */
-import React from 'react'
 import { Switch } from 'react-native'
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { Component } from '../component'
-import { COMPONENT } from './ds'
 
 import type { Props as SwitchProProps } from './types'
 export type { SwitchProProps }
 
 export const SwitchPro = observer(({ style, value, onSyncPress, onAsyncPress }: SwitchProProps) => {
-  r(COMPONENT)
-
   return (
     <Component id='component-switch-pro'>
       <Switch

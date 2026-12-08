@@ -13,13 +13,12 @@ import { observer } from 'mobx-react'
 import { Flex, Text } from '@components'
 import { _ } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { t } from '@utils/fetch'
 import { useInsets } from '@utils/hooks'
 import i18n from '@constants/i18n'
 import Btn from '../btn'
 import { injectedJavaScript } from './utils'
-import { COMPONENT, TYPE_CHECK_LOGIN, TYPE_GET_LIST, TYPE_GET_REVIEW, URL_ZONE } from './ds'
+import { TYPE_CHECK_LOGIN, TYPE_GET_LIST, TYPE_GET_REVIEW, URL_ZONE } from './ds'
 import { memoStyles } from './styles'
 
 import type { BilibiliItem, Reviews } from '../../types'
@@ -28,8 +27,6 @@ import type { Props } from './types'
 let length: number
 
 function Login({ hide, onToggleHide, setData, setReviews, setIsLogin }: Props) {
-  r(COMPONENT)
-
   const { headerHeight } = useInsets()
   const [key, setKey] = useState(0)
   const [message, setMessage] = useState('检查状态中...')

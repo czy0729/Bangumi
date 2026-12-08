@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-08-06 16:28:53
  */
-export const COMPONENT = 'WebBrowser'
 
 export const SCRIPTS = {
   injectedViewport: `

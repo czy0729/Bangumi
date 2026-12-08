@@ -12,13 +12,12 @@ import { IOS, WEB } from '@constants'
 import IconSMB from '../icon/smb'
 import BlockTitle from '../block-title'
 import Split from '../split'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function SMB() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if (WEB || IOS) return null
 

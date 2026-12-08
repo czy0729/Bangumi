@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-19 02:05:41
  */
-import React, { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { Animated, View } from 'react-native'
 import { observer } from 'mobx-react'
 import { stl } from '@utils'

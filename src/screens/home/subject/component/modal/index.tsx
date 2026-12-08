@@ -9,12 +9,11 @@ import { observer } from 'mobx-react'
 import { Component } from '@components'
 import { userStore, useStore } from '@stores'
 import Modal from './modal'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function ModalWrap() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if (!userStore.isLogin) return null
 

@@ -6,12 +6,8 @@
  *
  * 条件筛选组件常量: 说明文案
  */
-import { rc } from '@utils/dev'
 import { TEXT_UPDATE_ANIME } from '@constants'
 import { ADVANCE_LIMIT } from '../../ds'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Filter')
 
 export const TEXT_INFORMATION = [
   `数据最后快照于 ${TEXT_UPDATE_ANIME}，在版本更新前数据不会有任何变化，预计一个季度更新一次。`,

@@ -11,13 +11,12 @@ import { _ } from '@stores'
 import { stl } from '@utils'
 import { useNavigation } from '@utils/hooks'
 import { HOST } from '@constants'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
 
 function Award2023({ width, height }: Props) {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const styles = memoStyles()
 

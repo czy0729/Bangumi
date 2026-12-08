@@ -7,19 +7,16 @@
 import { observer } from 'mobx-react'
 import { Heatmap } from '@components'
 import { ItemSetting } from '@_'
-import { r } from '@utils/dev'
 import { t } from '@utils/fetch'
 import { WEB } from '@constants'
 import { getShows } from '../../utils'
-import { COMPONENT, TEXTS } from './ds'
+import { TEXTS } from './ds'
 
 import type { WithNavigation } from '@types'
 import type { WithFilterProps } from '../../types'
 
 /** 个人设置 */
 function UserSetting({ navigation, filter }: WithNavigation<WithFilterProps>) {
-  r(COMPONENT)
-
   const shows = getShows(filter, TEXTS)
   if (WEB || !shows) return null
 

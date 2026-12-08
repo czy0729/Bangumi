@@ -6,11 +6,7 @@
  *
  * 常量与 WebView 注入脚本的消息类型
  */
-import { rc } from '@utils/dev'
 import { HOST_AC_M } from '@constants'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Login')
 
 export const URL_ZONE = `${HOST_AC_M}/space?from=headline`
 

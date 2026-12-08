@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2023-04-07 07:05:41
  */
-import React from 'react'
 import { StorybookPage } from '@components/storybook'
 import { Progress as Component } from './index'
 

@@ -4,15 +4,12 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-20 04:41:04
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Component, Cover, Link, Text } from '@components'
 import { getCoverSrc } from '@components/cover/utils'
 import { _, systemStore } from '@stores'
 import { HTMLDecode, stl, x18 } from '@utils'
-import { r } from '@utils/dev'
 import { EVENT } from '@constants'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props as ItemBangumiListProps } from './types'
@@ -20,8 +17,6 @@ export type { ItemBangumiListProps }
 
 export const ItemBangumiList = observer(
   ({ style, subjectId, image, name, event = EVENT }: ItemBangumiListProps) => {
-    r(COMPONENT)
-
     const styles = memoStyles()
 
     const { width } = styles.item

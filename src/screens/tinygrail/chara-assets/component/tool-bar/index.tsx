@@ -4,18 +4,16 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-06-25 22:16:49
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { useStore } from '@stores'
 import TinygrailToolBar from '@tinygrail/_/tool-bar'
 import { SORT_CHARA_DS, SORT_DS, SORT_TEMPLE_DS } from '../../ds'
 import BatchBtn from '../batch-btn'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function ToolBar() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { page, direction } = $.state
   if (page > 2) return null

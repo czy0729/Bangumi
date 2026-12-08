@@ -6,9 +6,7 @@
  */
 import Animated from 'react-native-reanimated'
 import { Touchable } from '@components'
-import { r } from '@utils/dev'
 import { usePressScale } from './hooks'
-import { COMPONENT } from './ds'
 
 import type { Props } from './types'
 
@@ -28,8 +26,6 @@ export function TouchableScale({
   onPressOut,
   ...other
 }: Props) {
-  r(COMPONENT)
-
   const { animatedStyle, handlePressIn, handlePressOut, handlePress } = usePressScale({
     scale,
     onPress,

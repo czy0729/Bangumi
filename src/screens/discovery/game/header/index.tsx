@@ -7,13 +7,10 @@
  * 找游戏头部
  */
 import { observer } from 'mobx-react'
-import { r } from '@utils/dev'
 import HeaderComp from '@screens/discovery/anime/header'
-import { COMPONENT, HM } from './ds'
+import { HM } from './ds'
 
 function Header() {
-  r(COMPONENT)
-
   return <HeaderComp title='找游戏' alias='游戏' hm={HM} />
 }
 

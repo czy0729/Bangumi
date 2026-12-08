@@ -7,10 +7,6 @@
  * 视差模块级常量
  * */
 import { Easing } from 'react-native-reanimated'
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'SensorParallaxCard')
 
 /** 每帧归位衰减系数 */
 export const RESTORING_FORCE = 0.005

@@ -8,13 +8,12 @@ import { observer } from 'mobx-react'
 import { useStore } from '@stores'
 import ItemGrid from './item-grid'
 import ItemList from './item-list'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Item({ item, index, page }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if ($.state.list) return <ItemList item={item} index={index} page={page} />
 

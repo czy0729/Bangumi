@@ -11,13 +11,12 @@ import { BlurView } from '@_'
 import { _, useStore } from '@stores'
 import { getMonoCoverSmall, stl } from '@utils'
 import { IOS } from '@constants'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../../types'
 
 function Mono() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if (!$.mono?.name) return null
 

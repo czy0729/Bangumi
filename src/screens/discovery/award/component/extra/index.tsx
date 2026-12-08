@@ -8,15 +8,11 @@
  */
 import { observer } from 'mobx-react'
 import { Heatmap, Track } from '@components'
-import { r } from '@utils/dev'
 import { EVENT } from '../../ds'
-import { COMPONENT } from './ds'
 
 import type { Props } from './types'
 
 function Extra({ year }: Props) {
-  r(COMPONENT)
-
   return (
     <>
       <Track title={EVENT.screen} hm={[`award/${year}`, 'Award']} />

@@ -13,10 +13,9 @@ import { _ } from '@stores'
 import { useNavigation } from '@utils/hooks'
 import IconGroup from '../component/icon/group'
 import IconMore from '../component/icon/more'
-import { COMPONENT } from './ds'
 
 function Header() {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const elLeft = useMemo(() => <IconGroup />, [])
   const elRight = useMemo(() => <IconMore style={_.ml.sm} />, [])

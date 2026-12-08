@@ -4,13 +4,10 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-07-16 22:31:40
  */
-import React from 'react'
 import { View } from 'react-native'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { Component } from '../../component'
 import { Flex } from '../../flex'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props as StorybookPageProps } from './types'
@@ -25,8 +22,6 @@ export const StorybookPage = ({
   children,
   ...other
 }: StorybookPageProps) => {
-  r(COMPONENT)
-
   return (
     <Component id='component-storybook-page'>
       <Flex

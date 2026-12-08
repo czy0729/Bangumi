@@ -4,11 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-16 06:52:17
  */
-import { rc } from '@utils/dev'
 import { withSplit } from '@constants'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Form')
 
 export const FIELDS = [
   { label: '昵称', key: 'nickname', placeholder: '请填入昵称' },

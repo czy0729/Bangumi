@@ -16,13 +16,12 @@ import Bottom from '../bottom'
 import Top from '../top'
 import TouchScroll from '../touch-scroll'
 import { useListElements, useListScroll } from './hooks'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 /** 日志主体 */
 function List() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { handleListViewRef, handleScrollToThenFeedback, handleScrollToIndexFailed } =
     useListScroll()

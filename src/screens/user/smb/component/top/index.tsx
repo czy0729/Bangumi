@@ -12,13 +12,12 @@ import { _, useStore } from '@stores'
 import { ACTIONS_SMB } from '../../ds'
 import Servers from '../servers'
 import ToolBar from '../tool-bar'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Top() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
   const smb = $.current?.smb
   if (!smb) return null
 

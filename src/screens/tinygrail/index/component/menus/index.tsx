@@ -4,19 +4,18 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-04-20 17:57:03
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Flex } from '@components'
 import { _, useStore } from '@stores'
 import Assets from '../assets'
 import MenuItem from '../menu-item'
-import { COMPONENT, MENU_ITEMS } from './ds'
+import { MENU_ITEMS } from './ds'
 
 import type { ReactNode } from '@types'
 import type { Ctx } from '../../types'
 
 function Menus() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const bid = $.list('bid').list.length
   const asks = $.list('asks').list.length

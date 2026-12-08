@@ -5,7 +5,6 @@
  * @Last Modified time: 2026-09-22 05:22:30
  */
 import { createContext, useContext } from 'react'
-import { r } from '@utils/dev'
 import { urlStringify } from '@utils/utils'
 import Stores from './global'
 
@@ -38,9 +37,7 @@ export function useInitStore<T>(props: NavigationProps, Store: new () => T) {
 export const StoreContext = createContext('')
 
 /** 获取页面的状态机 */
-export function useStore<T>(componentUniqueKey?: string): StoreContextValue<T> {
-  if (componentUniqueKey) r(componentUniqueKey)
-
+export function useStore<T>(): StoreContextValue<T> {
   const id = useContext(StoreContext)
 
   return (

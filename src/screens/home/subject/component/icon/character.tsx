@@ -7,13 +7,12 @@
 import { observer } from 'mobx-react'
 import { Flex, Iconfont, Link, Text } from '@components'
 import { useStore } from '@stores'
-import { COMPONENT_CHARACTER } from './ds'
 import styles from './styles'
 
 import type { Ctx } from '../../types'
 
 function IconCharacter() {
-  const { $ } = useStore<Ctx>(COMPONENT_CHARACTER)
+  const { $ } = useStore<Ctx>()
 
   if (!$.showCharacter[0]) return null
 

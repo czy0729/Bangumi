@@ -6,11 +6,7 @@
  *
  * 头部组件标识与菜单数据
  */
-import { rc } from '@utils/dev'
 import { TEXT_MENU_BROWSER, TEXT_MENU_SPA, WEB } from '@constants'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Header')
 
 export const TEXT_COPY = '复制并创建目录'
 

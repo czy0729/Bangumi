@@ -4,12 +4,10 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-07-02 16:24:17
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Flex, Iconfont } from '@components'
 import { IconTouchable, Popover } from '@_'
 import { _, tinygrailStore } from '@stores'
-import { r } from '@utils/dev'
 import { t } from '@utils/fetch'
 import TinygrailIconGo from '@tinygrail/_/icon-go'
 import {
@@ -27,14 +25,11 @@ import {
   TEXT_BATCH_SALE,
   TEXT_BATCH_SHARE
 } from '../../ds'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Right({ $ }: Ctx) {
-  r(COMPONENT)
-
   if ($.state.editing) {
     return (
       <Flex>

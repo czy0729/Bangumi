@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-09-07 21:18:30
  */
-import React from 'react'
 import { rakuenStore } from '@stores'
 import { logger } from '@utils/dev'
 import { SPAN_MARK } from '../ds'

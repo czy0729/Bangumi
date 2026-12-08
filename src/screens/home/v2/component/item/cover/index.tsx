@@ -9,17 +9,13 @@ import { Cover as CoverComp, getCoverSrc, Link } from '@components'
 import { InView } from '@_'
 import { systemStore } from '@stores'
 import { x18 } from '@utils'
-import { r } from '@utils/dev'
 import { HEADER_HEIGHT } from '@styles'
 import Heatmaps from './heatmaps'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props } from './types'
 
 function Cover({ index, subjectId, typeCn, name, name_cn, image }: Props) {
-  r(COMPONENT)
-
   const style = systemStore.setting.homeListCompact ? styles.inViewCompact : styles.inView
   const width = style.minWidth
   const height = style.minHeight

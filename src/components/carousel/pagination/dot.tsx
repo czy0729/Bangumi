@@ -4,7 +4,7 @@
  * @Last Modified by:   czy0729
  * @Last Modified time: 2026-08-12 10:00:00
  */
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { Touchable } from '../../touchable'
 

@@ -8,12 +8,11 @@ import { observer } from 'mobx-react'
 import { Flex, Loading, ScrollView } from '@components'
 import { _, useStore } from '@stores'
 import Item from '../item'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function List() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if (!$.state._loaded || !$.star._loaded) return <Loading />
 

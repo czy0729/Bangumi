@@ -4,10 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-05-16 15:18:19
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Tinygrail')
 
 export const TEXTS = {
   tinygrail: {

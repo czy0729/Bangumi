@@ -9,13 +9,12 @@
 import { observer } from 'mobx-react'
 import { useStore } from '@stores'
 import Item from './item'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 export default observer(({ item, index }: Props) => {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if ($.state.status === '有关联系列' && item.length <= 1) return null
 

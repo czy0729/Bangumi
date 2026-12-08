@@ -8,15 +8,11 @@
  */
 import { observer } from 'mobx-react'
 import { Flex, Text } from '@components'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props } from './types'
 
 function TabBarLabel({ route, focused }: Props) {
-  r(COMPONENT)
-
   return (
     <Flex style={styles.label} justify='center'>
       <Text type='title' size={13} bold={focused} noWrap>

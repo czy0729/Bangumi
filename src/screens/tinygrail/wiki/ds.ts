@@ -6,7 +6,6 @@
  */
 import { ITEMS_NOTIFY } from '@tinygrail/_/characters-modal'
 
-export const COMPONENT = 'TinygrailWiki'
 
 export const HM = ['tinygrail/wiki', 'TinygrailWiki'] as const
 

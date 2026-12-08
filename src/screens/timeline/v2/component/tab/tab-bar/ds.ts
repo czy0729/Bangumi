@@ -6,14 +6,10 @@
  *
  * TabBar 标识与类型
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
 
 import type { ComponentProps } from 'react'
 import type { TabBarProps, TabView } from '@components'
 import type { TABS } from '../../../ds'
-
-export const COMPONENT = rc(PARENT, 'TabBar')
 
 /** Tab 路由项 */
 export type TabRoute = (typeof TABS)[number]

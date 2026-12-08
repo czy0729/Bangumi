@@ -11,13 +11,13 @@ import { _, useStore } from '@stores'
 import { calculateFutureICO, calculateICO, formatNumber } from '@utils'
 import TinygrailAvatar from '@tinygrail/_/avatar'
 import TinygrailRank from '@tinygrail/_/rank'
-import { COMPONENT, EVENT } from './ds'
+import { EVENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Initial() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const styles = memoStyles()
   const { step } = $.state

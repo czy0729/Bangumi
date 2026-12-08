@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-07-16 22:35:53
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { ActivityIndicator } from '../../activity-indicator'
 import { Flex } from '../../flex'

@@ -15,14 +15,14 @@ import { _, systemStore, useStore } from '@stores'
 import { open } from '@utils'
 import { hm, t } from '@utils/fetch'
 import { TITLE } from '../../ds'
-import { COMPONENT, EVENT } from './ds'
+import { EVENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { NewsItem } from '@stores/discovery/types'
 import type { Ctx } from '../../types'
 
 function List() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const styles = memoStyles()
 

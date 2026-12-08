@@ -6,12 +6,9 @@
  */
 import { observer } from 'mobx-react'
 import { HeaderV2 } from '@components'
-import { r } from '@utils/dev'
-import { COMPONENT, HM } from './ds'
+import { HM } from './ds'
 
 function Header() {
-  r(COMPONENT)
-
   return <HeaderV2 title='超展开设置' hm={HM} />
 }
 

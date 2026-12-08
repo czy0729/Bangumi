@@ -9,19 +9,16 @@
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
 import Footer from './footer'
 import Grid from './grid'
 import { getMosaicFrame, getMosaicTotal } from './utils'
-import { COMPONENT, TYPE_UNITS } from './ds'
+import { TYPE_UNITS } from './ds'
 
 import type { Props as MosaicTileProps } from './types'
 export type { MosaicTileProps }
 
 export const MosaicTile = observer(
   ({ mosaicTile, type = 'all', loading, onTypeChange }: MosaicTileProps) => {
-    r(COMPONENT)
-
     if (!mosaicTile) return null
 
     const { days, monthColumns, todayStr } = getMosaicFrame()

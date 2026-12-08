@@ -10,17 +10,14 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
 import { feedback, postTask, stl, urlStringify } from '@utils'
-import { r } from '@utils/dev'
 import { IOS } from '@constants'
 import Btns from './btns'
-import { ANIMATED_CONFIG, COMPONENT_MAIN, PERSPECTIVE } from './ds'
+import { ANIMATED_CONFIG, PERSPECTIVE } from './ds'
 import { styles } from './styles'
 
 import type { FlipBtnProps } from './types'
 
 function FlipBtn({ animate, btnText, rating, privacy, last, onAnimated, onPress }: FlipBtnProps) {
-  r(COMPONENT_MAIN)
-
   const height = _.device(44, 50)
   const activeRef = useSharedValue(0)
   const animatedRef = useRef(false)

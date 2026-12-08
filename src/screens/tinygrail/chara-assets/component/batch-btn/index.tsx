@@ -4,17 +4,15 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2024-10-24 20:27:15
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Flex, Iconfont, Touchable } from '@components'
 import { _, useStore } from '@stores'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function BatchBtn() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if (!$.state.editing) return null
 

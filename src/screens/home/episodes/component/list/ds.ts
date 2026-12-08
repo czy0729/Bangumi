@@ -7,10 +7,6 @@
  * 章节列表组件标识与缩略图尺寸
  */
 import { _ } from '@stores'
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'List')
 
 /** 缩略图宽度 */
 export const IMAGE_WIDTH = _.r(116)

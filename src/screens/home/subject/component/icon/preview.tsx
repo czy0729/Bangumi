@@ -7,7 +7,6 @@
 import { observer } from 'mobx-react'
 import { Flex, Iconfont, Link, Text } from '@components'
 import { useStore } from '@stores'
-import { COMPONENT_PREVIEW } from './ds'
 import styles from './styles'
 
 import type { Ctx } from '../../types'
@@ -21,7 +20,7 @@ type Props = {
 }
 
 function IconPreview({ data, headers }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT_PREVIEW)
+  const { $ } = useStore<Ctx>()
 
   if (!$.showThumbs[0]) return null
 

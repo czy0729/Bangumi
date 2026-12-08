@@ -11,12 +11,12 @@ import { PaginationList } from '@_'
 import { _, useStore } from '@stores'
 import { ITEM_HEIGHT } from '../item/ds'
 import { renderItem } from './utils'
-import { COMPONENT, LIMIT_LIST } from './ds'
+import { LIMIT_LIST } from './ds'
 
 import type { Ctx } from '../../types'
 
 function List() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <PaginationList

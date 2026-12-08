@@ -11,12 +11,11 @@ import { ErrorNotice, ListenSharedText, LoginNotice } from '@_'
 import { useStore } from '@stores'
 import { appNavigate } from '@utils'
 import { ANDROID, WEB } from '@constants'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function Extra() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const handleTextReceived = useCallback(
     (text: string) => {

@@ -9,12 +9,11 @@
 import { observer } from 'mobx-react'
 import { EmptyCompact } from '@_'
 import { useStore } from '@stores'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function Empty() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { list, _loaded } = $.group
   if (!_loaded || list.length) return null

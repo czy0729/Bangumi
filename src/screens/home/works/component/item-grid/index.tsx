@@ -8,16 +8,13 @@ import { observer } from 'mobx-react'
 import { ItemCollectionsGrid } from '@_'
 import { _, collectionStore } from '@stores'
 import { matchYear, stl } from '@utils'
-import { r } from '@utils/dev'
 import { MODEL_SUBJECT_TYPE } from '@constants'
-import { COMPONENT, EVENT } from './ds'
+import { EVENT } from './ds'
 
 import type { MonoWorksItem } from '@stores/subject/types'
 import type { RenderItem, SubjectTypeCn } from '@types'
 
 function ItemGrid({ item, index }: RenderItem<MonoWorksItem>) {
-  r(COMPONENT)
-
   const numColumns = _.portrait(_.device(3, 4), 5)
   const id = String(item.id).replace('/subject/', '')
 

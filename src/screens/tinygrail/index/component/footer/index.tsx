@@ -14,13 +14,12 @@ import { t } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
 import { APP_ID_SAY_TINYGRAIL, WEB } from '@constants'
 import { ROUTE_HOME_TAB } from '@src/config'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Paths } from '@types'
 
 function Footer() {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const memoMenu = useMemo(() => {
     const jump = (to: Paths, params: Record<string, unknown> = {}, title: string) => {

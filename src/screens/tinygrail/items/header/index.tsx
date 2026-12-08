@@ -12,11 +12,11 @@ import { _ } from '@stores'
 import { useNavigation } from '@utils/hooks'
 import { ITEMS_NOTIFY } from '@tinygrail/_/characters-modal'
 import TinygrailHeader from '@tinygrail/_/header'
-import { COMPONENT, DS, HM } from './ds'
+import { DS, HM } from './ds'
 import { styles } from './styles'
 
 function Header() {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const handleHeaderRight = useCallback(
     () => (

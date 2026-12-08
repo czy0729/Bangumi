@@ -4,11 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2024-07-20 11:48:43
  */
-import { rc } from '@utils/dev'
 import { TEXT_TOTAL } from '@constants'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'FilterSwitch')
 
 export const FLITER_SWITCH_LAST_PATH_KEY = '@screens|base|FilterSwitch'
 

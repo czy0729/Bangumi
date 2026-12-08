@@ -10,13 +10,12 @@ import { Flex, Iconfont, Text, Touchable } from '@components'
 import { _, useStore } from '@stores'
 import { confirm, lastDate } from '@utils'
 import { decimal } from '@tinygrail/_/utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Balance() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
   const { _total = 0, _lastTotal = 0, _loaded } = $.state.balance

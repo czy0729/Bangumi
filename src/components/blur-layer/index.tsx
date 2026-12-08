@@ -8,7 +8,6 @@
  *  - 原生可用时走 BangumiBlurRootView / BangumiBlurView
  *  - 不可用时退化为普通 View (无模糊), 不抛错
  */
-import React from 'react'
 import { View } from 'react-native'
 import { NativeBlurLayer, NativeBlurRootView } from './native'
 

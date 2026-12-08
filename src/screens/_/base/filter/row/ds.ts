@@ -6,10 +6,6 @@
  *
  * 筛选组组件常量
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Row')
 
 /** 滚动到选中项的外层延迟 (等待布局稳定) */
 export const SCROLL_INITIAL_DELAY = 160

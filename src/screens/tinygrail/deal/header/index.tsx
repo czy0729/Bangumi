@@ -13,7 +13,6 @@ import { tinygrailOSS, toFixed } from '@utils'
 import { t } from '@utils/fetch'
 import Rank from '@tinygrail/_/rank'
 import { calculateRate } from '@tinygrail/_/utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { ViewStyle } from '@types'
@@ -21,7 +20,7 @@ import type { Ctx } from '../types'
 
 /** 头部信息 */
 function Header() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const styles = memoStyles()
 

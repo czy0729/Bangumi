@@ -11,7 +11,6 @@ import { useStore } from '@stores'
 import { stl } from '@utils'
 import { MODEL_SEARCH_CAT } from '@constants'
 import { NO_LEGACY_DS } from '../ds'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { SearchCatCn } from '@types'
@@ -19,7 +18,7 @@ import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function SearchBar({ iptRef }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const handleSubmitEditing = useCallback(() => {
     $.onSubmit(navigation)

@@ -4,10 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-09-15 05:57:42
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Popover')
 
 /** iOS: 等菜单收起动画结束(160ms 与关闭动画对齐)再触发动作, 避免跳转/弹窗与关闭动画重叠 */
 export const MENU_CLOSE_DELAY = 160

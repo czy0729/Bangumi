@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2024-11-19 16:14:05
  */
-import React from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, Iconfont, Touchable } from '@components'
@@ -12,13 +11,12 @@ import { _, useStore } from '@stores'
 import { calculateMedian } from '@utils'
 import LastWeek from './last-week'
 import List from './list'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function AuctionList() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if (!$.state.showAuction) return null
 

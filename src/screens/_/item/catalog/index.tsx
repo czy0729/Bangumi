@@ -8,7 +8,6 @@
  */
 import { observer } from 'mobx-react'
 import { Component, Flex, Link } from '@components'
-import { r } from '@utils/dev'
 import { EVENT } from '@constants'
 import { InView, PreventTouchPlaceholder } from '../../base'
 import Covers from './covers'
@@ -22,7 +21,7 @@ import {
   getCatalogTitle,
   isBadCatalog
 } from './utils'
-import { COMPONENT, ITEM_CATALOG_HEIGHT } from './ds'
+import { ITEM_CATALOG_HEIGHT } from './ds'
 import { memoStyles } from './styles'
 
 export { ITEM_CATALOG_HEIGHT }
@@ -49,8 +48,6 @@ export const ItemCatalog = observer(
     children,
     ...typeProps
   }: ItemCatalogProps) => {
-    r(COMPONENT)
-
     const { data, detailValue, oss, selfIds } = useCatalogData(id, detail)
     const { total, typeCn } = getCatalogCount(typeProps)
 

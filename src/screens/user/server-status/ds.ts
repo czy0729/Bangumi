@@ -8,7 +8,6 @@
  */
 import { HOST_AC_API } from '@constants'
 
-export const COMPONENT = 'ServerStatus'
 
 export const HM = ['server-status', 'ServerStatus'] as const
 

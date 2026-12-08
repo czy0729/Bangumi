@@ -11,14 +11,14 @@ import { Popover } from '@_'
 import { useStore } from '@stores'
 import { stl } from '@utils'
 import IconActions from './actions'
-import { COMPONENT_ONLINE, HIT_SLOP } from './ds'
+import { HIT_SLOP } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { IconProps } from './types'
 
 function IconOnline({ style, children }: IconProps) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT_ONLINE)
+  const { $, navigation } = useStore<Ctx>()
 
   const handleSelect = useCallback(
     (title: string) => {

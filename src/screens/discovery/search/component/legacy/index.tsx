@@ -13,7 +13,7 @@ import { KeyboardDismiss, Popover } from '@_'
 import { useStore } from '@stores'
 import { MODEL_SEARCH_CAT, MODEL_SEARCH_LEGACY } from '@constants'
 import { NO_LEGACY_DS } from '../ds'
-import { COMPONENT, DATA } from './ds'
+import { DATA } from './ds'
 import { memoStyles } from './styles'
 
 import type { SearchCatCn } from '@types'
@@ -21,7 +21,7 @@ import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Legacy({ onFocus }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const handleSelect = useCallback(
     (label: string) => {

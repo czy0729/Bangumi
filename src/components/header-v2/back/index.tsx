@@ -11,13 +11,13 @@ import { useNavigation } from '@utils/hooks'
 import { flexStyle } from '../../flex'
 import { Iconfont } from '../../iconfont'
 import { Touchable } from '../../touchable'
-import { COMPONENT, HIT_SLOP } from './ds'
+import { HIT_SLOP } from './ds'
 import { styles } from './styles'
 
 import type { Props } from './types'
 
 function Back({ style, color, onPress }: Props) {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   return (
     <Touchable

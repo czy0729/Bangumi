@@ -5,9 +5,8 @@
  * @Last Modified time: 2026-05-06 18:36:48
  */
 import { subjectStore, timelineStore } from '@stores'
-import { r } from '@utils/dev'
 import { useMount } from '@utils/hooks'
-import { COMPONENT, DELAY_MS } from './ds'
+import { DELAY_MS } from './ds'
 
 import type { Props as ClientTrackProps } from './types'
 export type { ClientTrackProps }
@@ -17,8 +16,6 @@ const TRACKED = new Map<string, boolean>()
 
 /** 客户端内部约定计数（追踪）自增 */
 export function ClientTrack({ id, userId, subjectId, type }: ClientTrackProps) {
-  r(COMPONENT)
-
   useMount(() => {
     if (!userId) return
 

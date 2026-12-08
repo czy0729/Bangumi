@@ -16,7 +16,7 @@ import {
   ACTION_SHEET_HEIGHT_LG,
   ACTION_SHEET_HEIGHT_MD,
   ACTION_SHEET_HEIGHT_SM,
-  COMPONENT,
+  
   NUM_COLUMNS
 } from './ds'
 
@@ -24,7 +24,7 @@ import type { ReactNode } from '@types'
 import type { Ctx } from '../../types'
 
 function SelectedList() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const isCollection = !!$.userId
   let titleLeft: ReactNode

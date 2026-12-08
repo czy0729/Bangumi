@@ -13,7 +13,6 @@ import { useStore } from '@stores'
 import HeaderTitle from '../component/header-title'
 import Menu from './menu'
 import PopToTop from './pop-to-top'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../types'
 import type { Props } from './types'
@@ -22,7 +21,7 @@ import type { Props } from './types'
 const elHeaderLeft = <PopToTop />
 
 function Header({ onScrollTo, onScrollToTop }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const elHeaderTitle = useMemo(
     () => <HeaderTitle onScrollToTop={onScrollToTop} />,

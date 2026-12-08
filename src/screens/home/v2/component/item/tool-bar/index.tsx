@@ -6,18 +6,14 @@
  */
 import { observer } from 'mobx-react'
 import { Flex } from '@components'
-import { r } from '@utils/dev'
 import BtnEpNext from '../btn-ep-next'
 import BtnFavor from '../btn-favor'
 import BtnOrigin from '../btn-origin'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props } from './types'
 
 function ToolBar({ subjectId, typeCn, epStatus, name, name_cn, isFirst }: Props) {
-  r(COMPONENT)
-
   return (
     <Flex style={styles.toolBar}>
       <BtnOrigin subjectId={subjectId} />

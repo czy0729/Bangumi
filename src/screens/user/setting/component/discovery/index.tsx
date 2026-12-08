@@ -8,7 +8,6 @@ import { observer } from 'mobx-react'
 import { ActionSheet } from '@components'
 import { ItemSetting } from '@_'
 import { systemStore } from '@stores'
-import { r } from '@utils/dev'
 import { useBoolean } from '@utils/hooks'
 import { WEB } from '@constants'
 import { getShows } from '../../utils'
@@ -19,14 +18,12 @@ import Live2D from './live-2d'
 import Live2DModel from './live-2d-model'
 import Live2DScale from './live-2d-scale'
 import Live2DVoice from './live-2d-voice'
-import { COMPONENT, TEXTS } from './ds'
+import { TEXTS } from './ds'
 
 import type { Props } from './types'
 
 /** 发现 */
 function Discovery({ filter, open = false }: Props) {
-  r(COMPONENT)
-
   const { state, setTrue, setFalse } = useBoolean(open)
   const shows = getShows(filter, TEXTS)
 

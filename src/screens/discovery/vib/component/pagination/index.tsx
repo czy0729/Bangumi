@@ -9,16 +9,12 @@
 import { observer } from 'mobx-react'
 import { Flex, Touchable } from '@components'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
 import { t } from '@utils/fetch'
 import Title from '../title'
-import { COMPONENT } from './ds'
 
 import type { Props } from './types'
 
 function Pagination({ data, index, onSelect }: Props) {
-  r(COMPONENT)
-
   const { length } = data
   const prev = index >= length - 1 ? -1 : index + 1
   const next = index <= 0 ? -1 : index - 1

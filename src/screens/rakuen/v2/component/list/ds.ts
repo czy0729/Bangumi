@@ -6,10 +6,6 @@
  *
  * 板块列表标识与常量
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'List')
 
 /** 跳过进退场动画的条目数 */
 export const ENTERING_EXITING_ANIMATIONS_NUM = 10

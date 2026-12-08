@@ -14,12 +14,12 @@ import { _, useStore } from '@stores'
 import { feedback, open } from '@utils'
 import { t } from '@utils/fetch'
 import { TEXT_MENU_BROWSER, WEB } from '@constants'
-import { COMPONENT, DATA, LIST_COUNT_SCROLL } from './ds'
+import { DATA, LIST_COUNT_SCROLL } from './ds'
 
 import type { Ctx } from '../types'
 
 function Header() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const handleScrollToTop = useCallback(() => {
     $.scrollToTop(true)

@@ -10,14 +10,13 @@ import { observer } from 'mobx-react'
 import { useStore } from '@stores'
 import { TABS } from '../../ds'
 import Filter from './filter'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function FilterWrap({ page }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
 

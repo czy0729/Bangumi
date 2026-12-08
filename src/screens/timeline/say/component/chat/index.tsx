@@ -11,13 +11,13 @@ import { ListView } from '@components'
 import { _, useStore } from '@stores'
 import { useListScroll, useRenderItem } from './hooks'
 import { keyExtractor } from './utils'
-import { COMPONENT, ENTERING_EXITING_ANIMATIONS_NUM } from './ds'
+import { ENTERING_EXITING_ANIMATIONS_NUM } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Chat() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
   const { handleListViewRef } = useListScroll()

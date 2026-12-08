@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2024-09-04 21:07:05
  */
-import React, { useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { View } from 'react-native'
 import { Modal } from '@components'
 import { memo } from '@utils/decorators'

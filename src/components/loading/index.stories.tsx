@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2023-04-07 06:55:42
  */
-import React from 'react'
 import { StorybookPage } from '@components/storybook'
 import { Loading as Component } from './index'
 

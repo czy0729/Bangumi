@@ -11,13 +11,12 @@ import { SensorParallaxCard, VerticalAlign } from '@_'
 import { _, systemStore, useStore } from '@stores'
 import { copy, HTMLDecode } from '@utils'
 import CenterAvatar from '../center-avatar'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function HeaderComponent({ fixed }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { nickname, id, username } = $.usersInfo
   const name = HTMLDecode(nickname)

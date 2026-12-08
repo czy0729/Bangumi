@@ -9,13 +9,12 @@ import { ManageModal } from '@_'
 import { useStore } from '@stores'
 import { getAction } from '@utils'
 import { MODEL_SUBJECT_TYPE } from '@constants'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 import type { SubjectTypeCn } from '@types'
 
 function Modal() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { subjectId } = $.state
   const { name, name_cn: nameCn } = $.subject(subjectId)

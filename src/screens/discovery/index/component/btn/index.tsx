@@ -8,13 +8,12 @@ import { observer } from 'mobx-react'
 import { _, userStore, useStore } from '@stores'
 import Btn from './btn'
 import { useMenuOnPress } from './hooks'
-import { COMPONENT } from './ds'
 
 import type { Props } from './types'
 import type { Ctx } from '../../types'
 
 function BtnWrap({ style, item }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { username, id } = userStore.userInfo
   const userId = username || id

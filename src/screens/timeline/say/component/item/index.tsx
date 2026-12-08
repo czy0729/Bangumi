@@ -13,13 +13,13 @@ import { ItemSay } from '@_'
 import { systemStore, tinygrailStore, usersStore, userStore, useStore } from '@stores'
 import { confirm, getAvatarLocal } from '@utils'
 import { API_AVATAR } from '@constants'
-import { COMPONENT, EVENT } from './ds'
+import { EVENT } from './ds'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Item({ item, index, showName, isLast }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { id, name } = item
 

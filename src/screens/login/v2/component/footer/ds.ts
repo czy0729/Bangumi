@@ -4,10 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-03-22 20:10:59
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Footer')
 
 export const TEXT_REGISTER =
   `声明: 本客户端的性质为第三方，只提供显示数据和简单的操作，没有修复和改变网站业务的能力。\n

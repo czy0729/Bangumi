@@ -7,14 +7,13 @@
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { useStore } from '@stores'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../../../types'
 import type { Props } from './types'
 
 function Opacity({ subjectId, children }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { subject_id } = $.state.grid || {}
 

@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-27 11:20:17
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Flip as FlipComp } from '@components'
 import { uiStore } from '@stores'

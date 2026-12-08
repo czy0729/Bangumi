@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-09-02 10:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-02 10:00:00
+ * @Last Modified time: 2026-12-09 01:58:00
  *
  * compare — hasOwn / isPlainObject / deepEqual / plainClone
  */
@@ -23,7 +23,7 @@ export const isPlainObject = (value: unknown): value is Record<string, unknown> 
  * Map / Set / TypedArray / 类实例等特殊引用回退 === 比较; 循环引用按祖先栈检测, 互指位置视为相等
  * 性能关键路径: 首行 === 快速路径 + 类型前置拦截 + 长度/数量预检 + 逐项短路
  */
-export function deepEqual(a: unknown, b: unknown): boolean {
+export function deepEqual(a: unknown, b: unknown, ignoreUndefined = false): boolean {
   if (a === b) return true
 
   if (a === null || b === null || a === undefined || b === undefined) return a === b
@@ -31,11 +31,17 @@ export function deepEqual(a: unknown, b: unknown): boolean {
 
   const stackA: object[] = [a]
   const stackB: object[] = [b]
-  return equalNode(a as object, b as object, stackA, stackB)
+  return equalNode(a as object, b as object, stackA, stackB, ignoreUndefined)
 }
 
 /** 递归子项比较: 前置拦截 + 循环引用检测 (a 的祖先位与 b 的祖先位互指视为相等) */
-function equalChild(a: unknown, b: unknown, stackA: object[], stackB: object[]): boolean {
+function equalChild(
+  a: unknown,
+  b: unknown,
+  stackA: object[],
+  stackB: object[],
+  ignoreUndefined: boolean
+): boolean {
   if (a === b) return true
 
   if (a === null || b === null || a === undefined || b === undefined) return a === b
@@ -46,14 +52,25 @@ function equalChild(a: unknown, b: unknown, stackA: object[], stackB: object[]):
 
   stackA.push(a)
   stackB.push(b)
-  const result = equalNode(a, b, stackA, stackB)
+  const result = equalNode(a, b, stackA, stackB, ignoreUndefined)
   stackA.pop()
   stackB.pop()
   return result
 }
 
-/** object / array 逐项比较, 祖先栈由调用方维护 */
-function equalNode(a: object, b: object, stackA: object[], stackB: object[]): boolean {
+/**
+ * object / array 逐项比较, 祖先栈由调用方维护
+ *
+ * ignoreUndefined 为 true 时, 值为 undefined 的键按不存在处理
+ * (JSON 序列化会丢键, 缓存数据与接口数据之间常出现 undefined 与缺键的差异)
+ */
+function equalNode(
+  a: object,
+  b: object,
+  stackA: object[],
+  stackB: object[],
+  ignoreUndefined: boolean
+): boolean {
   const aIsArr = Array.isArray(a)
   const bIsArr = Array.isArray(b)
   if (aIsArr !== bIsArr) return false
@@ -64,7 +81,7 @@ function equalNode(a: object, b: object, stackA: object[], stackB: object[]): bo
     if (aa.length !== ab.length) return false
     for (let i = 0; i < aa.length; i++) {
       if (aa[i] === ab[i]) continue
-      if (!equalChild(aa[i], ab[i], stackA, stackB)) return false
+      if (!equalChild(aa[i], ab[i], stackA, stackB, ignoreUndefined)) return false
     }
     return true
   }
@@ -76,14 +93,30 @@ function equalNode(a: object, b: object, stackA: object[], stackB: object[]): bo
   let countA = 0
   for (const key in oa) {
     if (!hasOwn.call(oa, key)) continue
+
+    const valueA = oa[key]
+    const hasB = hasOwn.call(ob, key)
+    if (ignoreUndefined) {
+      if (valueA === undefined) {
+        if (hasB && ob[key] !== undefined) return false
+        continue
+      }
+      if (!hasB) return false
+    } else if (!hasB) {
+      return false
+    }
+
     countA++
-    if (!hasOwn.call(ob, key)) return false
-    if (oa[key] === ob[key]) continue
-    if (!equalChild(oa[key], ob[key], stackA, stackB)) return false
+    if (valueA === ob[key]) continue
+    if (!equalChild(valueA, ob[key], stackA, stackB, ignoreUndefined)) return false
   }
+
   let countB = 0
   for (const key in ob) {
-    if (hasOwn.call(ob, key)) countB++
+    if (!hasOwn.call(ob, key)) continue
+    if (ignoreUndefined && ob[key] === undefined) continue
+
+    countB++
   }
   return countA === countB
 }

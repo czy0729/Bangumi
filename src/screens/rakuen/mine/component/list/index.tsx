@@ -14,14 +14,13 @@ import { rakuenStore, useStore } from '@stores'
 import { getJSON } from '@assets/json'
 import Filter from '../filter'
 import { createRenderItem, getCoverById, getGroupId, keyExtractor } from './utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { ItemData } from './types'
 
 function List() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
   const { type, filter } = $.state

@@ -11,14 +11,13 @@ import { systemStore, useStore } from '@stores'
 import { x18 } from '@utils'
 import { MODEL_SETTING_HOME_GRID_COVER_LAYOUT } from '@constants'
 import { memoStyles } from '../styles'
-import { COMPONENT } from './ds'
 
 import type { SettingHomeGridCoverLayoutCn } from '@types'
 import type { Ctx } from '../../../../types'
 import type { Props } from './types'
 
 function Cover({ subjectId, subject, epStatus }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
 

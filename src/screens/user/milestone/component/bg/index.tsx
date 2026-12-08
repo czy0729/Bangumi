@@ -9,12 +9,11 @@
 import { observer } from 'mobx-react'
 import { LinearGradient } from 'expo-linear-gradient'
 import { _, useStore } from '@stores'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function Bg() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if (!$.state.bg) return null
 

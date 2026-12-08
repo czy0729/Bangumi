@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2023-04-06 13:43:58
  */
-import React from 'react'
 import { StorybookList, StorybookPage } from '@components/storybook'
 import { Text } from '@components/text'
 import { Expand as Component } from './index'

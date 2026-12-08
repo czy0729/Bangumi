@@ -6,10 +6,6 @@
  *
  * 列表标识与常量
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'List')
 
 /** 本地分页每页条数 */
 export const LIMIT_LIST = 12

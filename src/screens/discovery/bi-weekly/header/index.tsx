@@ -14,10 +14,10 @@ import { t } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
 import { HOST, TEXT_MENU_BROWSER } from '@constants'
 import { EVENT } from '../ds'
-import { COMPONENT, DATA, HM } from './ds'
+import { DATA, HM } from './ds'
 
 function Header() {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const handleHeaderRight = useCallback(
     () => (

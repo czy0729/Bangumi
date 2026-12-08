@@ -13,13 +13,13 @@ import { useInsets } from '@utils/hooks'
 import { H_HEADER } from '../ds'
 import ParallaxImage from './parallax-image'
 import Tab from './tab'
-import { COMPONENT, FIXED_OFFSET } from './ds'
+import { FIXED_OFFSET } from './ds'
 
 import type { ScrollEvent } from '@types'
 import type { Ctx } from '../types'
 /** iOS 和 WEB 用 */
 function Scroll() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { headerHeight } = useInsets()
   const topHeaderHeight = Math.max(H_HEADER, headerHeight)

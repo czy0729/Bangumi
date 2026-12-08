@@ -12,13 +12,12 @@ import { TITLE_COMIC } from '../../ds'
 import BlockAnchor from '../block-anchor'
 import Split from '../split'
 import Comic from './comic'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function ComicWrap({ onBlockRef }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   if (!$.showComic[1]) return null
 

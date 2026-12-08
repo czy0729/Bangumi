@@ -9,4 +9,3 @@ import { COMPONENT as PARENT } from '../ds'
 
 export const COMPONENT = rc(PARENT, 'Cover')
 
-export const COMPONENT_MAIN = rc(COMPONENT)

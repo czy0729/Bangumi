@@ -13,13 +13,12 @@ import { Flex, Text } from '@components'
 import { _, useStore } from '@stores'
 import Btn from '../btn'
 import { injectedHTML } from './utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Upload() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if (!$.state.modal) return null
 

@@ -8,14 +8,10 @@
  */
 import { observer } from 'mobx-react'
 import { Flex, Text } from '@components'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 
 import type { Props } from './types'
 
 function Column({ style, show = true, type, text, right, onPress }: Props) {
-  r(COMPONENT)
-
   if (!show) return null
 
   return (

@@ -10,13 +10,13 @@ import { SegmentedControl } from '@components'
 import { PaginationList } from '@_'
 import { _, useStore } from '@stores'
 import { keyExtractor, renderItem } from './utils'
-import { COMPONENT, DS } from './ds'
+import { DS } from './ds'
 import { memoStyles } from './styles'
 
 import type { CollectRankItem, Ctx } from '../../types'
 
 function HotList() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const handlePage = useCallback(
     (nextPageData: CollectRankItem[]) => $.onPageMemo(nextPageData.map(item => item.topic_id)),

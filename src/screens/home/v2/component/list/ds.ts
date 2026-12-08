@@ -4,10 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-22 00:00:00
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'List')
 
 /** iPad 顶部留白微调：单 Tab */
 export const IOS_PAD_SINGLE_TAB = 2

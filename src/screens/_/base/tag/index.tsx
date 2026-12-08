@@ -4,13 +4,10 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-20 00:00:00
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Component, Flex, Text } from '@components'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { getTagType } from './utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { ViewStyle } from '@types'
@@ -20,8 +17,6 @@ export type { TagProps }
 /** 标签 */
 export const Tag = observer(
   ({ style, type, value, size = 10, align = 'center', children }: TagProps) => {
-    r(COMPONENT)
-
     if (!value && !children) return null
 
     const styles = memoStyles()

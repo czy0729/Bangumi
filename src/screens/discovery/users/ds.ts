@@ -6,7 +6,6 @@
  */
 import { HOST } from '@constants'
 
-export const COMPONENT = 'DiscoveryUsers'
 
 export const DATA = [
   {

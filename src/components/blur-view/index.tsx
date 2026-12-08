@@ -4,19 +4,17 @@
  * @Author: czy0729
  * @Date: 2019-03-14 15:38:50
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-03-18 04:21:17
+ * @Last Modified time: 2026-12-09 04:42:21
  */
-import React from 'react'
 import { StyleSheet, View } from 'react-native'
 import { observer } from 'mobx-react'
 import { BlurView as ExpoBlurView } from 'expo-blur'
 import { _ } from '@stores'
 import { matchCoverUrl, stl } from '@utils'
-import { r } from '@utils/dev'
 import { IOS } from '@constants'
 import { Component } from '../component'
 import { Image } from '../image'
-import { BLURVIEW_TINT_DARK, BLURVIEW_TINT_LIGHT, COMPONENT } from './ds'
+import { BLURVIEW_TINT_DARK, BLURVIEW_TINT_LIGHT } from './ds'
 import { styles } from './styles'
 
 export { BLURVIEW_TINT_LIGHT, BLURVIEW_TINT_DARK }
@@ -39,8 +37,6 @@ export const BlurView = observer(
     cdn = true,
     children
   }: BlurViewProps) => {
-    r(COMPONENT)
-
     if (!src) return null
 
     const imageSrc = cdn ? matchCoverUrl(src) : src

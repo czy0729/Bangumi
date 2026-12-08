@@ -10,15 +10,12 @@ import { useState } from 'react'
 import { observer } from 'mobx-react'
 import { Flex, Text, Touchable } from '@components'
 import { _ } from '@stores'
-import { logger, r } from '@utils/dev'
-import { COMPONENT_BLOCK } from './ds'
+import { logger } from '@utils/dev'
 import { memoStyles } from './styles'
 
 import type { BlockProps } from './types'
 
 function Block({ title, value = [], defaultOpen = false, children }: BlockProps) {
-  r(COMPONENT_BLOCK)
-
   const [open, setOpen] = useState(defaultOpen)
 
   const styles = memoStyles()

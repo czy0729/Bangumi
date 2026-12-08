@@ -4,23 +4,19 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-20 00:00:00
  */
-import React, { useCallback } from 'react'
+import { useCallback } from 'react'
 import { observer } from 'mobx-react'
 import { Component, HorizontalList } from '@components'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
 import { FROZEN_ARRAY } from '@constants'
 import { Tag } from '../tag'
 import { useTagsData } from './hooks'
-import { COMPONENT } from './ds'
 
 import type { Props as TagsProps } from './types'
 export type { TagsProps }
 
 export const Tags = observer(
   ({ value = FROZEN_ARRAY, active = FROZEN_ARRAY, limit, ...other }: TagsProps) => {
-    r(COMPONENT)
-
     const { hasLimit, extraCount, data } = useTagsData(value, limit)
 
     const handleRenderItem = useCallback(

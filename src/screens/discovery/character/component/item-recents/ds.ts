@@ -6,11 +6,7 @@
  *
  * 人物近况组件常量: 封面尺寸
  */
-import { rc } from '@utils/dev'
 import { IMG_HEIGHT_LG, IMG_WIDTH_LG } from '@constants'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'ItemRecents')
 
 /** 封面宽度 */
 export const COVER_WIDTH = IMG_WIDTH_LG

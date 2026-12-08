@@ -7,13 +7,12 @@
 import { observer } from 'mobx-react'
 import { Activity, Flex, Input, Text, Touchable } from '@components'
 import { _, useStore } from '@stores'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function SearchBar() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const styles = memoStyles()
   const { value, searching } = $.state

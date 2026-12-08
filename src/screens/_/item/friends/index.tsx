@@ -4,16 +4,13 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-20 05:26:28
  */
-import React from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Avatar, Component, Flex, Link, ProgressBar, Text, UserStatus } from '@components'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
 import { EVENT } from '@constants'
 import Counts from './counts'
 import Name from './name'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props as ItemFriendsProps } from './types'
@@ -36,8 +33,6 @@ export const ItemFriends = observer(
     event = EVENT,
     children
   }: ItemFriendsProps) => {
-    r(COMPONENT)
-
     const styles = memoStyles()
     const wrapWidth = _.window.contentWidth - 144
 

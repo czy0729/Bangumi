@@ -7,20 +7,17 @@
 import { observer } from 'mobx-react'
 import { ActionSheet } from '@components'
 import { ItemSetting } from '@_'
-import { r } from '@utils/dev'
 import { useBoolean } from '@utils/hooks'
 import i18n from '@constants/i18n'
 import { IconCloud } from '../icons'
 import { getShows } from '../../utils'
 import SyncSetting from './sync-setting'
-import { COMPONENT, TEXTS } from './ds'
+import { TEXTS } from './ds'
 
 import type { WithFilterProps } from '../../types'
 
 /** 系统 */
 function System({ filter }: WithFilterProps) {
-  r(COMPONENT)
-
   const { state, setTrue, setFalse } = useBoolean(false)
   const shows = getShows(filter, TEXTS)
 

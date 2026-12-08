@@ -20,7 +20,6 @@ import {
 import { isBlockUser } from '@_/item/post/utils'
 import { _ } from '@stores'
 import { open, stl } from '@utils'
-import { r } from '@utils/dev'
 import { t } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
 import { HOST } from '@constants'
@@ -43,7 +42,6 @@ function Item({
   openWebBrowser,
   onClose
 }: Props) {
-  r('RecommendTopicItem')
   const navigation = useNavigation()
 
   const handleAvatarPress = useCallback(() => {

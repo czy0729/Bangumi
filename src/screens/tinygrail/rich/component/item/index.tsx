@@ -14,7 +14,7 @@ import TinygrailAvatar from '@tinygrail/_/avatar'
 import { decimal } from '@tinygrail/_/utils'
 import Balance from '../balance'
 import { afterTax } from './utils'
-import { COMPONENT, EVENT } from './ds'
+import { EVENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { TextType } from '@components'
@@ -35,7 +35,7 @@ function Item({
   lastIndex,
   state
 }) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const styles = memoStyles()
   const balance = $.balance(userId)

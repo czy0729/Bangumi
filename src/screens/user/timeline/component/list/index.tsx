@@ -11,7 +11,7 @@ import { observer } from 'mobx-react'
 import { Flex, Heatmap, Text } from '@components'
 import { _, useStore } from '@stores'
 import Item from '../item'
-import { ACTIONS, COMPONENT } from './ds'
+import { ACTIONS } from './ds'
 import { memoStyles } from './styles'
 
 import type { ActionsProps, DayProps, MonthProps, YearProps } from './types'
@@ -19,7 +19,7 @@ import type { Ctx } from '../../types'
 
 /** 时间线列表 */
 function List() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
 

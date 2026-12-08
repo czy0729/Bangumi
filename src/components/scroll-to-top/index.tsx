@@ -6,9 +6,7 @@
  */
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
 import { scrollToTopCallback } from './utils'
-import { COMPONENT } from './ds'
 
 import type { Props as ScrollToToProps } from './types'
 
@@ -18,8 +16,6 @@ export type { ScrollToToProps }
 
 /** [Android] 仿 iOS 点击头部列表滚动到顶 (已停用) */
 const ScrollToTop: (props: ScrollToToProps) => null = observer(() => {
-  r(COMPONENT)
-
   return null
 })
 

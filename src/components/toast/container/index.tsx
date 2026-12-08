@@ -9,8 +9,6 @@ import { ActivityIndicator, TouchableOpacity, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { observer } from 'mobx-react'
 import { syncThemeStore } from '@utils/async'
-import { r } from '@utils/dev'
-import { COMPONENT } from '../ds'
 import BlurView from '../blur-view'
 import Desc from '../desc'
 import { useToastAnimation } from './hooks'
@@ -29,8 +27,6 @@ function Container({
   type = '',
   content
 }: Props) {
-  r(COMPONENT)
-
   const _ = syncThemeStore()
   const styles = memoStyles()
 

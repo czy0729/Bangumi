@@ -11,13 +11,12 @@ import { observer } from 'mobx-react'
 import { IconNavigate, ItemBlog, SectionTitle } from '@_'
 import { _, useStore } from '@stores'
 import { t } from '@utils/fetch'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Blog() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const { blog = [] } = $.channel
 

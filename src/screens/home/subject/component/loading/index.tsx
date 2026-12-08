@@ -7,13 +7,12 @@
 import { observer } from 'mobx-react'
 import { Flex, Loading as LoadingComp } from '@components'
 import { useStore } from '@stores'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Loading() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if ($.subjectComments._loaded) return null
 

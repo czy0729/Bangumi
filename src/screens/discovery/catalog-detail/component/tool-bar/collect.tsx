@@ -10,12 +10,12 @@ import { observer } from 'mobx-react'
 import { ToolBar } from '@components'
 import { _, useStore } from '@stores'
 import { COLLECT_DS } from '../../ds'
-import { COLLECT_DATA, COMPONENT_COLLECT } from './ds'
+import { COLLECT_DATA } from './ds'
 
 import type { Ctx } from '../../types'
 
 function Collect() {
-  const { $ } = useStore<Ctx>(COMPONENT_COLLECT)
+  const { $ } = useStore<Ctx>()
 
   const text = COLLECT_DS.find(item => item.key === $.state.collect)?.title
 

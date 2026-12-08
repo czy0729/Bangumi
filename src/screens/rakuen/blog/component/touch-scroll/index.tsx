@@ -12,7 +12,6 @@ import { Flex, Text } from '@components'
 import { useStore } from '@stores'
 import { stl, titleCase } from '@utils'
 import { FROZEN_FN, MODEL_RAKUEN_SCROLL_DIRECTION, WEB } from '@constants'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
@@ -20,7 +19,7 @@ import type { Ctx } from '../../types'
 
 /** 楼层进度条 */
 function TouchScroll({ onPress = FROZEN_FN }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if (WEB) return null
 

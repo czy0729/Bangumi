@@ -8,18 +8,14 @@
  */
 import { observer } from 'mobx-react'
 import { TabBar as TabViewTabBar } from '@components'
-import { r } from '@utils/dev'
 import { useInsets } from '@utils/hooks'
 import { renderLabel } from './utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { TabBarProps } from '@components'
 import type { TabRoute } from './ds'
 
 function TabBar(props: TabBarProps<TabRoute>) {
-  r(COMPONENT)
-
   const { headerHeight } = useInsets()
 
   const styles = memoStyles()

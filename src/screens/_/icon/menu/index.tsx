@@ -9,9 +9,8 @@ import { observer } from 'mobx-react'
 import { Flex, Iconfont, Image, Squircle, Text } from '@components'
 import { _, systemStore } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { GROUP_THUMB_MAP } from '@assets/images'
-import { COMPONENT, IMAGE_CONFIG } from './ds'
+import { IMAGE_CONFIG } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props as IconMenuProps } from './types'
@@ -19,8 +18,6 @@ export type { IconMenuProps }
 
 export const IconMenu = observer(
   ({ id, icon, text, size, wrap = true, compact = false }: IconMenuProps) => {
-    r(COMPONENT)
-
     const styles = memoStyles()
 
     const isSm = systemStore.setting.discoveryMenuNum >= 5

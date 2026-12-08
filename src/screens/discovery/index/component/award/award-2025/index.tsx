@@ -14,7 +14,7 @@ import { userStore } from '@stores'
 import { open } from '@utils'
 import { useActive, useNavigation } from '@utils/hooks'
 import { HOST } from '@constants'
-import { COMPONENT, URI } from './ds'
+import { URI } from './ds'
 import { styles } from './styles'
 
 import type { TimerRef } from '@types'
@@ -30,7 +30,7 @@ const messages = [
 ] as const
 
 function Award2025() {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const active = useActive()
 

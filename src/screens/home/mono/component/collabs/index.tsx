@@ -14,13 +14,12 @@ import { _, useStore } from '@stores'
 import { appNavigate, getMonoCoverSmall } from '@utils'
 import { t } from '@utils/fetch'
 import { HOST, IMG_INFO_ONLY } from '@constants'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Collabs() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const { collabs } = $.mono
   if (!collabs?.length) return null

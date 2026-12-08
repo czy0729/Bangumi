@@ -10,13 +10,12 @@ import { Button, Flex, Input, Slider as SliderComp, Text } from '@components'
 import { _, tinygrailStore, useStore } from '@stores'
 import { confirm, debounce, formatNumber } from '@utils'
 import { decimal } from '@tinygrail/_/utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Slider() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
   const { loading, amount } = $.state

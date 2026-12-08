@@ -4,10 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2024-01-06 01:32:43
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Empty')
 
 export const FOOTER_EMPTY_TEXT = {
   全部: '当前没有可管理的条目哦',

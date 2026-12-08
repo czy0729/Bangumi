@@ -13,11 +13,10 @@ import { IconTouchable } from '@_'
 import { _ } from '@stores'
 import { info } from '@utils'
 import { useNavigation } from '@utils/hooks'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 function Input() {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
   const [username, setUsername] = useState('')
 
   const handleChange = useCallback(

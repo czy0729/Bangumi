@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-20 00:00:00
  */
-import React from 'react'
 import { Text } from '@components'
 import { stl } from '@utils'
 import { calcStyles } from './utils'

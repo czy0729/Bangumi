@@ -9,16 +9,12 @@
 import { observer } from 'mobx-react'
 import { ToolBar } from '@components'
 import { _, useStore } from '@stores'
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from './ds'
 
 import type { ColorValue } from '@types'
 import type { Ctx } from '../../types'
 
-const COMPONENT = rc(PARENT, 'Expand')
-
 function Expand() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   let color: ColorValue = _.colorIcon
   if (

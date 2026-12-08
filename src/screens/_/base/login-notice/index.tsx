@@ -10,18 +10,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { observer } from 'mobx-react'
 import { Flex, Link, Text } from '@components'
 import { _, userStore } from '@stores'
-import { r } from '@utils/dev'
 import { IOS, WEB } from '@constants'
 import i18n from '@constants/i18n'
 import { IconTouchable } from '../../icon/touchable'
 import { BlurView } from '../blur-view'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 /** 重新登录轻提示 */
 export const LoginNotice = observer(() => {
-  r(COMPONENT)
-
   const { bottom } = useSafeAreaInsets()
   const [show, setShow] = useState(true)
 

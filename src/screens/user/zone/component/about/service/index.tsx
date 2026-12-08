@@ -10,14 +10,13 @@ import { observer } from 'mobx-react'
 import { Divider, Flex, Text } from '@components'
 import { _, useStore } from '@stores'
 import { info, open, stl } from '@utils'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../../types'
 import type { Item } from './types'
 
 function Service() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const extraItems: Item[] = []
   if ($.isAdvance) {

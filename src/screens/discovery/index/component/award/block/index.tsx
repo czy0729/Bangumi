@@ -11,13 +11,12 @@ import { systemStore } from '@stores'
 import { withT } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
 import { ASSETS_AWARDS, HOST } from '@constants'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props } from './types'
 
 function Block({ year }: Props) {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const { width, height } = styles.item
 

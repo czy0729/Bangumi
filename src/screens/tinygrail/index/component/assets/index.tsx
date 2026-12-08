@@ -4,19 +4,17 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-04-20 17:53:47
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Flex, Text, Touchable } from '@components'
 import { IconTouchable } from '@_'
 import { _, useStore } from '@stores'
 import { formatChange, formatValue } from './utils'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Assets() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { currentBalance, currentTotal, lastBalance, lastTotal } = $.state
   const { balance, lastIndex } = $.assets

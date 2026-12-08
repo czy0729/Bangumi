@@ -10,14 +10,14 @@ import { Flex, Iconfont } from '@components'
 import { Popover } from '@_'
 import { _, useStore } from '@stores'
 import { stl } from '@utils'
-import { COMPONENT_ACTIONS, HIT_SLOP } from './ds'
+import { HIT_SLOP } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { IconProps } from './types'
 
 function IconActions({ style, children }: IconProps) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT_ACTIONS)
+  const { $, navigation } = useStore<Ctx>()
 
   const handleSelect = useCallback(
     (title: string) => {

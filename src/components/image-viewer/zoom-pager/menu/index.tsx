@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-19 20:04:36
  */
-import React, { memo } from 'react'
+import { memo } from 'react'
 import { View } from 'react-native'
 import { Text } from '../../../text'
 import { Touchable } from '../../../touchable'

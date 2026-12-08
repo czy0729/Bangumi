@@ -4,14 +4,12 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-19 17:03:10
  */
-import React, { useCallback, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { observer } from 'mobx-react'
 import { Component, Expand, RenderHtml } from '@components'
 import { _ } from '@stores'
 import { appNavigate, open, removeHTMLTag } from '@utils'
-import { r } from '@utils/dev'
 import { safeSliceHtml } from './utils'
-import { COMPONENT } from './ds'
 
 import type { RenderHtmlProps } from '@components'
 import type { Props as HTMLProps } from './types'
@@ -31,8 +29,6 @@ export const HTML = observer(
     url,
     event
   }: HTMLProps) => {
-    r(COMPONENT)
-
     const [expand, setExpand] = useState(false)
     const handleExpand = useCallback(() => {
       setExpand(true)

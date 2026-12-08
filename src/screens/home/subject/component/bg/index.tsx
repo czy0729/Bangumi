@@ -10,13 +10,12 @@ import { BlurView, BLURVIEW_TINT_DARK, Component } from '@components'
 import { _, useStore } from '@stores'
 import { getCover400 } from '@utils'
 import { IOS, TEXT_ONLY } from '@constants'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function BgWrap() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
   if (TEXT_ONLY) {

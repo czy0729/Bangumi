@@ -10,7 +10,7 @@ import { Flex, Loading, Mesume, Text } from '@components'
 import { _, systemStore, useStore } from '@stores'
 import { memoStyles } from '../styles'
 import Info from '../info'
-import { COMPONENT, PREV_TEXT } from './ds'
+import { PREV_TEXT } from './ds'
 
 import type { UserCollectionItem } from '@stores/user/types'
 import type { UserCollectionsItem } from '@stores/collection/types'
@@ -18,7 +18,7 @@ import type { Ctx } from '../../../types'
 import type { FindItem, Props } from './types'
 
 function Layout({ title }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if (!$.collection._loaded) return <Loading />
 

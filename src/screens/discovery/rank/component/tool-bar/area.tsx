@@ -9,16 +9,13 @@
 import { observer } from 'mobx-react'
 import { ToolBar } from '@components'
 import { useStore } from '@stores'
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT, DATA_AREA } from './ds'
+import { DATA_AREA } from './ds'
 
 import type { Ctx } from '../../types'
 
-const COMPONENT = rc(PARENT, 'Area')
-
 /** 地区 */
 function Area() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const typeCn = $.typeCn as '动画' | '三次元'
   const data = DATA_AREA[typeCn]

@@ -20,7 +20,6 @@ import Stats from '../stats'
 import TabBarLabel from '../tab-bar-label'
 import TimelineList from '../timeline-list'
 import Tinygrail from '../tinygrail'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { JSX } from 'react'
@@ -29,7 +28,7 @@ import type { Ctx } from '../../types'
 import type { ZoneTabKey } from '../../ds'
 
 function Tab() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { headerHeight } = useInsets()
   const topHeaderHeight = Math.max(H_HEADER, headerHeight)

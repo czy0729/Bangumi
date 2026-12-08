@@ -6,10 +6,6 @@
  *
  * 对话条目标识与埋点
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Item')
 
 export const EVENT = {
   id: '吐槽.跳转'

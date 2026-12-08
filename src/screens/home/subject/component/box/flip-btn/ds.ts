@@ -11,4 +11,3 @@ export { PERSPECTIVE, CONFIG as ANIMATED_CONFIG } from '@components/flip/ds'
 
 export const COMPONENT = rc(PARENT, 'FlipBtn')
 
-export const COMPONENT_MAIN = rc(COMPONENT)

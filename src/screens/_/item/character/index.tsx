@@ -11,13 +11,12 @@ import { observer } from 'mobx-react'
 import { Component, Cover, Flex, Link } from '@components'
 import { _ } from '@stores'
 import { cnjp } from '@utils'
-import { r } from '@utils/dev'
 import { EVENT } from '@constants'
 import { InView } from '../../base'
 import Actors from './actors'
 import Content from './content'
 import More from './more'
-import { COMPONENT, IMG_WIDTH, ITEM_CHARACTER_HEIGHT, ITEM_PERSON_HEIGHT } from './ds'
+import { IMG_WIDTH, ITEM_CHARACTER_HEIGHT, ITEM_PERSON_HEIGHT } from './ds'
 import { memoStyles } from './styles'
 
 export { ITEM_CHARACTER_HEIGHT, ITEM_PERSON_HEIGHT }
@@ -44,8 +43,6 @@ export const ItemCharacter = observer(
     position,
     children
   }: ItemCharacterProps) => {
-    r(COMPONENT)
-
     const styles = memoStyles()
 
     const monoId = (String(id).includes(type) ? id : `${type}/${id}`) as MonoId

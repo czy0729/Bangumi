@@ -14,13 +14,12 @@ import { withT } from '@utils/fetch'
 import { useActive, useNavigation } from '@utils/hooks'
 import { HOST } from '@constants'
 import { getHtml } from './utils'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props } from './types'
 
 function Award2022({ width, height }: Props) {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
   const ref = useRef(null)
 
   const active = useActive()

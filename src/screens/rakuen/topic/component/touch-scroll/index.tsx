@@ -9,14 +9,13 @@ import { Component } from '@components'
 import { rakuenStore, useStore } from '@stores'
 import { MODEL_RAKUEN_NEW_FLOOR_STYLE, MODEL_RAKUEN_SCROLL_DIRECTION } from '@constants'
 import { TouchScroll } from './touch-scroll'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './type'
 
 function TouchScrollWrap({ onPress }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { scrollDirection } = rakuenStore.setting
   if (

@@ -4,15 +4,13 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-18 16:30:00
  */
-import React, { useContext } from 'react'
+import { useContext } from 'react'
 import { observer } from 'mobx-react'
 import { systemStore } from '@stores'
-import { r } from '@utils/dev'
 import { WEB } from '@constants'
 import { LineHeightIncreaseContext } from './context'
 import TextContent from './text-content'
 import { formatS2T, formatSpacing, getTextStyle, setComponentsDefaultProps } from './utils'
-import { COMPONENT } from './ds'
 
 export { getTextStyle, setComponentsDefaultProps }
 export { LineHeightIncreaseContext } from './context'
@@ -41,8 +39,6 @@ function TextComp({
   children,
   ...other
 }: TextProps) {
-  r(COMPONENT)
-
   const contextIncrease = useContext(LineHeightIncreaseContext)
 
   let content = children

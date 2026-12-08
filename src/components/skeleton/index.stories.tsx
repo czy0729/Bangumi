@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2023-04-07 07:26:45
  */
-import React from 'react'
 import { View } from 'react-native'
 import { StorybookPage } from '@components/storybook'
 import { Skeleton as Component } from './index'

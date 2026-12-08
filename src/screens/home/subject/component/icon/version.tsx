@@ -7,13 +7,12 @@
 import { observer } from 'mobx-react'
 import { Text, Touchable } from '@components'
 import { _, useStore } from '@stores'
-import { COMPONENT_VERSION } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function IconVersion() {
-  const { $ } = useStore<Ctx>(COMPONENT_VERSION)
+  const { $ } = useStore<Ctx>()
 
   if (!$.subjectComments.version) return null
 

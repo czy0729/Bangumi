@@ -8,14 +8,10 @@
  */
 import { observer } from 'mobx-react'
 import { Filter as FilterComp } from '@_'
-import { r } from '@utils/dev'
 import { TEXT_UPDATE_GAME } from '@constants'
 import { ADVANCE_LIMIT, filterDS } from '../../ds'
-import { COMPONENT } from './ds'
 
 function Filter() {
-  r(COMPONENT)
-
   return (
     <FilterComp
       filterDS={filterDS}

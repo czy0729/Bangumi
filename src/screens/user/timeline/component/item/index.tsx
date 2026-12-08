@@ -15,7 +15,7 @@ import { _ } from '@stores'
 import { findSubjectCn } from '@utils'
 import { t } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
-import { COMPONENT, HEIGHT, WIDTH } from './ds'
+import { HEIGHT, WIDTH } from './ds'
 import { memoStyles } from './styles'
 
 import type { SubjectTypeCn } from '@types'
@@ -23,7 +23,7 @@ import type { Props } from './types'
 
 /** 某天的一组条目 */
 function Item({ subject, action }: Props) {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const styles = memoStyles()
 

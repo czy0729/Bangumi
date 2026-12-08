@@ -10,14 +10,14 @@ import { IconTouchable } from '@_'
 import { _, useStore } from '@stores'
 import { feedback, info } from '@utils'
 import { WEB } from '@constants'
-import { COMPONENT_THUMBS_REFRESH, HIT_SLOP } from './ds'
+import { HIT_SLOP } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 /** 手动刷新预览截图 (绕过自动流程的缓存与节流, Web 端抓取链路不可用) */
 function IconThumbsRefresh() {
-  const { $ } = useStore<Ctx>(COMPONENT_THUMBS_REFRESH)
+  const { $ } = useStore<Ctx>()
 
   if (WEB || !$.showThumbs[0]) return null
 

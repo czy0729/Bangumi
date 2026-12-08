@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-29 21:20:26
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Avatar, Flex, Text, Touchable } from '@components'
 import { Rate } from '@_'
@@ -14,7 +13,6 @@ import { t } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
 import { M } from '@constants'
 import TinygrailStatus from '@tinygrail/_/status'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { TextType } from '@components'
@@ -35,7 +33,7 @@ function Item({
   type,
   typeChange
 }: TinygrailTopWeekItem) {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const styles = memoStyles()
 

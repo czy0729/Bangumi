@@ -4,14 +4,11 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-11-27 01:07:27
  */
-import React from 'react'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { observer } from 'mobx-react'
 import { HardwareTextureBlurView, SafeAreaBottom } from '@components'
 import { _, systemStore } from '@stores'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 /**
@@ -25,8 +22,6 @@ import { memoStyles } from './styles'
  *   而距离底部 1pt, 这个问题又好了, 所以给底部增加 1pt 防止这个问题;
  */
 export const BlurViewBottomTab = observer(() => {
-  r(COMPONENT)
-
   const { bottom } = useSafeAreaInsets()
 
   const styles = memoStyles()

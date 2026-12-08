@@ -6,11 +6,7 @@
  *
  * 工具栏组件标识与下拉数据源
  */
-import { rc } from '@utils/dev'
 import { DATA_BROWSER_MONTH, SUBJECT_TYPE } from '@constants'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'ToolBar')
 
 /** 类型下拉项 (SUBJECT_TYPE title) */
 export const DATA_FILTER = SUBJECT_TYPE.map(item => item.title)

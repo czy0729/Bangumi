@@ -9,12 +9,8 @@
 import { observer } from 'mobx-react'
 import { Heatmap } from '@components'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 
 function Extra() {
-  r(COMPONENT)
-
   return <Heatmap bottom={_.bottom} id='条目目录' screen='SubjectCatalogs' />
 }
 

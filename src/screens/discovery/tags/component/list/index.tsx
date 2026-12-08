@@ -14,13 +14,12 @@ import { _, useStore } from '@stores'
 import Filter from '../filter'
 import Item from '../item'
 import { keyExtractor } from './utils'
-import { COMPONENT } from './ds'
 
 import type { Ctx, TagsItem } from '../../types'
 import type { Props } from './types'
 
 function List({ id }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const elListHeaderComponent = useMemo(
     () => (

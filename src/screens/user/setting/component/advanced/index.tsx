@@ -7,7 +7,6 @@
 import { observer } from 'mobx-react'
 import { ActionSheet } from '@components'
 import { ItemSetting } from '@_'
-import { r } from '@utils/dev'
 import { useBoolean } from '@utils/hooks'
 import { ANDROID } from '@constants/env'
 import { IconWrench } from '../icons'
@@ -16,14 +15,12 @@ import { getShows } from '../../utils'
 import OpenInfo from './open-info'
 import ProcessText from './process-text'
 import Webhook from './webhook'
-import { COMPONENT, TEXTS } from './ds'
+import { TEXTS } from './ds'
 
 import type { WithFilterProps } from '../../types'
 
 /** 高级 */
 function Advanced({ filter }: WithFilterProps) {
-  r(COMPONENT)
-
   const { state, setTrue, setFalse } = useBoolean(false)
   const shows = getShows(filter, TEXTS)
 

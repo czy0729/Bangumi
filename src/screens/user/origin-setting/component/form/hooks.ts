@@ -9,7 +9,6 @@
 import { useCallback, useRef, useState } from 'react'
 import { useStore } from '@stores'
 import { feedback } from '@utils'
-import { COMPONENT } from './ds'
 
 import type { NativeSyntheticEvent, TextInputSelectionChangeEventData } from 'react-native'
 import type { InputInstance } from '@components'
@@ -17,7 +16,7 @@ import type { Ctx, FormKey, Selection } from '../../types'
 
 /** 表单输入、回车切换与参数插入逻辑 */
 export function useForm() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const urlInputRef = useRef<InputInstance>(null)
   const sortInputRef = useRef<InputInstance>(null)

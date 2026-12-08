@@ -4,16 +4,14 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-19 17:48:45
  */
-import React, { useCallback, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { observer } from 'mobx-react'
 import { Component, Text } from '@components'
 import { systemStore, usersStore } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { IOS } from '@constants'
 import { VerticalAlign } from '../vertical-align'
 import VerticalAlignWithRemoveSpec from './vertical-align-with-remove-spec'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props as NameProps } from './types'
@@ -34,8 +32,6 @@ export const Name = observer(
     children,
     ...other
   }: NameProps) => {
-    r(COMPONENT)
-
     const [lines, setLines] = useState(numberOfLines)
     const setLines2 = useCallback(() => setLines(numberOfLines + 1), [numberOfLines])
 

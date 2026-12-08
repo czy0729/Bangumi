@@ -8,12 +8,11 @@ import { observer } from 'mobx-react'
 import { Text } from '@components'
 import { useStore } from '@stores'
 import Btns from '@tinygrail/_/btns'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function ToolBar() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <Btns>

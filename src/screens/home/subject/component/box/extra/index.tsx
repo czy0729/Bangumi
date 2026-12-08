@@ -14,14 +14,13 @@ import IconGame from '../../icon/game'
 import IconOnline from '../../icon/online'
 import IconSearch from '../../icon/search'
 import IconSearchDisc from '../../icon/search-disc'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { ReactComponent, ReactNode, SubjectTypeCn } from '@types'
 import type { Ctx } from '../../../types'
 
 function Extra() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if (!systemStore.setting.focusOrigin) return null
 

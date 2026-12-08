@@ -6,13 +6,11 @@
  */
 import { observer } from 'mobx-react'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { useInsets } from '@utils/hooks'
 import { Flex } from '../../flex'
 import Back from '../back'
 import Transition from '../transition'
 import { colors } from '../utils'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props } from './types'
@@ -28,8 +26,6 @@ function HeaderMode({
   color,
   headerRight
 }: Props) {
-  r(COMPONENT)
-
   const { headerHeight, statusBarHeight } = useInsets()
 
   const backColor = color || colors[statusBarEventsType]?.(fixed)

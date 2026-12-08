@@ -19,22 +19,18 @@ import {
 import { getCoverSrc } from '@components/cover/utils'
 import { _, subjectStore, systemStore, uiStore } from '@stores'
 import { cnjp, navigationReference } from '@utils'
-import { r } from '@utils/dev'
 import { t } from '@utils/fetch'
 import { IMG_HEIGHT, IMG_WIDTH } from '@constants'
 import { BlurView } from '../blur-view'
 import { Rank } from '../rank'
 import { Stars } from '../stars'
 import { getPopablePosition } from './utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props as PopableProps } from './types'
 export type { PopableProps }
 
 export const Popable = observer(({ subjectId, visible, portalKey, x, y }: PopableProps) => {
-  r(COMPONENT)
-
   const styles = memoStyles()
   const { images, name, name_cn, air_date, rank, rating, eps_count } =
     subjectStore.subject(subjectId)

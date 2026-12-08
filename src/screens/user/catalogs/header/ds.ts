@@ -6,11 +6,7 @@
  *
  * 头部组件标识与右上角菜单项
  */
-import { rc } from '@utils/dev'
 import { TEXT_MENU_BROWSER } from '@constants'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Header')
 
 /** 管理目录菜单项 */
 export const TEXT_MENU_MANAGE = '管理目录'

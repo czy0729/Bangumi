@@ -12,13 +12,12 @@ import { RenderHtml, Text } from '@components'
 import { IconTouchable } from '@_'
 import { _, systemStore, useStore } from '@stores'
 import { appNavigate, isChineseParagraph, removeHTMLTag, removeURLs, stl } from '@utils'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Content() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   if (!$.info) return null
 

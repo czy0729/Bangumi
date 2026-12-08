@@ -3,13 +3,8 @@
  * @Author: czy0729
  * @Date: 2022-05-03 22:44:19
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-03-30 07:21:09
+ * @Last Modified time: 2026-12-09 04:41:56
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'BgmText')
-
 export const BGM_MAP_DSM = {
   1: '\ue001',
   2: '\ue002',

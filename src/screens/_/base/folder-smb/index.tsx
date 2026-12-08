@@ -4,16 +4,15 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-19 16:53:29
  */
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Linking, View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Component, Flex, Iconfont, Image, Text, Touchable } from '@components'
 import { _ } from '@stores'
 import { alert, copy, desc } from '@utils'
-import { r } from '@utils/dev'
 import { ASSETS_ICONS } from '@constants'
 import { getUrl } from './utils'
-import { COMPONENT, SORT_ORDER } from './ds'
+import { SORT_ORDER } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props as FolderSMBProps } from './types'
@@ -128,8 +127,6 @@ export const FolderSMB = observer(
       tags: []
     }
   }: FolderSMBProps) => {
-    r(COMPONENT)
-
     if (!smb?.uuid || !folder?.name || !folder?.list?.length) return null
 
     return <FolderSMBComp styles={memoStyles()} smb={smb} folder={folder} />

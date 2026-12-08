@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-05-02 05:57:39
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { HeaderV2 } from '@components'
 import { _, useStore } from '@stores'

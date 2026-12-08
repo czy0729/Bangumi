@@ -4,12 +4,8 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-12-09 20:42:29
  */
-import { rc } from '@utils/dev'
 import { MODEL_SETTING_SUBJECT_SPLIT_STYLES, SETTING_SUBJECT_SPLIT_STYLES } from '@constants'
 import i18n from '@constants/i18n'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Subject')
 
 export const DATA = {
   showRelation: '前传 / 续作',

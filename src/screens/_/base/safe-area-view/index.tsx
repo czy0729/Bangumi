@@ -4,13 +4,10 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-09-02 14:17:50
  */
-import React from 'react'
 import { SafeAreaView as RNSafeAreaView } from 'react-native-safe-area-context'
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 
 import type { Edge } from 'react-native-safe-area-context'
 import type { Props as SafeAreaViewProps } from './types'
@@ -43,8 +40,6 @@ export const SafeAreaView = observer(
     children,
     ...other
   }: SafeAreaViewProps) => {
-    r(COMPONENT)
-
     return (
       <RNSafeAreaView style={stl(_.container.screen, style)} edges={toEdges(forceInset)} {...other}>
         {children}

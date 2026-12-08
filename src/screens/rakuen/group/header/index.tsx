@@ -28,13 +28,12 @@ import {
   TEXT_MENU_TIME_FORMAT_REGULAR
 } from '@constants'
 import HeaderTitle from '../component/header-title'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../types'
 
 function Header() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const elHeaderTitle = useMemo(() => <HeaderTitle />, [])
 

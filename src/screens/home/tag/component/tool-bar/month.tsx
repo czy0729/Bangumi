@@ -10,12 +10,11 @@ import { observer } from 'mobx-react'
 import { ToolBar } from '@components'
 import { useStore } from '@stores'
 import { DATA_MONTH } from '@constants'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function Month() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
   const { month } = $.state
 
   return (

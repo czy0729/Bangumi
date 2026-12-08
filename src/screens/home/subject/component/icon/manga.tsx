@@ -7,13 +7,12 @@
 import { observer } from 'mobx-react'
 import { Flex, Heatmap, Iconfont, Text, Touchable } from '@components'
 import { _, userStore, useStore } from '@stores'
-import { COMPONENT_MANGA } from './ds'
 import styles from './styles'
 
 import type { Ctx } from '../../types'
 
 function IconManga() {
-  const { $ } = useStore<Ctx>(COMPONENT_MANGA)
+  const { $ } = useStore<Ctx>()
 
   if (userStore.isLimit || !$.source?.mangaId) return null
 

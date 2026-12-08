@@ -10,13 +10,12 @@ import { _, systemStore, useStore } from '@stores'
 import { MODEL_SETTING_HOME_ANIME_INFO_INLINE } from '@constants'
 import { WEEK_DAY_MAP } from '../../ds'
 import { calcSeason, getLeftText, getNextInfo } from '../utils'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../../types'
 import type { Props } from './types'
 
 function Meta({ subjectId, typeCn, doing }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { homeListCompact, homeOnAir, homeAnimeInfoInline } = systemStore.setting
   if (homeListCompact) return null

@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-19 20:05:01
  */
-import React, { memo } from 'react'
+import { memo } from 'react'
 import { View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { stl } from '@utils'

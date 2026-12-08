@@ -16,14 +16,13 @@ import { getGroupThumbStatic, getVisualLength } from '@utils'
 import { CDN_OSS_MAGMA_PIC } from '@utils/cdn'
 import { t } from '@utils/fetch'
 import { HOST_IMAGE } from '@constants'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Item({ id, cover, name, num, joined }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const styles = memoStyles()
 

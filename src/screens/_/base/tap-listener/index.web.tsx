@@ -7,15 +7,11 @@
 import { useEffect } from 'react'
 import { Component } from '@components'
 import { _, uiStore } from '@stores'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 
 import type { Props as TapListenerProps } from './types'
 export type { TapListenerProps }
 
 export const TapListener = ({ children }: TapListenerProps) => {
-  r(COMPONENT)
-
   useEffect(() => {
     function handleTouchEnd(event) {
       const touch = event.changedTouches[event.changedTouches.length - 1]

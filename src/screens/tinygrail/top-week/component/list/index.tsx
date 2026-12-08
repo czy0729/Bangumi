@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-06-16 01:56:05
  */
-import React from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex } from '@components'
@@ -12,14 +11,13 @@ import { _, useStore } from '@stores'
 import { stl } from '@utils'
 import TinygrailScrollView from '@tinygrail/_/scroll-view'
 import Item from '../item'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 /** 每周萌王列表 */
 function List() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
 

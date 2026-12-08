@@ -6,12 +6,8 @@
  *
  * 瓷砖热力图: 页面标识与数据类型选项
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
 
 import type { HeatmapType } from '@utils/kv/type'
-
-export const COMPONENT = rc(PARENT, 'MosaicTile')
 
 /** 各类型的统计单位 */
 export const TYPE_UNITS: Record<HeatmapType, string> = {

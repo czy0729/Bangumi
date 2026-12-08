@@ -13,13 +13,12 @@ import { useStore } from '@stores'
 import { keyExtractor } from '@utils'
 import { ENTERING_ANIMATIONS_NUM } from '../ds'
 import { renderItem } from './utils'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function List() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if (!$.search._loaded) return null
 

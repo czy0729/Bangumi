@@ -6,9 +6,5 @@
  *
  * 找画集页面私有组件共享常量
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Component')
 
 export { getColumnNum } from '../../_/ds'

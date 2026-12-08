@@ -12,13 +12,13 @@ import { HeaderV2 } from '@components'
 import { IconTouchable } from '@_'
 import { _, useStore } from '@stores'
 import { info } from '@utils'
-import { COMPONENT, HM } from './ds'
+import { HM } from './ds'
 
 import type { Ctx } from '../types'
 
 /** 用户时间线头部: 显示用户名与说明入口 */
 function Header() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const handleHeaderRight = useCallback(
     () => (

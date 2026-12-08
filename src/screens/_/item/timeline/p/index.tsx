@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-20 06:30:57
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Katakana, Text } from '@components'
 import { Name } from '../../../base'

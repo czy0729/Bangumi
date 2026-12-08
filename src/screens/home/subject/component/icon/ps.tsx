@@ -7,12 +7,11 @@
 import { observer } from 'mobx-react'
 import { Flex, Heatmap, Iconfont, Text, Touchable } from '@components'
 import { _, useStore } from '@stores'
-import { COMPONENT_PS } from './ds'
 
 import type { Ctx } from '../../types'
 
 function IconPS() {
-  const { $ } = useStore<Ctx>(COMPONENT_PS)
+  const { $ } = useStore<Ctx>()
 
   if (
     !$.isPS ||

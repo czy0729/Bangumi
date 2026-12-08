@@ -4,21 +4,17 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-19 21:47:53
  */
-import React, { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { Animated } from 'react-native'
 import { observer } from 'mobx-react'
 import { Component, Iconfont } from '@components'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
 import { USE_NATIVE_DRIVER } from '@constants'
-import { COMPONENT } from './ds'
 
 import type { Props as IconExpandProps } from './types'
 export type { IconExpandProps }
 
 export const IconExpand = observer(({ style, expand = false, color }: IconExpandProps) => {
-  r(COMPONENT)
-
   const rotate = useRef(new Animated.Value(expand ? 1 : 0))
 
   const styles = useMemo(

@@ -8,13 +8,9 @@
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 function Bg() {
-  r(COMPONENT)
-
   const styles = memoStyles()
 
   return (

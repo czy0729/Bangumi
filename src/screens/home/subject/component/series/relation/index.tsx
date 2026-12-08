@@ -8,9 +8,7 @@
  */
 import { memo } from 'react'
 import { Flex, Iconfont } from '@components'
-import { r } from '@utils/dev'
 import Item from '../item'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { SubjectFromHtmlRelationsItem } from '@stores/subject/types'
@@ -26,8 +24,6 @@ function Relation({
   subjectDiff,
   subjectBook
 }: Props) {
-  r(COMPONENT)
-
   const items: ReactNode[] = []
   const pushItem = (data: SubjectFromHtmlRelationsItem | undefined, label: string) => {
     if (data) items.push(<Item key={label} data={data} from={label} />)

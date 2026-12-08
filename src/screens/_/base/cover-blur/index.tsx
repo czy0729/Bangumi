@@ -9,14 +9,13 @@ import { observer } from 'mobx-react'
 import { LinearGradient } from 'expo-linear-gradient'
 import MaskedView from '@react-native-masked-view/masked-view'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
 import BlurImage from './blur-image'
 import {
   ambientColorDark,
   ambientColorLight,
   ambientLocations,
   BLUR_RADIUS,
-  COMPONENT,
+  
   getBlurSrc,
   linearColor,
   maskColor,
@@ -41,8 +40,6 @@ import type { Props } from './types'
  * */
 export const CoverBlur = observer(
   ({ src, cdn, width, height, blurHeight, scrimHeight, blurRadius = BLUR_RADIUS }: Props) => {
-    r(COMPONENT)
-
     const { blurUri, handleError, layout } = useCoverBlur({
       src,
       blurSrc: getBlurSrc(src, cdn),

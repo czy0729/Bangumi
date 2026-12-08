@@ -7,10 +7,8 @@
 import { Animated, View } from 'react-native'
 import { observer } from 'mobx-react'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { DRAWER_WITDH } from '../ds'
 import { useDrawerSwipe } from '../hooks'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { BodyProps } from '../types'
@@ -25,8 +23,6 @@ function Body({
   onToggle,
   children
 }: BodyProps) {
-  r(COMPONENT)
-
   const styles = memoStyles()
 
   const swipeHandlers = useDrawerSwipe({ progress, show, position, onToggle, swipeToClose })

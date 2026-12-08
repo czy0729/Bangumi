@@ -11,13 +11,12 @@ import { IconTouchable } from '@_'
 import { _, useStore } from '@stores'
 import { info } from '@utils'
 import { t } from '@utils/fetch'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../types'
 
 function Header() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const { trend } = $.state
 

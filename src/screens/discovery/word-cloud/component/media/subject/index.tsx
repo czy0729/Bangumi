@@ -11,13 +11,12 @@ import { BlurView, Rank, Stars } from '@_'
 import { _, useStore } from '@stores'
 import { stl } from '@utils'
 import { IMG_HEIGHT_SM, IMG_WIDTH_SM, IOS } from '@constants'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../../types'
 
 function Subject() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if (!$.subject?.id) return null
 

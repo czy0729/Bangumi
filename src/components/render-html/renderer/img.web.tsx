@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-07-26 07:12:11
  */
-import React from 'react'
 import { _, rakuenStore } from '@stores'
 import { TEXT_ONLY } from '@constants'
 import { Bgm } from '../../bgm'

@@ -10,16 +10,12 @@ import { Flex, Heatmap, Text, Touchable } from '@components'
 import { IconMenu } from '@_'
 import { _, systemStore } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { WEB } from '@constants'
-import { COMPONENT_MAIN } from './ds'
 import { memoStyles } from './styles'
 
 import type { MainProps } from './types'
 
 function BtnMain({ style, item, userId, showIcon = true, onPress }: MainProps) {
-  r(COMPONENT_MAIN)
-
   const styles = memoStyles()
 
   const isSm = systemStore.setting.discoveryMenuNum >= 5

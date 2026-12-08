@@ -12,18 +12,14 @@ import { observer } from 'mobx-react'
 import { Flex, Heatmap, Text, Touchable } from '@components'
 import { uiStore, userStore } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { WEB } from '@constants'
 import { IconMenu } from '../../../icon'
 import { pressMenu } from '../press'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { ItemProps } from './types'
 
 function Item({ item }: ItemProps) {
-  r(COMPONENT)
-
   const { username, id } = userStore.userInfo
   const disabled = !!item.login && !(username || id)
 

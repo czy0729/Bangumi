@@ -10,13 +10,13 @@ import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Heatmap, SegmentedControl } from '@components'
 import { useStore } from '@stores'
-import { COMPONENT, DATA } from './ds'
+import { DATA } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Filter() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { _loaded, isFriend } = $.state
   if (!_loaded) return null

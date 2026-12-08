@@ -14,7 +14,7 @@ import { t } from '@utils/fetch'
 import { HOST, LIMIT_TOPIC_PUSH } from '@constants'
 import Item from './item'
 import { getIsGroup, getReplyCount, getTopicId, getUserId, isTopicBlocked } from './utils'
-import { COMPONENT, DELAY_OPEN_URL, DELAY_UPDATE_READED, LIMIT_HEAVY } from './ds'
+import { DELAY_OPEN_URL, DELAY_UPDATE_READED, LIMIT_HEAVY } from './ds'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
@@ -33,7 +33,7 @@ function ItemWrap({
   replies,
   _placeholder
 }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const topicId = getTopicId(href)
   const replyCount = getReplyCount(replies)

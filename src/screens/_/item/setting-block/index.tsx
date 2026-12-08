@@ -4,16 +4,13 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-05-31 09:14:36
  */
-import React from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Component, Flex, Highlight, Iconfont, Touchable } from '@components'
 import { _ } from '@stores'
 import { navigationReference, open, showImageViewer, stl } from '@utils'
-import { r } from '@utils/dev'
 import { WEB } from '@constants'
 import Item from './item'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { IItemSettingBlock, ItemSettingBlockItemProps, ItemSettingBlockProps } from './types'
@@ -36,8 +33,6 @@ const ItemSettingBlock: IItemSettingBlock = observer(
     align,
     children
   }) => {
-    r(COMPONENT)
-
     if (!show) return null
 
     const styles = memoStyles()

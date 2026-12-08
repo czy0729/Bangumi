@@ -4,14 +4,12 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-05-13 16:46:53
  */
-import React, { useCallback, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { RefreshControl } from 'react-native'
 import { observer } from 'mobx-react'
 import { ScrollView as ScrollViewComp } from '@components'
 import { _ } from '@stores'
 import { feedback } from '@utils'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 
 import type { Props } from './types'
 
@@ -22,8 +20,6 @@ const wait = (timeout: number) => {
 }
 
 function ScrollView({ forwardRef, style, contentContainerStyle, onRefresh, children }: Props) {
-  r(COMPONENT)
-
   const [refreshing, setRefreshing] = useState(false)
 
   const handleRefreshCallback = useCallback(async () => {

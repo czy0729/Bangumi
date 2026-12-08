@@ -12,13 +12,12 @@ import HeaderTitle from '../component/header-title'
 import IconFavor from '../component/icon/favor'
 import Menu from '../component/menu'
 import MesumeChat from '../component/mesume-chat'
-import { COMPONENT } from './ds'
 
 import type { Props } from './types'
 import type { Ctx } from '../types'
 
 function Header({ onScrollToTop }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const elHeaderTitle = useMemo(
     () => <HeaderTitle onScrollToTop={onScrollToTop} />,

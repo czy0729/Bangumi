@@ -9,19 +9,16 @@ import { observer } from 'mobx-react'
 import { ActionSheet } from '@components'
 import { ItemSetting } from '@_'
 import { uiStore } from '@stores'
-import { r } from '@utils/dev'
 import { useBoolean, useIsFocused } from '@utils/hooks'
 import { getShows } from '../../utils'
 import { IconClock } from '../icons'
 import TimelinePopable from './timeline-popable'
-import { COMPONENT, TEXTS } from './ds'
+import { TEXTS } from './ds'
 
 import type { WithFilterProps } from '../../types'
 
 /** 时间胶囊 */
 function Timeline({ filter }: WithFilterProps) {
-  r(COMPONENT)
-
   const { state, setTrue, setFalse } = useBoolean(false)
   const shows = getShows(filter, TEXTS)
 

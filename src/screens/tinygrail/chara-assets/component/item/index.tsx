@@ -4,21 +4,20 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-06-25 22:16:16
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { _, useStore } from '@stores'
 import { t } from '@utils/fetch'
 import TinygrailItemTemple from '@tinygrail/_/item-temple'
 import { getCharaItemSortText } from '@tinygrail/_/utils'
 import ItemEdit from '../item-edit'
-import { COMPONENT, EVENT } from './ds'
+import { EVENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Item({ id, index, item }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   if (id === 'temple') {
     return (

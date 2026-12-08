@@ -14,7 +14,6 @@ import { Cover, InView, Manage, Progress, Rank, Stars } from '@_'
 import { _, collectionStore, uiStore, useStore } from '@stores'
 import { stl, x18 } from '@utils'
 import { IMG_HEIGHT_SM, IMG_WIDTH_SM, MODEL_COLLECTION_STATUS } from '@constants'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { CollectionStatus } from '@types'
@@ -22,7 +21,7 @@ import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Subject({ style, id, small = false, section = 0 }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const styles = memoStyles()
   const subject = $.subject(id)

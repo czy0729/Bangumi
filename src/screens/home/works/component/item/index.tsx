@@ -10,13 +10,13 @@ import { collectionStore } from '@stores'
 import { HTMLDecode } from '@utils'
 import { useNavigation } from '@utils/hooks'
 import { MODEL_SUBJECT_TYPE } from '@constants'
-import { COMPONENT, EVENT } from './ds'
+import { EVENT } from './ds'
 
 import type { MonoWorksItem } from '@stores/subject/types'
 import type { RenderItem, SubjectTypeCn } from '@types'
 
 function Item({ item, index }: RenderItem<MonoWorksItem>) {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const id = String(item.id).replace('/subject/', '')
 

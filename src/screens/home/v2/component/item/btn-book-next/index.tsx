@@ -8,14 +8,13 @@ import { useCallback } from 'react'
 import { observer } from 'mobx-react'
 import { Flex, Iconfont, Touchable } from '@components'
 import { useStore } from '@stores'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../../types'
 import type { Props } from './types'
 
 function BtnBookNext({ subjectId, epStatus, volStatus }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const handlePress = useCallback(() => {
     $.doUpdateNext(subjectId, epStatus, volStatus)

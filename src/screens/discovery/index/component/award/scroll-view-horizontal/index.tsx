@@ -6,15 +6,11 @@
  */
 import { observer } from 'mobx-react'
 import { ScrollView } from '@components'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { ScrollViewProps } from '@components'
 
 function ScrollViewHorizontal({ children, ...other }: ScrollViewProps) {
-  r(COMPONENT)
-
   const styles = memoStyles()
 
   return (

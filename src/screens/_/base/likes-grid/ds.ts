@@ -4,10 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-11-09 03:11:29
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'LikesGrid')
 
 /** 帖子贴贴选项 */
 export const DATA = [

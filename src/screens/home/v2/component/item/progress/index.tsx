@@ -7,13 +7,12 @@
 import { observer } from 'mobx-react'
 import { OnairProgress } from '@_'
 import { systemStore, useStore } from '@stores'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../../types'
 import type { Props } from './types'
 
 function Progress({ subjectId, epStatus }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const total = $.epsCount(subjectId, true)
   const current = $.airedCount(subjectId)

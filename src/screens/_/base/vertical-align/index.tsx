@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-04-03 06:38:54
  */
-import React from 'react'
 import { Text } from '@components'
 
 import type { Props as VerticalAlignProps } from './types'

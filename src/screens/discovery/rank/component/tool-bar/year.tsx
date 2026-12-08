@@ -9,17 +9,13 @@
 import { observer } from 'mobx-react'
 import { ToolBar } from '@components'
 import { useStore } from '@stores'
-import { rc } from '@utils/dev'
 import { DATA_AIRTIME } from '@constants'
-import { COMPONENT as PARENT } from './ds'
 
 import type { Ctx } from '../../types'
 
-const COMPONENT = rc(PARENT, 'Year')
-
 /** 年 */
 function Year() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <ToolBar.Popover

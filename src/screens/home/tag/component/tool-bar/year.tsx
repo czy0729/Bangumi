@@ -10,12 +10,11 @@ import { observer } from 'mobx-react'
 import { ToolBar } from '@components'
 import { useStore } from '@stores'
 import { DATA_AIRTIME } from '@constants'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function Year() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
   const { airtime } = $.state
 
   return (

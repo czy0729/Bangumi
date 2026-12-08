@@ -9,14 +9,13 @@ import { observer } from 'mobx-react'
 import { Input, Text } from '@components'
 import { useStore } from '@stores'
 import { stl } from '@utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function FormItem({ style, name }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const handleChangeText = useCallback(
     (value: string) => {

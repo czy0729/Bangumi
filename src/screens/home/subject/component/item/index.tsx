@@ -10,7 +10,7 @@ import { observer } from 'mobx-react'
 import { InView, ITEM_COMMENT_HEIGHT, ItemComment } from '@_'
 import { _, rakuenStore, systemStore, useStore } from '@stores'
 import { getIsBlockedUser } from '@utils'
-import { COMPONENT, POPOVER_DATA } from './ds'
+import { POPOVER_DATA } from './ds'
 import { styles } from './styles'
 
 import type { Id, UserId } from '@types'
@@ -31,7 +31,7 @@ function Item({
   mainId,
   mainName
 }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const handleSelect = useCallback(
     (

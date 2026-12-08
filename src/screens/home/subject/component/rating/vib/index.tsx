@@ -10,13 +10,12 @@ import { observer } from 'mobx-react'
 import { Flex, Text } from '@components'
 import { Popover } from '@_'
 import { useStore } from '@stores'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../../types'
 
 function VIB() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const handleSelect = useCallback(
     (title: string) => $.onVIBPress(title, navigation),

@@ -30,14 +30,14 @@ import InputItem from './input-item'
 import LogConsole from './log-console'
 import { ECH_TYPE_FILTERS } from './log-console/ds'
 import PingButton from './ping-button'
-import { COMPONENT, TEXTS } from './ds'
+import { TEXTS } from './ds'
 import { memoStyles } from './styles'
 
 import type { PingStatus, Props } from './types'
 
 /** 网络设置 */
 function Worker({ filter, open }: Props) {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const { state, setTrue, setFalse } = useBoolean(open)
   const shows = getShows(filter, TEXTS)

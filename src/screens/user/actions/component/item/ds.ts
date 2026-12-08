@@ -6,10 +6,6 @@
  *
  * 单条标识
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Item')
 
 /** 生效条目的操作菜单 */
 export const MENU_ACTIVE = ['编辑', '停用', '删除', '测试'] as const

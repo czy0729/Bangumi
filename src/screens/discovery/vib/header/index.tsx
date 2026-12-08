@@ -11,12 +11,12 @@ import { observer } from 'mobx-react'
 import { HeaderV2, HeaderV2Popover } from '@components'
 import { t } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
-import { COMPONENT, HM, TEXT_GROUP } from './ds'
+import { HM, TEXT_GROUP } from './ds'
 
 import type { Props } from './types'
 
 function Header({ data, onSelect }: Props) {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const handleSelect = useCallback(
     (title: string) => {

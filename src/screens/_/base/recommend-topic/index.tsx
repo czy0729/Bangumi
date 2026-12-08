@@ -8,12 +8,10 @@ import { observer } from 'mobx-react'
 import { ActionSheet, Flex, flexStyle, Loading, Text, Touchable } from '@components'
 import { _ } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { useNavigation } from '@utils/hooks'
 import { IconTouchable } from '../../icon'
 import { Notice } from '../notice'
 import Item from './item'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props as RecommendTopicProps } from './types'
@@ -33,7 +31,6 @@ export const RecommendTopic = observer(
     onHide,
     onLoadMore
   }: RecommendTopicProps) => {
-    r(COMPONENT)
     const navigation = useNavigation()
 
     const { list, pagination } = data

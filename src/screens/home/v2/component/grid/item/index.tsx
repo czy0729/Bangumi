@@ -13,7 +13,6 @@ import { cnjp } from '@utils'
 import { MODEL_SUBJECT_TYPE } from '@constants'
 import Cover from './cover'
 import Opacity from './opacity'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { SubjectTypeCn } from '@types'
@@ -21,7 +20,7 @@ import type { Ctx } from '../../../types'
 import type { Props } from './types'
 
 function Item({ subject = {}, subjectId = 0, epStatus }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
 

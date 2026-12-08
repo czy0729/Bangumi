@@ -5,11 +5,7 @@
  * @Last Modified time: 2024-01-13 23:33:14
  */
 import { _ } from '@stores'
-import { rc } from '@utils/dev'
 import { IMG_HEIGHT_SM, IMG_WIDTH_SM } from '@constants'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'ItemVoice')
 
 /** 默认条目高度 (含作品行) */
 export const ITEM_HEIGHT = 132

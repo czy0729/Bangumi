@@ -9,16 +9,12 @@ import { observer } from 'mobx-react'
 import { Divider, Drawer, ScrollView, Text, Touchable } from '@components'
 import { _ } from '@stores'
 import { open, stl } from '@utils'
-import { r } from '@utils/dev'
 import { useInsets } from '@utils/hooks'
 import { DATA } from '../../ds'
 import { startsWithNumberDot, startsWithNumberDotNumber, startsWithURL } from '../../utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 function Menu({ show, onToggle, onScrollTo }) {
-  r(COMPONENT)
-
   const { statusBarHeight } = useInsets()
 
   const styles = memoStyles()

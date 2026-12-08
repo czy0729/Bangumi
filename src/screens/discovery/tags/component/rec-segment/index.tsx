@@ -8,15 +8,12 @@
  */
 import { observer } from 'mobx-react'
 import { SegmentedControl } from '@components'
-import { r } from '@utils/dev'
-import { COMPONENT, DS } from './ds'
+import { DS } from './ds'
 import { styles } from './styles'
 
 import type { Props } from './types'
 
 function RecSegement({ value, onValueChange }: Props) {
-  r(COMPONENT)
-
   return (
     <SegmentedControl
       style={styles.segment}

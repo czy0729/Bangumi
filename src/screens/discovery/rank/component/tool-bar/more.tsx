@@ -9,16 +9,12 @@
 import { observer } from 'mobx-react'
 import { ToolBar } from '@components'
 import { _, useStore } from '@stores'
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from './ds'
 
 import type { Ctx } from '../../types'
 
-const COMPONENT = rc(PARENT, 'More')
-
 /** 工具栏设置菜单 */
 function More() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <ToolBar.Popover

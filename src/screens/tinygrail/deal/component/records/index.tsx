@@ -4,14 +4,12 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-02-07 21:41:09
  */
-import React from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, Text, Touchable } from '@components'
 import { _, useStore } from '@stores'
 import { formatNumber, getTimestamp, info, lastDate } from '@utils'
 import { t } from '@utils/fetch'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
@@ -20,7 +18,7 @@ const LIMIT = 10
 
 /** 交易记录 */
 function Records() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
 

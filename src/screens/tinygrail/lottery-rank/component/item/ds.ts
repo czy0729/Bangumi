@@ -4,10 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-07-17 23:49:57
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Item')
 
 export const COVER_WIDTH = 56
 

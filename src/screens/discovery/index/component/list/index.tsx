@@ -13,7 +13,6 @@ import { _, systemStore, useStore } from '@stores'
 import { useInsets } from '@utils/hooks'
 import Dashboard from '../dashboard'
 import { keyExtractor, renderItem } from './utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { GestureResponderEvent } from 'react-native'
@@ -25,7 +24,7 @@ type Props = {
 }
 
 function List({ onTouchMove }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { headerHeight, statusBarHeight } = useInsets()
 

@@ -10,14 +10,14 @@ import { observer } from 'mobx-react'
 import { ItemSearch } from '@_'
 import { collectionStore, useStore } from '@stores'
 import { MODEL_SUBJECT_TYPE } from '@constants'
-import { COMPONENT, EVENT } from './ds'
+import { EVENT } from './ds'
 
 import type { SubjectTypeCn } from '@types'
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Item({ index, ...item }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   return (
     <ItemSearch

@@ -10,8 +10,6 @@ import { observer } from 'mobx-react'
 import { Flex, Text, Touchable } from '@components'
 import { _, tinygrailStore } from '@stores'
 import { calculateICO, stl, toFixed } from '@utils'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { ViewStyle } from '@types'
@@ -101,8 +99,6 @@ export const StockPreview = observer(
     }
 
     render() {
-      r(COMPONENT)
-
       const { style, current, fluctuation, change, bids, asks, users, _loaded } = this.props
       if (!_loaded) {
         return null

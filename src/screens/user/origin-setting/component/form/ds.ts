@@ -6,13 +6,9 @@
  *
  * 组件标识、可插入参数与参数说明文字属性
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
 
 import type { TextProps } from '@components'
 import type { Params } from './types'
-
-export const COMPONENT = rc(PARENT, 'Form')
 
 /** 参数说明文字属性 */
 export const TEXT_PROPS: TextProps = {

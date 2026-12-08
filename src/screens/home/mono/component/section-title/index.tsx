@@ -11,13 +11,12 @@ import { Flex, Heatmap, Iconfont, Text, Touchable } from '@components'
 import { IconAssets, SectionTitle as SectionTitleComp } from '@_'
 import { useStore } from '@stores'
 import { t } from '@utils/fetch'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function SectionTitle() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const styles = memoStyles()
 

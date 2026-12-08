@@ -4,22 +4,19 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2024-11-21 12:34:02
  */
-import React, { Suspense, useCallback, useEffect, useRef } from 'react'
+import { Suspense, useCallback, useEffect, useRef } from 'react'
 import { Animated } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, Portal, Touchable } from '@components'
 import { tinygrailStore } from '@stores'
-import { r } from '@utils/dev'
 import { USE_NATIVE_DRIVER } from '@constants'
 import List from './list'
-import { COMPONENT, DRAWER_WITDH } from './ds'
+import { DRAWER_WITDH } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
 
 function StarsLogs({ navigation, show, onToggle }: Props) {
-  r(COMPONENT)
-
   const x = useRef(new Animated.Value(0))
 
   const handleHeaderRefresh = useCallback(() => {

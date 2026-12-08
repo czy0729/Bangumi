@@ -7,8 +7,6 @@
 import { observer } from 'mobx-react'
 import { Component, flexStyle, Iconfont, Touchable } from '@components'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props as IconReverseProps } from './types'
@@ -16,8 +14,6 @@ export type { IconReverseProps }
 
 export const IconReverse = observer(
   ({ style, iconStyle, color, size, children, onPress }: IconReverseProps) => {
-    r(COMPONENT)
-
     return (
       <Component id='icon-reverse'>
         <Touchable

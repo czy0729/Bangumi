@@ -9,16 +9,13 @@
 import { observer } from 'mobx-react'
 import { InView, ItemPost } from '@_'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
-import { COMPONENT, EVENT, ITEM_HEIGHT } from './ds'
+import { EVENT, ITEM_HEIGHT } from './ds'
 import { memoStyles } from './styles'
 
 import type { MonoCommentsItem } from '@stores/subject/types'
 import type { RenderItem } from '@types'
 
 function Item({ item, index }: RenderItem<MonoCommentsItem>) {
-  r(COMPONENT)
-
   const styles = memoStyles()
 
   return (

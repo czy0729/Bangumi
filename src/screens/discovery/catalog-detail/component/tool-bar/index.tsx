@@ -13,12 +13,11 @@ import Collect from './collect'
 import More from './more'
 import Sort from './sort'
 import Update from './update'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function ToolBar() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <ToolBarComp>

@@ -11,14 +11,13 @@ import { TITLE_TAGS } from '../../ds'
 import BlockAnchor from '../block-anchor'
 import Split from '../split'
 import Tags from './tags'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function TagsWrap({ onBlockRef }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if (!$.showTags[1]) return null
 

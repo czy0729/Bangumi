@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-07-24 04:53:09
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Image } from '@components'
 import { getCoverSrc } from '@components/cover/utils'

@@ -4,12 +4,8 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-09-15 20:26:32
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
 
 import type { PressTimings } from './types'
-
-export const COMPONENT = rc(PARENT, 'TouchableScale')
 
 /** 按住时缩小到的比例 */
 export const SCALE = 0.96

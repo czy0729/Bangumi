@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-19 02:59:02
  */
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 import { View } from 'react-native'
 import Animated, {
   Easing,
@@ -13,11 +13,9 @@ import Animated, {
   withTiming
 } from 'react-native-reanimated'
 import { observer } from 'mobx-react'
-import { r } from '@utils/dev'
 import { Component } from '../component'
 import { Flex } from '../flex'
 import { Text } from '../text'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props as ProgressProps } from './types'
@@ -26,8 +24,6 @@ export type { ProgressProps }
 /** 进度条 */
 export const Progress = observer(
   ({ width = 200, show = false, message = '请求中', current = 0, total = 1 }: ProgressProps) => {
-    r(COMPONENT)
-
     const w = useSharedValue(current / (total || 1))
     const barStyle = useAnimatedStyle(
       () =>

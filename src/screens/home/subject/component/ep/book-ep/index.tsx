@@ -7,14 +7,13 @@
 import { observer } from 'mobx-react'
 import { systemStore, useStore } from '@stores'
 import BookEp from './book-ep'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../../types'
 import type { Props } from './types'
 
 function BookEpWrap({ onScrollIntoViewIfNeeded }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const isCollected = !!$?.collection?.status
 

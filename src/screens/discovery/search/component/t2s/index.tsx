@@ -9,13 +9,12 @@
 import { observer } from 'mobx-react'
 import { Text, Touchable } from '@components'
 import { systemStore, useStore } from '@stores'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function T2S() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if (!systemStore.setting.s2t) return null
 

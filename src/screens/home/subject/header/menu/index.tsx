@@ -10,13 +10,12 @@ import { _, useStore } from '@stores'
 import Location from '../location'
 import MenuComponent from '../menu-component'
 import MesumeChat from '../mesume-chat'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Menu({ onScrollTo }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const color = _.isDark || !$.state.fixed ? '#fff' : '#000'
 

@@ -10,7 +10,6 @@ import { Flex, Link, Text } from '@components'
 import { getCoverSrc } from '@components/cover/utils'
 import { _ } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { IMG_WIDTH_SM } from '@constants'
 import IsTop from '../../is-top'
 import Count from './count'
@@ -19,14 +18,11 @@ import Eps from './eps'
 import Onair from './onair'
 import Title from './title'
 import ToolBar from './tool-bar'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
 
 function Info({ subjectId = 0, subject = {}, epStatus = '', tip = '', time = '' }: Props) {
-  r(COMPONENT)
-
   const styles = memoStyles()
 
   return (

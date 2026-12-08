@@ -7,11 +7,7 @@
  * 条目组件常量: 估算高度
  */
 import { _ } from '@stores'
-import { rc } from '@utils/dev'
 import { IMG_HEIGHT_LG } from '@constants'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Item')
 
 /** 条目估算高度 (封面 + 上下间距), 实测后由高度缓存纠正 */
 export const ITEM_HEIGHT = IMG_HEIGHT_LG + _.md * 2

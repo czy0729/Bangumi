@@ -12,14 +12,14 @@ import { t } from '@utils/fetch'
 import { WEB } from '@constants'
 import Container from './container'
 import Main from './main'
-import { COMPONENT, DATA_FRIEND, DATA_REV_FRIEND } from './ds'
+import { DATA_FRIEND, DATA_REV_FRIEND } from './ds'
 
 import type { Friend } from '@stores/users/types'
 import type { RenderItem } from '@types'
 import type { Ctx } from '../../types'
 
 function Item({ index, item }: RenderItem<Friend>) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const { filter } = $.state
   const { userId, avatar, userName } = item

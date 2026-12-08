@@ -12,7 +12,7 @@ import { ItemSearch } from '@_'
 import { _, useStore } from '@stores'
 import { desc } from '@utils'
 import { IOS, MODEL_SUBJECT_TYPE } from '@constants'
-import { COMPONENT, EVENT, SORT } from './ds'
+import { EVENT, SORT } from './ds'
 import { memoStyles } from './styles'
 
 import type { ListRenderItemInfo } from 'react-native'
@@ -30,7 +30,7 @@ type RecommendItem = {
 const EMPTY_RECOMMEND_LIST: RecommendItem[] = []
 
 function List() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const styles = memoStyles()
   const { cat } = $.state

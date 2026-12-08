@@ -5,7 +5,6 @@
  * @Last Modified time: 2026-08-25 05:14:51
  */
 import { cnjp, copy, open } from '@utils'
-import { rc } from '@utils/dev'
 import {
   TEXT_MENU_APP,
   TEXT_MENU_COPY_LINK,
@@ -16,11 +15,8 @@ import {
   URL_ABOUT,
   WEB
 } from '@constants'
-import { COMPONENT as PARENT } from '../ds'
 
 import type { Ctx } from '../../types'
-
-export const COMPONENT = rc(PARENT, 'MenuComponent')
 
 const MENU_DS = [
   TEXT_MENU_COPY_LINK,

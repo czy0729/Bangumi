@@ -9,18 +9,14 @@
 import { observer } from 'mobx-react'
 import { Heatmap, TabBar as TabViewTabBar } from '@components'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
 import FixedToolBar from '../../../component/fixed-tool-bar'
 import { renderLabel } from './utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { TabBarProps } from '@components'
 import type { RenderTabBarProps, TabBarRoute } from '../types'
 
 function TabBar({ navigationState, ...other }: RenderTabBarProps) {
-  r(COMPONENT)
-
   const styles = memoStyles()
 
   return (

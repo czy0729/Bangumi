@@ -9,7 +9,6 @@ import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { feedback, stl } from '@utils'
 import { syncThemeStore } from '@utils/async'
-import { r } from '@utils/dev'
 import { Flex, flexStyle } from '../flex'
 import { Iconfont } from '../iconfont'
 import { ModalView } from '../modal-view'
@@ -17,7 +16,6 @@ import { Text } from '../text'
 import { Touchable } from '../touchable'
 import BlurView from './blur-view'
 import { ModalFixed } from './fixed'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 export { ModalFixed }
@@ -39,8 +37,6 @@ export const Modal = observer(
     onClose,
     children
   }: ModalProps) => {
-    r(COMPONENT)
-
     const _ = syncThemeStore()
 
     // 右插槽实际宽度, 镜像到左侧使标题在任意插槽内容宽度下都保持水平居中

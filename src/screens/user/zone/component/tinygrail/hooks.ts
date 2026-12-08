@@ -11,14 +11,14 @@ import { feedback, HTMLDecode, info } from '@utils'
 import { t } from '@utils/fetch'
 import { ANDROID, USE_NATIVE_DRIVER } from '@constants'
 import { TAB_PAGE } from '../../ds'
-import { COMPONENT, DEFAULT_AMOUNT, MAX_AMOUNT, MIN_AMOUNT, STEP_AMOUNT } from './ds'
+import { DEFAULT_AMOUNT, MAX_AMOUNT, MIN_AMOUNT, STEP_AMOUNT } from './ds'
 
 import type { Ctx, ForwardRefTarget } from '../../types'
 import type { Props } from './types'
 
 /** 红包相关状态和操作 */
 export function useRedPacket() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const [showRedPacket, setShowRedPacket] = useState(false)
   const [amount, setAmount] = useState(String(DEFAULT_AMOUNT))
@@ -101,7 +101,7 @@ export function useRedPacket() {
 
 /** 红包记录相关状态和操作 */
 export function useRedPacketLog() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const [showLog, setShowLog] = useState(false)
 
@@ -145,7 +145,7 @@ export function useRedPacketLog() {
 
 /** 滚动和导航相关 */
 export function useTinygrailScroll({ onScroll }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   /** iOS 才需要 scroll 同步 */
   const handleScrollEvent = useMemo(() => {

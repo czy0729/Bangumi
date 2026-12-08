@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-04-09 09:26:31
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Text } from '@components'
 import { stl } from '@utils'

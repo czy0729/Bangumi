@@ -15,14 +15,13 @@ import { useBoolean } from '@utils/hooks'
 import typeScore from '@assets/json/type_score_distribution.json'
 import { useVIBTrend } from './hooks'
 import { getPercentile } from './utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { ViewStyle } from 'react-native'
 import type { Ctx } from '../../../types'
 
 function VibTrend() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const { state, setTrue, setFalse } = useBoolean(false)
 

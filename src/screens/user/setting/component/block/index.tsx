@@ -9,16 +9,12 @@ import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { HairlineContext } from '@components'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import Tip from '../tip'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
 
 function Block({ style, title, tip, onBlockRef, children, ...other }: Props) {
-  r(COMPONENT)
-
   const styles = memoStyles()
 
   /** 过滤掉搜索未命中的项 (组件自身返回 null 占位) */

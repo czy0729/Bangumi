@@ -9,11 +9,10 @@ import { Flex, Iconfont, Link, Text } from '@components'
 import { useStore } from '@stores'
 import styles from './styles'
 
-import { COMPONENT_TOPIC } from './ds'
 import type { Ctx } from '../../types'
 
 function IconTopic() {
-  const { $ } = useStore<Ctx>(COMPONENT_TOPIC)
+  const { $ } = useStore<Ctx>()
 
   if (!$.showTopic[0]) return null
 

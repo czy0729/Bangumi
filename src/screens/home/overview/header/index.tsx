@@ -13,12 +13,12 @@ import { useStore } from '@stores'
 import { open } from '@utils'
 import { t } from '@utils/fetch'
 import { TEXT_MENU_BROWSER } from '@constants'
-import { COMPONENT, DATA } from './ds'
+import { DATA } from './ds'
 
 import type { Ctx } from '../types'
 
 function Header() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const handleSelect = useCallback(
     (title: string) => {

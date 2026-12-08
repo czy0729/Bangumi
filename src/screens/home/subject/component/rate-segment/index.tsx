@@ -8,13 +8,13 @@ import { observer } from 'mobx-react'
 import { Flex, Iconfont, Text } from '@components'
 import { Popover } from '@_'
 import { _, useStore } from '@stores'
-import { COMPONENT, SCORES_DS } from './ds'
+import { SCORES_DS } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function RateSegement() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { filterScores } = $.state
 

@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-03-20 21:41:52
  */
-import React from 'react'
 import Li from '../li'
 
 import type { ViewStyle } from 'react-native'

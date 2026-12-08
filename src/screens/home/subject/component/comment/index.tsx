@@ -11,14 +11,13 @@ import { _, useStore } from '@stores'
 import { TITLE_COMMENT } from '../../ds'
 import BlockAnchor from '../block-anchor'
 import Comment from './comment'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function CommentWrap({ onBlockRef }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const showComment = $.showComment
 

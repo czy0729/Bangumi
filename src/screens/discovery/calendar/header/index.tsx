@@ -14,13 +14,13 @@ import { getSPAParams, open } from '@utils'
 import { t } from '@utils/fetch'
 import { HOST, TEXT_MENU_BROWSER, TEXT_MENU_SPA, TEXT_MENU_SPLIT, URL_SPA } from '@constants'
 import IconNavigate from './icon-navigate'
-import { COMPONENT, DATA, HM, TEXT_INFOR } from './ds'
+import { DATA, HM, TEXT_INFOR } from './ds'
 
 import type { Ctx } from '../types'
 import type { Props } from './types'
 
 function Header({ onScrollToOffset }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
   const { toolBar } = $
 
   const handleHeaderRight = useCallback(() => {

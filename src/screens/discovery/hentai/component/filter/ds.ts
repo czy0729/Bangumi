@@ -6,11 +6,7 @@
  *
  * 筛选组件常量: 说明文案
  */
-import { rc } from '@utils/dev'
 import { ADVANCE_LIMIT } from '../../ds'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Filter')
 
 /** 静态数据最后快照 (页面已冻结, 不再更新) */
 export const LAST_UPDATE = '2022-09-20'

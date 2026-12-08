@@ -20,7 +20,6 @@ import {
 } from '@constants'
 import { TABS } from '../../../ds'
 import Label from '../label'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../../types'
@@ -32,7 +31,7 @@ function toSubLabel(label: string | false) {
 }
 
 function TabBarLabel({ route, focused }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const index = TABS.findIndex(item => item.key === route.key)
 

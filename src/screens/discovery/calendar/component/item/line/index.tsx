@@ -8,13 +8,9 @@ import { observer } from 'mobx-react'
 import { Flex, Heatmap, Iconfont, Text } from '@components'
 import { _ } from '@stores'
 import { date, getTimestamp } from '@utils'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 function Line() {
-  r(COMPONENT)
-
   const styles = memoStyles()
 
   return (

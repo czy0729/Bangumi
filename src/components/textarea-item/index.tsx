@@ -9,11 +9,9 @@ import { TextInput, View } from 'react-native'
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { Text } from '../text'
 import { useTextareaItem } from './hooks'
 import { fixControlledValue, getHeightByRows } from './utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { TextInputInstance } from '@types'
@@ -40,8 +38,6 @@ export const TextareaItem = observer(
     }: TextareaItemProps,
     ref: React.Ref<{ textAreaRef: TextInputInstance }>
   ) {
-    r(COMPONENT)
-
     const textAreaRef = useRef<TextInputInstance>(null)
     // commit 阶段 textAreaRef 已挂载, 非空断言暴露给调用方 (fixed-textarea 通过 ?. 防御)
     useImperativeHandle(ref, () => ({

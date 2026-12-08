@@ -8,14 +8,13 @@
  */
 import { observer } from 'mobx-react'
 import { useStore } from '@stores'
-import { COMPONENT } from '../ds'
 import SwitchRow from '../switch-row'
 
 import type { Ctx } from '../../../types'
 
 /** 封面与评分设置行 */
 function RowsCover() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { bg, radius, autoHeight, cnFirst, lastTime, starsFull, starsColor, nsfw } = $.state
 

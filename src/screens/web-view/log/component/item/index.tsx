@@ -14,14 +14,13 @@ import AdvanceData from '@assets/json/advance.json'
 import Detail from '../detail'
 import Stats from '../stats'
 import { getReleaseDistance } from './utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Item({ i, d, o, u, r }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const users = $.users(u)
   if (!users?.n && !$.state.showTour) return null

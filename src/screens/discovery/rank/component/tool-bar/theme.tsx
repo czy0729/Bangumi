@@ -9,16 +9,13 @@
 import { observer } from 'mobx-react'
 import { ToolBar } from '@components'
 import { useStore } from '@stores'
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT, DATA_THEME } from './ds'
+import { DATA_THEME } from './ds'
 
 import type { Ctx } from '../../types'
 
-const COMPONENT = rc(PARENT, 'Theme')
-
 /** 题材 */
 function Theme() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const typeCn = $.typeCn as '三次元'
   const data = DATA_THEME[typeCn]

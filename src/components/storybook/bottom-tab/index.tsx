@@ -4,12 +4,10 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-07-16 22:32:37
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { BlurView } from 'expo-blur'
 import { _, userStore } from '@stores'
 import { getSPAId } from '@utils'
-import { r } from '@utils/dev'
 import { scrollToTop } from '@utils/dom'
 import { t } from '@utils/fetch'
 import { WEB } from '@constants'
@@ -22,12 +20,9 @@ import { Iconfont } from '../../iconfont'
 import { Text } from '../../text'
 import { Touchable } from '../../touchable'
 import { StorybookNavigation } from '../navigation'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 export const StorybookBottomTab = observer(() => {
-  r(COMPONENT)
-
   if (!WEB) return null
 
   const params = new window.URLSearchParams(window.location.search)

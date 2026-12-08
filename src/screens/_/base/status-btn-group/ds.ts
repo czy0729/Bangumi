@@ -4,11 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-10-21 17:19:15
  */
-import { rc } from '@utils/dev'
 import { IOS } from '@constants'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'StatusBtnGroup')
 
 export const SPRING_CONFIG = {
   /** 阻尼系数，值越大，回弹越快 */

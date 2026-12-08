@@ -7,9 +7,7 @@
  * @Last Modified time: 2026-07-26 05:22:44
  */
 import { useEffect } from 'react'
-import { r } from '@utils/dev'
 import { useNavigation } from '@utils/hooks'
-import { COMPONENT_EVENTS } from './ds'
 
 import type { NavigationEventsProps } from './types'
 
@@ -19,8 +17,6 @@ export function NavigationEvents({
   onWillBlur,
   onDidBlur
 }: NavigationEventsProps) {
-  r(COMPONENT_EVENTS)
-
   const navigation = useNavigation()
 
   useEffect(() => {

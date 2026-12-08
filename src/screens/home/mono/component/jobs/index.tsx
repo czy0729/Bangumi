@@ -9,13 +9,12 @@
 import { observer } from 'mobx-react'
 import { _, systemStore, useStore } from '@stores'
 import Jobs from './jobs'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function JobsWrap() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   if (!$.jobs.length) return null
 

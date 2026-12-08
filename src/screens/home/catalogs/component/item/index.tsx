@@ -8,15 +8,12 @@
  */
 import { observer } from 'mobx-react'
 import { ItemCatalog } from '@_'
-import { r } from '@utils/dev'
-import { COMPONENT, EVENT } from './ds'
+import { EVENT } from './ds'
 
 import type { SubjectCatalogsItem } from '@stores/subject/types'
 import type { RenderItem } from '@types'
 
 function Item({ item, index }: RenderItem<SubjectCatalogsItem>) {
-  r(COMPONENT)
-
   return (
     <ItemCatalog
       index={index}

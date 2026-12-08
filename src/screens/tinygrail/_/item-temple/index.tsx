@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-09-01 04:13:00
  */
-import React from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, Iconfont, Text, Touchable } from '@components'
@@ -17,7 +16,6 @@ import TinygrailStatus from '../status'
 import Cover from './cover'
 import Title from './title'
 import User from './user'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
@@ -47,7 +45,7 @@ function ItemTemple({
   onPress,
   onItem
 }: Props) {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const styles = memoStyles()
 

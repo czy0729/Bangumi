@@ -7,19 +7,15 @@
 import { observer } from 'mobx-react'
 import { SwitchPro } from '@components'
 import { ItemSetting } from '@_'
-import { r } from '@utils/dev'
 import { t } from '@utils/fetch'
 import Block from '@screens/user/setting/component/block'
 import { IconHeart } from '@screens/user/setting/component/icons'
 import { styles } from '../styles'
 import { useAsyncSwitchSetting } from '../../hooks'
 import { getYuqueThumbs } from '../utils'
-import { COMPONENT } from './ds'
 
 /** 贴贴模块 */
 function Likes() {
-  r(COMPONENT)
-
   const { value, handleSwitch } = useAsyncSwitchSetting('likes')
 
   return (

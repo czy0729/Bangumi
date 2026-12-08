@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-18 04:26:53
  */
-import React from 'react'
 import { Flex } from '@components/flex'
 import { StorybookPage } from '@components/storybook'
 import { Button as Component } from './index'

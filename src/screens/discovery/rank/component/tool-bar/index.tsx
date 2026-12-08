@@ -25,12 +25,11 @@ import Target from './target'
 import Theme from './theme'
 import Type from './type'
 import Year from './year'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function ToolBar() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const showExpand = $.typeCn !== TEXT_MUSIC
 

@@ -7,10 +7,8 @@
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
 import { x18 } from '@utils'
-import { r } from '@utils/dev'
 import { InView } from '../../base'
 import Item from './item'
-import { COMPONENT } from './ds'
 
 export { ITEM_COLLECTIONS_GRID_TEXT_HEIGHT } from './ds'
 
@@ -42,8 +40,6 @@ export const ItemCollectionsGrid = observer(
     offset,
     event
   }: ItemCollectionsGridProps) => {
-    r(COMPONENT)
-
     const gridStyles = _.grid(num)
 
     return (

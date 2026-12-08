@@ -7,11 +7,9 @@
 import Animated from 'react-native-reanimated'
 import { observer } from 'mobx-react'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { useActive } from '@utils/hooks'
 import { useParallax } from './hooks'
 import SensorDriver from './sensor-driver'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props as SensorParallaxCardProps } from './types'
@@ -27,8 +25,6 @@ export const SensorParallaxCard = observer(
     enableRotate = true,
     children
   }: SensorParallaxCardProps) => {
-    r(COMPONENT)
-
     const active = useActive()
 
     const { values, animatedStyle } = useParallax({ active, enabled, enableRotate })

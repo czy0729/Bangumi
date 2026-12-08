@@ -8,16 +8,12 @@ import { useCallback } from 'react'
 import { Keyboard, TouchableWithoutFeedback } from 'react-native'
 import { observer } from 'mobx-react'
 import { Component } from '@components'
-import { r } from '@utils/dev'
 import { IOS } from '@constants'
-import { COMPONENT } from './ds'
 
 import type { PropsWithChildren } from 'react'
 
 /** 触摸后马上收起键盘 (iOS only) */
 export const KeyboardDismiss = observer(({ children }: PropsWithChildren<{}>) => {
-  r(COMPONENT)
-
   const handlePressIn = useCallback(() => {
     Keyboard.dismiss()
   }, [])

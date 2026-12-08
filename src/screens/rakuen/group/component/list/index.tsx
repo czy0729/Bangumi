@@ -16,7 +16,7 @@ import Empty from '../empty'
 import Info from '../info'
 import Item from '../item'
 import { useScrollToHeader } from './hooks'
-import { COMPONENT, ENTERING_ANIMATIONS_NUM } from './ds'
+import { ENTERING_ANIMATIONS_NUM } from './ds'
 import { styles } from './styles'
 
 import type { Group, GroupItem } from '@stores/rakuen/types'
@@ -24,7 +24,7 @@ import type { RenderItem } from '@types'
 import type { Ctx } from '../../types'
 
 function List() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { list, _loaded } = $.group
   const { title: group } = $.groupInfo

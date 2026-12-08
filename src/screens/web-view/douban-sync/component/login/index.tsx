@@ -16,13 +16,12 @@ import { t } from '@utils/fetch'
 import { useInsets } from '@utils/hooks'
 import { HOST_DB, HOST_DB_M } from '@constants'
 import Btn from '../../../bilibili-sync/component/btn'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Login() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
   const { headerHeight } = useInsets()
 
   const styles = memoStyles()

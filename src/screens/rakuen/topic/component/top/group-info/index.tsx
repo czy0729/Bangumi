@@ -11,13 +11,12 @@ import { _, useStore } from '@stores'
 import { appNavigate, findSubjectCn, getVisualLength, HTMLDecode, simpleTime } from '@utils'
 import { HOST, IMG_EMPTY, IMG_EMPTY_DARK } from '@constants'
 import WordCloud from '../../word-cloud'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../../types'
 
 function GroupInfo() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const styles = memoStyles()
   const isEp = $.topicId.includes('ep/')

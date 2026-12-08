@@ -14,13 +14,13 @@ import Mono from './mono'
 import Subject from './subject'
 import Topic from './topic'
 import User from './user'
-import { COMPONENT, WEB_ROUTE_MAP } from './ds'
+import { WEB_ROUTE_MAP } from './ds'
 
 import type { Paths, ReactNode } from '@types'
 import type { Ctx } from '../../types'
 
 function Media() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   let el: ReactNode
   if ($.subjectId) {

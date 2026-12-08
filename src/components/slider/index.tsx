@@ -4,11 +4,9 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2024-09-02 16:55:41
  */
-import React, { memo } from 'react'
+import { memo } from 'react'
 import RNSlider from '@react-native-community/slider'
-import { r } from '@utils/dev'
 import { FROZEN_FN } from '@constants'
-import { COMPONENT } from './ds'
 
 import type { Props as SliderProps } from './types'
 export type { SliderProps }
@@ -28,8 +26,6 @@ export const Slider = memo(
     minimumTrackTintColor,
     ...other
   }: SliderProps) => {
-    r(COMPONENT)
-
     return (
       <RNSlider
         {...other}

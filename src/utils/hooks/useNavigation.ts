@@ -6,7 +6,6 @@
  */
 import { useContext } from 'react'
 import { NavigationContext } from '@react-navigation/native'
-import { r } from '@utils/dev'
 import { WEB } from '@constants/device'
 
 import type { Navigation } from '@types'
@@ -15,9 +14,7 @@ import type { Navigation } from '@types'
  * Hook to access the navigation prop of the parent screen anywhere.
  * @returns Navigation prop of the parent screen.
  */
-export default function useNavigation(componentUniqueKey?: string): Navigation {
-  if (componentUniqueKey) r(componentUniqueKey)
-
+export default function useNavigation(): Navigation {
   const navigation = useContext(NavigationContext)
 
   if (navigation === undefined) {

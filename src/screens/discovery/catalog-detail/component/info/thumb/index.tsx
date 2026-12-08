@@ -10,12 +10,11 @@ import { observer } from 'mobx-react'
 import { Flex, Heatmap, Image, UserStatus } from '@components'
 import { _, useStore } from '@stores'
 import { getCoverLarge } from '@utils'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../../types'
 
 function Thumb() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { avatar, userId } = $.detail
   if (!avatar) return null

@@ -4,21 +4,17 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-09-03 05:36:16
  */
-import React, { memo } from 'react'
-import { r } from '@utils/dev'
+import { memo } from 'react'
 import { ASSETS_MUSUMES } from '@constants'
 import { Component } from '../component'
 import { Image } from '../image'
 import { randomMesumeIndex } from './utils'
-import { COMPONENT } from './ds'
 
 import type { Props as MesumeProps } from './types'
 export type { MesumeProps }
 
 /** Bangumi 看板娘 */
 export const Mesume = memo(({ style, size = 96, index }: MesumeProps) => {
-  r(COMPONENT)
-
   const currentIndex = index || randomMesumeIndex()
 
   return (

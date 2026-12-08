@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-08-24 12:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-07 22:57:21
+ * @Last Modified time: 2026-12-09 01:39:17
  *
  * 验证 fetchSubjectsQueue 的 progress 复位保障:
  * 任一请求 reject 时不能让 progress.fetching 卡在 true,
@@ -242,7 +242,7 @@ describe('itemToggleExpand', () => {
       if (partial?.progress) Object.assign($.state.progress, partial.progress)
       return true
     })
-    $.$Item = () => ({ expand: false })
+    $.itemState = () => ({ expand: false })
     $.fetchUserProgress = jest.fn()
 
     let release: (value: boolean) => void = () => {}

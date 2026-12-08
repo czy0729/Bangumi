@@ -10,13 +10,12 @@ import { observer } from 'mobx-react'
 import { Flex, Heatmap, Text } from '@components'
 import { IconHeader } from '@_'
 import { _, useStore } from '@stores'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function IconFavor() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if (!($.detail.joinUrl || $.detail.byeUrl)) return null
 

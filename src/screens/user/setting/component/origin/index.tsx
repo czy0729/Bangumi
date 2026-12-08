@@ -7,19 +7,16 @@
 import { observer } from 'mobx-react'
 import { Heatmap } from '@components'
 import { ItemSetting } from '@_'
-import { r } from '@utils/dev'
 import { t } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
 import { IconTvPlay } from '../icons'
 import { getShows } from '../../utils'
-import { COMPONENT, TEXTS } from './ds'
+import { TEXTS } from './ds'
 
 import type { WithFilterProps } from '../../types'
 
 /** 自定义源头 */
 function Origin({ filter }: WithFilterProps) {
-  r(COMPONENT)
-
   const navigation = useNavigation()
   const shows = getShows(filter, TEXTS)
 

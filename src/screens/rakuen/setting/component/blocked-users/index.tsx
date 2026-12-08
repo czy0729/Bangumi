@@ -9,12 +9,10 @@ import { observer } from 'mobx-react'
 import { Flex, flexStyle, Iconfont, Input, Text, Touchable } from '@components'
 import { _, rakuenStore, userStore } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import i18n from '@constants/i18n'
 import Block from '@screens/user/setting/component/block'
 import History from '../history'
 import { handleBlockUser, handleDeleteBlockUser } from './utils'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { BlockedUsersItem } from '@stores/rakuen/types'
@@ -22,8 +20,6 @@ import type { Props } from './types'
 
 /** 用户绝交 */
 function BlockedUsers({ onNavigate }: Props) {
-  r(COMPONENT)
-
   const [keyword, setKeyword] = useState('')
 
   const handleChange = useCallback((keyword: string) => {

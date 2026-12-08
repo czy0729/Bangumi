@@ -4,13 +4,11 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-09-13 21:20:00
  */
-import React, { createContext } from 'react'
+import { createContext } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 
 import type { Props } from './types'
 
@@ -27,8 +25,6 @@ export const HairlineContext = createContext(false)
  *  - 项目整体少用线, iOS 与深色模式 (卡片底色已足够区分行) 不绘制
  * */
 export const Hairline = observer(({ style }: Props) => {
-  r(COMPONENT)
-
   const height = _.select(_.ios(0, _.hairlineWidth), 0)
   if (!height) return null
 

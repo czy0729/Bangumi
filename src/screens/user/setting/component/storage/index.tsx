@@ -11,7 +11,7 @@ import { clearCache } from '@components/image/image'
 import { ItemSetting } from '@_'
 import Stores from '@stores'
 import { confirmDanger, info, toFixed } from '@utils'
-import { logger, r } from '@utils/dev'
+import { logger } from '@utils/dev'
 import { t } from '@utils/fetch'
 import { useBoolean, useMount } from '@utils/hooks'
 import { getAllKeys, multiGet } from '@utils/storage/utils'
@@ -19,14 +19,12 @@ import { WEB } from '@constants'
 import i18n from '@constants/i18n'
 import { getShows } from '../../utils'
 import { IconAlertTriangle, IconDatabase, IconImageOff, IconTrash } from '../icons'
-import { COMPONENT, TEXTS } from './ds'
+import { TEXTS } from './ds'
 
 import type { WithFilterProps } from '../../types'
 
 /** 缓存 */
 function Storage({ filter }: WithFilterProps) {
-  r(COMPONENT)
-
   const { state, setTrue, setFalse } = useBoolean(false)
   const [storageSize, setStorageSize] = useState('')
 

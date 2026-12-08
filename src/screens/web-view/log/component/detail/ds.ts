@@ -6,11 +6,7 @@
  *
  * 组件标识与事件名反查表
  */
-import { rc } from '@utils/dev'
 import { EVENTS as events } from '@constants'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Detail')
 
 /** 事件 key 反查显示名 */
 export const FLIPPED = Object.fromEntries(

@@ -9,9 +9,7 @@ import { observer } from 'mobx-react'
 import { Component, Flex, Iconfont, Text, Touchable } from '@components'
 import { _ } from '@stores'
 import { getRating, stl } from '@utils'
-import { r } from '@utils/dev'
 import { FROZEN_FN } from '@constants'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props as StarGroupProps } from './types'
@@ -82,8 +80,6 @@ export const StarGroup = observer(
     }
 
     render() {
-      r(COMPONENT)
-
       const { style } = this.props
       const { value, text } = this.state
 

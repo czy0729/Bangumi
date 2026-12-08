@@ -12,12 +12,11 @@ import { useStore } from '@stores'
 import Heatmaps from '../heatmaps'
 import RemarkModal from '../remark-modal'
 import UsedModal from '../used-modal'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function Extra() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const handleRefresh = useCallback(() => {
     $.doChat(true)

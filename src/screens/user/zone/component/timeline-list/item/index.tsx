@@ -8,14 +8,13 @@ import { observer } from 'mobx-react'
 import { ItemTimeline } from '@_'
 import { useStore } from '@stores'
 import { EVENT } from '../ds'
-import { COMPONENT } from './ds'
 
 import type { TimelineItem } from '@stores/timeline/types'
 import type { RenderItem } from '@types'
 import type { Ctx } from '../../../types'
 
 function Item({ item, index }: RenderItem<TimelineItem>) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   return (
     <ItemTimeline

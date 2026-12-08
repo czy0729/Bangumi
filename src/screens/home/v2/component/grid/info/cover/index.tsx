@@ -9,13 +9,12 @@ import { Cover as CoverComp } from '@components'
 import { _, useStore } from '@stores'
 import { x18 } from '@utils'
 import { memoStyles as gridItemMemoStyles } from '../../item/styles'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../../../types'
 import type { Props } from './types'
 
 function Cover({ subjectId, subject = {}, onPress }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const current = $.subject(subjectId)
 

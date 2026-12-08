@@ -14,18 +14,15 @@ import { ItemSetting } from '@_'
 import { _ } from '@stores'
 import { getData } from '@stores/system/utils'
 import { info } from '@utils'
-import { r } from '@utils/dev'
 import { useMount, useNavigation } from '@utils/hooks'
 import { get, update } from '@utils/kv'
-import { COMPONENT, PAYTYPE_DS } from './ds'
+import { PAYTYPE_DS } from './ds'
 import { memoStyles } from './styles'
 
 import type { Advance } from '@stores/system/types'
 import type { Props } from './types'
 
 function UpdateAdvance({ onScrollTo }: Props) {
-  r(COMPONENT)
-
   const navigation = useNavigation()
 
   const [show, setShow] = useState(true)

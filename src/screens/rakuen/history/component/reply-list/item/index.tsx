@@ -11,7 +11,6 @@ import { Name } from '@_'
 import { _, rakuenStore, useStore } from '@stores'
 import { correctAgo, getVisualLength, HTMLDecode } from '@utils'
 import Comment from '../comment'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { GroupItem } from '@stores/rakuen/types'
@@ -19,7 +18,7 @@ import type { TopicId } from '@types'
 import type { Ctx } from '../../../types'
 
 function Item({ title, href, replies, userName, tip = '', tipHref = '', time }: GroupItem) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const styles = memoStyles()
   const topicId = href.replace('/group/topic/', 'group/') as TopicId

@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2023-04-07 08:09:33
  */
-import React from 'react'
 import { StorybookPage } from '@components/storybook'
 import { Avatar } from '@_'
 import { UserStatus as Component } from './index'

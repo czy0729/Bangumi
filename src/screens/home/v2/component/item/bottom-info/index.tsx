@@ -12,7 +12,6 @@ import { stl } from '@utils'
 import { MODEL_SETTING_HOME_ANIME_INFO_INLINE } from '@constants'
 import { SEASON_COLORS } from '../ds'
 import { calcSeason, getLeftText, getNextInfo } from '../utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { TextProps } from '@components'
@@ -20,7 +19,7 @@ import type { Ctx } from '../../../types'
 import type { Props } from './types'
 
 function BottomInfo({ subjectId, typeCn }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if (
     MODEL_SETTING_HOME_ANIME_INFO_INLINE.getLabel(systemStore.setting.homeAnimeInfoInline) !==

@@ -18,13 +18,12 @@ import { TABS } from '../../ds'
 import renderScene from './renderScene'
 import TabBarLeft from './tab-bar-left'
 import { renderTabBar } from './utils'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Tab() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { headerHeight } = useInsets()
 

@@ -13,13 +13,13 @@ import { _, subjectStore, systemStore } from '@stores'
 import { cnjp, getCoverMedium, HTMLDecode, x18 } from '@utils'
 import { withT } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
-import { COMPONENT, SCRIM_HEIGHT } from './ds'
+import { SCRIM_HEIGHT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
 
 function CoverSm({ title, src, cn, data }: Props) {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const styles = memoStyles()
   const { subjectId } = data

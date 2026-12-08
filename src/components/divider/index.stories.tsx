@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-17 00:19:13
  */
-import React from 'react'
 import { StorybookPage } from '@components/storybook'
 import { Divider as Component } from './index'
 

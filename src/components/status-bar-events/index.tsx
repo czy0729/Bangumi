@@ -4,14 +4,11 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-02-17 12:51:56
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
 import { IOS, WEB } from '@constants'
 import { NavigationEvents } from '../navigation/events'
 import { StatusBar } from '../status-bar'
-import { COMPONENT } from './ds'
 
 import type { StatusBarStyle } from 'react-native'
 import type { PassProps, Props as StatusBarEventsProps } from './types'
@@ -30,8 +27,6 @@ export const StatusBarEvents = observer(
     animated = IOS,
     action = 'onDidFocus'
   }: StatusBarEventsProps) => {
-    r(COMPONENT)
-
     if (WEB) return null
 
     let _barStyle: StatusBarStyle

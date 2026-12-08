@@ -1,7 +1,6 @@
 import { observer } from 'mobx-react'
 import { ActionSheet } from '@components'
 import { ItemSetting } from '@_'
-import { r } from '@utils/dev'
 import { useBoolean } from '@utils/hooks'
 import { getShows } from '../../utils'
 import { IconType } from '../icons'
@@ -10,14 +9,12 @@ import FontSize from './font-size'
 import LetterSpacing from './letter-spacing'
 import S2T from './s2t'
 import Spacing from './spacing'
-import { COMPONENT, TEXTS } from './ds'
+import { TEXTS } from './ds'
 
 import type { WithFilterProps } from '../../types'
 
 /** 文本处理 */
 function Text({ filter }: WithFilterProps) {
-  r(COMPONENT)
-
   const { state, setTrue, setFalse } = useBoolean(false)
   const shows = getShows(filter, TEXTS)
 

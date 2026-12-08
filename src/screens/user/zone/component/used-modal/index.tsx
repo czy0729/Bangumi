@@ -15,7 +15,6 @@ import { decodeHTMLEntities } from '@utils/thirdParty/html'
 import { MODEL_TIMELINE_TYPE } from '@constants'
 import Avatars from './avatars'
 import Names from './names'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { TimeLineType } from '@types'
@@ -24,7 +23,7 @@ import type { Props } from './types'
 import type { NameState } from './names/types'
 
 function UsedModal({ defaultAvatar, visible }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const [name, setName] = useState<NameState>({
     list: [],

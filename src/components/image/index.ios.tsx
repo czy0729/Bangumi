@@ -23,7 +23,6 @@ import { observer } from 'mobx-react'
 import { Image as ExpoImage } from 'expo-image'
 import { _, systemStore } from '@stores'
 import { ensureCacheLimit } from '@utils/cache'
-import { r } from '@utils/dev'
 import { resolveImageUri } from '@utils/image'
 import { DOGE_CDN_IMG_DEFAULT, EVENT } from '@constants'
 import { TEXT_ONLY } from '@src/config'
@@ -35,7 +34,7 @@ import Skeleton from './skeleton'
 import TextOnly from './text-only'
 import ImageTouchable from './touchable'
 import { computeImageStyles, imageViewerCallback, withDefaults } from './utils'
-import { COMPONENT, IMAGE_FADE_DURATION } from './ds'
+import { IMAGE_FADE_DURATION } from './ds'
 import { memoStyles } from './styles'
 
 import type { ImageErrorEvent } from 'react-native'
@@ -62,8 +61,6 @@ shownMemo.set(DOGE_CDN_IMG_DEFAULT, true)
 
 /** 图片组件, 支持本地/远端图片、缓存、自动宽高、错误重试 (iOS: expo-image 引擎) */
 export const Image = observer(function Image(baseProps: ImageProps) {
-  r(COMPONENT)
-
   // React 18 起 FC 的 defaultProps 已废弃, 改为手动合并默认值;
   // 需逐键判断 undefined 而非对象展开: 上游(如 Cover)会显式传 size: undefined,
   // 展开写法会覆盖默认值导致图片丢失宽高 (与旧版 defaultProps 行为对齐)

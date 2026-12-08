@@ -10,12 +10,11 @@ import { observer } from 'mobx-react'
 import { ToolBar } from '@components'
 import { _, useStore } from '@stores'
 import { COMPONENT } from '../../ds'
-import { COMPONENT_SEARCH } from './ds'
 
 import type { Ctx } from '../../types'
 
 function Search() {
-  const { navigation } = useStore<Ctx>(COMPONENT_SEARCH)
+  const { navigation } = useStore<Ctx>()
 
   return (
     <ToolBar.Icon

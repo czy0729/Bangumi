@@ -19,9 +19,7 @@ import {
 } from '@components'
 import { _ } from '@stores'
 import { navigationReference, showImageViewer, stl } from '@utils'
-import { r } from '@utils/dev'
 import { WEB } from '@constants'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props as ItemSettingProps } from './types'
@@ -52,8 +50,6 @@ export const ItemSetting = observer(
     onPress,
     ...other
   }: ItemSettingProps) => {
-    r(COMPONENT)
-
     /** 处于分组卡片内时, 行顶部绘制细线 (卡片会裁掉第一行的细线) */
     const divided = useContext(HairlineContext)
 

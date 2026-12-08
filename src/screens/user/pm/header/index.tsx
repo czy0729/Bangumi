@@ -14,13 +14,13 @@ import { getVisualLength } from '@utils'
 import BackToAll from './back-to-all'
 import RelatedPM from './related-pm'
 import ScrollNavButtons from './scroll-nav-buttons'
-import { COMPONENT, HM } from './ds'
+import { HM } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../types'
 
 function Header() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const handleHeaderRight = useCallback(
     () => (

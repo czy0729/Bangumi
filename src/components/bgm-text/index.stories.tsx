@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-07-27 01:07:30
  */
-import React from 'react'
 import { Flex } from '@components/flex'
 import { StorybookGrid, StorybookPage } from '@components/storybook'
 import { Text } from '@components/text'

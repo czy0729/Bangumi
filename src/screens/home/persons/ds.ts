@@ -6,7 +6,6 @@
  *
  * 更多制作人员页面组件标识与职位排序常量
  */
-export const COMPONENT = 'Persons'
 
 /** 职位展示顺序 (未列出的职位排在最后) */
 export const SORT_POSITIONS = [

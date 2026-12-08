@@ -8,7 +8,6 @@ import { Suspense } from 'react'
 import { observer } from 'mobx-react'
 import { BackAndroid, Component, DEV, Heatmap, ImageViewer } from '@components'
 import { systemStore, uiStore } from '@stores'
-import { r } from '@utils/dev'
 import { useGlobalMount, useKeepAwake, useRuntimeCacheRelease } from '@utils/hooks'
 import { ANDROID, WEB } from '@constants'
 import { ANDROID_DEV_MENU } from '@src/config'
@@ -19,12 +18,9 @@ import { ListenClipboard } from '../listen-clipboard'
 import { ManageModal } from '../manage-modal'
 import MoreMenu from '../more-menu'
 import { Popable } from '../popable'
-import { COMPONENT } from './ds'
 
 /** 全局公用逻辑 */
 export const AppCommon = observer(() => {
-  r(COMPONENT)
-
   useGlobalMount()
   useKeepAwake()
   useRuntimeCacheRelease()

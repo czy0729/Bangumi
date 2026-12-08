@@ -15,13 +15,13 @@ import { _, useStore } from '@stores'
 import { cnjp, HTMLDecode, showImageViewer, stl } from '@utils'
 import { t } from '@utils/fetch'
 import { WEB } from '@constants'
-import { COMPONENT, IMAGE_HEIGHT, IMAGE_WIDTH } from './ds'
+import { IMAGE_HEIGHT, IMAGE_WIDTH } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function List() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const styles = memoStyles()
 

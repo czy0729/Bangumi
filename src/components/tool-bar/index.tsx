@@ -4,16 +4,13 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-09-02 23:12:53
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { Component } from '../component'
 import { Flex } from '../flex'
 import ToolBarIcon from './icon'
 import ToolBarPopover from './popover'
 import ToolBarTouchable from './touchable'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { IToolBar } from './types'
@@ -21,8 +18,6 @@ export type { IToolBar }
 
 /** 列表上方辅助选项工具条 */
 const ToolBar: IToolBar = observer(({ style, children, ...other }) => {
-  r(COMPONENT)
-
   const styles = memoStyles()
 
   return (

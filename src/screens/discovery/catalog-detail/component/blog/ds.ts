@@ -6,10 +6,6 @@
  *
  * 日志项组件标识
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Blog')
 
 /** 单行条目估算高度 (封面 40 + 上下 padding) */
 export const CATALOG_BLOG_HEIGHT = 56

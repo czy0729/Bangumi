@@ -4,15 +4,13 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-27 20:39:17
  */
-import React, { useCallback } from 'react'
+import { useCallback } from 'react'
 import { Animated, ScrollView as RNScrollView } from 'react-native'
 import { observer } from 'mobx-react'
-import { r } from '@utils/dev'
 import { SCROLL_VIEW_RESET_PROPS } from '@constants'
 import { ScrollToTop } from '../scroll-to-top'
 import { useHorizontalMask, useScrollLock, useScrollViewRef } from './hooks'
 import Mask from './mask'
-import { COMPONENT } from './ds'
 
 import type { Props as ScrollViewProps, ScrollEvent, ScrollTo } from './types'
 export type { ScrollViewProps, ScrollTo }
@@ -43,8 +41,6 @@ export const ScrollView = observer(
     children,
     ...other
   }: ScrollViewProps) => {
-    r(COMPONENT)
-
     const {
       showMaskValue,
       leftMaskStyle,

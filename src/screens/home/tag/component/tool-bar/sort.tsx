@@ -10,14 +10,13 @@ import { observer } from 'mobx-react'
 import { ToolBar as ToolBarComp } from '@components'
 import { _, useStore } from '@stores'
 import { MODEL_TAG_ORDERBY, TAG_ORDERBY } from '@constants'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 const DATA = TAG_ORDERBY.map(item => item.label)
 
 function Sort() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
   const { order } = $.state
 
   return (

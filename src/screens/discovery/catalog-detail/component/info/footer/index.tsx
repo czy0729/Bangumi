@@ -11,12 +11,11 @@ import { Flex, Text, Touchable } from '@components'
 import { useStore } from '@stores'
 import { t } from '@utils/fetch'
 import { HOST } from '@constants'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../../types'
 
 function Footer() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const { userId, replyCount } = $.detail
   const replyText = replyCount == 5 ? '5+' : replyCount

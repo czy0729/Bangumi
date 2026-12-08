@@ -6,23 +6,18 @@
  *
  * iOS / Web 端实现: 手势拖动 + 进度动画的自绘开关
  */
-import React from 'react'
 import Animated from 'react-native-reanimated'
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { Component } from '../component'
 import { useSwitch } from './hooks'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props as SwitchProProps } from './types'
 export type { SwitchProProps }
 
 export const SwitchPro = observer((props: SwitchProProps) => {
-  r(COMPONENT)
-
   const { style, circleStyle, backgroundActive, backgroundInactive, ...rest } = props
   const { width, height, panHandlers, containerAnimatedStyle, circleAnimatedStyle } = useSwitch({
     ...rest,

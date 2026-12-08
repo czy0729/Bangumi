@@ -13,13 +13,12 @@ import { feedback } from '@utils'
 import { TINYGRAIL_LIST_PROPS } from '@tinygrail/styles'
 import ItemsFilter from '../items-filter'
 import { createFilteredData, renderItem } from './utils'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function List({ title = '全部' }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const elNoMore = useMemo(
     () => (

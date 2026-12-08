@@ -6,10 +6,6 @@
  *
  * 分页组件标识与埋点
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Pagination')
 
 export const HEATMAPS = {
   prev: '全站日志.上一页',

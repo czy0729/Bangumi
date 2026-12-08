@@ -11,13 +11,12 @@ import { observer } from 'mobx-react'
 import { Iconfont, Text, Touchable } from '@components'
 import { SectionHeader } from '@_'
 import { useStore } from '@stores'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Section({ title }: { title: string }) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const handlePress = useCallback(() => {
     $.toggleFriendGroup(title)

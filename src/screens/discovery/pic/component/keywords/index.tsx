@@ -9,7 +9,6 @@
 import { observer } from 'mobx-react'
 import { Divider, Flex, Text, Touchable } from '@components'
 import { _, monoStore, useStore } from '@stores'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
@@ -32,7 +31,7 @@ function compareByPicTotal(a: Item, b: Item) {
 }
 
 function Keywords() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const { keywords } = $
   if (!keywords.length) return null

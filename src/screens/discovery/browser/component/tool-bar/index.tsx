@@ -14,12 +14,11 @@ import Filter from './filter'
 import Month from './month'
 import Next from './next'
 import Year from './year'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function ToolBar() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <ToolBarComp style={!$.isList && _.mb.sm}>

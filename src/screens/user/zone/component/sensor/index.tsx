@@ -9,14 +9,10 @@ import { observer } from 'mobx-react'
 import { IconSensor } from '@_'
 import { systemStore } from '@stores'
 import { feedback } from '@utils'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 
 import type { WithViewStyles } from '@types'
 
 function Sensor({ style }: WithViewStyles) {
-  r(COMPONENT)
-
   return (
     <View style={style}>
       <IconSensor

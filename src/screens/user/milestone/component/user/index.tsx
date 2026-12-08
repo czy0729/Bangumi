@@ -12,13 +12,12 @@ import { IconBack } from '@_'
 import { _, useStore } from '@stores'
 import { open, stl } from '@utils'
 import Filter from '../filter'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function User() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const styles = memoStyles()
 

@@ -14,14 +14,14 @@ import { useStore } from '@stores'
 import { useNavigation } from '@utils/hooks'
 import { TEXT_UPDATE_NSFW } from '@constants'
 import { filterDS } from '../../ds'
-import { COMPONENT, TEXT_INFORMATION } from './ds'
+import { TEXT_INFORMATION } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Filter() {
-  const navigation = useNavigation(COMPONENT)
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const navigation = useNavigation()
+  const { $ } = useStore<Ctx>()
   const styles = memoStyles()
 
   const { expand } = $.state

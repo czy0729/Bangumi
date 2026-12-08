@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-02-10 07:00:17
  */
-import React from 'react'
 import { StorybookPage } from '@components/storybook'
 import { Text } from '@components/text'
 import { _ } from '@stores'

@@ -11,14 +11,13 @@ import { userStore, useStore } from '@stores'
 import { stl } from '@utils'
 import { t } from '@utils/fetch'
 import { isSensitiveTag } from '@utils/subject/sensitive-tag'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx, TagsItem } from '../../../types'
 import type { Props } from './types'
 
 function Block({ path, tags }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   /**
    * 敏感标签: isExtremeLimit 用户渲染时返回 null (四个第三方标签块统一生效)

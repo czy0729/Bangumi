@@ -10,19 +10,16 @@ import { observer } from 'mobx-react'
 import { Flex, Heatmap, Iconfont, Text, Touchable } from '@components'
 import { _ } from '@stores'
 import { confirm, open } from '@utils'
-import { r } from '@utils/dev'
 import { t } from '@utils/fetch'
 import { FROZEN_FN, HOST, URL_PRIVACY, WEB } from '@constants'
 import i18n from '@constants/i18n'
-import { COMPONENT, TEXT_REGISTER } from './ds'
+import { TEXT_REGISTER } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
 
 /** 页面底部入口 */
 function Footer({ navigation }: Props) {
-  r(COMPONENT)
-
   const styles = memoStyles()
 
   return (

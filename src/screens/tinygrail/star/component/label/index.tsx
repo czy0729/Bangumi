@@ -4,17 +4,16 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-18 22:40:44
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { SegmentedControl } from '@components'
 import { _, useStore } from '@stores'
-import { COMPONENT, LABEL_DS } from './ds'
+import { LABEL_DS } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Label() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { _loaded, label } = $.state
   if (!_loaded) return null

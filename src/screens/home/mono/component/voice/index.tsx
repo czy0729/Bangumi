@@ -9,13 +9,12 @@
 import { observer } from 'mobx-react'
 import { _, useStore } from '@stores'
 import Voice from './voice'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function VoiceWrap() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   if (!$.voices.length) return null
 

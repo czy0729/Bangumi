@@ -11,12 +11,11 @@ import { TabsV2 } from '@components'
 import { _, useStore } from '@stores'
 import { useInsets } from '@utils/hooks'
 import { renderItem } from './utils'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function Tabs() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { headerStyle } = useInsets()
 

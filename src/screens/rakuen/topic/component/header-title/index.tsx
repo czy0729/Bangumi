@@ -8,13 +8,12 @@ import { observer } from 'mobx-react'
 import { useStore } from '@stores'
 import { IMG_DEFAULT_AVATAR } from '@constants'
 import HeaderTitle from './header-title'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function HeaderTitleWrap({ onScrollToTop }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <HeaderTitle

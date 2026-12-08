@@ -4,14 +4,11 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-05-27 00:14:18
  */
-import React from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { LinearGradient } from 'expo-linear-gradient'
 import { Flex, Text } from '@components'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props as DigitClockProps } from './types'
@@ -20,8 +17,6 @@ export type { DigitClockProps }
 /** 数字时钟样式显示时长 */
 export const DigitClock = observer(
   ({ label, value, hideDecimal = true, style }: DigitClockProps) => {
-    r(COMPONENT)
-
     if (!value) return null
 
     const styles = memoStyles()

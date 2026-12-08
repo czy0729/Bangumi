@@ -10,12 +10,8 @@ import { observer } from 'mobx-react'
 import * as orientation from 'expo-screen-orientation'
 import { Text, Touchable } from '@components'
 import { ItemSetting } from '@_'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 
 function ScreenOrientation() {
-  r(COMPONENT)
-
   return (
     <ItemSetting
       hd='Screen Orientation Lock'

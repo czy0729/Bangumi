@@ -11,18 +11,14 @@ import { observer } from 'mobx-react'
 import { Switch, Text, Touchable } from '@components'
 import { IconTouchable, ItemSetting } from '@_'
 import { _, systemStore, userStore } from '@stores'
-import { r } from '@utils/dev'
 import { useNavigation } from '@utils/hooks'
 import { errorHandler } from '@utils/hooks/useErrorHandlerAndroid.android'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 /** 原生重启模块 (仅 Android 有) */
 const Restart = NativeModules.RestartModule as { testNativeCrash?: () => void } | undefined
 
 function Base() {
-  r(COMPONENT)
-
   const navigation = useNavigation()
 
   const { dev, devEvent } = systemStore.state

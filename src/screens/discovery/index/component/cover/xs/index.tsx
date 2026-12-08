@@ -9,12 +9,11 @@ import { _, subjectStore, systemStore } from '@stores'
 import { cnjp, HTMLDecode } from '@utils'
 import { useNavigation } from '@utils/hooks'
 import CoverXs from './cover-xs'
-import { COMPONENT } from './ds'
 
 import type { Props } from './types'
 
 function CoverXsWrap({ title, avatar, data }: Props) {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   if (!data.cover) return null
 

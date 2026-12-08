@@ -16,13 +16,12 @@ import { ITEM_GAP, ITEM_MARGIN } from '../../ds'
 import Item from '../item'
 import Keywords from '../keywords'
 import Pagination from '../pagination'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx, List as ListType } from '../../types'
 
 function List() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const handleRefresh = useCallback(() => {
     return $.getList(true)

@@ -11,15 +11,11 @@ import { ActionSheet, Avatar, BgmText, Component, Flex, Text, Touchable } from '
 import { _ } from '@stores'
 import { desc, HTMLDecode, navigationReference } from '@utils'
 import { cacheManager } from '@utils/cache'
-import { r } from '@utils/dev'
 import { Name } from '../name'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 /** 全局展开该贴贴用户列表 */
 export const LikesUsers = observer(({ show, list, emoji, onClose }) => {
-  r(COMPONENT)
-
   const elTitle = useMemo(
     () => (
       <Flex style={_.mb.sm} justify='center'>

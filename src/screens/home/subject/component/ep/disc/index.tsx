@@ -7,13 +7,12 @@
 import { observer } from 'mobx-react'
 import { systemStore, useStore } from '@stores'
 import Disc from './disc'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../../types'
 
 function DiscWrap() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   return (
     <Disc

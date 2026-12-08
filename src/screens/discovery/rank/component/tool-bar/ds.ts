@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2024-02-28 04:30:04
  */
-import { rc } from '@utils/dev'
 import {
   DATA_ANIME_AREA,
   DATA_ANIME_TAG,
@@ -24,9 +23,6 @@ import {
   SUBJECT_TYPE,
   TAG_ORDERBY
 } from '@constants'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'ToolBar')
 
 /** 地区 */
 export const DATA_AREA = {

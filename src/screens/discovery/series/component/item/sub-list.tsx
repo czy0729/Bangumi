@@ -11,19 +11,16 @@ import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Text, Touchable } from '@components'
 import { useStore } from '@stores'
-import { rc } from '@utils/dev'
 import Subject from '../subject'
-import { COMPONENT as PARENT, SUB_ITEM_MAX } from './ds'
+import { SUB_ITEM_MAX } from './ds'
 import { styles } from './styles'
 
 import type { ViewInstance } from 'react-native'
 import type { Ctx } from '../../types'
 import type { SubListProps } from './types'
 
-const COMPONENT = rc(PARENT, 'SubList')
-
 function SubList({ id, index, sub }: SubListProps) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const moreRef = useRef<ViewInstance>(null)
 

@@ -9,7 +9,6 @@ import { observer } from 'mobx-react'
 import { SegmentedControl, SwitchPro } from '@components'
 import { ItemSetting } from '@_'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
 import { t } from '@utils/fetch'
 import { MODEL_RAKUEN_SCROLL_DIRECTION, RAKUEN_SCROLL_DIRECTION } from '@constants'
 import Block from '@screens/user/setting/component/block'
@@ -21,12 +20,9 @@ import {
 import { styles } from '../styles'
 import { useAsyncSetSetting, useAsyncSwitchSetting } from '../../hooks'
 import { getYuqueThumbs } from '../utils'
-import { COMPONENT } from './ds'
 
 /** 楼层跳转 */
 function Slider() {
-  r(COMPONENT)
-
   const { value: sliderAnimated, handleSwitch: handleSwitchSliderAnimated } =
     useAsyncSwitchSetting('sliderAnimated')
   const { value: switchSlider, handleSwitch: handleSwitchSwitchSlider } =

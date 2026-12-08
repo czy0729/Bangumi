@@ -6,7 +6,6 @@
  */
 import React, { forwardRef, useCallback, useRef } from 'react'
 import { observer } from 'mobx-react'
-import { r } from '@utils/dev'
 import { LIST_EMPTY } from '@constants'
 import { ErrorBoundary } from '../error-boundary'
 import { useListCommonProps } from './hooks/useListCommonProps'
@@ -17,7 +16,7 @@ import { useRenderList } from './hooks/useRenderList'
 import { useRenderRefreshControl } from './hooks/useRenderRefreshControl'
 import { useScrollMethods } from './hooks/useScrollMethods'
 import { useScrollProtection } from './hooks/useScrollProtection'
-import { COMPONENT, DEFAULT_PROPS } from './ds'
+import { DEFAULT_PROPS } from './ds'
 
 export { FooterEmptyData, FooterFailure, FooterNoMoreData, FooterRefreshing } from './footer'
 
@@ -45,8 +44,6 @@ const ListViewComponent = forwardRef(function ListViewComponent<ItemT>(
   props: ListViewProps<ItemT>,
   ref: React.Ref<ListViewScrollMethods>
 ) {
-  r(COMPONENT)
-
   /** 用 ref 持有 props，避免依赖整个 props 引用 */
   const {
     data = LIST_EMPTY as ListEmpty<ItemT>,

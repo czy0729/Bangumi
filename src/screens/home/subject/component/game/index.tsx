@@ -21,13 +21,12 @@ import Split from '../split'
 import Details from './details'
 import ExternalThumbs from './externalThumbs'
 import Thumbs from './thumbs'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Game({ onBlockRef }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { cn, jp } = $
   const isADV = $.gameInfo?.isADV

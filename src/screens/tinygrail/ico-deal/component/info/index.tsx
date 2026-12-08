@@ -20,13 +20,13 @@ import {
 import { t } from '@utils/fetch'
 import Bar from '../bar'
 import Subject from '../subject'
-import { COMPONENT, MAX_SIZE } from './ds'
+import { MAX_SIZE } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 const Info = () => {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const styles = memoStyles()
 

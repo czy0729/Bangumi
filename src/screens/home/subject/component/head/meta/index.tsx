@@ -11,8 +11,7 @@ import { Flex, Text, Touchable } from '@components'
 import { ScoreTag, Tag } from '@_'
 import { _ } from '@stores'
 import { info, toFixed } from '@utils'
-import { r } from '@utils/dev'
-import { COMPONENT, GAME_DURATION_LABELS } from './ds'
+import { GAME_DURATION_LABELS } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
@@ -27,8 +26,6 @@ function Meta({
   pinnedGameDuration,
   nsfw
 }: Props) {
-  r(COMPONENT)
-
   const styles = memoStyles()
 
   return (

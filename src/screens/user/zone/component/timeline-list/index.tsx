@@ -14,14 +14,13 @@ import { keyExtractor } from '@utils'
 import { ANDROID, USE_NATIVE_DRIVER } from '@constants'
 import { TAB_PAGE } from '../../ds'
 import { renderItem, renderSectionHeader } from './utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx, ForwardRefTarget } from '../../types'
 import type { Props } from './types'
 
 function TimelineList(props: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   /** iOS 才需要 scroll 同步 */
   const handleScrollEvent = useMemo(() => {

@@ -8,13 +8,12 @@ import { observer } from 'mobx-react'
 import { Button, Flex } from '@components'
 import { useStore } from '@stores'
 import { confirm } from '@utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Btn() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const ids = $.list.list.filter(item => !!item.icoId).map(item => item.icoId)
   if (!ids.length) return null

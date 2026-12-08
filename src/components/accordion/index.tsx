@@ -9,9 +9,7 @@ import Animated from 'react-native-reanimated'
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { useAccordionAnimation } from './hooks'
-import { COMPONENT } from './ds'
 
 import type { Props as AccordionProps } from './types'
 export type { AccordionProps }
@@ -24,8 +22,6 @@ const STYLE = {
 /** 折叠/展开容器，展开/收起均为淡入淡出 + 位移 + 缩放，动画对称 */
 export const Accordion = observer(
   ({ style, expand = false, lazy = true, onAnimationEnd, children }: AccordionProps) => {
-    r(COMPONENT)
-
     const { show, animatedStyles, handleLayout } = useAccordionAnimation({
       expand,
       lazy,

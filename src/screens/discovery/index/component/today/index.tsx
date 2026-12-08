@@ -7,13 +7,12 @@
 import { observer } from 'mobx-react'
 import { systemStore, useStore } from '@stores'
 import Today from './today'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function TodayWrap() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if (!systemStore.setting.discoveryTodayOnair) return null
 

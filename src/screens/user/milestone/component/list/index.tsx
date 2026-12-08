@@ -15,13 +15,12 @@ import { keyExtractor } from '@utils'
 import ListHeader from '../list-header'
 import LoadMore from '../load-more'
 import { getInitialNumToRender, renderItem } from './utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function List() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
   const { fixedHeader, numColumns, limit } = $.state
   const { list } = $.data
 

@@ -6,12 +6,8 @@
  *
  * 时间线条目: 调试标识与封面尺寸
  */
-import { rc } from '@utils/dev'
 import { _ } from '@stores'
 import { IMG_HEIGHT, IMG_WIDTH } from '@constants'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Item')
 
 /** 封面宽度 */
 export const WIDTH = _.r(IMG_WIDTH / 1.1)

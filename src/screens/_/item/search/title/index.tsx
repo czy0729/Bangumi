@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-16 08:15:09
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Flex, Highlight, Katakana, Text } from '@components'
 import { _ } from '@stores'

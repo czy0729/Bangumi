@@ -11,12 +11,10 @@
  */
 import { observer } from 'mobx-react'
 import { systemStore } from '@stores'
-import { r } from '@utils/dev'
 import { Component } from '../component'
 import { NativeSquircle } from './native'
 import Radius from './radius'
 import { getSquircleShape } from './utils'
-import { COMPONENT } from './ds'
 
 import type { Props as SquircleProps } from './types'
 export type { SquircleProps }
@@ -31,8 +29,6 @@ export type { SquircleProps }
  * */
 export const Squircle = observer(
   ({ style, width = 0, height = 0, radius, children }: SquircleProps) => {
-    r(COMPONENT)
-
     if (!radius || (!width && !height)) {
       return (
         <Component style={style} id='component-squircle'>

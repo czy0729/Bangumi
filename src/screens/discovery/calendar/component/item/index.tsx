@@ -13,13 +13,12 @@ import { getCurrentHi, getItemTime, getShowPrevDay, getTime } from '../../utils'
 import ItemGrid from './item-grid'
 import ItemLine from './item-line'
 import Line from './line'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 import type { ItemView, Props } from './types'
 
 function Item({ item, section }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const items = item.items
   const showPrevDay = getShowPrevDay()

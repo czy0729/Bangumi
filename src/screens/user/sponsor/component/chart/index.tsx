@@ -15,13 +15,12 @@ import { USERS_MAP } from '../../ds'
 import { useTreemapSquarify } from '../../hooks'
 import FilterBar from './filter-bar'
 import Treemap from './treemap'
-import { COMPONENT } from './ds'
 
 import type { LayoutChangeEvent } from 'react-native'
 
 /** 支持额加权 treemap 图表 */
 function Chart() {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   /** 容器尺寸只有布局后才知道, 未测量前不排布 */
   const [frame, setFrame] = useState({

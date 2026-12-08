@@ -7,19 +7,16 @@
 import { observer } from 'mobx-react'
 import { Component, PopoverContent, Portal } from '@components'
 import { _, rakuenStore } from '@stores'
-import { r } from '@utils/dev'
 import { LIKE_TYPE_TIMELINE } from '@constants'
 import { BlurView } from '../blur-view'
 import Grid from './grid'
 import { getPosition } from './utils'
-import { COMPONENT, DATA, DATA_TIMELINE } from './ds'
+import { DATA, DATA_TIMELINE } from './ds'
 import { memoStyles } from './styles'
 
 /** 贴贴浮出选择框 */
 export const LikesGrid = observer(
   ({ visible, portalKey, x, y, value, topicId, floorId, formhash, likeType, offsets }) => {
-    r(COMPONENT)
-
     if (!rakuenStore.setting.likes) return null
 
     const styles = memoStyles()

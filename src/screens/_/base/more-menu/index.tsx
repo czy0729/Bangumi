@@ -9,20 +9,16 @@
 import { observer } from 'mobx-react'
 import { Drawer } from '@components'
 import { _, uiStore } from '@stores'
-import { r } from '@utils/dev'
 import Background from './background'
 import Header from './header'
 import { useMoreMenu } from './hooks'
 import List from './list'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 export { getMenus, getVisibleMenus, getHiddenMenus } from './utils'
 export { pressMenu } from './press'
 
 function MoreMenu() {
-  r(COMPONENT)
-
   const { visible, all, rendered, statusBarHeight, bottom, visibleMenus, hiddenMenus } =
     useMoreMenu()
 

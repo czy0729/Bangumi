@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-04-08 19:43:55
  */
-import React, { useCallback } from 'react'
+import { useCallback } from 'react'
 import { observer } from 'mobx-react'
 import { PaginationList } from '@_'
 import { _, tinygrailStore, useStore } from '@stores'
@@ -12,14 +12,13 @@ import { queue } from '@utils'
 import { TINYGRAIL_LIST_PROPS } from '@tinygrail/_/ds'
 import Item from '../item'
 import { keyExtractor } from './utils'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function List({ id }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const dataSources = {
     merge: () => $.mergeList,

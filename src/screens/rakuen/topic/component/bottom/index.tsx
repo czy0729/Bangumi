@@ -9,14 +9,14 @@ import { FixedTextarea, Flex, SafeAreaBottom, Text } from '@components'
 import { _, userStore, useStore } from '@stores'
 import { appNavigate } from '@utils'
 import Extra from './extra'
-import { COMPONENT, MARKS } from './ds'
+import { MARKS } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Bottom({ fixedTextareaRef, onDirect }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   if (!userStore.isWebLogin || userStore.isLimit) return null
 

@@ -6,12 +6,8 @@
  */
 import { observer } from 'mobx-react'
 import { Heatmap } from '@components'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 
 function Heatmaps() {
-  r(COMPONENT)
-
   return (
     <>
       <Heatmap bottom={68} id='首页.全部展开' transparent />

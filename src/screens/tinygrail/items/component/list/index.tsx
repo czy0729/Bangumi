@@ -9,12 +9,11 @@ import { _, useStore } from '@stores'
 import { ITEMS_USED } from '@tinygrail/_/characters-modal'
 import TinygrailScrollView from '@tinygrail/_/scroll-view'
 import Item from '../item'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function List() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <TinygrailScrollView contentContainerStyle={_.container.bottom}>

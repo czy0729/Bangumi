@@ -9,14 +9,10 @@
 import { observer } from 'mobx-react'
 import { Text } from '@components'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 
 import type { Props } from './types'
 
 function ColumnBgm({ select, text, next }: Props) {
-  r(COMPONENT)
-
   return (
     <Text
       style={_.mt.md}

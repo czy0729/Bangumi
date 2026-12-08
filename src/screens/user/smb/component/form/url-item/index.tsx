@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-09-01 04:15:18
  */
-import React from 'react'
 import { Alert } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, Input, Text } from '@components'

@@ -8,12 +8,12 @@ import { useCallback } from 'react'
 import { observer } from 'mobx-react'
 import { Eps as EpsComp } from '@_'
 import { _, userStore, useStore } from '@stores'
-import { COMPONENT, LAYOUT_WIDTH } from './ds'
+import { LAYOUT_WIDTH } from './ds'
 
 import type { Ctx, EpsItem } from '../../../types'
 
 function Eps() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const handleSelect = useCallback(
     (value: string, item: EpsItem) => {

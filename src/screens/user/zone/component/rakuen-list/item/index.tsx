@@ -10,7 +10,6 @@ import { Text, Touchable } from '@components'
 import { _ } from '@stores'
 import { t } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { UserTopicsFromCDNItem } from '@stores/rakuen/types'
@@ -25,7 +24,7 @@ function Item({
   userId,
   replyCount
 }: UserTopicsFromCDNItem) {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const styles = memoStyles()
 

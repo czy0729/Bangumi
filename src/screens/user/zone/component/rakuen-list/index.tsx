@@ -12,14 +12,13 @@ import { _, systemStore, useStore } from '@stores'
 import { ANDROID, USE_NATIVE_DRIVER } from '@constants'
 import { TAB_PAGE } from '../../ds'
 import { handleToQiafan, keyExtractor, renderItem, renderSectionHeader } from './utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx, ForwardRefTarget } from '../../types'
 import type { Props } from './types'
 
 function RakuenList({ ListHeaderComponent, onScroll }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const { advance } = systemStore
   const { _loaded, list, pagination } = $.userTopicsFromCDN

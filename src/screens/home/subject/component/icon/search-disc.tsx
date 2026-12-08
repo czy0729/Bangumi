@@ -10,14 +10,14 @@ import { Flex, Iconfont } from '@components'
 import { Popover } from '@_'
 import { useStore } from '@stores'
 import { stl } from '@utils'
-import { COMPONENT_SEARCH_DISC, HIT_SLOP } from './ds'
+import { HIT_SLOP } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { IconProps } from './types'
 
 function IconSearchDisc({ style, children }: IconProps) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT_SEARCH_DISC)
+  const { $, navigation } = useStore<Ctx>()
 
   const handleSelect = useCallback(
     (title: string) => {

@@ -9,12 +9,8 @@
 import { observer } from 'mobx-react'
 import { Heatmap } from '@components'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 
 function Heatmaps() {
-  r(COMPONENT)
-
   return (
     <>
       <Heatmap bottom={_.bottom} id='短信' screen='Say' />

@@ -13,12 +13,12 @@ import { PaginationList } from '@_'
 import { _, useStore } from '@stores'
 import ToolBar from '../tool-bar'
 import { keyExtractor, renderItem } from './utils'
-import { COMPONENT, ENTERING_ANIMATIONS_NUM } from './ds'
+import { ENTERING_ANIMATIONS_NUM } from './ds'
 
 import type { Ctx } from '../../types'
 
 function List() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const elToolBar = useMemo(() => <ToolBar />, [])
 

@@ -8,13 +8,12 @@ import { observer } from 'mobx-react'
 import { Component } from '@components'
 import { ParallaxBgImage, SensorParallaxCard } from '@_'
 import { systemStore, useStore } from '@stores'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function BackgroundImage({ fixed }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const elImage = (
     <ParallaxBgImage

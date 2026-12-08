@@ -8,12 +8,11 @@ import { observer } from 'mobx-react'
 import { useStore } from '@stores'
 import ToolBarComp from '@tinygrail/_/tool-bar'
 import { SORT_DS } from '../../ds'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function ToolBar() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <ToolBarComp

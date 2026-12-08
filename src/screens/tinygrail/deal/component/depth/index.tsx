@@ -4,13 +4,11 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-02-07 12:56:04
  */
-import React from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, Text, Touchable } from '@components'
 import { _, useStore } from '@stores'
 import { formatNumber, toFixed } from '@utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { TextType } from '@components'
@@ -18,7 +16,7 @@ import type { Ctx } from '../../types'
 
 /** 深度图 */
 function Depth() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { asks = [], bids = [], _loaded } = $.depth
   if (!_loaded) return null

@@ -11,18 +11,14 @@ import { Cover, Flex, Heatmap, Link, Squircle, Text } from '@components'
 import { getCoverSrc } from '@components/cover/utils'
 import { _ } from '@stores'
 import { x18 } from '@utils'
-import { r } from '@utils/dev'
 import { WEB } from '@constants'
 import { COVER_HEIGHT, COVER_WIDTH } from '../ds'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props } from './types'
 
 /** 系列兜底链接 */
 function SeriesLink({ subjectSeries, subjectId, size = 14 }: Props) {
-  r(COMPONENT)
-
   return (
     <Link
       style={styles.series}

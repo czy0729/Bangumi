@@ -22,7 +22,6 @@ import {
 } from '@constants'
 import { getReasonsInfo } from '../../utils'
 import Sub from './sub'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { CollectionStatus, SubjectType, SubjectTypeCn } from '@types'
@@ -30,7 +29,7 @@ import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Item({ item, index }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const subject = $.subjects(item.id)
   if (!subject || $.state.type !== MODEL_SUBJECT_TYPE.getLabel<SubjectType>(subject.type)) {

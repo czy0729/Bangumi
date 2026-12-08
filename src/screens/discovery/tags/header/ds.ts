@@ -4,11 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2024-09-16 20:24:22
  */
-import { rc } from '@utils/dev'
 import { TEXT_MENU_SPA, WEB } from '@constants'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Header')
 
 export const TEXT_BROWSER = '浏览器查看'
 

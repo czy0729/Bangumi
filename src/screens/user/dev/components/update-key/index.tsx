@@ -13,14 +13,10 @@ import { devLog, Flex, Iconfont, Input, Text, Touchable } from '@components'
 import { ItemSetting } from '@_'
 import { _ } from '@stores'
 import { info } from '@utils'
-import { r } from '@utils/dev'
 import { update } from '@utils/kv'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 function UpdateKey() {
-  r(COMPONENT)
-
   const [show, setShow] = useState(false)
   const [key, setKey] = useState('')
   const [val, setVal] = useState('')

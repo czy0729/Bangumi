@@ -11,13 +11,12 @@ import { BlurView, Tag } from '@_'
 import { _, useStore } from '@stores'
 import { desc } from '@utils'
 import Stats from '../stats'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Summary() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { showStats, data } = $.state
   if (!showStats) return null

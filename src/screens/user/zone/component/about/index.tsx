@@ -14,14 +14,13 @@ import { TAB_PAGE } from '../../ds'
 import Lock from '../lock'
 import Content from './content'
 import Service from './service'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
 import type { Ctx, ForwardRefTarget } from '../../types'
 
 function About({ onScroll }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   /** iOS 才需要 scroll 事件 */
   const handleScrollEvent = useMemo(() => {

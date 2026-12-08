@@ -18,14 +18,13 @@ import HeaderComponent from '../../component/header-component'
 import Menu from '../../component/menu'
 import Sensor from '../../component/sensor'
 import { H_HEADER } from '../../ds'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function ParallaxImage({ scrollY, fixed }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { headerHeight } = useInsets()
   const topHeaderHeight = Math.max(H_HEADER, headerHeight)

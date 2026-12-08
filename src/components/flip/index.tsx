@@ -9,9 +9,8 @@ import { View } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { observer } from 'mobx-react'
 import { feedback, urlStringify } from '@utils'
-import { r } from '@utils/dev'
 import { Component } from '../component'
-import { COMPONENT, CONFIG, PERSPECTIVE } from './ds'
+import { CONFIG, PERSPECTIVE } from './ds'
 
 import type { Props as FlipProps } from './types'
 export type { FlipProps }
@@ -20,8 +19,6 @@ let feedbacked = false
 
 /** 翻转动画 */
 export const Flip = observer(({ style, height, onAnimated, children, ...other }: FlipProps) => {
-  r(COMPONENT)
-
   const animate = true
   const activeRef = useSharedValue(0)
   const beforeStyle = useAnimatedStyle(

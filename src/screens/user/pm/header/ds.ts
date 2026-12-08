@@ -4,9 +4,5 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-07-23 16:30:53
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Header')
 
 export const HM = ['pm', 'PM'] as const

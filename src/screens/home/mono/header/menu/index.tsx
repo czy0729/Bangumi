@@ -13,12 +13,12 @@ import { useStore } from '@stores'
 import { open } from '@utils'
 import { t } from '@utils/fetch'
 import { withSplit, TEXT_MENU_BROWSER } from '@constants'
-import { COMPONENT, MENU_ACTIONS, MENU_DS } from './ds'
+import { MENU_ACTIONS, MENU_DS } from './ds'
 
 import type { Ctx } from '../../types'
 
 function Menu() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const data = [`${TEXT_MENU_BROWSER}${withSplit($.id)}`, ...MENU_DS] as const
 

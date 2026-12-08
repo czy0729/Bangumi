@@ -8,12 +8,11 @@ import { observer } from 'mobx-react'
 import { Track } from '@components'
 import { useStore } from '@stores'
 import Heatmaps from '../heatmaps'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function Extra() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <>

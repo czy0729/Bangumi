@@ -13,12 +13,11 @@ import { keyExtractor } from '@utils'
 import { SCROLL_VIEW_RESET_PROPS } from '@constants'
 import { ITEM_HEIGHT } from '../item/ds'
 import { renderItem } from './utils'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function List() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <PaginationList

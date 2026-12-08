@@ -14,13 +14,12 @@ import { useInsets } from '@utils/hooks'
 import { TABS } from '../../ds'
 import renderScene from './renderScene'
 import TabBar from './tab-bar'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 import type { RenderTabBar } from './types'
 
 function Tab() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { headerStyle } = useInsets()
   const { page } = $.state

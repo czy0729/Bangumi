@@ -10,14 +10,11 @@ import { useCallback } from 'react'
 import { observer } from 'mobx-react'
 import { HeaderV2, HeaderV2Popover } from '@components'
 import { open } from '@utils'
-import { r } from '@utils/dev'
 import { t } from '@utils/fetch'
 import { HOST, TEXT_MENU_BROWSER } from '@constants'
-import { COMPONENT, DATA, HM } from './ds'
+import { DATA, HM } from './ds'
 
 function Header() {
-  r(COMPONENT)
-
   const handleSelect = useCallback((title: string) => {
     if (title === TEXT_MENU_BROWSER) {
       open(`${HOST}/wiki`)

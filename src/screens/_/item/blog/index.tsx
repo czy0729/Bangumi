@@ -4,17 +4,16 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-31 22:02:22
  */
-import React, { useMemo } from 'react'
+import { useMemo } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Component, Cover, Flex, InView, Link, Text } from '@components'
 import { _, discoveryStore } from '@stores'
 import { HTMLDecode, shortTime, stl } from '@utils'
-import { r } from '@utils/dev'
 import { EVENT } from '@constants'
 import { Tag } from '../../base'
 import BtnPopover from './btn-popover'
-import { COMPONENT, IMG_HEIGHT, IMG_WIDTH, ITEM_BLOG_HEIGHT } from './ds'
+import { IMG_HEIGHT, IMG_WIDTH, ITEM_BLOG_HEIGHT } from './ds'
 import { memoStyles } from './styles'
 
 export { ITEM_BLOG_HEIGHT }
@@ -40,8 +39,6 @@ export const ItemBlog = observer(
     tags = [],
     event = EVENT
   }: ItemBlogProps) => {
-    r(COMPONENT)
-
     const styles = memoStyles()
 
     // decode 较贵, 只依赖原始文本

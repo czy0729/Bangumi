@@ -4,10 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-06-22 20:35:50
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Theme')
 
 export const BLUR_SETTINGS = ['blurTopTabs', 'blurBottomTabs', 'blurToast', 'blurModal'] as const
 

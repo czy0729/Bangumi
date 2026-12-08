@@ -8,13 +8,12 @@ import { observer } from 'mobx-react'
 import { collectionStore, systemStore } from '@stores'
 import { useNavigation } from '@utils/hooks'
 import Item from './item'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { ItemView } from '../types'
 
 function ItemGridWrap({ subjectId, name, images, score, time }: ItemView) {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   return (
     <Item

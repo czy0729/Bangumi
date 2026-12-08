@@ -13,13 +13,13 @@ import { InView, SectionTitle } from '@_'
 import { _, useStore } from '@stores'
 import { getCoverHeight, getRankHeight } from '../utils'
 import Item from './item'
-import { COMPONENT, FRIENDS_SIZE } from './ds'
+import { FRIENDS_SIZE } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Friends() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { friends = [] } = $.channel
   if (!friends.length) return null

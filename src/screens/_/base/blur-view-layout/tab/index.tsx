@@ -8,9 +8,8 @@ import { observer } from 'mobx-react'
 import { HardwareTextureBlurView } from '@components'
 import { _ } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { useInsets } from '@utils/hooks'
-import { COMPONENT, H_TABBAR } from './ds'
+import { H_TABBAR } from './ds'
 import { memoStyles } from './styles'
 
 /**
@@ -19,8 +18,6 @@ import { memoStyles } from './styles'
  *  - 绝对定位必须同时给出 left 与 right, 否则 Yoga 会退化成内容测量导致宽度为 0
  */
 export const BlurViewTab = observer(({ length = 0 }) => {
-  r(COMPONENT)
-
   const { headerHeight, statusBarHeight } = useInsets()
 
   const styles = memoStyles()

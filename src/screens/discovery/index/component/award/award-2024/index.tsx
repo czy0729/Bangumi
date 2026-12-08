@@ -10,11 +10,11 @@ import { Image, Text, Touchable } from '@components'
 import { open } from '@utils'
 import { useNavigation } from '@utils/hooks'
 import { ASSETS_AWARDS, HOST, TEXT_ONLY } from '@constants'
-import { COMPONENT, URI } from './ds'
+import { URI } from './ds'
 import { styles } from './styles'
 
 function Award2024() {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   return (
     <View style={styles.container}>

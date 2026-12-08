@@ -12,20 +12,16 @@ import { observer } from 'mobx-react'
 import { SceneMap, TabView } from '@components'
 import { _, systemStore } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { useInsets } from '@utils/hooks'
 import TabBarLeft from '../../component/tab-bar-left'
 import { H_HEADER, TABS } from '../../ds'
 import List from '../list'
 import TabBar from './tab-bar'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props, RenderTabBarProps } from './types'
 
 function Tab({ page, scrollY, onIndexChange, onScroll, onSwipeStart, onRefreshOffset }: Props) {
-  r(COMPONENT)
-
   const { headerHeight } = useInsets()
   const topHeaderHeight = Math.max(H_HEADER, headerHeight)
 

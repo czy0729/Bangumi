@@ -10,13 +10,12 @@ import { observer } from 'mobx-react'
 import { Button, Text } from '@components'
 import { _, useStore } from '@stores'
 import Form from '../form'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Create() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if ($.isCreating) {
     return (

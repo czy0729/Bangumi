@@ -8,13 +8,13 @@ import { observer } from 'mobx-react'
 import { Button } from '@components'
 import { Popover } from '@_'
 import { useStore } from '@stores'
-import { COMPONENT, DATA } from './ds'
+import { DATA } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Category() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <Popover style={styles.touch} data={DATA} onSelect={$.onSelect}>

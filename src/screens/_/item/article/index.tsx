@@ -4,16 +4,14 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-05-27 07:49:26
  */
-import React from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Avatar, Component, Flex, Text, Touchable, UserStatus } from '@components'
 import { _ } from '@stores'
 import { appNavigate, date, HTMLDecode } from '@utils'
-import { r } from '@utils/dev'
 import { EVENT } from '@constants'
 import { Name } from '../../base'
-import { COMPONENT, Y } from './ds'
+import { Y } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props as ItemArticleProps } from './types'
@@ -33,8 +31,6 @@ export const ItemArticle = observer(
     url,
     event = EVENT
   }: ItemArticleProps) => {
-    r(COMPONENT)
-
     const styles = memoStyles()
 
     let time = timestamp ? date('y-m-d', timestamp) : ''

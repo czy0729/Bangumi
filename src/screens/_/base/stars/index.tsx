@@ -4,16 +4,14 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-19 20:27:50
  */
-import React from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Component, Flex, Iconfont, Text } from '@components'
 import { _, systemStore } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { WEB } from '@constants'
 import { fontSize } from '@styles'
-import { COMPONENT, NUMS } from './ds'
+import { NUMS } from './ds'
 import { styles } from './styles'
 
 import type { Props as StarsProps } from './types'
@@ -32,8 +30,6 @@ export const Stars = observer(
     extraText,
     hideScore
   }: StarsProps) => {
-    r(COMPONENT)
-
     if (hideScore || !value) return null
     if (hideScore === undefined && systemStore.setting.hideScore) return null
 

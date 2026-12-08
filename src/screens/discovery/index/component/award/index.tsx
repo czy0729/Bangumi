@@ -7,20 +7,16 @@
 import { useCallback, useState } from 'react'
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
 import Award2023 from './award-2023'
 import Award2024 from './award-2024'
 import Award2025 from './award-2025'
 import More from './more'
 import ScrollViewHorizontal from './scroll-view-horizontal'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { ScrollEvent } from '@types'
 
 function Award() {
-  r(COMPONENT)
-
   const [scrolled, setScrolled] = useState(_.isPad)
 
   const handleScroll = useCallback((evt: ScrollEvent) => {

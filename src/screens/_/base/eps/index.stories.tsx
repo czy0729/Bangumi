@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-19 15:43:15
  */
-import React from 'react'
 import { Flex, StorybookPage } from '@components'
 import { _ } from '@stores'
 import { Eps as Component } from './index'

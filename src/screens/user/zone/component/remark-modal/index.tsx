@@ -9,14 +9,13 @@ import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, Input, Modal, Text, Touchable } from '@components'
 import { _, useStore } from '@stores'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { InputInstance } from '@components'
 import type { Ctx } from '../../types'
 
 function RemarkModal() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const iptRef = useRef<InputInstance>(null)
 

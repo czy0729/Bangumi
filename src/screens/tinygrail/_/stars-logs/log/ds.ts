@@ -4,10 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-04-24 19:55:06
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Log')
 
 export const FILTER_MAP = {
   星之力: '星之力',

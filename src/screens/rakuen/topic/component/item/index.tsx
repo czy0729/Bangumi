@@ -9,14 +9,14 @@ import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { ItemPost } from '@_'
 import { _, useStore } from '@stores'
-import { COMPONENT, PRE_RENDER_INDEX } from './ds'
+import { PRE_RENDER_INDEX } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Item({ item, index, onShowFixedTextarea }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { topicId } = $
   const event = useMemo(

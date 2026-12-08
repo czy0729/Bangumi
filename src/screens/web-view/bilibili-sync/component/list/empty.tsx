@@ -9,12 +9,11 @@
 import { observer } from 'mobx-react'
 import { EmptyGuide } from '@_'
 import { useStore } from '@stores'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function ListEmpty() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { isLogin, hide } = $.state
 

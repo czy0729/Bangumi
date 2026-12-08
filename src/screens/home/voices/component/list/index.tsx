@@ -11,12 +11,11 @@ import { ITEM_VOICE_HEIGHT, ITEM_VOICE_HEIGHT_COLLECTED, PaginationList } from '
 import { _, useStore } from '@stores'
 import { keyExtractor } from '@utils'
 import { renderItem } from './utils'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function List() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if (!$.monoVoices._loaded) return null
 

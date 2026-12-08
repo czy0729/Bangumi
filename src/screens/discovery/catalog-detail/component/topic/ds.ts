@@ -6,10 +6,6 @@
  *
  * 小组组件标识
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Topic')
 
 /** 单行条目估算高度 (封面 40 + 上下 padding) */
 export const CATALOG_TOPIC_HEIGHT = 56

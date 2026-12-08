@@ -14,12 +14,11 @@ import { _, useStore } from '@stores'
 import { getColumnNum } from '../ds'
 import Filter from '../filter'
 import { keyExtractor, renderItem } from './utils'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function List() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   /** Filter 元素保持稳定引用, 避免列表更新时 ListHeaderComponent 重渲染 */
   const elFilter = useMemo(() => <Filter />, [])

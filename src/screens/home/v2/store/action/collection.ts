@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-08-27 02:45:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-16 06:38:53
+ * @Last Modified time: 2026-12-09 01:39:22
  *
  * 首页收藏操作: 条目收藏状态修改
  */
@@ -41,14 +41,14 @@ export default class Collection extends Ui {
 
   /** 观看下一章节 */
   doWatchedNextEp = async (subjectId: SubjectId) => {
-    const state = this.$Item(subjectId)
+    const state = this.itemState(subjectId)
     if (state.doing) {
       /**
        * 若干秒后没有状态变化强制还原, 以避免网络出错导致没有复原
        * 也有可能是上次在请求时, 销毁了程序导致保存了错误的状态
        */
       setTimeout(() => {
-        const state = this.$Item(subjectId)
+        const state = this.itemState(subjectId)
         if (state.doing) {
           this.setState({
             item: {

@@ -8,15 +8,11 @@ import { observer } from 'mobx-react'
 import { HeaderV2Popover } from '@components'
 import { _, rakuenStore } from '@stores'
 import { appNavigate } from '@utils'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 
 import type { Props as IconBookmarksProps } from './types'
 export type { IconBookmarksProps }
 
 export const IconBookmarks = observer(({ navigation }: IconBookmarksProps) => {
-  r(COMPONENT)
-
   const data: string[] = rakuenStore.bookmarks.map(item => item.title)
   if (!data.length) data.push('(空书签)')
 

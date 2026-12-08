@@ -9,16 +9,12 @@
 import { observer } from 'mobx-react'
 import { Modal, Text, Touchable } from '@components'
 import { uiStore } from '@stores'
-import { r } from '@utils/dev'
 import Form from './form'
 import { useLinkModal } from './hooks'
 import Preset from './preset'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 function LinkModal() {
-  r(COMPONENT)
-
   const styles = memoStyles()
 
   const { visible, link } = uiStore.linkModal

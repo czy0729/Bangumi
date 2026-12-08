@@ -7,13 +7,12 @@
 import { observer } from 'mobx-react'
 import { useStore } from '@stores'
 import Chart from './chart'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../../types'
 
 function ChartWrap() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const { total, count, score } = $.rating
 

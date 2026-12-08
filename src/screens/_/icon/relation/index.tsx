@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-20 01:23:52
  */
-import React, { useCallback } from 'react'
+import { useCallback } from 'react'
 import { observer } from 'mobx-react'
 import { Image, Touchable } from '@components'
 import { _ } from '@stores'
@@ -12,14 +12,13 @@ import { info, stl } from '@utils'
 import { useNavigation } from '@utils/hooks'
 import { GROUP_THUMB_MAP } from '@assets/images'
 import { getNodeId } from './utils'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props as IconRelationProps } from './types'
 export type { IconRelationProps }
 
 export const IconRelation = observer(({ style, subjectId, type, name }: IconRelationProps) => {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const handlePress = useCallback(async () => {
     const result = await getNodeId(subjectId)

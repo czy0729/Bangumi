@@ -6,11 +6,7 @@
  *
  * 页面头部标识与菜单项
  */
-import { rc } from '@utils/dev'
 import { TEXT_MENU_BROWSER } from '@constants'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Header')
 
 /** 右上角菜单项 */
 export const DATA = [TEXT_MENU_BROWSER] as const

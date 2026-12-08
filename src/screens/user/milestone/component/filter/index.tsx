@@ -13,14 +13,14 @@ import { _, useStore } from '@stores'
 import { stl } from '@utils'
 import { COLLECTION_STATUS, MODEL_COLLECTION_STATUS, MODEL_SUBJECT_TYPE } from '@constants'
 import { ORDER_DS } from '../../ds'
-import { COMPONENT, DATA, DATA_SCORE } from './ds'
+import { DATA, DATA_SCORE } from './ds'
 import { memoStyles } from './styles'
 
 import type { CollectionStatusCn } from '@types'
 import type { Ctx } from '../../types'
 
 function Filter() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
 

@@ -12,14 +12,13 @@ import { ListView } from '@components'
 import { ITEM_NOTIFY_HEIGHT } from '@_'
 import { useStore } from '@stores'
 import { keyExtractorNotify, keyExtractorPm, renderNotifyItem, renderPmInItem } from './utils'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function List({ id }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const sharedProps = useMemo(
     () => ({

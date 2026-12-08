@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-07-28 16:20:18
  */
-import React from 'react'
 import { Animated, ImageBackground, useWindowDimensions, View } from 'react-native'
 import { observer } from 'mobx-react'
 import { NestedScrollViewHeader } from '@sdcx/nested-scroll'

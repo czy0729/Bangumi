@@ -7,9 +7,7 @@
  * 条目列表项: 转发 props 并注入样式
  */
 import { observer } from 'mobx-react'
-import { r } from '@utils/dev'
 import Item from './item'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 export { ITEM_COLLECTIONS_HEIGHT } from './ds'
@@ -54,8 +52,6 @@ export const ItemCollections = observer(
     active,
     onEdit
   }: ItemCollectionsProps) => {
-    r(COMPONENT)
-
     return (
       <Item
         navigation={navigation}

@@ -6,13 +6,11 @@
  */
 import { Suspense } from 'react'
 import { observer } from 'mobx-react'
-import { r } from '@utils/dev'
 import { Flex } from '../flex'
 import { Portal } from '../portal'
 import Body from './body'
 import { useDrawerProgress } from './hooks'
 import Mask from './mask'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props as DrawerProps } from './types'
@@ -29,8 +27,6 @@ export const Drawer = observer(
     onToggle,
     children
   }: DrawerProps) => {
-    r(COMPONENT)
-
     const progress = useDrawerProgress(show)
 
     const isLeft = position === 'left'

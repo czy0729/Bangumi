@@ -10,13 +10,12 @@ import { PaginationList } from '@_'
 import { _, useStore } from '@stores'
 import { DS } from '../../ds'
 import { keyExtractor, renderItem } from './utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function FavorList() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
 

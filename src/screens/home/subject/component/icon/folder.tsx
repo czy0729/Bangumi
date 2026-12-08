@@ -9,13 +9,12 @@ import { Flex, Heatmap, Text } from '@components'
 import { FolderManageModal, IconTouchable } from '@_'
 import { _, useStore } from '@stores'
 import { SHARE_MODE } from '@constants'
-import { COMPONENT_FOLDER } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function IconFolder() {
-  const { $ } = useStore<Ctx>(COMPONENT_FOLDER)
+  const { $ } = useStore<Ctx>()
 
   if (SHARE_MODE) return null
 

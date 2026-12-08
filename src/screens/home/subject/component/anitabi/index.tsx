@@ -12,14 +12,13 @@ import { TITLE_ANITABI } from '../../ds'
 import BlockAnchor from '../block-anchor'
 import Split from '../split'
 import Anitabi from './anitabi'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function AnitabiWrap({ onBlockRef }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if (!$.showAnitabi[1]) return null
 

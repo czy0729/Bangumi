@@ -10,13 +10,12 @@ import { observer } from 'mobx-react'
 import { useStore } from '@stores'
 import ItemGrid from '../item-grid'
 import ItemList from '../item-list'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Item({ item, index }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const Component = $.isList ? ItemList : ItemGrid
   return <Component pickIndex={item} index={index} />

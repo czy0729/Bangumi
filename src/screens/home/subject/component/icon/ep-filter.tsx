@@ -8,13 +8,12 @@ import { observer } from 'mobx-react'
 import { Flex, Heatmap, Iconfont, Text } from '@components'
 import { Popover } from '@_'
 import { useStore } from '@stores'
-import { COMPONENT_EP_FILTER } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function IconEpFilter() {
-  const { $ } = useStore<Ctx>(COMPONENT_EP_FILTER)
+  const { $ } = useStore<Ctx>()
 
   if (($.eps.length || 0) < 160) return null
 

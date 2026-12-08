@@ -11,13 +11,13 @@ import { IconTouchable } from '@_'
 import { _, useStore } from '@stores'
 import TinygrailSegmentedControl from '@tinygrail/_/segmented-control'
 import { getDay } from '../../utils'
-import { COMPONENT, VALUES } from './ds'
+import { VALUES } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function ToolBar() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { prev, sort, _loaded } = $.state
 

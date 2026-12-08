@@ -10,17 +10,14 @@ import { useCallback, useMemo } from 'react'
 import { observer } from 'mobx-react'
 import { ToolBar } from '@components'
 import { useStore } from '@stores'
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT, DATA_FILTER_SUB, TEXT_FILTER_SUB } from './ds'
+import { DATA_FILTER_SUB, TEXT_FILTER_SUB } from './ds'
 
 import type { RankFilterSub } from '@types'
 import type { Ctx } from '../../types'
 
-const COMPONENT = rc(PARENT, 'FilterSub')
-
 /** 二级分类 */
 function FilterSub() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const typeCn = $.typeCn as '书籍' | '游戏'
   const data = DATA_FILTER_SUB[typeCn]

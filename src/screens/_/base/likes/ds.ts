@@ -4,10 +4,6 @@
  * @Last Modified by: imagebuilder1837
  * @Last Modified time: 2026-05-22 20:21:58
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Likes')
 
 export const LIMIT = 12
 

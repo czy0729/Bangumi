@@ -11,13 +11,12 @@ import { Flex, Iconfont, Text, Touchable } from '@components'
 import { _, monoStore, tinygrailStore, useStore } from '@stores'
 import Favor from '../favor'
 import Extra from './extra'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function ExtraWrap() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const isCharacter = $.monoId.includes('character')
   const showTinygrail = $.tinygrail

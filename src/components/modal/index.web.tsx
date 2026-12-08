@@ -9,12 +9,10 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { DURATION_MODAL } from '@constants'
 import { Component } from '../component'
 import { ScrollView } from '../scroll-view'
 import { Text } from '../text'
-import { COMPONENT } from './ds'
 import { styles } from './styles.web'
 import './index.scss'
 
@@ -24,8 +22,6 @@ export type { ModalProps }
 /** 通用模态框 */
 export const Modal = observer(
   ({ style, visible, title, type = 'title', animated, onClose, children }: ModalProps) => {
-    r(COMPONENT)
-
     const activeRef = useSharedValue(visible ? 1 : 0)
 
     const animatedStyle = useAnimatedStyle(() => ({

@@ -7,14 +7,14 @@
 import { observer } from 'mobx-react'
 import { ItemVoice } from '@_'
 import { useStore } from '@stores'
-import { COMPONENT, EVENT } from './ds'
+import { EVENT } from './ds'
 
 import type { MonoVoicesItem } from '@stores/subject/types'
 import type { RenderItem } from '@types'
 import type { Ctx } from '../../types'
 
 function Item({ item, index }: RenderItem<MonoVoicesItem>) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const { status, outerOrder, innerOrder } = $.state
 

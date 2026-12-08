@@ -9,13 +9,12 @@
 import { observer } from 'mobx-react'
 import { ActivityIndicator, Button, Flex, Text } from '@components'
 import { _, useStore } from '@stores'
-import { COMPONENT_UPDATE } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Update() {
-  const { $ } = useStore<Ctx>(COMPONENT_UPDATE)
+  const { $ } = useStore<Ctx>()
 
   const { fetching, current, total } = $.state.progress
   const percent = total ? Math.min(100, Math.round((current / total) * 100)) : 0

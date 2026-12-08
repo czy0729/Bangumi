@@ -6,10 +6,6 @@
  *
  * 列表标识与埋点
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'List')
 
 /** 条目跳转埋点 */
 export const EVENT = {

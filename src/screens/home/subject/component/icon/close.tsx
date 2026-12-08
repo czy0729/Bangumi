@@ -11,7 +11,6 @@ import { _, useStore } from '@stores'
 import { confirmDanger, info } from '@utils'
 import { SHARE_MODE } from '@constants'
 import i18n from '@constants/i18n'
-import { COMPONENT_CLOSE } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
@@ -24,7 +23,7 @@ const HIT_SLOP = {
 } as const
 
 function IconClose() {
-  const { $ } = useStore<Ctx>(COMPONENT_CLOSE)
+  const { $ } = useStore<Ctx>()
 
   if (SHARE_MODE) return null
 

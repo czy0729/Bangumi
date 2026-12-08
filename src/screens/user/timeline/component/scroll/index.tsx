@@ -14,13 +14,12 @@ import { MosaicTile } from '@_'
 import { _, useStore } from '@stores'
 import { useMosaicTileType } from '../../hooks'
 import List from '../list'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 /** 时间线滚动容器 */
 function Scroll() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   /** store 中的瓷砖是时间胶囊类型的数据 */
   const { mosaicTile: timelineTiles } = $

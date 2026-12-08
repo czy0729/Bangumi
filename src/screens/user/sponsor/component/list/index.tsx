@@ -9,14 +9,13 @@ import { PaginationList } from '@_'
 import { useStore } from '@stores'
 import { LIST, LIST_LIMIT } from '../../ds'
 import { keyExtractor, renderItem } from './utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 /** 支持者列表 */
 function List() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
 

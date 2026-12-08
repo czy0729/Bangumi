@@ -15,14 +15,14 @@ import { _, systemStore, uiStore, useStore } from '@stores'
 import { feedback, stl } from '@utils'
 import { t } from '@utils/fetch'
 import { MENU_MAP } from '@constants'
-import { COMPONENT, EVENT, IGNORE_PATHS } from './ds'
+import { EVENT, IGNORE_PATHS } from './ds'
 import { styles } from './styles'
 
 import type { MenuItem, Paths } from '@types'
 import type { Ctx } from '../types'
 
 function Header() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const { homeTopExtraCustom, homeTopLeftCustom, homeTopRightCustom } = systemStore.setting
   const extraItem = MENU_MAP[homeTopExtraCustom]

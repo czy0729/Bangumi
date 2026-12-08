@@ -11,14 +11,13 @@ import { Avatar, Name } from '@_'
 import { _, useStore } from '@stores'
 import { getVisualLength } from '@utils'
 import { t } from '@utils/fetch'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../../types'
 import type { Props } from './types'
 
 function Item({ topicId, avatar, userName, title, group, time = '', userId }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const styles = memoStyles()
 

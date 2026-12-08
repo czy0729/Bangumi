@@ -4,14 +4,11 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-11 00:50:00
  */
-import React from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { r } from '@utils/dev'
 import { WEB } from '@constants'
 import { Shimmer } from './shimmer'
 import { getShimmerColors, getSkeletonColor } from './utils'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 export { getSkeletonColor }
@@ -22,8 +19,6 @@ export type { SkeletonProps }
 /** 骨架屏渐变动画 */
 export const Skeleton = observer(
   ({ shimmerColors, type = 'app', width, height, duration = 1600 }: SkeletonProps) => {
-    r(COMPONENT)
-
     if (
       WEB ||
       typeof width !== 'number' ||

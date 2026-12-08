@@ -10,12 +10,10 @@ import { observer } from 'mobx-react'
 import { LinearGradient } from 'expo-linear-gradient'
 import { _ } from '@stores'
 import { feedback, postTask, stl } from '@utils'
-import { r } from '@utils/dev'
 import { Component } from '../component'
 import { flexStyle } from '../flex'
 import { Iconfont } from '../iconfont'
 import { Touchable } from '../touchable'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { LayoutChangeEvent } from 'react-native'
@@ -37,8 +35,6 @@ export const Expand = observer(
     collapsedChildren,
     children
   }: ExpandProps) => {
-    r(COMPONENT)
-
     /** 固定首次 ratioHeight，避免窗口变化导致重新计算 */
     const initialRatioHeight = useRef(_.r(Math.floor(_.__contentWidth__ * 0.618)) * ratio).current
 

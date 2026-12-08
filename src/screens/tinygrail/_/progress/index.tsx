@@ -4,22 +4,17 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-01-15 12:57:46
  */
-import React from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, Text } from '@components'
 import { _ } from '@stores'
 import { formatNumber, stl } from '@utils'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { ColorValue } from '@types'
 import type { Props } from './types'
 
 function Progress({ style, size = 'md', assets, sacrifices, refine = 0, star }: Props) {
-  r(COMPONENT)
-
   const styles = memoStyles()
 
   let barColor: ColorValue = _.colorSuccess

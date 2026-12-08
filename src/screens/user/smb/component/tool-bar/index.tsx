@@ -6,17 +6,13 @@
  */
 import { observer } from 'mobx-react'
 import { ToolBar as ToolBarComp } from '@components'
-import { r } from '@utils/dev'
 import { WEB } from '@constants'
 import Sort from './sort'
 import Tag from './tag'
 import Type from './type'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 function ToolBar() {
-  r(COMPONENT)
-
   return (
     <ToolBarComp style={styles.toolBar}>
       <Sort />

@@ -4,10 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-07-25 05:41:41
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Text')
 
 /** RNText 静态属性，避免重复创建 */
 export const TEXT_STATIC_PROPS = {

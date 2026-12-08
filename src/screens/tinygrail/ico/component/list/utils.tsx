@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-01-14 07:03:07
  */
-import React from 'react'
 import Item from '@tinygrail/_/item'
 import { EVENT } from './ds'
 

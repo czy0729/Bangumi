@@ -5,15 +5,11 @@
  * @Last Modified time: 2026-02-06 15:06:40
  */
 import { observer } from 'mobx-react'
-import { r } from '@utils/dev'
 import TinygrailTabs from '@tinygrail/_/tabs-v2'
 import { TABS } from '../../ds'
 import { renderItem } from './utils'
-import { COMPONENT } from './ds'
 
 function Tabs() {
-  r(COMPONENT)
-
   return <TinygrailTabs routes={TABS} tabBarLength={6} renderItem={renderItem} />
 }
 

@@ -11,14 +11,13 @@ import { Touchable } from '@components'
 import { useStore } from '@stores'
 import { confirm, stl } from '@utils'
 import { TEXT_UNPIN } from '../../store/ds'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function IsTop({ style, subjectId }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const handlePress = useCallback(() => {
     confirm(`${TEXT_UNPIN}？`, () => {

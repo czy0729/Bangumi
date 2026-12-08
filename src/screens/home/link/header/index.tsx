@@ -12,12 +12,11 @@ import { HeaderV2 } from '@components'
 import { IconTouchable } from '@_'
 import { _, useStore } from '@stores'
 import { cnjp, getHeaderTitleSize } from '@utils'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../types'
 
 function Header() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { extra, _name: name } = $.params
   const { node } = $.filterMap

@@ -8,7 +8,6 @@ import { useEffect, useMemo } from 'react'
 import { _, useStoreContextBridge } from '@stores'
 import { useNavigation } from '@utils/hooks'
 import { getHeaderTitleAlign, getHeaderTitleStyle } from './utils'
-import { COMPONENT } from './ds'
 
 import type { UseHeaderV2Options, UseHeaderV2Result } from './types'
 
@@ -18,7 +17,7 @@ export function useHeaderV2({
   headerTitleAlign,
   headerTitleStyle
 }: UseHeaderV2Options): UseHeaderV2Result {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
   const bridge = useStoreContextBridge()
 
   /**

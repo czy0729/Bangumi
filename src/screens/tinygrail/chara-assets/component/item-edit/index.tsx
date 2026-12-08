@@ -4,19 +4,17 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-06-25 22:15:48
  */
-import React from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, Iconfont, Touchable } from '@components'
 import { _, useStore } from '@stores'
 import TinygrailItem from '@tinygrail/_/item'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function ItemEdit({ item, type, users, event }) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
 

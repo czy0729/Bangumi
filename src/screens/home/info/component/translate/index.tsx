@@ -11,14 +11,13 @@ import { observer } from 'mobx-react'
 import { IconTouchable } from '@_'
 import { systemStore, useStore } from '@stores'
 import { isChineseParagraph } from '@utils'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Translate({ content = '' }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if (
     !systemStore.setting.showSummary ||

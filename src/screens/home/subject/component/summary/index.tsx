@@ -13,14 +13,13 @@ import { TITLE_SUMMARY } from '../../ds'
 import BlockAnchor from '../block-anchor'
 import Split from '../split'
 import Summary from './summary'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function SummaryWrap({ onBlockRef }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const content = useMemo(() => $.summary.replace(/\r\n\r\n/g, '\r\n'), [$.summary])
 

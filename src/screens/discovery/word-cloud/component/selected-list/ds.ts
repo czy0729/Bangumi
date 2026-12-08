@@ -7,10 +7,6 @@
 import { createElement } from 'react'
 import { View } from 'react-native'
 import { _ } from '@stores'
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'SelectedList')
 
 export const NUM_COLUMNS = _.isPad ? 5 : 4
 

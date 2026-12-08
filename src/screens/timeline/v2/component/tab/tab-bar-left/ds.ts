@@ -6,10 +6,6 @@
  *
  * 范围切换标识与选项
  */
-import { rc } from '@utils/dev'
 import { TIMELINE_SCOPE } from '@constants'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'TabBarLeft')
 
 export const DATA = TIMELINE_SCOPE.map(item => item.label)

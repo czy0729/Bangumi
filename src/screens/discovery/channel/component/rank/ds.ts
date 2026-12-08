@@ -6,10 +6,6 @@
  *
  * 注目榜组件常量
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Rank')
 
 /** 榜单展示数量 (1 + 2 + 12) */
 export const RANK_SIZE = 15

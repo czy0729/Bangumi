@@ -10,12 +10,12 @@ import { Text, Touchable } from '@components'
 import { _, useStore } from '@stores'
 import { confirm } from '@utils'
 import TinygrailHeader from '@tinygrail/_/header'
-import { COMPONENT, HM } from './ds'
+import { HM } from './ds'
 
 import type { Ctx } from '../types'
 
 function Header() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { userInfo } = $
   const status = $.userStatus(userInfo?.username) ? '公开' : '匿名'

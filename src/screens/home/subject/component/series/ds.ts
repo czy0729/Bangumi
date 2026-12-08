@@ -5,10 +5,6 @@
  * @Last Modified time: 2026-12-01 00:00:00
  */
 import { _ } from '@stores'
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Series')
 
 export const COVER_WIDTH = _.device(26, 40)
 

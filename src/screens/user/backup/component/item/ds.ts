@@ -6,15 +6,11 @@
  *
  * 条目标识与默认属性
  */
-import { rc } from '@utils/dev'
 import { FROZEN_FN } from '@constants'
-import { COMPONENT as PARENT } from '../ds'
 
 import type { Navigation } from '@types'
 import type { Item } from '../../types'
 import type { Props } from './types'
-
-export const COMPONENT = rc(PARENT, 'Item')
 
 /** 条目高度预估 (封面高度 + 上下内边距 + 行间距) */
 export const ITEM_HEIGHT = 178

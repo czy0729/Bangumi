@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-12 07:24:32
  */
-import React from 'react'
 import { Cover as Component } from './index'
 
 import type { CoverProps as Props } from './index'

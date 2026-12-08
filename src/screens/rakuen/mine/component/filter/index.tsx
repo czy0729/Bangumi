@@ -9,13 +9,12 @@ import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, Iconfont, Input } from '@components'
 import { useStore } from '@stores'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Filter() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const [focus, setFocus] = useState(false)
 

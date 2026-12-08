@@ -11,12 +11,11 @@ import { observer } from 'mobx-react'
 import { ToolBar } from '@components'
 import { _, useStore } from '@stores'
 import { FILTER_YEAR_DS } from '../../ds'
-import { COMPONENT_FILTER_YEAR } from './ds'
 
 import type { Ctx } from '../../types'
 
 function FilterYear() {
-  const { $ } = useStore<Ctx>(COMPONENT_FILTER_YEAR)
+  const { $ } = useStore<Ctx>()
 
   const { filterYear } = $.state
 

@@ -7,7 +7,6 @@
 import { observer } from 'mobx-react'
 import { checkLocalError, getRecoveryBgmCover } from '@components/image/utils'
 import { systemStore } from '@stores'
-import { r } from '@utils/dev'
 import { HOST_BGM_STATIC, IMG_DEFAULT } from '@constants'
 import { Component } from '../component'
 import Book from './book'
@@ -17,7 +16,6 @@ import Disc from './disc'
 import Game from './game'
 import TextOnly from './text-only'
 import { getCoverSrc, getImageViewerSrc } from './utils'
-import { COMPONENT } from './ds'
 
 export { getCoverSrc }
 
@@ -43,8 +41,6 @@ export const Cover = observer(
     fallback,
     ...other
   }: CoverProps) => {
-    r(COMPONENT)
-
     // 修正受限内容封面与部分不规范维基数据
     const fixedSrc =
       src === '/img/no_icon_subject.png' || src === `${HOST_BGM_STATIC}/r/200/pic/cover/l/`

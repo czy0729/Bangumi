@@ -9,12 +9,11 @@
 import { observer } from 'mobx-react'
 import { Progress } from '@components'
 import { useStore } from '@stores'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function Tips() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { fetching, message, current, total } = $.state
 

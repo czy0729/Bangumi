@@ -10,11 +10,9 @@ import { observer } from 'mobx-react'
 import { Component, flexStyle, Iconfont, Touchable } from '@components'
 import { _, systemStore } from '@stores'
 import { info, stl } from '@utils'
-import { r } from '@utils/dev'
 import { t } from '@utils/fetch'
 import { API_MK_STATUS_HOST, WEB } from '@constants'
 import BreathingLight from '../breathing-light'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props as LogoProps } from './types'
@@ -25,8 +23,6 @@ let pendding = false
 
 /** BGM Logo */
 export const Logo = observer(({ navigation, forceUpdate, path = 'Setting' }: LogoProps) => {
-  r(COMPONENT)
-
   const handlePress = useCallback(() => {
     if (WEB) {
       if (navigation) navigation.push('Discovery')

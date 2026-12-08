@@ -4,15 +4,13 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-07-28 16:58:18
  */
-import React, { useCallback, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { ScrollView } from 'react-native'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { useMount } from '@utils/hooks'
 import { SCROLL_VIEW_RESET_PROPS } from '@constants'
 import { Component } from '../../component'
 import { StorybookState } from '../state'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props as StorybookScrollProps } from './types'
@@ -28,8 +26,6 @@ export const StorybookScroll = ({
   children,
   ...other
 }: StorybookScrollProps) => {
-  r(COMPONENT)
-
   const ref = useRef(null)
   const [fetching, setFetching] = useState(false)
   const _onScroll = useCallback(

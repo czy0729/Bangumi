@@ -9,14 +9,14 @@ import { ItemCollectionsGrid } from '@_'
 import { useStore } from '@stores'
 import { matchYear, matchYearAndMonth } from '@utils'
 import { MODEL_SUBJECT_TYPE } from '@constants'
-import { COMPONENT, EVENT } from './ds'
+import { EVENT } from './ds'
 
 import type { SubjectTypeCn } from '@types'
 import type { Ctx } from '../../../types'
 import type { Props } from './types'
 
 function ItemGrid({ item, index, numColumns }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { subjectType, showYear } = $.state
   const typeCn = MODEL_SUBJECT_TYPE.getTitle<SubjectTypeCn>(subjectType)

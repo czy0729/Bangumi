@@ -10,14 +10,13 @@ import { Heatmap, Touchable } from '@components'
 import { useStore } from '@stores'
 import CountBook from '../count-book'
 import CountVideo from '../count-video'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../../types'
 import type { Props } from './types'
 
 function Count({ subjectId, typeCn, epStatus, isFirst }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if (typeCn === '游戏') return null
 

@@ -8,7 +8,6 @@ import { observer } from 'mobx-react'
 import { ActionSheet, Heatmap, Text } from '@components'
 import { ItemSetting } from '@_'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
 import { useBoolean } from '@utils/hooks'
 import { WEB } from '@constants'
 import { IconShield } from '../icons'
@@ -20,14 +19,12 @@ import Password from './password'
 import Privacy from './privacy'
 import Settings from './settings'
 import ShowNSFWSubject from './show-nsfw-subject'
-import { COMPONENT, TEXTS } from './ds'
+import { TEXTS } from './ds'
 
 import type { WithFilterProps } from '../../types'
 
 /** 谨慎操作 */
 function DangerZone({ filter }: WithFilterProps) {
-  r(COMPONENT)
-
   const { state, setTrue, setFalse } = useBoolean(false)
   const shows = getShows(filter, TEXTS)
 

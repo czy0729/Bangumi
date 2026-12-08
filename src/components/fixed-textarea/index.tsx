@@ -8,7 +8,6 @@
  */
 import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useRef } from 'react'
 import { observer } from 'mobx-react'
-import { r } from '@utils/dev'
 import { FROZEN_FN, WEB } from '@constants'
 import { KeyboardSpacer } from '../keyboard-spacer'
 import Container from './container'
@@ -24,7 +23,6 @@ import Mask from './mask'
 import Textarea from './textarea'
 import ToolBar from './tool-bar'
 import { getSubmitValue } from './utils'
-import { COMPONENT } from './ds'
 
 import type { TextInputInstance } from '@types'
 import type { Props as FixedTextareaProps, FixedTextareaInstance } from './types'
@@ -48,8 +46,6 @@ const FixedTextarea = observer(
     }: FixedTextareaProps,
     ref: React.Ref<FixedTextareaInstance>
   ) {
-    r(COMPONENT)
-
     /** 输入框内部 TextInput 引用 */
     const textAreaRef = useRef<TextInputInstance | null>(null)
     /** 最新输入值镜像, 供提交 / 卸载存草稿等非渲染期读取 */

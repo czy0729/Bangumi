@@ -13,12 +13,11 @@ import Meta from './meta'
 import Month from './month'
 import Sort from './sort'
 import Year from './year'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function ToolBar() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <ToolBarComp style={!$.state.list && _.mb.sm}>

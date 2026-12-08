@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2024-08-14 07:25:53
  */
-import React from 'react'
 import QuoteText from '../quote-text'
 
 import type { BaseRendererProps } from './types'

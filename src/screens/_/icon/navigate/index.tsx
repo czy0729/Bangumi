@@ -7,16 +7,12 @@
 import { observer } from 'mobx-react'
 import { flexStyle, Iconfont, Text, Touchable } from '@components'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Props as IconNavigateProps } from './types'
 export type { IconNavigateProps }
 
 export const IconNavigate = observer(({ onPress }: IconNavigateProps) => {
-  r(COMPONENT)
-
   return (
     <Touchable style={stl(flexStyle(), styles.touch)} onPress={onPress}>
       <Text type='sub'>更多</Text>

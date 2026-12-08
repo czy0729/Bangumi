@@ -11,14 +11,13 @@ import { showImageViewer, stl } from '@utils'
 import { t } from '@utils/fetch'
 import { WEB } from '@constants'
 import { IMAGE_HEIGHT } from '../ds'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../../types'
 import type { Props } from './types'
 
 function Preview({ item, index, thumbs, epsThumbsHeader }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if (!$.showThumbs[0]) return null
 

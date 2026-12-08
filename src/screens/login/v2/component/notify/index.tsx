@@ -7,14 +7,10 @@
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Text } from '@components'
-import { r } from '@utils/dev'
 import i18n from '@constants/i18n'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 function Notify() {
-  r(COMPONENT)
-
   const styles = memoStyles()
 
   return (

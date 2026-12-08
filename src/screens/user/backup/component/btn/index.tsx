@@ -9,8 +9,6 @@
 import { observer } from 'mobx-react'
 import { Flex, Loading, Text, Touchable } from '@components'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
@@ -25,8 +23,6 @@ function Btn({
   loading,
   onPress
 }: Props) {
-  r(COMPONENT)
-
   const styles = memoStyles()
 
   const isSuccess = type === 'success' && !disabled

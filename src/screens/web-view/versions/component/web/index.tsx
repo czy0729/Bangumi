@@ -13,11 +13,9 @@ import { Loading, Text } from '@components'
 import { SafeAreaView } from '@_'
 import { _ } from '@stores'
 import { stl } from '@utils'
-import { r } from '@utils/dev'
 import { useBoolean, useMount } from '@utils/hooks'
 import { HTML_SINGLE_DOC } from '@constants'
 import { injectedJavaScript } from './utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { TimerRef } from '@types'
@@ -25,8 +23,6 @@ import type { Props } from './types'
 
 /** 云文档 WebView */
 function Web({ uri }: Props) {
-  r(COMPONENT)
-
   const { state, setTrue, setFalse } = useBoolean(false)
   const timerRef = useRef<TimerRef>(null)
   const styles = memoStyles()

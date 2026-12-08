@@ -14,12 +14,12 @@ import { getSPAParams, open } from '@utils'
 import { t } from '@utils/fetch'
 import { TEXT_MENU_SPA, URL_SPA } from '@constants'
 import RecSegement from '../component/rec-segment'
-import { COMPONENT, DATA, TEXT_BROWSER } from './ds'
+import { DATA, TEXT_BROWSER } from './ds'
 
 import type { Ctx } from '../types'
 
 function Header() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const { _loaded, rec } = $.state
 

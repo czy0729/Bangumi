@@ -9,14 +9,13 @@
 import { observer } from 'mobx-react'
 import { useStore } from '@stores'
 import Item from './item'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function ItemEntry({ item }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   return (
     <Item

@@ -7,11 +7,7 @@
  * 跳转按钮常量: 条目高度估算
  */
 import { _ } from '@stores'
-import { rc } from '@utils/dev'
 import { COVER_HEIGHT } from '../../component/item-recents/ds'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'IconNavigate')
 
 /** 估计每个近况条目的高度 */
 export const ITEM_HEIGHT = COVER_HEIGHT + _.md * 2

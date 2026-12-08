@@ -4,16 +4,14 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-15 07:45:41
  */
-import React, { useContext, useMemo } from 'react'
+import { useContext, useMemo } from 'react'
 import { observer } from 'mobx-react'
 import { systemStore } from '@stores'
-import { r } from '@utils/dev'
 import { Text } from '../text'
 import { KatakanaContext } from './context'
 import { useKatakanaTranslate } from './hooks'
 import KatakanaProvider from './provider'
 import { getKatakanaText } from './utils'
-import { COMPONENT } from './ds'
 
 import type { KatakanaProviderProps } from './provider'
 import type { Props as KatakanaProps } from './types'
@@ -35,7 +33,6 @@ function KatakanaComponent({ children, ...props }: KatakanaProps) {
 
   useKatakanaTranslate(isOn, text, onKatakana)
 
-  r(COMPONENT)
 
   return <Text {...props}>{children}</Text>
 }

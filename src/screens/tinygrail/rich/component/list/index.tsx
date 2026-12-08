@@ -13,12 +13,11 @@ import { TINYGRAIL_LIST_PROPS } from '@tinygrail/styles'
 import { TABS } from '../../ds'
 import Item from '../item'
 import { keyExtractor } from './utils'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function List({ id, title = '全部' }) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const [page, limit] = id.split('/')
   const handleRenderItem = useCallback(

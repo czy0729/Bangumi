@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-07-17 15:20:33
  */
-import React from 'react'
 import Item from '../item'
 
 export function keyExtractor(item: string) {

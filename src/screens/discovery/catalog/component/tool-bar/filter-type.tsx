@@ -11,12 +11,11 @@ import { observer } from 'mobx-react'
 import { ToolBar } from '@components'
 import { _, useStore } from '@stores'
 import { FILTER_TYPE_DS } from '../../ds'
-import { COMPONENT_FILTER_TYPE } from './ds'
 
 import type { Ctx } from '../../types'
 
 function FilterType() {
-  const { $ } = useStore<Ctx>(COMPONENT_FILTER_TYPE)
+  const { $ } = useStore<Ctx>()
 
   const text = FILTER_TYPE_DS.find(item => item === $.state.filterType)
 

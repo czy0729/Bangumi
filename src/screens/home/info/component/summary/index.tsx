@@ -13,13 +13,12 @@ import { _, systemStore, useStore } from '@stores'
 import { stl } from '@utils'
 import { fixedTranslateResult } from '@screens/home/subject/component/utils'
 import Translate from '../translate'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Summary() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
 

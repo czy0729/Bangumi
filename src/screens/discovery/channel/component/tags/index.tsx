@@ -12,13 +12,12 @@ import { Flex, Text, Touchable } from '@components'
 import { IconNavigate, SectionTitle } from '@_'
 import { _, useStore } from '@stores'
 import { t } from '@utils/fetch'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Tags() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const styles = memoStyles()
 

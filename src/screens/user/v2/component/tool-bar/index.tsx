@@ -16,14 +16,13 @@ import Pagination from './pagination'
 import Search from './search'
 import Sort from './sort'
 import Tag from './tag'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function ToolBar({ page, pageCurrent, pageTotal, onRefreshOffset }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const handleRefreshOffset = useCallback(() => {
     if (typeof onRefreshOffset === 'function') onRefreshOffset()

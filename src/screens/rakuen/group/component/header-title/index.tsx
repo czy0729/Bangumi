@@ -7,13 +7,13 @@
 import { observer } from 'mobx-react'
 import { Flex, Image, Squircle, Text } from '@components'
 import { _, useStore } from '@stores'
-import { COMPONENT, COVER_WIDTH } from './ds'
+import { COVER_WIDTH } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function HeaderTitle() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <Flex style={styles.container}>

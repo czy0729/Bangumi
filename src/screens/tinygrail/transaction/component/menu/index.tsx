@@ -10,13 +10,12 @@ import { Flex, Iconfont, Text } from '@components'
 import { Popover } from '@_'
 import { _, userStore, useStore } from '@stores'
 import { confirmDanger, lastDate } from '@utils'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Menu({ id }) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const detail = $.detail(id)
   const { userInfo } = userStore

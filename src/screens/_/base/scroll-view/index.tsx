@@ -4,13 +4,11 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-19 20:23:44
  */
-import React, { useCallback, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { RefreshControl } from 'react-native'
 import { ScrollView as ScrollViewComp } from '@components'
 import { _ } from '@stores'
 import { feedback } from '@utils'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 
 import type { Props as ScrollViewProps } from './types'
 export type { ScrollViewProps }
@@ -28,8 +26,6 @@ export const ScrollView = ({
   onScroll,
   children
 }: ScrollViewProps) => {
-  r(COMPONENT)
-
   const [refreshing, setRefreshing] = useState(false)
   const handleRefresh = useCallback(async () => {
     if (!onRefresh) return

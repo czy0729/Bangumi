@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-07-05 22:11:28
  */
-export const COMPONENT = 'Notify'
 
 export const TABS = [
   {

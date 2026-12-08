@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2022-05-06 17:53:46
  */
-import React from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { _, systemStore } from '@stores'

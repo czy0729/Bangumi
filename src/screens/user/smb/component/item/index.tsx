@@ -7,13 +7,12 @@
 import { observer } from 'mobx-react'
 import { useStore } from '@stores'
 import Item from './item'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx, MergeListItem } from '../../types'
 
 export default observer(({ subjectId, merge, ...folder }: MergeListItem) => {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
   if (!folder?.list?.length) return null
 
   const { id, jp, cn, image, type } = $.subjectV2(subjectId)

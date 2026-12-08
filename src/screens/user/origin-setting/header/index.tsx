@@ -9,10 +9,10 @@ import { observer } from 'mobx-react'
 import { HeaderV2, HeaderV2Popover } from '@components'
 import { t } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
-import { COMPONENT, DATA, HM } from './ds'
+import { DATA, HM } from './ds'
 
 function Header() {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const handleHeaderRight = useCallback(
     () => (

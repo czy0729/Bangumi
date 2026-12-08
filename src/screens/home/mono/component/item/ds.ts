@@ -6,10 +6,6 @@
  *
  * 评论楼层常量
  */
-import { rc } from '@utils/dev'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Item')
 
 export const EVENT = {
   id: '人物.跳转',

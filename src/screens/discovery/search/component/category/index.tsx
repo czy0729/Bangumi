@@ -12,7 +12,7 @@ import { Button, Heatmap } from '@components'
 import { KeyboardDismiss, Popover } from '@_'
 import { useStore } from '@stores'
 import { MODEL_SEARCH_CAT } from '@constants'
-import { COMPONENT, DATA } from './ds'
+import { DATA } from './ds'
 import { styles } from './styles'
 
 import type { SearchCatCn } from '@types'
@@ -20,7 +20,7 @@ import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Category({ onFocus }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const handleSelect = useCallback(
     (label: string) => {

@@ -9,7 +9,6 @@ import { Animated, View } from 'react-native'
 import PagerView from 'react-native-pager-view'
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
-import { r } from '@utils/dev'
 import { NestedScrollView, NestedScrollViewHeader } from '@sdcx/nested-scroll'
 import { HEADER_HEIGHT, STATUS_BAR_HEIGHT, TABS_HEADER_HEIGHT } from '@styles'
 import AnimatedNavbar from '../animated-navbar'
@@ -21,7 +20,6 @@ import { usePagerView } from '../hooks/usePagerView'
 import { LazyLoadView } from '../lazy-load-view'
 import ParallaxHeader from '../parallax-header'
 import TabBar from '../tab-bar'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { NestedScrollEvent } from '@sdcx/nested-scroll'
@@ -51,8 +49,6 @@ export const NestedScrollParallaxHeader = observer(
     onIndexChange,
     children
   }: NestedScrollParallaxHeaderProps) => {
-    r(COMPONENT)
-
     const [scroll, , scale, translateYDown, translateYUp, fixed] = useAnimateScrollView(
       imageHeight,
       stickyHeight,

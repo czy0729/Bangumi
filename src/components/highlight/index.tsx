@@ -7,9 +7,7 @@
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
 import { t2s as t2sUtils } from '@utils'
-import { r } from '@utils/dev'
 import { Text } from '../text'
-import { COMPONENT } from './ds'
 
 import type { Props as HighlightProps } from './types'
 export type { HighlightProps }
@@ -57,8 +55,6 @@ export const Highlight = observer(
     children,
     ...other
   }: HighlightProps) => {
-    r(COMPONENT)
-
     const props = {
       size,
       lineHeight,

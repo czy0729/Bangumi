@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-08 00:00:00
  */
-import React, { useCallback, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { useStore } from '@stores'
@@ -12,7 +12,7 @@ import { WEB } from '@constants'
 import { INVIEW_SHOW } from '@src/config'
 import { Flex } from '../flex'
 import { InViewContext } from './context'
-import { COMPONENT, preDistance } from './ds'
+import { preDistance } from './ds'
 import { useInView } from './hooks'
 import Log from './log'
 import { computeInViewY } from './utils'
@@ -26,7 +26,7 @@ export type { InViewProps }
 /** 由于 react-native 没有原生的懒渲染, 根据滚动 y 轴控制懒渲染 */
 const InView = observer(
   ({ index, y, keepMounted, log = INVIEW_SHOW, flex, onLayout, children, ...other }: InViewProps) => {
-    const { $ } = useStore<Ctx>(COMPONENT)
+    const { $ } = useStore<Ctx>()
 
     // keepMounted 时不能走 fast path: 跳过 Provider 会让 context 恒为可见, 常驻挂载失去意义
     const isFastPath =

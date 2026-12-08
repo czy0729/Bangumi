@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-18 14:00:00
  */
-import React, { memo } from 'react'
+import { memo } from 'react'
 import { Component } from '../../component'
 import { Image } from '../../image'
 import { Squircle } from '../../squircle'

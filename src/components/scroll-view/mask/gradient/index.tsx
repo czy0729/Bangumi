@@ -4,7 +4,7 @@
  * @Last Modified by:   czy0729
  * @Last Modified time: 2026-08-18 10:00:00
  */
-import React, { memo } from 'react'
+import { memo } from 'react'
 import Animated from 'react-native-reanimated'
 import { LinearGradient } from 'expo-linear-gradient'
 import { GRADIENT_DIRECTION } from './ds'

@@ -9,13 +9,13 @@ import { Flex, Text } from '@components'
 import { Avatar } from '@_'
 import { _, useStore } from '@stores'
 import { getVisualLength } from '@utils'
-import { COMPONENT, IMG_WIDTH } from './ds'
+import { IMG_WIDTH } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function HeaderTitle() {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const visualLength = getVisualLength($.title)
   const size = visualLength >= 16 ? 11 : visualLength >= 12 ? 12 : 13

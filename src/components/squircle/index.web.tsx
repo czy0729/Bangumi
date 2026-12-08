@@ -7,11 +7,9 @@
 import { Squircle as SquircleComp } from 'react-ios-corners'
 import { observer } from 'mobx-react'
 import { systemStore } from '@stores'
-import { r } from '@utils/dev'
 import { Component } from '../component'
 import Radius from './radius'
 import { getRadius, getRoundness } from './utils'
-import { COMPONENT } from './ds'
 import './index.scss'
 
 import type { Props as SquircleProps } from './types'
@@ -25,8 +23,6 @@ export type { SquircleProps }
  * */
 export const Squircle = observer(
   ({ style, width = 0, height = 0, radius, children }: SquircleProps) => {
-    r(COMPONENT)
-
     if (!radius) {
       return (
         <Component style={style} id='component-squircle'>

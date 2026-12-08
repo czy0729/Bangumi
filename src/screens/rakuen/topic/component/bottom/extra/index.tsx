@@ -8,15 +8,11 @@ import { useCallback } from 'react'
 import { observer } from 'mobx-react'
 import { Flex, Iconfont, SafeAreaBottom, Touchable } from '@components'
 import { _, rakuenStore } from '@stores'
-import { r } from '@utils/dev'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Direction, Props } from './types'
 
 function Extra({ onDirect }: Props) {
-  r(COMPONENT)
-
   const styles = memoStyles()
 
   const { switchSlider } = rakuenStore.setting

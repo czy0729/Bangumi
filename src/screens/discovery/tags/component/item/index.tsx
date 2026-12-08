@@ -13,14 +13,13 @@ import { _, useStore } from '@stores'
 import { formatNumber, HTMLDecode, stl } from '@utils'
 import { t } from '@utils/fetch'
 import { getTyperankNums } from '../../utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Item({ type, name, nums, index }: Props) {
-  const { $, navigation } = useStore<Ctx>(COMPONENT)
+  const { $, navigation } = useStore<Ctx>()
 
   const styles = memoStyles()
   const { width, height } = styles.item

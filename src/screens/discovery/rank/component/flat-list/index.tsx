@@ -17,13 +17,12 @@ import { TYPE_MUSIC } from '../../ds'
 import { EMPTY_RANK } from '../../store/ds'
 import ToolBar from '../tool-bar'
 import { renderItem } from './utils'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function FlatList() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const elToolbar = useMemo(() => <ToolBar />, [])
 

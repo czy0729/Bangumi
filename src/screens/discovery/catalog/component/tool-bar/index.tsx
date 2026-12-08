@@ -15,12 +15,11 @@ import FilterType from './filter-type'
 import FilterYear from './filter-year'
 import Search from './search'
 import Type from './type'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../types'
 
 function ToolBar() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   const type = TYPE_DS.find(item => item.key === $.state.type)?.title
 

@@ -11,12 +11,11 @@ import { observer } from 'mobx-react'
 import { Text } from '@components'
 import { Progress as ProgressComp } from '@_'
 import { userStore, useStore } from '@stores'
-import { COMPONENT } from './ds'
 
 import type { Ctx } from '../../../types'
 
 function Progress() {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   if (!userStore.isLogin) return null
 

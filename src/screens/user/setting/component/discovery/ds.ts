@@ -4,11 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-25 14:43:27
  */
-import { rc } from '@utils/dev'
 import { HOST, MODEL_SETTING_LIVE2D_MODEL, SETTING_LIVE2D_MODEL } from '@constants'
-import { COMPONENT as PARENT } from '../ds'
-
-export const COMPONENT = rc(PARENT, 'Discovery')
 
 export const TEXTS = {
   discoveryMenuNum: {

@@ -4,13 +4,10 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-20 05:24:50
  */
-import React from 'react'
 import { observer } from 'mobx-react'
 import { Component } from '@components'
 import { systemStore } from '@stores'
-import { r } from '@utils/dev'
 import Item from './item'
-import { COMPONENT } from './ds'
 import { memoStyles } from './styles'
 
 export { ITEM_COMMENT_HEIGHT } from './ds'
@@ -39,8 +36,6 @@ export const ItemComment = observer(
     like,
     onSelect
   }: ItemCommentProps) => {
-    r(COMPONENT)
-
     return (
       <Component id='item-comment' data-key={userId}>
         <Item

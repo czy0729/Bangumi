@@ -11,11 +11,10 @@ import { systemStore } from '@stores'
 import { withT } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
 import { ASSETS_AWARDS, HOST, TEXT_ONLY } from '@constants'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 function Award2021() {
-  const navigation = useNavigation(COMPONENT)
+  const navigation = useNavigation()
 
   const { width, height } = styles.item2021
 

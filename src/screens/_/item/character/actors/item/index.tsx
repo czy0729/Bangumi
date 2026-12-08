@@ -6,7 +6,7 @@
  *
  * 单个声优条目: 头像 + 名称, 点击名称弹出 Popover 菜单
  */
-import React, { useCallback } from 'react'
+import { useCallback } from 'react'
 import { observer } from 'mobx-react'
 import { Cover, Flex, Link, Text } from '@components'
 import { _ } from '@stores'

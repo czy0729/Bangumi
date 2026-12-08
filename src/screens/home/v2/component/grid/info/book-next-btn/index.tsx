@@ -7,14 +7,13 @@
 import { observer } from 'mobx-react'
 import { Flex, Iconfont, Touchable } from '@components'
 import { useStore } from '@stores'
-import { COMPONENT } from './ds'
 import { styles } from './styles'
 
 import type { Ctx } from '../../../../types'
 import type { Props } from './types'
 
 function BookNextBtn({ subjectId, epStatus, volStatus }: Props) {
-  const { $ } = useStore<Ctx>(COMPONENT)
+  const { $ } = useStore<Ctx>()
 
   return (
     <Touchable
