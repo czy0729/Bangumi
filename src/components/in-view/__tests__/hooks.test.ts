@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-07 17:00:00
  *
- * useInView: 提前渲染区域判定、只回调一次与 onLayout 测量
+ * useInView: y 直接使用, 无 y 时通过 onLayout 测量
  */
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -12,56 +12,21 @@ jest.mock('@stores', () => ({
   _: { window: { height: 1000 } }
 }))
 
+import { observable } from 'mobx'
 import { act, renderHook } from '@testing-library/react-native'
 import { useInView } from '../hooks'
 
-/** preDistance = window.height * 0.5 */
-const PRE_DISTANCE = 500
-
 describe('useInView', () => {
-  it('进入提前渲染区域时回调一次, 重渲染不重复触发', () => {
-    const onShow = jest.fn()
-    const { rerender } = renderHook((props: any) => useInView(props), {
-      initialProps: { y: PRE_DISTANCE - 1, visibleBottom: 0, onShow }
-    })
+  it('有 y 时直接作为 currentY', () => {
+    const { result } = renderHook(() => useInView({ y: 320 }))
 
-    expect(onShow).toHaveBeenCalledTimes(1)
-
-    rerender({ y: PRE_DISTANCE - 1, visibleBottom: 0, onShow })
-    expect(onShow).toHaveBeenCalledTimes(1)
+    expect(result.current.currentY).toBe(320)
   })
 
-  it('y 恰好等于提前距离时也判定进入', () => {
-    const onShow = jest.fn()
-    renderHook(() => useInView({ y: PRE_DISTANCE, visibleBottom: 0, onShow }))
+  it('没有 y 时先为空, onLayout 后写入测量值', () => {
+    const { result } = renderHook(() => useInView({}))
 
-    expect(onShow).toHaveBeenCalledTimes(1)
-  })
-
-  it('未进入区域不回调, 滚动后触发', () => {
-    const onShow = jest.fn()
-    const { rerender } = renderHook((props: any) => useInView(props), {
-      initialProps: { y: 1000, visibleBottom: 0, onShow }
-    })
-
-    expect(onShow).not.toHaveBeenCalled()
-
-    rerender({ y: 1000, visibleBottom: 1000, onShow })
-    expect(onShow).toHaveBeenCalledTimes(1)
-  })
-
-  it('visibleBottom 为 undefined 时不做判定', () => {
-    const onShow = jest.fn()
-    renderHook(() => useInView({ y: 0, visibleBottom: undefined, onShow }))
-
-    expect(onShow).not.toHaveBeenCalled()
-  })
-
-  it('没有 y 时等 onLayout 测量后再判定', () => {
-    const onShow = jest.fn()
-    const { result } = renderHook(() => useInView({ visibleBottom: 1000, onShow }))
-
-    expect(onShow).not.toHaveBeenCalled()
+    expect(result.current.currentY).toBeUndefined()
 
     act(() => {
       result.current.handleLayout({
@@ -69,6 +34,57 @@ describe('useInView', () => {
       } as any)
     })
 
-    expect(onShow).toHaveBeenCalledTimes(1)
+    expect(result.current.currentY).toBe(100)
+  })
+
+  it('visibleBottom 越线后 shown 变为 true, 未越线不展示', () => {
+    const state = observable({ visibleBottom: 0 })
+    const { result } = renderHook(() => useInView({ y: 1000, state }))
+
+    expect(result.current.shown).toBe(false)
+
+    act(() => {
+      state.visibleBottom = 600
+    })
+    expect(result.current.shown).toBe(true)
+  })
+
+  it('初始已越线时直接展示', () => {
+    const state = observable({ visibleBottom: 600 })
+    const { result } = renderHook(() => useInView({ y: 1000, state }))
+
+    expect(result.current.shown).toBe(true)
+  })
+
+  it('无 y 时先测量, 再随 visibleBottom 越线展示', () => {
+    const state = observable({ visibleBottom: 0 })
+    const { result } = renderHook(() => useInView({ state }))
+
+    expect(result.current.shown).toBe(false)
+
+    act(() => {
+      result.current.handleLayout({
+        nativeEvent: { layout: { y: 1000 } }
+      } as any)
+    })
+    act(() => {
+      state.visibleBottom = 600
+    })
+
+    expect(result.current.shown).toBe(true)
+  })
+
+  it('透传外部 onLayout', () => {
+    const onLayout = jest.fn()
+    const { result } = renderHook(() => useInView({ onLayout }))
+
+    act(() => {
+      result.current.handleLayout({
+        nativeEvent: { layout: { y: 42 } }
+      } as any)
+    })
+
+    expect(onLayout).toHaveBeenCalledTimes(1)
+    expect(result.current.currentY).toBe(42)
   })
 })

@@ -33,14 +33,35 @@ export type Props = Override<
   }
 >
 
-/** useInView 参数, y 与 onLayout 直接复用 Props 的声明 */
-export type UseInViewParams = Pick<Props, 'y' | 'onLayout'> & {
-  /** 页面可视底部 y 轴（由 store 注入）, 已展示后为 undefined 不再判定 */
-  visibleBottom?: number
+/** useInView 参数 */
+export type UseInViewOptions = Pick<Props, 'y' | 'onLayout'> & {
+  /** 页面 state, 提供 visibleBottom 订阅 */
+  state?: { visibleBottom?: number | false }
 
-  /** 进入提前渲染区域时回调, 由父组件将其置为已展示 */
-  onShow: () => void
+  /** fast path 下跳过判定与订阅 */
+  enabled?: boolean
 }
+
+/** fast path 判定参数 */
+export type InViewFastPathOptions = {
+  /** 是否 Web 环境 */
+  web: boolean
+
+  /** store 是否存在 state */
+  hasState: boolean
+
+  /** state 是否带 visibleBottom 字段 */
+  hasVisibleBottom: boolean
+
+  /** 是否常驻挂载 */
+  keepMounted: boolean
+
+  /** 列表索引 */
+  index?: number
+}
+
+/** InView 子树渲染模式 */
+export type InViewContentMode = 'fast' | 'context' | 'children' | 'hidden'
 
 /** InView 组件类型, 附带静态方法 y 用于计算懒渲染触发坐标 */
 export type InViewComponentType = {
