@@ -64,14 +64,3 @@ export function padDisplay(str: string, width: number): string {
   const spaces = width - getDisplayWidth(str)
   return spaces > 0 ? `${str}${' '.repeat(spaces)}` : str
 }
-
-/** 字符串填充 */
-export function fill(str: string, len: number = 32, mark: string = ' ') {
-  if (!len) return str
-
-  let _str = str
-  if (_str.length > len) return _str
-
-  for (let i = _str.length; i < len; i += 1) _str += mark
-  return _str
-}

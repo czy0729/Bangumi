@@ -15,6 +15,8 @@ import { HoldMenuProvider } from '@components/hold-menu'
 import { Provider } from '@components/provider'
 import { AppCommon } from '@_/base/app-common/index.lazy'
 import { _ } from '@stores'
+import { startLogCapture } from '@utils/dev/render-trace/logs'
+import { startRequestCapture } from '@utils/dev/render-trace/requests'
 import useCachedResources from '@utils/hooks/useCachedResources'
 import useErrorHandlerAndroid from '@utils/hooks/useErrorHandlerAndroid'
 import useOrientationSync from '@utils/hooks/useOrientationSync'
@@ -32,9 +34,20 @@ import NativeStacks from '@src/navigations/native-stacks'
 
 LogBox.ignoreAllLogs(true)
 
+// 开发环境接管 console: 调试服务在线时只发到面板, 不在线才照常打印到终端
+startLogCapture()
+
+// 开发环境捕获请求, 展示在客户端日志右侧
+startRequestCapture()
+
 if (ANDROID) {
   StatusBar.setBarStyle('dark-content')
-  StatusBar.setBackgroundColor('transparent')
+
+  // 0.88 的类型/实现已移除该方法, 旧版 Android 运行时仍然支持; 取不到时跳过
+  const statusBar = StatusBar as unknown as {
+    setBackgroundColor?: (color: string) => void
+  }
+  statusBar.setBackgroundColor?.('transparent')
 }
 
 function App() {

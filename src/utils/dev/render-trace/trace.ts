@@ -12,6 +12,7 @@ import { push } from './batch'
 import { isChainKey, isWatched, RENDER_TRACE } from './config'
 import { RenderTraceContext } from './context'
 import { diffProps, mountProps } from './diff'
+import { getSession } from './ds'
 
 import type { ReactNode } from 'react'
 import type { PropDetail, RenderKind, RenderLayer, RenderRecord, Snapshot } from './types'
@@ -27,17 +28,7 @@ export type RenderChain = {
 const NULL_CHAIN: RenderChain = { path: '', chain: false }
 
 /** 本次 App 会话标识, 跨热更新不变, 重载后重新生成 */
-const SESSION: number = (() => {
-  const holder = globalThis as { __RT_SESSION__?: number }
-  if (!holder.__RT_SESSION__) holder.__RT_SESSION__ = Date.now()
-
-  return holder.__RT_SESSION__
-})()
-
-/** 本次 App 会话标识, 设置下发按会话路由 */
-export function getRenderSession() {
-  return SESSION
-}
+const SESSION = getSession()
 
 /** 手动埋点的快照, 按 key 记录 */
 const manual = new Map<string, Snapshot>()

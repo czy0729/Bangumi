@@ -6,18 +6,21 @@
  *
  * 冷启动设置快照上报, 并按面板命令修改当前设置
  */
-import {
-  ANDROID,
-  DEVICE_MODEL_NAME,
-  IOS,
-  VERSION_CODE,
-  VERSION_GITHUB_RELEASE
-} from '@constants/env'
-import { getRenderTraceOrigin } from './batch'
-import { API, POLL_WAIT, RETRY_DELAY, RETRY_MAX_DELAY } from './ds'
-import { getRenderSession } from './trace'
+import { DEBUG_HEADERS, getDeviceInfo, getRenderTraceOrigin, getSession } from './ds'
 
 import type { SettingsAckResult, SettingsCommand } from './types'
+
+/** 设置接口 */
+const API = '/api/settings'
+
+/** 长轮询挂起时长 */
+const POLL_WAIT = 20000
+
+/** 断线重试初始间隔 */
+const RETRY_DELAY = 2000
+
+/** 断线重试最大间隔, 服务不可达时退避到这里 */
+const RETRY_MAX_DELAY = 30000
 
 /** 热更新会重跑模块, 用全局标记保证只有一条长轮询 */
 const holder = globalThis as { __RS_LISTENING__?: boolean }
@@ -59,7 +62,8 @@ async function listen() {
   while (true) {
     try {
       const response = await fetch(
-        `${getRenderTraceOrigin()}${API}/pending?session=${getRenderSession()}&wait=${POLL_WAIT}`
+        `${getRenderTraceOrigin()}${API}/pending?session=${getSession()}&wait=${POLL_WAIT}`,
+        { headers: DEBUG_HEADERS }
       )
       if (!response.ok) {
         await sleep(retryDelay)
@@ -147,7 +151,7 @@ async function ack(results: SettingsAckResult[]) {
   try {
     await fetch(`${getRenderTraceOrigin()}${API}/ack`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...DEBUG_HEADERS },
       body: JSON.stringify({ results })
     })
   } catch {}
@@ -157,16 +161,11 @@ async function post(settings: Record<string, unknown>) {
   try {
     await fetch(`${getRenderTraceOrigin()}${API}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...DEBUG_HEADERS },
       body: JSON.stringify({
         time: Date.now(),
-        session: getRenderSession(),
-        device: {
-          platform: IOS ? 'ios' : ANDROID ? 'android' : 'web',
-          version: VERSION_GITHUB_RELEASE,
-          code: VERSION_CODE,
-          model: DEVICE_MODEL_NAME
-        },
+        session: getSession(),
+        device: getDeviceInfo(),
         settings
       })
     })

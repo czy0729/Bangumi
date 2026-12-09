@@ -7,6 +7,7 @@
  * render 记录缓冲, 帧内按组件聚合后统一上报
  */
 import { logger } from '../logger'
+import { DEBUG_HEADERS, getRenderTraceEndpoint } from './ds'
 
 import type { RenderRecord } from './types'
 
@@ -19,8 +20,6 @@ const MAX_REQUEST_BYTES = 512 * 1024
 /** 上报失败后的重试间隔 */
 const RETRY_DELAY = 1000
 
-const DEFAULT_ENDPOINT = 'http://192.168.31.217:9911/api/trace'
-
 const buffer: RenderRecord[] = []
 const stats = new Map<string, { count: number; src: string }>()
 const sources = new Map<string, string>()
@@ -29,19 +28,7 @@ const collisions: string[] = []
 let scheduled = false
 let sending = false
 let retryTimer: ReturnType<typeof setTimeout> | null = null
-let endpoint = DEFAULT_ENDPOINT
-let warned = false
-
-/** 运行时切换上报地址, 真机用局域网 IP */
-export function setRenderTraceEndpoint(url: string) {
-  endpoint = url
-  warned = false
-}
-
-/** 上报服务根地址 (去掉 /api/xxx 部分), 供同服务的其他接口拼接 */
-export function getRenderTraceOrigin() {
-  return endpoint.replace(/\/api\/[^/]*\/?$/, '')
-}
+let warnedEndpoint: string | null = null
 
 export function getStats() {
   return stats
@@ -104,9 +91,9 @@ function scheduleRetry() {
 
 async function post(records: RenderRecord[]) {
   try {
-    const response = await fetch(endpoint, {
+    const response = await fetch(getRenderTraceEndpoint(), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...DEBUG_HEADERS },
       body: JSON.stringify({ time: Date.now(), records })
     })
 
@@ -133,8 +120,9 @@ async function send(records: RenderRecord[]) {
     if (!ok) {
       // 未确认的部分放回队首, 稍后重试, 避免静默丢失
       buffer.unshift(...records.slice(index))
-      if (!warned) {
-        warned = true
+      const endpoint = getRenderTraceEndpoint()
+      if (warnedEndpoint !== endpoint) {
+        warnedEndpoint = endpoint
         logger.purple('render-trace', `上报失败, ${RETRY_DELAY}ms 后重试: ${endpoint}`)
       }
 
@@ -142,7 +130,7 @@ async function send(records: RenderRecord[]) {
       return
     }
 
-    warned = false
+    warnedEndpoint = null
     index = end
   }
 }

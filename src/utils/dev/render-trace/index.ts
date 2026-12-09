@@ -7,10 +7,11 @@
  * render 调试出口与运行时控制面
  */
 import { DEV } from '@src/config'
-import { resetStats, setRenderTraceEndpoint } from './batch'
+import { resetStats } from './batch'
 import { invalidateTrace, RENDER_TRACE } from './config'
 import { reportDump, reportTop } from './report'
 import { rt, rtProvide, useRenderTrace } from './trace'
+import { setRenderTraceEndpoint } from './ds'
 
 export { RENDER_TRACE, rt, rtProvide, setRenderTraceEndpoint, useRenderTrace }
 export { reportSettings } from './settings'
