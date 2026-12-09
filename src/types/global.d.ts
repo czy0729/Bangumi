@@ -39,6 +39,15 @@ declare global {
     removeEventListener: (type: string, listener: (event: DOMEvent) => void) => void
   }
 
+  /** 最小 DOM 查询结果类型 (仅 web 平台) */
+  type DOMQueryResult = DOMNode & {
+    /** 元素相对顶部的偏移 */
+    offsetTop: number
+
+    /** 滚动到指定位置 */
+    scrollTo: (options: Record<string, unknown>) => void
+  }
+
   interface Global {
     __DEV__: boolean
   }
@@ -94,7 +103,7 @@ declare global {
       }
 
       /** 选择元素 */
-      querySelector: (selectors: string) => unknown
+      querySelector: (selectors: string) => DOMQueryResult | null
 
       /** 添加事件监听 */
       addEventListener: (

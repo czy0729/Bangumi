@@ -205,12 +205,5 @@ export default class Action extends Chat {
     this.setState({
       fixed
     })
-    if (!this.state.scrolled) {
-      setTimeout(() => {
-        this.setState({
-          scrolled: true
-        })
-      }, 0)
-    }
   }
 }

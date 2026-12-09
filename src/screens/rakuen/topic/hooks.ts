@@ -33,9 +33,33 @@ import type {
 
 /** ListView / PaginationList 已装载的 data 长度, 依赖组件内部 data.list 结构 */
 function getLoadedLength(ref: HandleScrollViewRef['current']): number | undefined {
-  const data = (ref as unknown as { props?: { data?: { list?: unknown[] } } } | null)?.props
-    ?.data
+  const data = (ref as unknown as { props?: { data?: { list?: unknown[] } } } | null)?.props?.data
   return Array.isArray(data?.list) ? data.list.length : undefined
+}
+
+/**
+ * 读取 VirtualizedList 的 ListHeaderComponent 高度
+ * - 普通 FlatList: ref._listRef
+ * - AnimatedFlatList: ref._wrapperListRef._listRef
+ * - 直接拿到 VirtualizedList: ref 自身
+ * 三层都取不到时返回 0
+ */
+function getHeaderLength(ref: unknown): number {
+  const list = ref as
+    | {
+        _headerLength?: number
+        _listRef?: { _headerLength?: number }
+        _wrapperListRef?: { _listRef?: { _headerLength?: number } }
+      }
+    | null
+    | undefined
+
+  return (
+    list?._listRef?._headerLength ??
+    list?._wrapperListRef?._listRef?._headerLength ??
+    list?._headerLength ??
+    0
+  )
 }
 
 export function useTopicPage(props: NavigationProps) {
@@ -88,6 +112,9 @@ export function useTopicPage(props: NavigationProps) {
   const handleScrollToRetry = useCallback(
     (index = 0, animated = true, offset = 0) => {
       try {
+        // 每次手动跳转重置重试预算
+        scrollFailCount.current = 0
+
         t('帖子.楼层跳转', {
           topicId: $.topicId,
           index
@@ -152,15 +179,28 @@ export function useTopicPage(props: NavigationProps) {
 
   /** 滚动失败后尝试使用保守的方法再次滚动 */
   const handleScrollToIndexFailed = useCallback<HandleScrollToIndexFailed>(
-    ({ highestMeasuredFrameIndex, index }) => {
+    ({ averageItemLength, highestMeasuredFrameIndex, index }) => {
       try {
-        handleScrollTo(highestMeasuredFrameIndex)
+        // 目标项还没测量: 先按平均高度 + 头部高度估算落点, 让目标附近先渲染出来
+        const estimate = averageItemLength || 90
+        if (index > 0 && estimate > 0) {
+          // VirtualizedList 内部记录了 ListHeaderComponent 的实际高度, 估算时不能漏掉
+          const list = scrollViewRef.current as unknown as { getInnerRef?: () => unknown } | null
+          const headerLength = getHeaderLength(list?.getInnerRef?.())
+
+          scrollViewRef.current?.scrollToOffset({
+            animated: false,
+            offset: headerLength + index * estimate
+          })
+        } else {
+          handleScrollTo(highestMeasuredFrameIndex)
+        }
 
         setTimeout(() => {
-          if (scrollFailCount.current >= 8) return
+          if (scrollFailCount.current >= 12) return
           scrollFailCount.current += 1
           handleScrollTo(index)
-        }, 100)
+        }, 120)
       } catch (error) {
         logger.error('topic/hooks', 'handleScrollToIndexFailed', error)
       }

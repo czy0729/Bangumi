@@ -2,11 +2,11 @@
  * @Author: czy0729
  * @Date: 2026-12-08
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-08 20:04:44
+ * @Last Modified time: 2026-12-09 06:01:34
  *
  * render 采集: useRenderTrace (组件) / rt (手动) / rtProvide (父链)
  */
-import { createElement, useContext, useRef } from 'react'
+import { createElement, useContext, useLayoutEffect, useRef } from 'react'
 import { DEV } from '@src/config'
 import { push } from './batch'
 import { isChainKey, isWatched, RENDER_TRACE } from './config'
@@ -47,11 +47,12 @@ function nextInstance(key: string) {
   return next
 }
 
-/** 列表标识字段, 优先稳定 id, 再退回 index */
-const IDENT_FIELDS = ['subjectId', 'itemId', 'userId', 'groupId', 'topicId', 'blogId', 'id', 'index']
+/** 稳定标识字段; index 只作兜底, 避免列表项按序号分组 */
+const IDENT_FIELDS = ['subjectId', 'itemId', 'userId', 'groupId', 'topicId', 'blogId', 'id']
+const FALLBACK_IDENT_FIELDS = ['index']
 
-function pickIdent(record: Record<string, unknown>) {
-  for (const field of IDENT_FIELDS) {
+function pickIdent(record: Record<string, unknown>, fields: string[] = IDENT_FIELDS) {
+  for (const field of fields) {
     const value = record[field]
     if (typeof value !== 'string' && typeof value !== 'number') continue
 
@@ -63,15 +64,18 @@ function pickIdent(record: Record<string, unknown>) {
   return ''
 }
 
-/** 从 props 推导条目标识, 供按条目聚合; 取不到时由实例序号兜底 */
+/** 从 props 推导条目标识, 优先稳定 id, 再取 props.item 内的 id, 最后才用 index */
 function deriveIdent(props: unknown) {
   if (!props || typeof props !== 'object') return ''
 
   const record = props as Record<string, unknown>
-  const direct = pickIdent(record)
-  if (direct || !record.item || typeof record.item !== 'object') return direct
+  const { item } = record
+  const nested =
+    item && typeof item === 'object' && !Array.isArray(item)
+      ? pickIdent(item as Record<string, unknown>)
+      : ''
 
-  return pickIdent(record.item as Record<string, unknown>)
+  return pickIdent(record) || nested || pickIdent(record, FALLBACK_IDENT_FIELDS)
 }
 
 /** 渲染路径: 有条目标识按条目聚合, 否则按实例序号 */
@@ -142,6 +146,20 @@ export function useRenderTrace(
   const ref = useRef<Snapshot | null>(null)
   const instanceRef = useRef(0)
 
+  /** 本次渲染产生的记录, 提交后再上报 */
+  const pendingRef = useRef<RenderRecord | null>(null)
+
+  // 被丢弃的渲染 (Suspense 重试 / StrictMode 双渲染) 不会 commit, 也就不会上报
+  useLayoutEffect(() => {
+    if (!DEV) return
+
+    const record = pendingRef.current
+    if (!record) return
+
+    pendingRef.current = null
+    push(record)
+  })
+
   if (!DEV) return NULL_CHAIN
 
   if (!instanceRef.current) instanceRef.current = nextInstance(key)
@@ -160,7 +178,7 @@ export function useRenderTrace(
     ref.current
   )
   ref.current = snapshot
-  if (record) push(record)
+  pendingRef.current = record
 
   return { path, chain: isChainKey(key, { src, layer }) }
 }

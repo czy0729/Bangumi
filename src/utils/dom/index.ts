@@ -12,7 +12,6 @@ import { isDevtoolsOpen } from './devtools'
 
 export { isDevtoolsOpen }
 
-
 const TAG = '@utils/dom'
 
 /** 是否手机环境 */
@@ -83,7 +82,6 @@ export function scrollToTop(y: number = 0, animated: boolean = true) {
   setTimeout(() => {
     try {
       window.document.querySelector('component-page component-storybook-scroll > div').scrollTo({
-        // @ts-ignore
         x: 0,
         y,
         animated

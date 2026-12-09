@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-22 00:00:00
  */
-import { useCallback, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { buildOffsets, getItemLayout as calcItemLayout } from '../list/utils'
 
 import type { MutableRefObject } from 'react'
@@ -30,6 +30,33 @@ export function useItemHeights(
   const offsets = useRef<number[]>([])
   const dirty = useRef(true)
   const lastResetKey = useRef<string | number | undefined>(undefined)
+
+  /**
+   * 测量值写回后需要触发一次列表重渲染:
+   * - VirtualizedList 的 spacer/内容高度在渲染期才重算, 只改 ref 不会更新
+   * - 否则长距离 scrollToIndex 会按新高度算偏移, 但原生内容还是旧高度, 被夹在底部
+   * - 用 64ms 节流合并连续测量, 高度稳定后不会继续触发
+   */
+  const [, setVersion] = useState(0)
+  const bumpTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const scheduleBump = useCallback(() => {
+    if (bumpTimer.current) return
+
+    bumpTimer.current = setTimeout(() => {
+      bumpTimer.current = null
+      setVersion(version => version + 1)
+    }, 64)
+  }, [])
+
+  // 卸载时清掉待执行的节流定时器, 避免无意义调度
+  useEffect(() => {
+    return () => {
+      if (bumpTimer.current) {
+        clearTimeout(bumpTimer.current)
+        bumpTimer.current = null
+      }
+    }
+  }, [])
 
   // render 期间直接写 ref，以下两段逻辑幂等（重复执行结果一致），并发双渲染安全
   // resetKey 变化时整体重建为预估高度（切换实体 / 头部刷新整批替换数据）
@@ -59,10 +86,11 @@ export function useItemHeights(
         if (heights.current[index] !== height) {
           heights.current[index] = height
           dirty.current = true
+          scheduleBump()
         }
       }
     },
-    [enabled]
+    [enabled, scheduleBump]
   )
 
   const getItemLayout = useCallback(
