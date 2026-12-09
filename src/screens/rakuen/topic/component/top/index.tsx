@@ -2,17 +2,18 @@
  * @Author: czy0729
  * @Date: 2019-05-01 20:14:08
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-10-30 00:00:00
+ * @Last Modified time: 2026-12-09 00:00:00
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Divider, Expand, HeaderPlaceholder, Text } from '@components'
-import { RecommendTopic } from '@_'
-import { _, useStore } from '@stores'
+import { Divider, Expand, HeaderPlaceholder } from '@components'
+import { useStore } from '@stores'
 import Author from './author'
 import Content from './content'
+import DeleteTips from './delete-tips'
 import Ep from './ep'
 import GroupInfo from './group-info'
+import Recommend from './recommend'
 import SectionTitle from './section-title'
 import Title from './title'
 import { memoStyles } from './styles'
@@ -38,22 +39,8 @@ function Top() {
         ) : (
           <Content />
         )}
-        {!!$.topic.delete && (
-          <Text style={_.mb.md} size={15} lineHeight={18} bold align='center'>
-            数据库中没有查询到指定话题{'\n'}话题可能正在审核或已被删除
-          </Text>
-        )}
-        {$.isTopic && (
-          <RecommendTopic
-            visible={$.state.recommendVisible}
-            loading={$.state.recommendLoading}
-            data={$.state.recommendTopics}
-            iconSize={17}
-            onShow={$.showRecommend}
-            onHide={$.hideRecommend}
-            onLoadMore={$.fetchRecommendTopics}
-          />
-        )}
+        <DeleteTips />
+        <Recommend />
       </View>
       <Divider />
       <Ep />

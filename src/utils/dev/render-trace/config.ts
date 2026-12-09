@@ -249,9 +249,7 @@ function mayHaveWatchedChild(key: string, rule: string) {
   if (wildcard < 0) return body === key || body.startsWith(`${key}.`)
 
   const prefix = body.slice(0, wildcard).replace(/\.+$/, '')
-  return (
-    !prefix || key === prefix || key.startsWith(`${prefix}.`) || prefix.startsWith(`${key}.`)
-  )
+  return !prefix || key === prefix || key.startsWith(`${prefix}.`) || prefix.startsWith(`${key}.`)
 }
 
 /** 该 key 是否需要向子树提供父链, 命中观察范围即提供, 中间组件不包裹也能穿透 */

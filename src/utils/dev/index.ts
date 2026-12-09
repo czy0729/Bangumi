@@ -10,7 +10,7 @@
  *
  * - logger       控制台日志输出 (./logger)
  * - rerender     组件 re-render 调试 (./rerender)
- * - render-trace 注入式 render 调试 (./render-trace)
+ * - render-trace 注入式 render 调试 / 冷启动本地上报 (./render-trace)
  * - ll           收集项数据调试 (./collect)
  * - log          通用测试 log (./log)
  * - utils        时间 / 字符串工具 (./utils)
@@ -23,7 +23,7 @@
 export { createLogger, logger } from './logger'
 export { isTestEnv } from './env'
 export { rerender, rc } from './rerender'
-export { RENDER_TRACE, rt, rtApi, rtProvide, useRenderTrace } from './render-trace'
+export { RENDER_TRACE, reportSettings, rt, rtApi, rtProvide, useRenderTrace } from './render-trace'
 export { ll } from './collect'
 export { log, globalLog, globalWarn } from './log'
 export { now, getDisplayWidth, padDisplay, fill } from './utils'

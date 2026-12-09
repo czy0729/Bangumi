@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-09-10 12:00:00
  */
-import { useCallback, useMemo, useRef } from 'react'
+import { Fragment, useCallback, useMemo, useRef } from 'react'
 import { FlatList } from 'react-native'
 import { observer } from 'mobx-react'
 import { FROZEN_FN, FROZEN_OBJECT } from '@constants'
@@ -107,7 +107,7 @@ export const HorizontalList = observer(
 
     const renderFlatItem = useCallback(
       ({ item, index }: ListRenderItemInfo<T>) => {
-        if (renderItem) return <React.Fragment>{renderItem(item, index)}</React.Fragment>
+        if (renderItem) return <Fragment>{renderItem(item, index)}</Fragment>
 
         return (
           <Item

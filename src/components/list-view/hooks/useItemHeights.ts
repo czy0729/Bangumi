@@ -35,20 +35,20 @@ export function useItemHeights(
    * 测量值写回后需要触发一次列表重渲染:
    * - VirtualizedList 的 spacer/内容高度在渲染期才重算, 只改 ref 不会更新
    * - 否则长距离 scrollToIndex 会按新高度算偏移, 但原生内容还是旧高度, 被夹在底部
-   * - 用 64ms 节流合并连续测量, 高度稳定后不会继续触发
+   * - 用 200ms 防抖: 滚动中持续测量不会触发渲染, 停稳后补一次
    */
   const [, setVersion] = useState(0)
   const bumpTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const scheduleBump = useCallback(() => {
-    if (bumpTimer.current) return
+    if (bumpTimer.current) clearTimeout(bumpTimer.current)
 
     bumpTimer.current = setTimeout(() => {
       bumpTimer.current = null
       setVersion(version => version + 1)
-    }, 64)
+    }, 200)
   }, [])
 
-  // 卸载时清掉待执行的节流定时器, 避免无意义调度
+  // 卸载时清掉待执行的防抖定时器, 避免无意义调度
   useEffect(() => {
     return () => {
       if (bumpTimer.current) {

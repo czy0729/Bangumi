@@ -6,6 +6,7 @@
  *
  * 角色/人物条目右侧文字区域: 标题、职位标签、info 拆分
  */
+import { Fragment } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, Link, Text } from '@components'
@@ -76,7 +77,7 @@ function Content({
       {!!infos.length && (
         <Flex style={_.mt.sm} wrap='wrap'>
           {infos.map((item, index) => (
-            <React.Fragment key={`${item}${index}`}>
+            <Fragment key={`${item}${index}`}>
               {!!index && (
                 <Text size={11} bold>
                   {' '}
@@ -86,7 +87,7 @@ function Content({
               <Text size={11} bold>
                 {item}
               </Text>
-            </React.Fragment>
+            </Fragment>
           ))}
         </Flex>
       )}

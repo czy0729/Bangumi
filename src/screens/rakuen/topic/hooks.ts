@@ -105,7 +105,9 @@ export function useTopicPage(props: NavigationProps) {
         logger.error('topic/hooks', 'handleScrollTo', error)
       }
     },
-    [$.comments]
+    // $.comments 在调用时才读取, 不放依赖, 避免 comments 变化重建回调
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
   )
 
   /** 滚动到指定楼层 (重复尝试) */

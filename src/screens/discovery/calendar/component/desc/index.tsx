@@ -6,6 +6,7 @@
  *
  * 条目描述 (放送站点与改编 / 标签 / 动画制作)
  */
+import { Fragment } from 'react'
 import { observer } from 'mobx-react'
 import { Text } from '@components'
 import { useStore } from '@stores'
@@ -72,7 +73,7 @@ function Desc({ style, subjectId, sites, size = 11, filterToShow = false }: Prop
   return (
     <Text style={style} size={size} lineHeight={size + 1}>
       {els.map((item, index) => (
-        <React.Fragment key={index}>
+        <Fragment key={index}>
           {!!index && (
             <Text {...baseTextProps} type='sub'>
               {' '}
@@ -80,7 +81,7 @@ function Desc({ style, subjectId, sites, size = 11, filterToShow = false }: Prop
             </Text>
           )}
           {item}
-        </React.Fragment>
+        </Fragment>
       ))}
     </Text>
   )

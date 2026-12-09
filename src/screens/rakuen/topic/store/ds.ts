@@ -94,7 +94,13 @@ export const EXCLUDE_STATE = {
   recommendVisible: false,
 
   /** 相关帖子请求中 */
-  recommendLoading: false
+  recommendLoading: false,
+
+  /** 当前可见楼层 id (收起楼层按钮用) */
+  viewableFloorId: '',
+
+  /** 当前可见楼层 index (收起楼层按钮用) */
+  viewableFloorIndex: 0
 }
 
 export const STATE = {

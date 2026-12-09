@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-09-29 02:50:34
  */
-import { useCallback } from 'react'
+import { Fragment, useCallback } from 'react'
 import { View } from 'react-native'
 import { Flex, HorizontalList, Text } from '@components'
 import { _ } from '@stores'
@@ -27,7 +27,7 @@ const Today = memo(
 
     const renderItem = useCallback(
       (item: CalendarItemWithWeekday, index: number) => (
-        <React.Fragment key={item.id}>
+        <Fragment key={item.id}>
           {index === 2 && (
             <Flex style={styles.split} direction='column' justify='center'>
               <View style={styles.line} />
@@ -38,7 +38,7 @@ const Today = memo(
             </Flex>
           )}
           <CoverToday data={item} />
-        </React.Fragment>
+        </Fragment>
       ),
       [styles]
     )

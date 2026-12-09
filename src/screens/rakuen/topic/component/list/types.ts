@@ -16,9 +16,16 @@ import type {
 } from '../../types'
 
 export type Props = {
+  /** 列表引用 */
   forwardRef: HandleScrollViewRef
+
+  /** 跳转到指定楼层 */
   onScrollTo: HandleScrollTo
+
+  /** 显示底部输入框 */
   onShowFixedTextarea: HandleShowFixedTextarea
+
+  /** 滚动失败后的兜底 */
   onScrollToIndexFailed: HandleScrollToIndexFailed
 }
 

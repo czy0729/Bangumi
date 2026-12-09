@@ -185,6 +185,26 @@ export default class Action extends Chat {
     this.save()
   }
 
+  /** 记录当前可见楼层 (收起楼层按钮用) */
+  setViewableFloor = (id: string, index: number) => {
+    // 同一楼层 id 也可能因分页/删除导致 index 变化, 需要一起比较
+    if (this.state.viewableFloorId === id && this.state.viewableFloorIndex === index) return
+
+    this.setState({
+      viewableFloorId: id,
+      viewableFloorIndex: index
+    })
+  }
+
+  /** 清空当前可见楼层 */
+  clearViewableFloor = () => {
+    if (!this.state.viewableFloorId) return
+
+    this.setState({
+      viewableFloorId: ''
+    })
+  }
+
   updateVisibleBottom = updateVisibleBottom.bind(this)
 
   onScrollY = 0

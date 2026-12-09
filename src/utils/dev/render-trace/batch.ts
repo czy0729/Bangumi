@@ -38,6 +38,11 @@ export function setRenderTraceEndpoint(url: string) {
   warned = false
 }
 
+/** 上报服务根地址 (去掉 /api/xxx 部分), 供同服务的其他接口拼接 */
+export function getRenderTraceOrigin() {
+  return endpoint.replace(/\/api\/[^/]*\/?$/, '')
+}
+
 export function getStats() {
   return stats
 }

@@ -10,10 +10,11 @@ import * as SplashScreen from 'expo-splash-screen'
 import { devLog } from '@components/dev/utils'
 import { setComponentsDefaultProps } from '@components/text/utils'
 import Stores, { systemStore } from '@stores'
-import { logger } from '@utils/dev'
+import { logger, reportSettings } from '@utils/dev'
 import { restoreEchProxy, setupEchLifecycle } from '@utils/proxy/ech'
 import { postTask } from '@utils/scheduler'
 import { syncProcessTextEnabled } from '@utils/text-share'
+import { DEV } from '@src/config'
 import { bootApp } from '../app'
 import useMount from './useMount'
 
@@ -118,6 +119,9 @@ export default function useCachedResources(): LoadingResult {
         // Stores 初始化
         const settings = await Stores.init()
         setState(1)
+
+        // 开发时冷启动上报当前设置, 供本地调试面板查看
+        if (DEV) reportSettings()
 
         // 恢复 ECH 代理 (仅当用户上次开启了 echProxyEnabled setting)
         restoreEchProxy(systemStore.setting.echProxyEnabled).catch(e => {

@@ -4,13 +4,15 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-09 00:00:00
  */
+import { useMemo } from 'react'
 import { observer } from 'mobx-react'
 import { ListView } from '@components'
-import { FixedBtn, ITEM_POST_HEIGHT, PaginationList } from '@_'
+import { ITEM_POST_HEIGHT, PaginationList } from '@_'
 import { _, useStore } from '@stores'
 import { keyExtractor } from '@utils'
 import { LIMIT_LIST, WEB } from '@constants'
 import { STATUS_BAR_HEIGHT } from '@styles'
+import FixedToggle from './fixed-toggle'
 import { useFixedFloor, useListElements } from './hooks'
 import { LISTVIEW_PROPS, VIEWABILITY_CONFIG } from './ds'
 import { styles } from './styles'
@@ -23,8 +25,24 @@ import type { Ctx } from '../../types'
 function ListWrap({ forwardRef, onScrollTo, onShowFixedTextarea, onScrollToIndexFailed }: Props) {
   const { $ } = useStore<Ctx>()
 
-  const { isExpanded, handleToggle, handleViewableItemsChanged } = useFixedFloor(onScrollTo)
-  const { renderItem } = useListElements(onShowFixedTextarea)
+  const { handleViewableItemsChanged } = useFixedFloor()
+
+  const { topicId } = $
+  const event = useMemo(
+    () =>
+      ({
+        id: '帖子.跳转',
+        data: { topicId }
+      } as const),
+    [topicId]
+  )
+
+  const { renderItem } = useListElements({
+    event,
+    postId: $.postId,
+    authorId: $.topic.userId,
+    onShowFixedTextarea
+  })
 
   const passProps = {
     ...LISTVIEW_PROPS,
@@ -54,7 +72,7 @@ function ListWrap({ forwardRef, onScrollTo, onShowFixedTextarea, onScrollToIndex
       ) : (
         <PaginationList {...passProps} forwardRef={forwardRef} data={list} limit={24} />
       )}
-      {isExpanded && <FixedBtn onPress={handleToggle}>收起楼层</FixedBtn>}
+      <FixedToggle onScrollTo={onScrollTo} />
     </>
   )
 }

@@ -34,6 +34,11 @@ const SESSION: number = (() => {
   return holder.__RT_SESSION__
 })()
 
+/** 本次 App 会话标识, 设置下发按会话路由 */
+export function getRenderSession() {
+  return SESSION
+}
+
 /** 手动埋点的快照, 按 key 记录 */
 const manual = new Map<string, Snapshot>()
 

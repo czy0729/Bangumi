@@ -13,6 +13,7 @@ import { reportDump, reportTop } from './report'
 import { rt, rtProvide, useRenderTrace } from './trace'
 
 export { RENDER_TRACE, rt, rtProvide, setRenderTraceEndpoint, useRenderTrace }
+export { reportSettings } from './settings'
 
 /** 控制台调试句柄 (开发环境挂到 globalThis.__RT) */
 export const rtApi = {

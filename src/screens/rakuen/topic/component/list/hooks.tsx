@@ -6,24 +6,18 @@
  *
  * 帖子列表专属 hooks
  */
-import { useCallback, useRef, useState } from 'react'
+import { useCallback } from 'react'
 import { rakuenStore, useStore } from '@stores'
-import { feedback } from '@utils'
 import { useFocusEffect } from '@utils/hooks'
 import Item from '../item'
 
-import type { HandleRenderItem, HandleViewableItemsChanged, Props } from './types'
+import type { HandleRenderItem, HandleViewableItemsChanged } from './types'
+import type { Props as ItemProps } from '../item/types'
 import type { Ctx } from '../../types'
 
 /** 右侧进度条与「收起楼层」按钮 */
-export function useFixedFloor(onScrollTo: Props['onScrollTo']) {
+export function useFixedFloor() {
   const { $ } = useStore<Ctx>()
-
-  /** 当前可见的楼层 id（state 只用于渲染控制） */
-  const [viewableItem, setViewableItem] = useState<string>('')
-
-  /** 当前楼层 index（不影响渲染） */
-  const viewableIndexRef = useRef<number>(0)
 
   /** 可见项变化时的处理逻辑 */
   const handleViewableItemsChanged = useCallback<HandleViewableItemsChanged>(
@@ -33,55 +27,47 @@ export function useFixedFloor(onScrollTo: Props['onScrollTo']) {
       // 取第一个最靠前的 item
       const firstItem = viewableItems[0]
       const id = String((firstItem?.item as { id?: unknown } | undefined)?.id || '')
-
-      // 避免无意义的重复 setState
-      setViewableItem(prev => {
-        if (prev === id) return prev
-        viewableIndexRef.current = firstItem.index
-        return id
-      })
+      $.setViewableFloor(id, firstItem.index)
     },
-    []
+    [$]
   )
-
-  /** 折叠逻辑 */
-  const handleToggle = useCallback(() => {
-    const id = viewableItem
-    if (!id) return
-
-    const prevIndex = viewableIndexRef.current
-    $.toggleExpand(id)
-
-    requestAnimationFrame(() => {
-      onScrollTo(prevIndex, false, false, 88)
-      feedback(true)
-    })
-  }, [$, onScrollTo, viewableItem])
 
   // 失去焦点时隐藏按钮 (比如进入了某个用户空间)
   useFocusEffect(
     useCallback(() => {
-      return () => setViewableItem('')
-    }, [])
+      return () => $.clearViewableFloor()
+    }, [$])
   )
 
-  const { expands } = $.state
-
   return {
-    isExpanded: expands.includes(viewableItem),
-    handleToggle,
+    /** 可见项变化回调 */
     handleViewableItemsChanged
   }
 }
 
-/** 列表项渲染 */
-export function useListElements(onShowFixedTextarea: Props['onShowFixedTextarea']) {
+/** 列表项渲染, 参数直接复用 Item 的 Props, 避免两处定义漂移 */
+export function useListElements({
+  event,
+  postId,
+  authorId,
+  onShowFixedTextarea
+}: Pick<ItemProps, 'event' | 'postId' | 'authorId' | 'onShowFixedTextarea'>) {
   const renderItem = useCallback<HandleRenderItem>(
     ({ item, index }) => (
-      <Item item={item} index={index} onShowFixedTextarea={onShowFixedTextarea} />
+      <Item
+        item={item}
+        index={index}
+        event={event}
+        postId={postId}
+        authorId={authorId}
+        onShowFixedTextarea={onShowFixedTextarea}
+      />
     ),
-    [onShowFixedTextarea]
+    [authorId, event, onShowFixedTextarea, postId]
   )
 
-  return { renderItem }
+  return {
+    /** 列表项渲染 */
+    renderItem
+  }
 }
