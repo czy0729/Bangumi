@@ -15,8 +15,14 @@ import type { Props } from './types'
 
 export const COMPONENT = rc(PARENT, 'ItemPost')
 
-
 export const ITEM_POST_HEIGHT = 90
+
+/**
+ * 被屏蔽楼层的占位
+ * - 0 高度会被高度缓存丢弃, 退化为 ITEM_POST_HEIGHT 估算, 跳转楼层会偏移
+ * - 1px 既能被缓存记录, 视觉上又不可见
+ */
+export const BLOCKED_PLACEHOLDER_STYLE = { height: 1 } as const
 
 const AVATAR_WIDTH = 32
 

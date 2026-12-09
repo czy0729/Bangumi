@@ -7,7 +7,7 @@
 import { useMemo } from 'react'
 import { observer } from 'mobx-react'
 import { ListView } from '@components'
-import { ITEM_POST_HEIGHT, PaginationList } from '@_'
+import { PaginationList } from '@_'
 import { _, useStore } from '@stores'
 import { keyExtractor } from '@utils'
 import { LIMIT_LIST, WEB } from '@constants'
@@ -53,7 +53,6 @@ function ListWrap({ forwardRef, onScrollTo, onShowFixedTextarea, onScrollToIndex
     progressViewOffset: _.ios(STATUS_BAR_HEIGHT, 0),
     removeClippedSubviews: true,
     renderItem,
-    estimatedItemHeight: ITEM_POST_HEIGHT,
     viewabilityConfig: VIEWABILITY_CONFIG,
     onViewableItemsChanged: handleViewableItemsChanged,
     onScroll: $.onScroll,

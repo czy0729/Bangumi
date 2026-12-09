@@ -4,6 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-20 05:42:46
  */
+import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Component } from '@components'
 import { rakuenStore, uiStore, useStore } from '@stores'
@@ -12,6 +13,7 @@ import { HOST, MODEL_RAKUEN_NEW_FLOOR_STYLE } from '@constants'
 import Item from './item'
 import PlusOne from './plus-one'
 import { deriveFloorState, isBlockUser, isSpecFloor } from './utils'
+import { BLOCKED_PLACEHOLDER_STYLE } from './ds'
 import { memoStyles } from './styles'
 
 export { ITEM_POST_HEIGHT } from './ds'
@@ -48,12 +50,15 @@ export const ItemPost = observer(
     const { $ } = useStore<Ctx>()
 
     // 屏蔽脏数据
-    if (!userId) return null
+    if (!userId) return <View style={BLOCKED_PLACEHOLDER_STYLE} />
 
     // 屏蔽用户
     const uuid = `Topic|${id}`
     userName = HTMLDecode(userName)
-    if (isBlockUser(userId, userName, replySub, uuid)) return null
+    if (isBlockUser(userId, userName, replySub, uuid)) {
+      // 1px 占位让高度缓存能记录真实高度, 避免跳转楼层按估算值偏移
+      return <View style={BLOCKED_PLACEHOLDER_STYLE} />
+    }
 
     const styles = memoStyles()
     const url = $?.params?._url || `${HOST}/rakuen/topic/${$?.topicId}`
