@@ -6,6 +6,7 @@
  *
  * 冷启动设置快照上报, 并按面板命令修改当前设置
  */
+import { reloadAppAsync } from 'expo'
 import { DEBUG_HEADERS, getDeviceInfo, getRenderTraceOrigin, getSession } from './ds'
 
 import type { SettingsAckResult, SettingsCommand } from './types'
@@ -101,6 +102,16 @@ function applySafely(command: SettingsCommand): SettingsAckResult {
 function applyCommand(command: SettingsCommand) {
   const { rakuenStore, systemStore, themeStore } = require('@stores') as typeof import('@stores')
   const { group, key, value } = command
+
+  if (group === 'debug') {
+    if (key !== 'reload') throw new Error(`unknown debug key: ${key}`)
+
+    // 先完成回执/长轮询收尾，再重载，避免命令状态卡在 pending
+    setTimeout(() => {
+      void reloadAppAsync().catch(() => {})
+    }, 100)
+    return
+  }
 
   if (group === 'setting') {
     systemStore.setSetting(key as Parameters<typeof systemStore.setSetting>[0], value)

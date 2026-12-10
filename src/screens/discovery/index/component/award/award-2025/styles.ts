@@ -83,34 +83,7 @@ export const styles = _.create({
   success: {
     color: '#ffb5c7'
   },
-  commandRow: {
-    alignItems: 'center',
-    marginTop: 4
-  },
-  prompt: {
-    color: '#ff9fb6',
-    fontFamily: 'monospace',
-    fontSize: 11,
-    fontWeight: '400',
-    letterSpacing: -0.1
-  },
-  command: {
-    marginLeft: 4,
-    color: '#ffeef3',
-    fontFamily: 'monospace',
-    fontSize: 11,
-    fontWeight: '400',
-    letterSpacing: -0.1
-  },
-  cursor: {
-    width: 7,
-    height: 12,
-    marginLeft: 2,
-    backgroundColor: '#f09199',
-    shadowColor: '#f09199',
-    shadowOpacity: 0.7,
-    shadowRadius: 6
-  },
+
   fixed: {
     position: 'absolute',
     zIndex: 1,

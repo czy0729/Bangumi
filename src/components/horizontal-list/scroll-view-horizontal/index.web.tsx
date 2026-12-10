@@ -13,6 +13,7 @@ import { memoStyles } from './styles'
 import './index.scss'
 
 import type { Ref } from 'react'
+import type { ScrollViewInstance } from 'react-native'
 import type { Props } from './types'
 
 const cls = 'scroll-view-horizontal'
@@ -75,7 +76,7 @@ function ScrollViewHorizontal({ children, ...other }: Props) {
   return (
     <ScrollView
       // web 端 ref 实际接收 DOM 元素 (useDom 的 DomElement), 与 RN ScrollView 实例类型在此分叉
-      ref={ref as unknown as Ref<ScrollView>}
+      ref={ref as unknown as Ref<ScrollViewInstance>}
       contentContainerStyle={styles.contentContainerStyle}
       scrollEventThrottle={16}
       {...SCROLL_VIEW_RESET_PROPS}

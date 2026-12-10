@@ -7,9 +7,12 @@
 import React, { forwardRef, memo, useCallback } from 'react'
 import { ScrollView } from '../../scroll-view'
 
-import type { ScrollView as RNScrollView } from 'react-native'
+import type { ScrollViewInstance } from 'react-native'
 import type { ScrollTo } from '../../scroll-view'
 import type { Props } from './types'
+
+/** FlatList 每次渲染会新建一个空 stickyHeaderIndices, 复用它避免下层 observer 误重渲染 */
+const EMPTY_STICKY_HEADER_INDICES: number[] = []
 
 /**
  * 横向滚动容器
@@ -18,12 +21,18 @@ import type { Props } from './types'
  *  - React 18 (Android) 不会把 ref 当普通 prop 透传, 必须 forwardRef 才能收到
  */
 function ScrollViewHorizontal(
-  { children, contentContainerStyle, forwardRef: userForwardRef, ...other }: Props,
-  ref: React.Ref<RNScrollView>
+  {
+    children,
+    contentContainerStyle,
+    forwardRef: userForwardRef,
+    stickyHeaderIndices,
+    ...other
+  }: Props,
+  ref: React.Ref<ScrollViewInstance>
 ) {
   /** 项目的 ScrollView 用自定义连接回调 (非 React ref) 暴露实例 */
   const connectRef = useCallback(
-    (scrollTo: ScrollTo, scrollViewRef?: RNScrollView) => {
+    (scrollTo: ScrollTo, scrollViewRef?: ScrollViewInstance) => {
       userForwardRef?.(scrollTo, scrollViewRef)
       if (!ref) return
 
@@ -40,6 +49,9 @@ function ScrollViewHorizontal(
       animated
       horizontal
       {...other}
+      stickyHeaderIndices={
+        stickyHeaderIndices?.length ? stickyHeaderIndices : EMPTY_STICKY_HEADER_INDICES
+      }
       forwardRef={connectRef}
     >
       {children}

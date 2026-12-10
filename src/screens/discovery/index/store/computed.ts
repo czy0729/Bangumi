@@ -8,10 +8,11 @@ import { computed } from 'mobx'
 import { calendarStore, discoveryStore } from '@stores'
 import { date, getTimestamp } from '@utils'
 import { computedFn } from '@utils/computed-fn'
+import { deepEqual } from '@utils/thirdParty/compare'
 import State from './state'
 
 import type { SubjectType } from '@types'
-import type { CalendarItemFlat } from '@stores/calendar/types'
+import type { CalendarItemFlat, HomeItem } from '@stores/calendar/types'
 
 export default class Computed extends State {
   /** 发现页信息聚合 */
@@ -24,9 +25,33 @@ export default class Computed extends State {
     return calendarStore.home.today
   }
 
+  /** 最近一次返回的好友频道列表, 内容不变时复用引用 */
+  private _friendsChannelCache = new Map<
+    SubjectType,
+    ReturnType<typeof discoveryStore.channel>['friends']
+  >()
+
+  /** 最近一次返回的首页随机列表, 内容不变时复用引用 */
+  private _randomHomeCache = new Map<SubjectType, HomeItem[]>()
+
+  /** 首页随机列表: 数据真正变化时才返回新引用, 避免 observer 空渲染 */
+  randomHomeList = computedFn((type: SubjectType) => {
+    const next = this.state.randomHome[type] || []
+    const previous = this._randomHomeCache.get(type)
+    if (previous && deepEqual(previous, next)) return previous
+
+    this._randomHomeCache.set(type, next)
+    return next
+  })
+
   /** 好友的频道聚合信息 */
   friendsChannel = computedFn((type: SubjectType) => {
-    return discoveryStore.channel(type).friends
+    const next = discoveryStore.channel(type).friends
+    const previous = this._friendsChannelCache.get(type)
+    if (previous && deepEqual(previous, next)) return previous
+
+    this._friendsChannelCache.set(type, next)
+    return next
   })
 
   /** 放送数据（已在 calendarStore 中缓存扁平化结果） */

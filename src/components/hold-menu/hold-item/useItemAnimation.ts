@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-11-01 04:32:51
  */
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   useAnimatedProps,
   useAnimatedReaction,
@@ -52,6 +52,11 @@ export const useItemAnimation = ({
   // 是否已触发过展开, 用于避免首帧透明度动画造成闪动
   const wasActivated = useSharedValue(false)
   const isAnimating = useSharedValue(false)
+
+  /** Portal clone 只在展开期间挂载, 关闭动画结束后卸载, 避免每个列表项常驻门户 */
+  const [portalVisible, setPortalVisible] = useState(false)
+  const portalVisibleRef = useRef(false)
+  const portalTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const itemRectX = useSharedValue(0)
   const itemRectY = useSharedValue(0)
   const itemRectWidth = useSharedValue(0)
@@ -192,6 +197,46 @@ export const useItemAnimation = ({
     }
   )
 
+  const showPortal = useCallback(() => {
+    if (portalTimerRef.current) {
+      clearTimeout(portalTimerRef.current)
+      portalTimerRef.current = null
+    }
+    if (portalVisibleRef.current) return
+
+    portalVisibleRef.current = true
+    setPortalVisible(true)
+  }, [])
+
+  const hidePortal = useCallback(() => {
+    if (!portalVisibleRef.current || portalTimerRef.current) return
+
+    // 等关闭淡出动画结束再卸载 Portal clone
+    portalTimerRef.current = setTimeout(() => {
+      portalTimerRef.current = null
+      portalVisibleRef.current = false
+      setPortalVisible(false)
+    }, MENU_ANIMATION_DURATION + 50)
+  }, [])
+
+  // 展开时挂载, 关闭动画结束后卸载
+  useAnimatedReaction(
+    () => isActive.value,
+    value => {
+      if (value) scheduleOnRN(showPortal)
+      else scheduleOnRN(hidePortal)
+    }
+  )
+
+  useEffect(() => {
+    return () => {
+      if (portalTimerRef.current) {
+        clearTimeout(portalTimerRef.current)
+        portalTimerRef.current = null
+      }
+    }
+  }, [])
+
   // 卸载时若菜单仍由本 item 展开 (切页 / 列表回收), 主动收起, 避免菜单与遮罩残留
   useEffect(() => {
     return () => {
@@ -249,6 +294,7 @@ export const useItemAnimation = ({
     onStart,
     isActive,
     isAnimating,
+    portalVisible,
     scaleBack,
     selectable,
     selectItem,

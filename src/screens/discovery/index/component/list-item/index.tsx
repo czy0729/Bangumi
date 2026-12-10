@@ -10,19 +10,16 @@ import ListItem from './list-item'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
-import type { Props, MainProps } from './types'
-
-const MEMO_LIST = new Map<Props['type'], MainProps['list']>()
+import type { Props } from './types'
 
 function ListItemWrap({ style, index, type = 'anime' }: Props) {
   const { $ } = useStore<Ctx>()
 
   if ($.state.dragging) return null
 
-  const list = MEMO_LIST.get(type) || $.state.randomHome[type]
-  if (!list?.length) return null
-
-  if (list?.length && !MEMO_LIST.has(type)) MEMO_LIST.set(type, list)
+  // store 层负责稳定引用: 内容不变不重渲染, 内容变化仍会正常刷新
+  const list = $.randomHomeList(type)
+  if (!list.length) return null
 
   return (
     <ListItem
@@ -30,7 +27,7 @@ function ListItemWrap({ style, index, type = 'anime' }: Props) {
       style={style}
       index={index}
       type={type}
-      list={MEMO_LIST.get(type)}
+      list={list}
       friendsChannel={$.friendsChannel(type)}
     />
   )

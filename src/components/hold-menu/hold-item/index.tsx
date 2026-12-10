@@ -35,6 +35,7 @@ function HoldItemComponent({
     onStart,
     isActive,
     isAnimating,
+    portalVisible,
     scaleBack,
     selectable,
     selectItem,
@@ -73,17 +74,19 @@ function HoldItemComponent({
         </Animated.View>
       </GestureDetector>
 
-      <Portal priority={MENU_PORTAL_PRIORITY_HOLD_ITEM}>
-        <Animated.View
-          style={[styles.holdItem, animatedPortalStyle]}
-          animatedProps={animatedPortalProps}
-        >
-          <GestureDetector gesture={overlayGesture}>
-            <Animated.View style={styles.portalOverlay} />
-          </GestureDetector>
-          {children}
-        </Animated.View>
-      </Portal>
+      {portalVisible && (
+        <Portal priority={MENU_PORTAL_PRIORITY_HOLD_ITEM}>
+          <Animated.View
+            style={[styles.holdItem, animatedPortalStyle]}
+            animatedProps={animatedPortalProps}
+          >
+            <GestureDetector gesture={overlayGesture}>
+              <Animated.View style={styles.portalOverlay} />
+            </GestureDetector>
+            {children}
+          </Animated.View>
+        </Portal>
+      )}
     </>
   )
 }
