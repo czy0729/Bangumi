@@ -20,7 +20,7 @@ import Computed from './computed'
 import { getData } from './utils'
 
 import type { ResponseGHReleases } from '@types'
-import type { Advance } from './types'
+import type { Advance, ServerStatus } from './types'
 
 let userAgent = ''
 
@@ -30,9 +30,8 @@ export default class Fetch extends Computed {
     const STATE_KEY = 'release'
 
     try {
-      const data: ResponseGHReleases = await fetch(GITHUB_RELEASE_REPOS).then(response =>
-        response.json()
-      )
+      const response = await fetch(GITHUB_RELEASE_REPOS)
+      const data = (await response.json()) as ResponseGHReleases
       const { name, assets = [] } = data
       const currentVersion = this.state.release.name || VERSION_GITHUB_RELEASE
       if (name !== currentVersion) {
@@ -148,12 +147,20 @@ export default class Fetch extends Computed {
         }
       })
 
-      const data = response?.data
+      const data = response?.data as
+        | { status?: ServerStatus['status']; message?: string; updated_at?: string }
+        | undefined
       if (data?.status && data?.updated_at) {
+        const current = this[STATE_KEY]
+        // 轮询每 180s 一次, 状态没变时不要写 observable, 否则所有读 serverStatus 的组件都会重渲染
+        if (current?.status === data.status && current?.message === (data.message || '')) {
+          return current
+        }
+
         this.setState({
           [STATE_KEY]: {
             status: data.status,
-            message: data.message,
+            message: data.message || '',
             _loaded: getTimestamp()
           }
         })

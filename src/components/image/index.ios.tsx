@@ -23,6 +23,7 @@ import { observer } from 'mobx-react'
 import { Image as ExpoImage } from 'expo-image'
 import { _, systemStore } from '@stores'
 import { ensureCacheLimit } from '@utils/cache'
+import { useStableValue } from '@utils/hooks'
 import { resolveImageUri } from '@utils/image'
 import { DOGE_CDN_IMG_DEFAULT, EVENT } from '@constants'
 import { TEXT_ONLY } from '@src/config'
@@ -141,7 +142,8 @@ export const Image = observer(function Image(baseProps: ImageProps) {
     // 安卓 devEvent 可视化文字开启时隐藏阴影的场景, iOS 不涉及
     devEventText: false
   })
-  const { container: containerStyle, image: finalImageStyle } = computedStyle
+  const containerStyle = useStableValue(computedStyle.container)
+  const finalImageStyle = useStableValue(computedStyle.image)
 
   /** ImageViewer 回调 */
   const openViewer = useMemo(
@@ -296,7 +298,7 @@ export const Image = observer(function Image(baseProps: ImageProps) {
         type={skeletonType}
         textOnly={textOnly}
         placeholder={placeholder}
-        loaded={state.loaded}
+        loadStore={ctrl.loadStore}
       />
     )
   }

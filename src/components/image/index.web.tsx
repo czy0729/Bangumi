@@ -14,6 +14,7 @@ import { useMemo } from 'react'
 import { observer } from 'mobx-react'
 import { _, systemStore } from '@stores'
 import { omit } from '@utils'
+import { useStableValue } from '@utils/hooks'
 import { resolveImageUri } from '@utils/image'
 import { EVENT } from '@constants'
 import { TEXT_ONLY } from '@src/config'
@@ -107,7 +108,8 @@ export const Image = observer(function Image(baseProps: ImageProps) {
     // 安卓 devEvent 可视化文字隐藏阴影的场景在 Web 同样生效 (旧实现的 !IOS 判定)
     devEventText: !!systemStore.devEvent.text
   })
-  const { container: containerStyle, image: finalImageStyle } = computedStyle
+  const containerStyle = useStableValue(computedStyle.container)
+  const finalImageStyle = useStableValue(computedStyle.image)
 
   // omit 结果缓存, src 不变时复用 (与旧实现一致)
   // Web 图片引擎没有下载进度, onProgress 已在 OMIT_KEYS 中, 不会透传到 DOM
@@ -203,7 +205,7 @@ export const Image = observer(function Image(baseProps: ImageProps) {
         type={skeletonType}
         textOnly={textOnly}
         placeholder={placeholder}
-        loaded={state.loaded}
+        loadStore={ctrl.loadStore}
       />
     )
   }

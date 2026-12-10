@@ -160,6 +160,20 @@ export type ImageProgressEvent = {
   total: number
 }
 
+export type ImageLoadStore = {
+  /** Skeleton 订阅加载完成信号 */
+  subscribe: (listener: () => void) => () => void
+
+  /** 当前是否已加载 */
+  getSnapshot: () => boolean
+
+  /** 标记加载完成, 只通知 Skeleton */
+  markLoaded: () => void
+
+  /** 换图时重置 */
+  reset: () => void
+}
+
 export type State = {
   /** 加载是否已经失败 */
   error: boolean

@@ -12,6 +12,7 @@ import { fixImageProtocol, resolveImageUri } from '@utils/image'
 import { invalidate } from '@utils/thirdParty/disk-image-cache'
 import { IOS, WEB } from '@constants'
 import { useInViewVisible } from '../in-view/context'
+import { createImageLoadStore } from './load-store'
 import {
   checkLocalError,
   computeHeaders,
@@ -36,7 +37,7 @@ import {
 
 import type { ImageErrorEvent } from 'react-native'
 import type { TimerRef } from '@types'
-import type { Props as ImageProps, State, UseImageAutoSizeOptions } from './types'
+import type { ImageLoadStore, Props as ImageProps, State, UseImageAutoSizeOptions } from './types'
 
 /** 计时器注册表, 组件卸载时统一清理 */
 export function useTimerRegistry() {
@@ -134,13 +135,23 @@ export function useImageLoader(props: ImageProps, headers: Record<string, string
   const inViewVisible = useInViewVisible()
 
   const [state, setState] = useState<State>(() => ({
-    uri: inViewVisible && WEB ? fixImageProtocol(src) : undefined,
+    // iOS 的 expo-image 自带缓存, 不需要等待 preCache; 同步给 uri 可省掉挂载后的一次渲染。
+    // Android 仍保留 preGetLocalCache / 本地路径逻辑, Web 原本就是同步地址。
+    uri:
+      inViewVisible && (WEB || (IOS && !props.textOnly && typeof src === 'string'))
+        ? fixImageProtocol(src)
+        : undefined,
     width: 0,
     height: 0,
     loaded: false,
     animFinished: false,
     error: false
   }))
+
+  /** loaded 只通知 Skeleton, 不再写入 Image state */
+  const loadStoreRef = useRef<ImageLoadStore | null>(null)
+  if (!loadStoreRef.current) loadStoreRef.current = createImageLoadStore()
+  const loadStore = loadStoreRef.current
 
   /** 是否已挂载 */
   const mountedRef = useRef(false)
@@ -439,7 +450,8 @@ export function useImageLoader(props: ImageProps, headers: Record<string, string
       retryAttemptRef.current = 0
     }
 
-    setState(s => (s.loaded ? s : { ...s, loaded: true }))
+    // loaded 只驱动 Skeleton, 不再触发 Image 自身 render
+    loadStore.markLoaded()
 
     const { onLoadEnd, fadeDuration } = propsRef.current
     if (typeof onLoadEnd === 'function') onLoadEnd()
@@ -460,7 +472,7 @@ export function useImageLoader(props: ImageProps, headers: Record<string, string
         }
       }, IMAGE_FADE_DURATION + 400)
     )
-  }, [pushTimer])
+  }, [loadStore, pushTimer])
 
   // ==================== 初始加载 & src 变化重新缓存 ====================
   // 替代 componentDidMount / UNSAFE_componentWillReceiveProps
@@ -522,6 +534,7 @@ export function useImageLoader(props: ImageProps, headers: Record<string, string
     recoveriedRef.current = false
     commitedRef.current = false
     retryAttemptRef.current = 0
+    loadStore.reset()
     setState(s => ({
       ...s,
       width: 0,
@@ -546,7 +559,8 @@ export function useImageLoader(props: ImageProps, headers: Record<string, string
     setUri,
     preGetLocalCache,
     preCache,
-    cache
+    cache,
+    loadStore
   ])
 
   // 同步最新 cache 到 ref, 供 retry / scheduleRetry 调用
@@ -576,6 +590,7 @@ export function useImageLoader(props: ImageProps, headers: Record<string, string
     loaded: state.loaded,
     animFinished: state.animFinished,
     error: state.error,
+    loadStore,
 
     /** 下载到本地的文件大小 (bytes), 渲染期快照 */
     getSize: () => sizeRef.current,

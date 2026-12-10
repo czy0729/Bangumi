@@ -14,6 +14,7 @@ import { useCallback, useMemo } from 'react'
 import { observer } from 'mobx-react'
 import { _, systemStore } from '@stores'
 import { omit } from '@utils'
+import { useStableValue } from '@utils/hooks'
 import { resolveImageUri } from '@utils/image'
 import { EVENT } from '@constants'
 import { TEXT_ONLY } from '@src/config'
@@ -122,7 +123,8 @@ export const Image = observer(function Image(baseProps: ImageProps) {
     // 安卓下当有阴影, 层级会被提高, 导致遮挡卖点分析的可视化文字
     devEventText: !!systemStore.devEvent.text
   })
-  const { container: containerStyle, image: finalImageStyle } = computedStyle
+  const containerStyle = useStableValue(computedStyle.container)
+  const finalImageStyle = useStableValue(computedStyle.image)
 
   // omit 结果缓存, src 不变时复用 (与旧实现一致)
   // 注意: 缓存的是「首次渲染时的 props 快照」, 因此需要随渲染变化的 prop 必须在下方分支里显式传递
@@ -226,7 +228,7 @@ export const Image = observer(function Image(baseProps: ImageProps) {
         type={skeletonType}
         textOnly={textOnly}
         placeholder={placeholder}
-        loaded={state.loaded}
+        loadStore={ctrl.loadStore}
       />
     )
   }

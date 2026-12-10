@@ -6,11 +6,11 @@
  */
 import type { ImageSource, ViewStyle } from '@types'
 import type { SkeletonProps as ParentSkeletonProps } from '../../skeleton'
-import type { Props as ParentProps } from '../types'
+import type { ImageLoadStore, Props as ParentProps } from '../types'
 
 export type Props = Pick<ParentProps, 'textOnly' | 'placeholder'> & {
   style?: ViewStyle
   uri?: ImageSource | string
   type?: ParentSkeletonProps['type']
-  loaded?: boolean
+  loadStore: ImageLoadStore
 }

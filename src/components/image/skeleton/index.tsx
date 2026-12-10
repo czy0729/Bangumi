@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-09-06 19:20:34
  */
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { observer } from 'mobx-react'
 import { _, systemStore } from '@stores'
 import { ensureCacheLimit } from '@utils/cache'
@@ -22,8 +22,15 @@ const LOADED_URI_CACHE_MAX = 1000
  */
 const loadedUriCache = new Map<string, boolean>()
 
-function Skeleton({ style, uri, type, textOnly, placeholder, loaded }: Props) {
+function Skeleton({ style, uri, type, textOnly, placeholder, loadStore }: Props) {
   const [showSkeleton, setShowSkeleton] = useState(true)
+
+  /** 只让 Skeleton 订阅加载完成, 避免 Image 自身因 loaded 重渲染 */
+  const loaded = useSyncExternalStore(
+    loadStore.subscribe,
+    loadStore.getSnapshot,
+    loadStore.getSnapshot
+  )
 
   /** InView keepMounted: 不可见时不显示骨架动画 */
   const inViewVisible = useInViewVisible()

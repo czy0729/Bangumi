@@ -68,6 +68,14 @@ export default class Base extends State {
     return this.params.subjectId
   }
 
+  /**
+   * 延迟区块是否已开始放行
+   * 只暴露 boolean, 避免 deferredCount 每次 +1 都通知所有已挂载的吐槽项
+   */
+  @computed get deferredStarted() {
+    return this.state.deferredCount > 0
+  }
+
   /** 页面唯一命名空间 */
   @computed get namespace() {
     return `${NAMESPACE}|${this.subjectId}`
