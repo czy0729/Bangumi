@@ -63,8 +63,7 @@ export const ItemArticle = observer(
                   {HTMLDecode(nickname)}
                 </Name>
                 <Text type='sub' style={_.ml.xs} size={12}>
-                  / {time}
-                  {replies ? ` / +${replies}` : ''}
+                  {`/ ${time}${replies ? ` / +${replies}` : ''}`}
                 </Text>
               </Flex>
               {!!summary && (

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2021-01-20 11:59:17
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-03-20 05:36:12
+ * @Last Modified time: 2026-12-11 23:29:01
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
@@ -19,8 +19,7 @@ function FloorText({ time, floor, isNew }: Props) {
     <Flex>
       {isNew && <View style={styles.new} />}
       <Text style={styles.container} type='sub' size={11} lineHeight={12}>
-        {simpleTime(time)}
-        {'  '}#{String(floor).replace('#', '')}
+        {`${simpleTime(time)}  #${String(floor).replace('#', '')}`}
       </Text>
     </Flex>
   )

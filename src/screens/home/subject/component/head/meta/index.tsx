@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-01 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-01 00:00:00
+ * @Last Modified time: 2026-12-11 23:26:35
  *
  * 评分与时长标签
  */
@@ -33,7 +33,7 @@ function Meta({
       {!hideScore && (
         <>
           <Text style={_.mr.sm} type='main' size={_.device(20, 24)}>
-            {score === '' ? '-' : toFixed(score, 1)}{' '}
+            {`${score === '' ? '-' : toFixed(score, 1)} `}
           </Text>
           {score !== '' && <ScoreTag style={_.mr.sm} value={Number(score)} />}
         </>

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-08-04 04:45:34
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-28 22:00:00
+ * @Last Modified time: 2026-12-11 23:24:36
  *
  * 标签列表, 超过阈值折叠
  */
@@ -102,8 +102,7 @@ function TagList({ showTyperank }: Props) {
                   lineHeight={13}
                   bold
                 >
-                  {' '}
-                  {count}
+                  {` ${count}`}
                 </Text>
               )}
             </Flex>

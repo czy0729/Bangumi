@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-10-18 04:35:04
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-10-14 03:04:10
+ * @Last Modified time: 2026-12-11 23:28:59
  */
 import { View } from 'react-native'
 import { Avatar, Component, Flex, Text } from '@components'
@@ -238,8 +238,7 @@ export default memo(
                     event={event}
                   />
                   <Text type={_.select('desc', 'sub')} size={12} bold>
-                    {' '}
-                    {quoteUser.userName}:
+                    {` ${quoteUser.userName}:`}
                   </Text>
                 </Flex>
               )}

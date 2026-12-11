@@ -41,10 +41,7 @@ const Comment = memo(
           splitStyles
         >
           吐槽
-          <Text size={12} type='sub' lineHeight={20}>
-            {' '}
-            {commentLength}+
-          </Text>
+          <Text size={12} type='sub' lineHeight={20}>{` ${commentLength}+`}</Text>
         </BlockTitle>
         {!showComment && <View style={_.mt.sm} />}
 

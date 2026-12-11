@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-01 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-01 00:00:00
+ * @Last Modified time: 2026-12-11 23:25:16
  *
  * 条目标题
  */
@@ -30,12 +30,7 @@ function Title({
       <Katakana.Provider firstLineStyle={_.mt.xs} size={size} lineHeight={size + 1} bold>
         <Katakana size={size} lineHeight={size + 1} bold onLongPress={() => onCopy(bottom)}>
           {bottom}
-          {!!year && (
-            <Text size={size - 3} lineHeight={size + 1}>
-              {' '}
-              ({year})
-            </Text>
-          )}
+          {!!year && <Text size={size - 3} lineHeight={size + 1}>{` (${year})`}</Text>}
         </Katakana>
       </Katakana.Provider>
       {showSubtitle && (

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2021-08-05 16:43:39
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-03 18:00:00
+ * @Last Modified time: 2026-12-11 23:29:23
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { View } from 'react-native'
@@ -81,9 +81,7 @@ function Carousel({ props, epsGroup = FROZEN_ARRAY }: Props) {
       elPages.push(
         <View key='more'>
           <Flex style={styles.more} direction='column' justify='center'>
-            <Text type='sub' size={13}>
-              还有 {rest} 集未显示
-            </Text>
+            <Text type='sub' size={13}>{`还有 ${rest} 集未显示`}</Text>
             {firstSort > 0 && !isDesc && !!filterEpsData?.length && (
               <Popover data={filterEpsData} onSelect={handleFilterEps}>
                 <View style={styles.moreBtn}>

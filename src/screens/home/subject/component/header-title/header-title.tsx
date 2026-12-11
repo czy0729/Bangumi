@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2020-06-12 10:43:32
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-16 07:46:28
+ * @Last Modified time: 2026-12-11 23:25:11
  */
 import { View } from 'react-native'
 import { Cover, Flex, Katakana, Text, Touchable } from '@components'
@@ -42,12 +42,7 @@ const HeaderTitle = memo(
           <Katakana.Provider {...textProps}>
             <Katakana {...textProps}>
               {top}
-              {!!titleLabel && (
-                <Text {...textProps} type='sub'>
-                  {' '}
-                  · {titleLabel}
-                </Text>
-              )}
+              {!!titleLabel && <Text {...textProps} type='sub'>{` · ${titleLabel}`}</Text>}
             </Katakana>
           </Katakana.Provider>
         </View>

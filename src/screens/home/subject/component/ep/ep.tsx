@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2019-03-24 04:39:13
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-05-08 06:40:14
+ * @Last Modified time: 2026-12-11 23:26:49
  */
 import { useMemo } from 'react'
 import { View } from 'react-native'
@@ -90,7 +90,7 @@ const Ep = memo(
                     />
                     {!!totalEps && totalEps != 0 && (
                       <Text style={styles.total} type='sub' size={_.device(11, 12)} bold>
-                        / {totalEps}
+                        {`/ ${totalEps}`}
                       </Text>
                     )}
                   </View>

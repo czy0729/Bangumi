@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2021-08-12 13:36:15
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-28 22:00:00
+ * @Last Modified time: 2026-12-11 23:24:49
  */
 import { View } from 'react-native'
 import { Flex, Heatmap, Iconfont, Text, Touchable } from '@components'
@@ -30,12 +30,7 @@ const Chart = memo(
 
     return (
       <>
-        {!!total && (
-          <Text style={styles.total} type='sub' size={12}>
-            {total} votes
-          </Text>
-        )}
-
+        {!!total && <Text style={styles.total} type='sub' size={12}>{`${total} votes`}</Text>}
         <Flex style={styles.chart}>
           {Object.keys(countMap)
             .reverse()
@@ -61,7 +56,7 @@ const Chart = memo(
                       align='center'
                       bold
                     >
-                      {countMap[item]}{' '}
+                      {`${countMap[item]} `}
                     </Text>
                   </Flex>
                   <Text
@@ -84,13 +79,8 @@ const Chart = memo(
                 {Number(friend?.score || 0) ? (
                   <Text type='sub' size={12}>
                     好友
-                    <Text type='main' size={12}>
-                      {' '}
-                      {friend?.score || 0}{' '}
-                    </Text>
-                    <Text type='sub' size={12} lineHeight={12}>
-                      ({friend?.total || 0})
-                    </Text>
+                    <Text type='main' size={12}>{` ${friend?.score || 0} `}</Text>
+                    <Text type='sub' size={12} lineHeight={12}>{`(${friend?.total || 0})`}</Text>
                   </Text>
                 ) : (
                   <Text type='sub' size={12} lineHeight={12}>
@@ -116,13 +106,8 @@ const Chart = memo(
               <Text type='sub' size={12}>
                 标准差
               </Text>
-              <Text type='main' size={12}>
-                {' '}
-                {toFixed(deviation, 2)}{' '}
-              </Text>
-              <Text type='sub' size={12} lineHeight={12}>
-                {getDispute(deviation)}{' '}
-              </Text>
+              <Text type='main' size={12}>{` ${toFixed(deviation, 2)} `}</Text>
+              <Text type='sub' size={12} lineHeight={12}>{`${getDispute(deviation)} `}</Text>
             </Flex>
           </Touchable>
 

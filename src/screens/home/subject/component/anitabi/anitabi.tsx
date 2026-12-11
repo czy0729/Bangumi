@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2023-01-12 06:39:55
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-17 00:12:01
+ * @Last Modified time: 2026-12-11 23:28:39
  */
 import { useMemo } from 'react'
 import { View } from 'react-native'
@@ -92,20 +92,16 @@ const Anitabi = memo(
         >
           {TITLE_ANITABI}
         </BlockTitle>
-
         {showAnitabi && (
           <>
             <Flex style={styles.desc}>
               <Text size={11}>取景城市: </Text>
-              <Text size={11} bold>
-                {city}{' '}
-              </Text>
-              <Text type='sub' size={11}>
-                {' '}
-                ({pointsLength} 个地标 、{imagesLength} 张截图)
-              </Text>
+              <Text size={11} bold>{`${city} `}</Text>
+              <Text
+                type='sub'
+                size={11}
+              >{` (${pointsLength} 个地标 、${imagesLength} 张截图)`}</Text>
             </Flex>
-
             <ScrollView
               style={_.mt.md}
               contentContainerStyle={_.container.wind}
@@ -149,7 +145,6 @@ const Anitabi = memo(
                 </View>
               ))}
             </ScrollView>
-
             <PreventTouchPlaceholder />
           </>
         )}

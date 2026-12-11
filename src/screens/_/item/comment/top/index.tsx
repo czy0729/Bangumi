@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2025-01-26 13:34:24
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-03-17 23:57:34
+ * @Last Modified time: 2026-12-11 23:29:05
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
@@ -26,9 +26,9 @@ function Top({ userId, userName, avatar, time, status }: Props) {
           showFriend
           right={
             <Text type='sub' size={11} lineHeight={14}>
-              {'  '}
-              {status ? `${status} · ` : ''}
-              {String(time).includes('ago') ? correctAgo(formatTime(time)) : time}
+              {`  ${status ? `${status} · ` : ''}${
+                String(time).includes('ago') ? correctAgo(formatTime(time)) : time
+              }`}
             </Text>
           }
         >

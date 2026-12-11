@@ -137,7 +137,7 @@ function Thumbs({ onBlockRef }: Props) {
                 onPress={() => openSearch(thumbsReferenceUrl)}
               >
                 <Text type={_.select('sub', 'icon')} size={10} lineHeight={12} align='right'>
-                  来源自 {thumbsReference}
+                  {`来源自 ${thumbsReference}`}
                 </Text>
                 <Iconfont
                   style={_.ml.xs}

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-07-09 16:36:29
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-28 10:00:00
+ * @Last Modified time: 2026-12-11 23:26:42
  *
  * 书籍章节 / 卷数进度编辑区块
  */
@@ -99,9 +99,7 @@ const BookEp = memo(
               </Flex>
             )}
             {!!total && Number(total) !== 0 && (
-              <Text style={styles.total} type='sub'>
-                / {total}
-              </Text>
+              <Text style={styles.total} type='sub'>{`/ ${total}`}</Text>
             )}
           </View>
           {canSubmit && (

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-08-13 12:23:14
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-05-27 07:23:32
+ * @Last Modified time: 2026-12-11 23:26:38
  */
 import { useCallback } from 'react'
 import { View } from 'react-native'
@@ -46,12 +46,7 @@ function Details() {
   )
 
   const renderRow = (label: string, value: string, condition: boolean = true) =>
-    condition &&
-    !!value && (
-      <Text lineHeight={22} selectable>
-        {label}：{value}
-      </Text>
-    )
+    condition && !!value && <Text lineHeight={22} selectable>{`${label}：${value}`}</Text>
 
   return (
     <View style={styles.details}>

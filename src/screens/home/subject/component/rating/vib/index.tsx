@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-02-15 00:58:16
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-03-17 23:33:36
+ * @Last Modified time: 2026-12-11 23:24:46
  */
 import { useCallback } from 'react'
 import { View } from 'react-native'
@@ -29,7 +29,7 @@ function VIB() {
 
     return (
       <Text type='sub' size={10} lineHeight={11}>
-        {label}: {value.toFixed(1)} {total ? `(${total})` : ''}
+        {`${label}: ${value.toFixed(1)} ${total ? `(${total})` : ''}`}
       </Text>
     )
   }
