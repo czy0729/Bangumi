@@ -2,22 +2,20 @@
  * @Author: czy0729
  * @Date: 2026-03-16 07:26:30
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-03-16 07:29:16
+ * @Last Modified time: 2026-12-12 00:46:58
  */
 import type { InViewContentMode, InViewFastPathOptions } from './types'
 
 /**
  * 可视底部是否已进入提前渲染区域
- * @param visibleBottom 页面可视底部坐标, false/undefined 表示未启用
+ * @param visibleBottom 页面可视底部坐标 (已含页面侧的提前量), false/undefined 表示未启用
  * @param targetY InView 触发 Y 坐标
- * @param distance 提前渲染距离
  */
 export function isInViewVisible(
   visibleBottom: number | false | undefined,
-  targetY: number,
-  distance: number
+  targetY: number
 ): boolean {
-  return typeof visibleBottom === 'number' && visibleBottom + distance >= targetY
+  return typeof visibleBottom === 'number' && visibleBottom >= targetY
 }
 
 /** 不需要懒渲染/订阅的 fast path */

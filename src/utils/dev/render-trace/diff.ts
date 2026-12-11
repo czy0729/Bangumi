@@ -6,6 +6,8 @@
  *
  * props 浅比较与变化描述
  */
+import { deepEqual } from '@utils/thirdParty/compare'
+
 import type { PropDetail } from './types'
 
 const MAX_CHANGES = 6
@@ -124,9 +126,8 @@ function collectChanges(
   }
 
   if (Array.isArray(before) && Array.isArray(after)) {
-    const rebuilt =
-      before.length === after.length &&
-      before.every((item, index) => Object.is(item, after[index]))
+    const sameLength = before.length === after.length
+    const rebuilt = sameLength && before.every((item, index) => Object.is(item, after[index]))
 
     if (rebuilt) {
       out.push(`${path}: 新数组（值相同）`)
@@ -134,7 +135,14 @@ function collectChanges(
       return
     }
 
-    out.push(`${path}: [${before.length}] → [${after.length}]`)
+    // 长度不变但元素引用变了: 值相同说明只是重建, 值不同要给出快照才能看出内容
+    if (sameLength && deepEqual(before, after)) {
+      out.push(`${path}: 新数组（元素重建, 值相同）`)
+    } else {
+      out.push(`${path}: [${before.length}] → [${after.length}]`)
+    }
+
+    pushDetail(details, path, before, after)
     return
   }
 

@@ -45,6 +45,12 @@ describe('flex/utils', () => {
     expect(flexItemStyle()).toEqual({ flex: 1 })
     expect(flexItemStyle({ flex: 2 })).toEqual({ flex: 2 })
   })
+
+  it('相同参数复用同一个样式对象', () => {
+    expect(flexStyle({ justify: 'center' })).toBe(flexStyle({ justify: 'center' }))
+    expect(flexStyle({ justify: 'center' })).not.toBe(flexStyle({ justify: 'between' }))
+    expect(flexItemStyle({ flex: 2 })).toBe(flexItemStyle({ flex: 2 }))
+  })
 })
 
 describe('flex/utils WEB', () => {

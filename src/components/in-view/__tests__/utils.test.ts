@@ -2,31 +2,26 @@
  * @Author: czy0729
  * @Date: 2026-12-10 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-10 00:00:00
+ * @Last Modified time: 2026-12-12 00:00:00
  *
  * InView 触发区判定逻辑
  */
 import { getInViewContentMode, isInViewFastPath, isInViewVisible } from '../utils'
 
-/** preDistance = window.height * 0.5 */
-const PRE_DISTANCE = 500
-
 describe('isInViewVisible', () => {
-  it('未达到提前渲染区域不展示', () => {
-    expect(isInViewVisible(0, 1000, PRE_DISTANCE)).toBe(false)
+  it('未达到触发 y 不展示', () => {
+    expect(isInViewVisible(0, 1000)).toBe(false)
+    expect(isInViewVisible(999, 1000)).toBe(false)
   })
 
-  it('恰好进入提前渲染区域时展示', () => {
-    expect(isInViewVisible(500, 1000, PRE_DISTANCE)).toBe(true)
-  })
-
-  it('超过触发 y 时展示', () => {
-    expect(isInViewVisible(600, 1000, PRE_DISTANCE)).toBe(true)
+  it('到达触发 y 时展示', () => {
+    expect(isInViewVisible(1000, 1000)).toBe(true)
+    expect(isInViewVisible(1200, 1000)).toBe(true)
   })
 
   it('visibleBottom 未启用时不展示', () => {
-    expect(isInViewVisible(undefined, 1000, PRE_DISTANCE)).toBe(false)
-    expect(isInViewVisible(false, 1000, PRE_DISTANCE)).toBe(false)
+    expect(isInViewVisible(undefined, 1000)).toBe(false)
+    expect(isInViewVisible(false, 1000)).toBe(false)
   })
 })
 

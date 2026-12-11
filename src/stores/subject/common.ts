@@ -160,7 +160,12 @@ export function cheerioSubjectFromHTML(html: string) {
         name: cText($a),
         userId: matchUserId(cData($a, 'href')),
         star: matchStar(cData(cFind($row, 'span.starlight'), 'class')),
-        status: cText(cFind($row, 'small.grey')).replace('小时', '时').replace('分钟', '分')
+        // 去掉秒级数字: 同一分钟内重新取页面时值保持稳定, 避免 who 列表被判定为已变化
+        status: cText(cFind($row, 'small.grey'))
+          .replace('小时', '时')
+          .replace('分钟', '分')
+          .replace(/\d+秒/, '')
+          .replace(/^前/, '刚刚')
       }
     }),
     catalog: cMap($('#subjectPanelIndex li'), $row => {

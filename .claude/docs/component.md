@@ -160,6 +160,8 @@ hold-menu/
   <Text style={stl(_.mt.sm, style)}>
   ```
 
+- `stl()` 对同一组样式引用会复用同一个数组（引用稳定，利于 `React.memo` / `observer` 比较），因此**不要修改它的返回值**
+
 ## 禁止用 ts 抑制注释掩盖类型错误
 
 - 不使用 `// @ts-ignore` / `@ts-expect-error` 掩盖**可修复**的类型错误，从根因解决

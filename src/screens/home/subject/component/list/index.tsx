@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2020-04-06 05:41:34
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-28 10:00:00
+ * @Last Modified time: 2026-12-12 01:56:25
  *
  * 条目页面滚动容器 (头部区块 + 吐槽列表)
  */
@@ -34,11 +34,17 @@ function List({ forwardRef, onScrollIntoViewIfNeeded, onBlockRef }: Props) {
     [onBlockRef, onScrollIntoViewIfNeeded]
   )
 
+  /** 空态组件引用保持稳定, 避免父级每次渲染都让 Footer 收到新的 element */
   const { nsfw } = $
-  const elFooterEmpty = !$.showComment[1] ? (
-    <View />
-  ) : (
-    <FooterEmptyData style={_.container.plain} text={nsfw ? TEXT_18X : undefined} />
+  const showCommentFooter = $.showComment[1]
+  const elFooterEmpty = useMemo(
+    () =>
+      !showCommentFooter ? (
+        <View />
+      ) : (
+        <FooterEmptyData style={_.container.plain} text={nsfw ? TEXT_18X : undefined} />
+      ),
+    [nsfw, showCommentFooter]
   )
 
   return (

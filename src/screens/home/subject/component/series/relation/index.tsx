@@ -2,11 +2,11 @@
  * @Author: czy0729
  * @Date: 2026-12-01 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-01 00:00:00
+ * @Last Modified time: 2026-12-12 02:02:30
  *
  * 关系分支 (前传 / 续集 / 动画化 等)
  */
-import { memo } from 'react'
+import { observer } from 'mobx-react'
 import { Flex, Iconfont } from '@components'
 import Item from '../item'
 import { styles } from './styles'
@@ -49,4 +49,4 @@ function Relation({
   )
 }
 
-export default memo(Relation)
+export default observer(Relation)

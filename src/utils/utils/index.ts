@@ -124,10 +124,43 @@ export function runAfter(fn: () => void, postTask: boolean = false) {
   requestAnimationFrame(fn)
 }
 
-/** 若有后续样式返回数组否则返回第一参数 (用于防止组件重渲染) */
+/** 样式组合缓存节点, 按引用序列逐层复用同一个数组 */
+type StlCacheNode = {
+  next: WeakMap<object, StlCacheNode>
+  value?: unknown[]
+}
+
+const stlCacheRoot: StlCacheNode = { next: new WeakMap() }
+
+/** 按引用序列取组合数组; 含非对象参数时无法用 WeakMap 作键, 直接返回新数组 */
+function getStlCombo(styles: unknown[]) {
+  let node = stlCacheRoot
+  for (const style of styles) {
+    if (!style || typeof style !== 'object') return styles.slice()
+
+    let next = node.next.get(style)
+    if (!next) {
+      next = { next: new WeakMap() }
+      node.next.set(style, next)
+    }
+
+    node = next
+  }
+
+  if (!node.value) node.value = styles.slice()
+  return node.value
+}
+
+/**
+ * 若有后续样式返回数组否则返回第一参数 (用于防止组件重渲染)
+ * 同一组样式引用重复组合时复用同一个数组, 调用方不要修改返回值
+ */
 export function stl<T extends readonly unknown[]>(...styles: T): T[number] | T[number][] {
   const filteredStyles = styles.filter(Boolean) as T[number][]
-  return filteredStyles.length === 1 ? filteredStyles[0] : filteredStyles
+  if (filteredStyles.length === 1) return filteredStyles[0]
+  if (!filteredStyles.length) return filteredStyles
+
+  return getStlCombo(filteredStyles) as T[number][]
 }
 
 /** 节流 */

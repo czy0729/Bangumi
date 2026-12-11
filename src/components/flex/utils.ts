@@ -12,6 +12,9 @@ import type { FlexItemStyleParams, FlexStyleParams } from './types'
 
 export const getFlexValue = (val: string | undefined) => (val ? FLEX_MAP[val] || val : val)
 
+/** 参数组合缓存: 相同参数复用同一个样式对象, 业务层内联调用也不会每次产生新引用 */
+const styleCache = new Map<string, ViewStyle>()
+
 /**
  * Flex 布局样式
  *  - 业务层可直接展开到任意组件的 style 上, 避免为了写 flex 多套一层 View
@@ -23,6 +26,10 @@ export function flexStyle({
   justify = 'start',
   align = 'center'
 }: FlexStyleParams = {}): ViewStyle {
+  const cacheKey = `flex|${direction}|${wrap}|${justify}|${align}`
+  const cached = styleCache.get(cacheKey)
+  if (cached) return cached
+
   const style: ViewStyle = {
     flexDirection: direction,
     flexWrap: wrap,
@@ -36,11 +43,16 @@ export function flexStyle({
     if (wrap === 'wrap') style.maxWidth = '100%'
   }
 
+  styleCache.set(cacheKey, style)
   return style
 }
 
 /** Flex.Item 样式 (WEB 差异内部处理) */
 export function flexItemStyle({ flex = 1 }: FlexItemStyleParams = {}): ViewStyle {
+  const cacheKey = `item|${flex}`
+  const cached = styleCache.get(cacheKey)
+  if (cached) return cached
+
   const style: ViewStyle = { flex }
 
   if (WEB) {
@@ -48,5 +60,6 @@ export function flexItemStyle({ flex = 1 }: FlexItemStyleParams = {}): ViewStyle
     style.width = '100%'
   }
 
+  styleCache.set(cacheKey, style)
   return style
 }

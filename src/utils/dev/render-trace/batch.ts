@@ -66,8 +66,7 @@ export function push(record: RenderRecord) {
 
   buffer.push(record)
   if (buffer.length > MAX_BUFFER) {
-    const removed = buffer.splice(0, buffer.length - MAX_BUFFER)
-    logger.purple('render-trace', `缓冲区超过 ${MAX_BUFFER} 条, 丢弃最旧 ${removed.length} 条`)
+    buffer.splice(0, buffer.length - MAX_BUFFER)
   }
 
   schedule()

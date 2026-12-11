@@ -127,6 +127,21 @@ describe('stl', () => {
     const style = { color: 'red' }
     expect(stl(null, undefined, false, style)).toBe(style)
   })
+
+  it('同一组引用重复组合复用同一个数组', () => {
+    const s1 = { color: 'red' }
+    const s2 = { fontSize: 14 }
+    const s3 = { marginTop: 4 }
+
+    expect(stl(s1, s2)).toBe(stl(s1, s2))
+    expect(stl(s1, s2, s3)).toBe(stl(s1, s2, s3))
+    expect(stl(s1, s2)).not.toBe(stl(s2, s1))
+  })
+
+  it('含非对象参数时返回新数组, 内容与顺序不变', () => {
+    expect(stl('a', 'b')).toEqual(['a', 'b'])
+    expect(stl('a', 'b')).not.toBe(stl('a', 'b'))
+  })
 })
 
 describe('compare', () => {

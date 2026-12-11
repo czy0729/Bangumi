@@ -18,7 +18,7 @@ export const COMPONENT_MAIN = rc(COMPONENT)
 
 export const DEFAULT_PROPS = {
   styles: {} as ReturnType<typeof memoStyles>,
-  style: {} as ViewStyle,
+  style: undefined as ViewStyle,
   time: '' as string,
   avatar: '' as string,
   userId: '' as UserId,

@@ -34,7 +34,7 @@ export type Props = Override<
 >
 
 /** useInView 参数 */
-export type UseInViewOptions = Pick<Props, 'y' | 'onLayout'> & {
+export type UseInViewOptions = Pick<Props, 'y' | 'onLayout' | 'log'> & {
   /** 页面 state, 提供 visibleBottom 订阅 */
   state?: { visibleBottom?: number | false }
 

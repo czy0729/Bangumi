@@ -44,6 +44,7 @@ const InView = (({
   const { shown, currentY, handleLayout, hasY, targetY } = useInView({
     y,
     onLayout,
+    log,
     state: $?.state,
     enabled: !isFastPath
   })

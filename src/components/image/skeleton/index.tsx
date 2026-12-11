@@ -2,19 +2,21 @@
  * @Author: czy0729
  * @Date: 2023-04-12 09:06:35
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-06 19:20:34
+ * @Last Modified time: 2026-12-11 23:29:27
  */
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { observer } from 'mobx-react'
 import { _, systemStore } from '@stores'
 import { ensureCacheLimit } from '@utils/cache'
-import { WEB } from '@constants'
+import { IOS, WEB } from '@constants'
 import { useInViewVisible } from '../../in-view/context'
 import { Skeleton as SkeletonComp } from '../../skeleton'
 
 import type { Props } from './types'
 
 const LOADED_URI_CACHE_MAX = 1000
+
+const SKELETON_DELAY = IOS ? 0 : 120
 
 /**
  * 缓存已加载的 uri，避免重复显示骨架屏
@@ -23,7 +25,14 @@ const LOADED_URI_CACHE_MAX = 1000
 const loadedUriCache = new Map<string, boolean>()
 
 function Skeleton({ style, uri, type, textOnly, placeholder, loadStore }: Props) {
-  const [showSkeleton, setShowSkeleton] = useState(true)
+  const uriStr = String(uri)
+  const [showSkeleton, setShowSkeleton] = useState(false)
+
+  useEffect(() => {
+    setShowSkeleton(false)
+    const timer = setTimeout(() => setShowSkeleton(true), SKELETON_DELAY)
+    return () => clearTimeout(timer)
+  }, [uriStr])
 
   /** 只让 Skeleton 订阅加载完成, 避免 Image 自身因 loaded 重渲染 */
   const loaded = useSyncExternalStore(
@@ -43,7 +52,6 @@ function Skeleton({ style, uri, type, textOnly, placeholder, loadStore }: Props)
 
     return null
   }, [style])
-  const uriStr = String(uri)
 
   // 判断是否应该跳过骨架屏
   const shouldSkipSkeleton =
