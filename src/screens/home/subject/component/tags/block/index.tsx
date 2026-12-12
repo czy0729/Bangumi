@@ -2,18 +2,20 @@
  * @Author: czy0729
  * @Date: 2023-04-19 09:04:56
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-28 22:00:00
+ * @Last Modified time: 2026-12-12 05:45:43
  */
+import { useCallback } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Flex, Text, Touchable } from '@components'
+import { Flex, Text } from '@components'
 import { userStore, useStore } from '@stores'
 import { stl } from '@utils'
 import { t } from '@utils/fetch'
 import { isSensitiveTag } from '@utils/subject/sensitive-tag'
+import Item from './item'
 import { memoStyles } from './styles'
 
-import type { Ctx, TagsItem } from '../../../types'
+import type { Ctx } from '../../../types'
 import type { Props } from './types'
 
 function Block({ path, tags }: Props) {
@@ -30,25 +32,26 @@ function Block({ path, tags }: Props) {
         return !isSensitiveTag(tag)
       })
     : tags
+
+  const handlePress = useCallback(
+    (value: string) => {
+      // Anime / Game / Manga / Wenku 四个路由的 push 签名一致, 收窄到其中之一以通过类型检查
+      navigation.push(path as 'Anime', {
+        _tags: [value]
+      })
+
+      t('条目.跳转', {
+        to: path,
+        from: '标签',
+        subjectId: $.subjectId
+      })
+    },
+    [navigation, path, $.subjectId]
+  )
+
   if (!visibleTags?.length) return null
 
   const styles = memoStyles()
-
-  const handlePress = (item: TagsItem) => {
-    /** 目标页 query.tags 只认标签名字符串, 对象形态取 value (否则搜索匹配必然失败) */
-    const value = typeof item === 'string' ? item : item.value
-
-    // Anime / Game / Manga / Wenku 四个路由的 push 签名一致, 收窄到其中之一以通过类型检查
-    navigation.push(path as 'Anime', {
-      _tags: [value]
-    })
-
-    t('条目.跳转', {
-      to: path,
-      from: '标签',
-      subjectId: $.subjectId
-    })
-  }
 
   return (
     <>
@@ -64,20 +67,14 @@ function Block({ path, tags }: Props) {
             ? { tag: item, pressable: true }
             : { tag: item.value, pressable: item.pressable }
 
-        const content = (
-          <View style={stl(styles.item, !pressable && styles.disabled)}>
+        return pressable ? (
+          <Item key={tag} tag={tag} style={styles.item} onPress={handlePress} />
+        ) : (
+          <View key={tag} style={stl(styles.item, styles.disabled)}>
             <Text size={13} bold>
               {tag}
             </Text>
           </View>
-        )
-
-        return pressable ? (
-          <Touchable key={tag} animate scale={0.9} onPress={() => handlePress(item)}>
-            {content}
-          </Touchable>
-        ) : (
-          <View key={tag}>{content}</View>
         )
       })}
     </>

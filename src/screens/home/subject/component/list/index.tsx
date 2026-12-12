@@ -34,7 +34,6 @@ function List({ forwardRef, onScrollIntoViewIfNeeded, onBlockRef }: Props) {
     [onBlockRef, onScrollIntoViewIfNeeded]
   )
 
-  /** 空态组件引用保持稳定, 避免父级每次渲染都让 Footer 收到新的 element */
   const { nsfw } = $
   const showCommentFooter = $.showComment[1]
   const elFooterEmpty = useMemo(

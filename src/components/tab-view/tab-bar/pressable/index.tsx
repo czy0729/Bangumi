@@ -2,17 +2,18 @@
  * @Author: czy0729
  * @Date: 2026-11-21 03:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-21 03:00:00
+ * @Last Modified time: 2026-12-12 06:00:56
  */
-import * as React from 'react'
+import { memo } from 'react'
 import { Platform, Pressable } from 'react-native'
 
+import type { ReactNode } from 'react'
 import type { PressableProps } from 'react-native'
 
 export type Props = PressableProps & {
   pressColor?: string
   pressOpacity?: number
-  children: React.ReactNode
+  children: ReactNode
 }
 
 const ANDROID_VERSION_LOLLIPOP = 21
@@ -26,7 +27,7 @@ const ANDROID_SUPPORTS_RIPPLE =
  * On Android, you can pass the props of TouchableNativeFeedback.
  * On other platforms, you can pass the props of TouchableOpacity.
  */
-export default function PlatformPressable({
+function PlatformPressable({
   android_ripple,
   pressColor = 'rgba(0, 0, 0, .32)',
   pressOpacity,
@@ -46,3 +47,5 @@ export default function PlatformPressable({
     />
   )
 }
+
+export default memo(PlatformPressable)

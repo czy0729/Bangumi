@@ -7,8 +7,7 @@
 import { useState } from 'react'
 import { View } from 'react-native'
 import { DEV } from '@constants'
-import { styles } from '../styles'
-import { Text } from '../../text'
+import Dev from './dev'
 
 import type { LayoutChangeEvent } from 'react-native'
 import type { Props } from './types'
@@ -31,13 +30,7 @@ function HeaderMeasure({ children, onMeasure }: Props) {
       }}
     >
       {children}
-      {DEV && (
-        <View style={[styles.dev, styles.devHeader, { backgroundColor: 'rgba(0, 0, 0, 0.5)' }]}>
-          <Text type='__plain__' size={8}>
-            {`header ${measured ? Math.round(measured) : '…'}`}
-          </Text>
-        </View>
-      )}
+      {DEV && <Dev measured={measured} />}
     </View>
   )
 }

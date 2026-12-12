@@ -2,21 +2,20 @@
  * @Author: czy0729
  * @Date: 2024-08-04 04:45:34
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-11 23:24:36
+ * @Last Modified time: 2026-12-12 05:46:06
  *
  * 标签列表, 超过阈值折叠
  */
 import { useCallback, useEffect, useState } from 'react'
 import { observer } from 'mobx-react'
-import { Flex, Iconfont, Text, Touchable } from '@components'
+import { Flex, Iconfont, Touchable } from '@components'
 import { _, useStore } from '@stores'
-import { stl } from '@utils'
 import { t } from '@utils/fetch'
 import { MODEL_SUBJECT_TYPE } from '@constants'
 import { TITLE_TAGS } from '../../../ds'
 import Block from '../block'
-import Typerank from '../typerank'
 import { exist, loadTyperankData } from '../utils'
+import Item from './item'
 import { EXPAND_NUM } from './ds'
 import { memoStyles } from './styles'
 
@@ -58,6 +57,8 @@ function TagList({ showTyperank }: Props) {
     [navigation, subjectTypeLabel, $.subjectId]
   )
 
+  const handleExpand = useCallback(() => setExpand(true), [])
+
   useEffect(() => {
     if (!showTyperank) return
 
@@ -79,39 +80,24 @@ function TagList({ showTyperank }: Props) {
 
   return (
     <>
-      {tags.map(({ name, count, meta }) => {
-        const isSelected = $.collection?.tag?.includes?.(name)
-
-        return (
-          <Touchable
-            key={name}
-            animate
-            scale={0.9}
-            onPress={() => handleNavigate(name, showTyperank)}
-          >
-            <Flex style={stl(styles.item, isSelected && styles.selected, meta && styles.meta)}>
-              <Text type={_.select('desc', isSelected ? 'main' : 'desc')} size={13} bold>
-                {name}
-              </Text>
-              {showTyperank ? (
-                loaded && <Typerank tag={name} />
-              ) : (
-                <Text
-                  type={_.select('sub', isSelected ? 'main' : 'sub')}
-                  size={12}
-                  lineHeight={13}
-                  bold
-                >
-                  {` ${count}`}
-                </Text>
-              )}
-            </Flex>
-          </Touchable>
-        )
-      })}
+      {tags.map(({ name, count, meta }) => (
+        <Item
+          key={name}
+          name={name}
+          count={count}
+          meta={meta}
+          isSelected={$.collection?.tag?.includes?.(name)}
+          showTyperank={showTyperank}
+          loaded={loaded}
+          style={styles.item}
+          selectedStyle={styles.selected}
+          metaStyle={styles.meta}
+          onNavigate={handleNavigate}
+        />
+      ))}
 
       {!expand && $.tags.length > EXPAND_NUM && (
-        <Touchable animate scale={0.9} onPress={() => setExpand(true)}>
+        <Touchable animate scale={0.9} onPress={handleExpand}>
           <Flex style={styles.item}>
             <Iconfont name='md-more-horiz' size={16} color={_.colorSub} />
           </Flex>

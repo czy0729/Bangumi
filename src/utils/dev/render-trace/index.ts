@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-08
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-08 20:04:38
+ * @Last Modified time: 2026-12-12 05:17:07
  *
  * render 调试出口与运行时控制面
  */
@@ -10,10 +10,10 @@ import { DEV } from '@src/config'
 import { resetStats } from './batch'
 import { invalidateTrace, RENDER_TRACE } from './config'
 import { reportDump, reportTop } from './report'
-import { rt, rtProvide, useRenderTrace } from './trace'
+import { rt, rtMute, rtProvide, useRenderTrace } from './trace'
 import { setRenderTraceEndpoint } from './ds'
 
-export { RENDER_TRACE, rt, rtProvide, setRenderTraceEndpoint, useRenderTrace }
+export { RENDER_TRACE, rt, rtMute, rtProvide, setRenderTraceEndpoint, useRenderTrace }
 export { reportSettings } from './settings'
 
 /** 控制台调试句柄 (开发环境挂到 globalThis.__RT) */

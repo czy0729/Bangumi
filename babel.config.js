@@ -2,21 +2,32 @@
  * @Author: czy0729
  * @Date: 2023-04-15 04:37:50
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-05-10 16:15:10
+ * @Last Modified time: 2026-12-12 06:30:00
  */
 module.exports = function (api) {
-  api.cache(true)
+  // Metro 0.76 的 transformer 不传 caller.isDev, 退回 NODE_ENV 会被 expo start --no-dev 误判;
+  // 无 caller.isDev 时只认 RT_TRACE=1, 避免 release 打包被注入
+  const callerIsDev = api.caller(caller => (caller ? caller.isDev : undefined))
+  const tracingEnabled =
+    typeof callerIsDev === 'boolean' ? callerIsDev : process.env.RT_TRACE === '1'
+  const storybook = !!process.env.STORYBOOK
+
+  // 配置随注入开关 / storybook 变化, 必须进缓存 key, 否则会命中另一种模式产出的 transform
+  api.cache.using(
+    () =>
+      `${process.env.BABEL_ENV || ''}|${process.env.NODE_ENV || ''}|${
+        tracingEnabled ? 'trace' : 'no-trace'
+      }|${storybook ? 'storybook' : ''}`
+  )
 
   const config = {
     presets: ['babel-preset-expo'],
     plugins: []
   }
 
-  if (process.env.BABEL_ENV !== 'production' && process.env.NODE_ENV !== 'production') {
-    config.plugins.push('./scripts/babel-plugin-rerender.js')
-  }
+  if (tracingEnabled) config.plugins.push('./scripts/babel-plugin-rerender.js')
 
-  if (process.env.STORYBOOK) {
+  if (storybook) {
     config.plugins.push(
       '@babel/plugin-transform-export-namespace-from',
       ['@babel/plugin-proposal-decorators', { version: 'legacy' }],
@@ -24,6 +35,9 @@ module.exports = function (api) {
       // ['babel-plugin-react-docgen-typescript', { exclude: 'node_modules' }]
     )
   }
+
+  // reanimated 插件必须最后
+  config.plugins.push('react-native-reanimated/plugin')
 
   return config
 }

@@ -2,15 +2,17 @@
  * @Author: czy0729
  * @Date: 2026-11-21 03:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-21 03:00:00
+ * @Last Modified time: 2026-12-12 20:20:01
  */
-import * as React from 'react'
+import { memo } from 'react'
 import { Animated, StyleSheet, View } from 'react-native'
 import useLatestCallback from 'use-latest-callback'
+import { useStableValue } from '@utils/hooks'
 import TabBarItemLabel from '../label'
 import PlatformPressable from '../pressable'
 import { styles } from './styles'
 
+import type { ReactNode } from 'react'
 import type {
   LayoutChangeEvent,
   PressableAndroidRippleConfig,
@@ -32,9 +34,9 @@ export type Props<T extends Route> = {
   getAccessible: (scene: Scene<T>) => boolean | undefined
   getAccessibilityLabel: (scene: Scene<T>) => string | undefined
   getTestID: (scene: Scene<T>) => string | undefined
-  renderLabel?: (scene: { route: T; focused: boolean; color: string }) => React.ReactNode
-  renderIcon?: (scene: { route: T; focused: boolean; color: string }) => React.ReactNode
-  renderBadge?: (scene: Scene<T>) => React.ReactNode
+  renderLabel?: (scene: { route: T; focused: boolean; color: string }) => ReactNode
+  renderIcon?: (scene: { route: T; focused: boolean; color: string }) => ReactNode
+  renderBadge?: (scene: Scene<T>) => ReactNode
   onLayout?: (event: LayoutChangeEvent) => void
   onPress: () => void
   onLongPress: () => void
@@ -46,6 +48,7 @@ export type Props<T extends Route> = {
 
 const DEFAULT_ACTIVE_COLOR = 'rgba(255, 255, 255, 1)'
 const DEFAULT_INACTIVE_COLOR = 'rgba(255, 255, 255, 0.7)'
+const DEFAULT_ANDROID_RIPPLE = { borderless: true }
 
 const getActiveOpacity = (
   position: Animated.AnimatedInterpolation<number>,
@@ -117,7 +120,7 @@ const TabBarItemInternal = <T extends Route>({
   defaultTabWidth,
   routesLength,
   renderLabel: renderLabelCustom,
-  android_ripple = { borderless: true }
+  android_ripple = DEFAULT_ANDROID_RIPPLE
 }: TabBarItemInternalProps<T>) => {
   const labelColorFromStyle = StyleSheet.flatten(labelStyle || {}).color
 
@@ -137,8 +140,8 @@ const TabBarItemInternal = <T extends Route>({
   const activeOpacity = getActiveOpacity(position, routesLength, tabIndex)
   const inactiveOpacity = getInactiveOpacity(position, routesLength, tabIndex)
 
-  let icon: React.ReactNode | null = null
-  let label: React.ReactNode | null = null
+  let icon: ReactNode | null = null
+  let label: ReactNode | null = null
 
   if (renderIcon) {
     const activeIcon = renderIcon({
@@ -197,6 +200,10 @@ const TabBarItemInternal = <T extends Route>({
 
   const tabContainerStyle: ViewStyle | null = isWidthSet ? null : { width: defaultTabWidth }
 
+  const accessibilityState = useStableValue({ selected: isFocused })
+  const accessibilityStates = useStableValue(isFocused ? ['selected'] : [])
+  const pressableStyle = useStableValue([styles.pressable, tabContainerStyle])
+
   const scene = { route }
 
   accessibilityLabel = typeof accessibilityLabel !== 'undefined' ? accessibilityLabel : labelText
@@ -210,16 +217,16 @@ const TabBarItemInternal = <T extends Route>({
       accessible={accessible}
       accessibilityLabel={accessibilityLabel}
       accessibilityRole='tab'
-      accessibilityState={{ selected: isFocused }}
+      accessibilityState={accessibilityState}
       // @ts-ignore: this is to support older React Native versions
-      accessibilityStates={isFocused ? ['selected'] : []}
+      accessibilityStates={accessibilityStates}
       pressColor={pressColor}
       pressOpacity={pressOpacity}
       delayPressIn={0}
       onLayout={onLayout}
       onPress={onPress}
       onLongPress={onLongPress}
-      style={[styles.pressable, tabContainerStyle]}
+      style={pressableStyle}
     >
       <View
         // pointerEvents="none"
@@ -233,7 +240,7 @@ const TabBarItemInternal = <T extends Route>({
   )
 }
 
-const MemoizedTabBarItemInternal = React.memo(TabBarItemInternal) as typeof TabBarItemInternal
+const MemoizedTabBarItemInternal = memo(TabBarItemInternal) as typeof TabBarItemInternal
 
 export default function TabBarItem<T extends Route>(props: Props<T>) {
   const {

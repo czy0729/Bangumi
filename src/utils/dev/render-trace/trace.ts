@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-08
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-09 06:01:34
+ * @Last Modified time: 2026-12-12 05:17:15
  *
  * render 采集: useRenderTrace (组件) / rt (手动) / rtProvide (父链)
  */
@@ -10,7 +10,7 @@ import { createElement, useContext, useLayoutEffect, useRef } from 'react'
 import { DEV } from '@src/config'
 import { push } from './batch'
 import { isChainKey, isWatched, RENDER_TRACE } from './config'
-import { RenderTraceContext } from './context'
+import { RenderTraceContext, RenderTraceMutedContext } from './context'
 import { diffProps, mountProps } from './diff'
 import { getSession } from './ds'
 
@@ -139,6 +139,7 @@ export function useRenderTrace(
   layer: RenderLayer = 'component'
 ): RenderChain {
   const parent = useContext(RenderTraceContext)
+  const muted = useContext(RenderTraceMutedContext)
   const ref = useRef<Snapshot | null>(null)
   const instanceRef = useRef(0)
 
@@ -156,7 +157,7 @@ export function useRenderTrace(
     push(record)
   })
 
-  if (!DEV) return NULL_CHAIN
+  if (!DEV || muted) return NULL_CHAIN
 
   if (!instanceRef.current) instanceRef.current = nextInstance(key)
 
@@ -177,6 +178,13 @@ export function useRenderTrace(
   pendingRef.current = record
 
   return { path, chain: isChainKey(key, { src, layer }) }
+}
+
+/** 静默子树: 被 @rt-ignore-file 标记的组件用其包裹返回值, 子树内不再采集 */
+export function rtMute(node: ReactNode): ReactNode {
+  if (!DEV) return node
+
+  return createElement(RenderTraceMutedContext.Provider, { value: true }, node)
 }
 
 /** 手动埋点, 供类组件 render 首行等 hook 不可用场景 */

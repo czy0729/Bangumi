@@ -7,8 +7,7 @@
 import { useState } from 'react'
 import { View } from 'react-native'
 import { DEV } from '@constants'
-import { styles } from '../styles'
-import { Text } from '../../text'
+import Dev from './dev'
 
 import type { LayoutChangeEvent } from 'react-native'
 import type { CellRendererFactoryProps, CellRendererProps } from './types'
@@ -22,8 +21,6 @@ function CellRenderer({ setHeight, estimate }: CellRendererFactoryProps) {
   return function CellRendererComponent(props: CellRendererProps) {
     const { index, children, style, onLayout } = props
     const [measured, setMeasured] = useState(0)
-    // 容忍 1px 以内的亚像素偏差（安卓测量值常有小数属正常现象），仅对显著差异报警
-    const mismatch = !!measured && Math.abs(measured - estimate) > 1
     return (
       <View
         style={style}
@@ -35,20 +32,7 @@ function CellRenderer({ setHeight, estimate }: CellRendererFactoryProps) {
         }}
       >
         {children}
-        {DEV && (
-          <View
-            style={[
-              styles.dev,
-              {
-                backgroundColor: mismatch ? 'rgba(200, 0, 0, 0.5)' : 'rgba(0, 0, 0, 0.4)'
-              }
-            ]}
-          >
-            <Text type='__plain__' size={8}>
-              {`${estimate} (${measured ? Math.round(measured) : '…'})`}
-            </Text>
-          </View>
-        )}
+        {DEV && <Dev estimate={estimate} measured={measured} />}
       </View>
     )
   }

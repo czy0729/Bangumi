@@ -2,8 +2,9 @@
  * @Author: czy0729
  * @Date: 2026-09-17 10:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-17 10:00:00
+ * @Last Modified time: 2026-12-12 05:25:47
  */
+import { useCallback } from 'react'
 import { observer } from 'mobx-react'
 import { CircularProgress } from '@components'
 import { IconTouchable } from '@_'
@@ -19,9 +20,25 @@ import type { Ctx } from '../../types'
 function IconThumbsRefresh() {
   const { $ } = useStore<Ctx>()
 
-  if (WEB || !$.showThumbs[0]) return null
-
   const loading = $.state.thumbsRefreshing
+
+  const handleRefresh = useCallback(async () => {
+    if (loading) return
+
+    feedback(true)
+    const result = await $.refreshThumbs()
+    feedback(true)
+    if (result === 'updated') {
+      info('截图已更新')
+    } else if (result === 'timeout') {
+      // 已放弃等待, 后台仍在跑, 拿到数据会自行更新
+      info('抓取超时，稍后可能自动更新')
+    } else {
+      info('暂无新的截图')
+    }
+  }, [loading, $])
+
+  if (WEB || !$.showThumbs[0]) return null
 
   return (
     <IconTouchable
@@ -31,21 +48,7 @@ function IconThumbsRefresh() {
       color={_.colorIcon}
       hitSlop={HIT_SLOP}
       withoutFeedback={loading}
-      onPress={async () => {
-        if (loading) return
-
-        feedback(true)
-        const result = await $.refreshThumbs()
-        feedback(true)
-        if (result === 'updated') {
-          info('截图已更新')
-        } else if (result === 'timeout') {
-          /** 已放弃等待, 后台仍在跑, 拿到数据会自行更新 */
-          info('抓取超时，稍后可能自动更新')
-        } else {
-          info('暂无新的截图')
-        }
-      }}
+      onPress={handleRefresh}
     >
       {/* 不传 percent 即不确定态: 空环匀速旋转, 与图标同尺寸不撑高行 */}
       {loading && <CircularProgress size={14} strokeWidth={2} color={_.colorIcon} />}

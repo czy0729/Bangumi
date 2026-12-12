@@ -8,9 +8,3 @@ export type LogEntry = {
   date: string
   data: string
 }
-
-/** 按钮位置 (相对窗口左上角) */
-export type Position = {
-  x: number
-  y: number
-}

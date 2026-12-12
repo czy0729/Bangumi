@@ -1,12 +1,18 @@
 /*
  * @Author: czy0729
- * @Date: 2022-05-03 16:08:46
+ * @Date: 2026-12-12
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-13 19:10:10
+ * @Last Modified time: 2026-12-12
+ *
+ * 开发者按钮与日志浮层样式
  */
 import { _ } from '@stores'
 
 export const styles = _.create({
+  float: {
+    position: 'absolute',
+    zIndex: 1000
+  },
   touch: {
     backgroundColor: '#1677ff',
     borderRadius: 20,

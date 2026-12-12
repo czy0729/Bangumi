@@ -2,11 +2,12 @@
  * @Author: czy0729
  * @Date: 2026-08-21 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-13 18:34:19
+ * @Last Modified time: 2026-12-12 20:18:35
+ *
+ * 开发调试叠加层样式 (cell / header 共用)
  */
 import { _ } from '@stores'
 
-/** 开发调试叠加层（cell / header 共用） */
 export const styles = _.create({
   dev: {
     position: 'absolute',
@@ -18,6 +19,7 @@ export const styles = _.create({
     opacity: 0.64
   },
   devHeader: {
-    top: 36
+    top: 36,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)'
   }
 })

@@ -1,3 +1,4 @@
+// @rt-ignore-file
 /*
  * @Author: czy0729
  * @Date: 2026-08-08 00:00:00

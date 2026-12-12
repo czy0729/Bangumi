@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2019-03-26 18:37:17
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-08 20:03:50
+ * @Last Modified time: 2026-12-12 20:20:45
  */
 
 /**
@@ -20,5 +20,13 @@
 export { createLogger, logger } from './logger'
 export { isTestEnv } from './env'
 export { rerender, rc } from './rerender'
-export { RENDER_TRACE, reportSettings, rt, rtApi, rtProvide, useRenderTrace } from './render-trace'
+export {
+  RENDER_TRACE,
+  reportSettings,
+  rt,
+  rtApi,
+  rtMute,
+  rtProvide,
+  useRenderTrace
+} from './render-trace'
 export { globalLog, globalWarn } from './log'

@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-11 23:26:49
  */
-import { useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import { View } from 'react-native'
 import { Button, Flex, Heatmap, Input, Text } from '@components'
 import { SectionTitle } from '@_'
@@ -39,6 +39,12 @@ const Ep = memo(
   }) => {
     const canSubmit = !!status.name && status.name !== '未收藏'
     const showOnair = showCustomOnair && (onAirCustom.isOnair || isDoing)
+
+    const handleSubmitEditing = useCallback(() => doUpdateSubjectEp(), [doUpdateSubjectEp])
+    const handleChangeText = useCallback(
+      (text: string) => onChangeText('watchedEps', text.replace(/[^\d]/g, '')),
+      [onChangeText]
+    )
 
     const elRight = useMemo(
       () => (
@@ -80,12 +86,8 @@ const Ep = memo(
                       clearButtonMode='never'
                       returnKeyType='done'
                       returnKeyLabel='更新'
-                      onChangeText={
-                        canSubmit
-                          ? text => onChangeText('watchedEps', text.replace(/[^\d]/g, ''))
-                          : undefined
-                      }
-                      onSubmitEditing={() => doUpdateSubjectEp()}
+                      onChangeText={canSubmit ? handleChangeText : undefined}
+                      onSubmitEditing={handleSubmitEditing}
                       onScrollIntoViewIfNeeded={onScrollIntoViewIfNeeded}
                     />
                     {!!totalEps && totalEps != 0 && (

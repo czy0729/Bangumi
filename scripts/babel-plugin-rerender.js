@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-08
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-08
+ * @Last Modified time: 2026-12-12 05:17:20
  *
  * 编译期按文件路径推导组件名, 注入 useRenderTrace / rtProvide
  */
@@ -13,12 +13,7 @@ const WRAPPER_CALLEES = new Set(['observer', 'memo', 'forwardRef', 'o'])
 const WRAPPER_MEMBERS = new Set(['observer', 'memo', 'forwardRef'])
 const IGNORE_MARK = '@rt-ignore'
 const IMPORT_SOURCE = '@utils/dev'
-const SKIP_PARTS = [
-  '/node_modules/',
-  '/src/utils/dev/',
-  '/components/@/',
-  '.stories.'
-]
+const SKIP_PARTS = ['/node_modules/', '/src/utils/dev/', '/components/@/', '.stories.']
 
 function toPascalCase(segment) {
   return segment
@@ -67,7 +62,11 @@ function toKey(baseKey, name, total) {
 }
 
 function isFn(node, t) {
-  return t.isFunctionExpression(node) || t.isArrowFunctionExpression(node) || t.isFunctionDeclaration(node)
+  return (
+    t.isFunctionExpression(node) ||
+    t.isArrowFunctionExpression(node) ||
+    t.isFunctionDeclaration(node)
+  )
 }
 
 function isWrapperCallee(callee, t) {
@@ -248,7 +247,8 @@ function normalizeProps(fnPath, t) {
   return { props: t.identifier(id.name), statements }
 }
 
-function wrapReturns(fnPath, traceId, t) {
+/** wrapper: rtProvide(traceId, node) 或 rtMute(node) */
+function wrapReturns(fnPath, wrapper, t, traceId) {
   fnPath.traverse({
     Function(inner) {
       inner.skip()
@@ -257,11 +257,10 @@ function wrapReturns(fnPath, traceId, t) {
       const argument = returnPath.get('argument')
       const node = argument.node
       if (!node) return
-      if (t.isCallExpression(node) && t.isIdentifier(node.callee, { name: 'rtProvide' })) return
+      if (t.isCallExpression(node) && t.isIdentifier(node.callee, { name: wrapper })) return
 
-      argument.replaceWith(
-        t.callExpression(t.identifier('rtProvide'), [t.cloneNode(traceId), node])
-      )
+      const args = traceId ? [t.cloneNode(traceId), node] : [node]
+      argument.replaceWith(t.callExpression(t.identifier(wrapper), args))
     }
   })
 }
@@ -294,7 +293,7 @@ function injectTrace(target, key, location, layer, t) {
     ])
   )
 
-  wrapReturns(fnPath, traceId, t)
+  wrapReturns(fnPath, 'rtProvide', t, traceId)
   return true
 }
 
@@ -341,13 +340,26 @@ module.exports = function ({ types: t }) {
         if (SKIP_PARTS.some(part => filename.includes(part))) return
 
         const comments = (state.file && state.file.ast && state.file.ast.comments) || []
-        if (comments.some(comment => comment.value.includes(`${IGNORE_MARK}-file`))) return
+        const ignored = comments.some(comment => comment.value.includes(`${IGNORE_MARK}-file`))
 
         const baseKey = deriveKey(filename)
         if (!baseKey) return
 
         const targets = collectTargets(programPath, t)
         if (!targets.length) return
+
+        // 被忽略的文件不注入采集, 但仍包裹返回值让整棵子树静默
+        if (ignored) {
+          targets.forEach(target => {
+            const node = target.path.node
+            if (!t.isBlockStatement(node.body)) {
+              node.body = t.blockStatement([t.returnStatement(node.body)])
+            }
+            wrapReturns(target.path, 'rtMute', t)
+          })
+          ensureImport(programPath, ['rtMute'], t)
+          return
+        }
 
         const relative = filename.slice(filename.indexOf('/src/') + 1)
         const layer = deriveLayer(relative)

@@ -4,6 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-11 23:24:41
  */
+import { useCallback } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { ActionSheet, Flex, Text } from '@components'
@@ -27,6 +28,11 @@ function VibTrend() {
 
   const { rating, vib, subjectId, subjectType } = $
   const data = useVIBTrend(subjectId)
+
+  const handleTrendPress = useCallback(() => {
+    setTrue()
+    t('条目.趋势', { subjectId })
+  }, [setTrue, subjectId])
 
   if (!subjectType || !rating?.score) return null
 
@@ -83,10 +89,7 @@ function VibTrend() {
         style={styles.trend}
         name='md-trending-up'
         size={18}
-        onPress={() => {
-          setTrue()
-          t('条目.趋势', { subjectId })
-        }}
+        onPress={handleTrendPress}
       />
       <ActionSheet height={data.length ? 560 : 360} show={state} onClose={setFalse}>
         <Text type='sub' size={12} bold align='center'>
