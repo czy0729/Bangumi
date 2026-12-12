@@ -4,6 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-11-21 03:45:03
  */
+import { useMemo } from 'react'
 import { observer } from 'mobx-react'
 import { systemStore } from '@stores'
 import { stl } from '@utils'
@@ -32,23 +33,22 @@ function Header({
 }: Props) {
   const { headerHeight, statusBarHeight } = useInsets()
 
+  const headerStyle = useMemo(
+    () => stl(styles.header, { height: headerHeight, paddingTop: statusBarHeight }),
+    [headerHeight, statusBarHeight]
+  )
+  const titleStyle = useMemo(
+    () => stl(styles.title, headerTitleStyle, { paddingTop: statusBarHeight }),
+    [headerTitleStyle, statusBarHeight]
+  )
+
   const titleText = systemStore.setting.s2t && title ? s2t(title) : title
 
   return (
-    <Flex
-      style={stl(styles.header, {
-        height: headerHeight,
-        paddingTop: statusBarHeight
-      })}
-    >
+    <Flex style={headerStyle}>
       <Background style={stl(style, transparent && styles.transparent)} />
       {!transparent && (
-        <Flex
-          style={stl(styles.title, headerTitleStyle, {
-            paddingTop: statusBarHeight
-          })}
-          justify={headerTitleAlign === 'left' ? 'start' : 'center'}
-        >
+        <Flex style={titleStyle} justify={headerTitleAlign === 'left' ? 'start' : 'center'}>
           <Text
             style={stl(headerTitleTextStyle)}
             size={headerTitleSize}

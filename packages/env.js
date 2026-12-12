@@ -8,7 +8,7 @@
  *
  * 功能说明：
  * - 一键切换 React Native 项目的 iOS/Android/Web 开发环境
- * - 自动管理 package.json、node_modules、babel.config.js、app.json 等配置文件
+ * - 自动管理 package.json、node_modules、app.json 等配置文件
  * - 不同平台使用不同的依赖和配置，通过此脚本统一管理
  *
  * 使用方法：
@@ -17,7 +17,7 @@
  * 工作原理：
  * 1. 将当前环境的 package.json 和 node_modules 备份到 packages/{env}/ 目录
  * 2. 将目标环境的 package.json 和 node_modules 恢复到根目录
- * 3. 根据目标平台更新 babel.config.js 和 app.json 配置
+ * 3. 根据目标平台更新 app.json 配置
  *
  * 注意事项：
  * - 若非 mac 环境，切换前请关闭编辑器，避免 node_modules 被占用
@@ -36,7 +36,6 @@ const SUPPORTED_ENVS = ['android', 'ios', 'web']
 const ROOT_PATHS = {
   packageJson: './package.json',
   nodeModules: './node_modules',
-  babelConfig: './babel.config.js',
   appJson: './app.json',
   patches: './patches'
 }
@@ -193,37 +192,6 @@ function syncPatches(srcDir, dstDir) {
 }
 
 // ==================== 配置更新函数 ====================
-
-/**
- * 更新 babel.config.js
- *
- * Android 需要 react-native-reanimated/plugin，iOS 不需要
- * @param {string} target - 目标平台
- */
-function updateBabelConfig(target) {
-  const { babelConfig } = ROOT_PATHS
-
-  if (!fs.existsSync(babelConfig)) {
-    log('babel', '配置文件不存在，跳过')
-    return
-  }
-
-  let content = fs.readFileSync(babelConfig, 'utf-8')
-  const reanimatedPlugin = "'react-native-reanimated/plugin'"
-  const hasReanimated = content.includes(reanimatedPlugin)
-
-  if (target === 'android' && !hasReanimated) {
-    // Android: 添加 reanimated plugin
-    content = content.replace(/plugins:\s*\[/, `plugins: [${reanimatedPlugin},`)
-    fs.writeFileSync(babelConfig, content)
-    log('babel', '添加 react-native-reanimated/plugin (Android)')
-  } else if (target !== 'android' && hasReanimated) {
-    // iOS: 移除 reanimated plugin
-    content = content.replace(/'react-native-reanimated\/plugin',?\s*/, '')
-    fs.writeFileSync(babelConfig, content)
-    log('babel', '移除 react-native-reanimated/plugin (iOS)')
-  }
-}
 
 /**
  * 更新 app.json
@@ -389,7 +357,6 @@ function main() {
   restoreTargetEnv(targetEnv)
 
   // 步骤 3: 更新平台特定配置
-  updateBabelConfig(targetEnv)
   updateAppJson(targetEnv)
 
   log('done', '环境切换完成')

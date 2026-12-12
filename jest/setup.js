@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-05-17 04:42:03
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-05 00:49:29
+ * @Last Modified time: 2026-12-13 04:47:30
  */
 const path = require('path')
 
@@ -129,6 +129,53 @@ jest.mock(
       return { weekDay, h, m, isOnair, isExist: weekDay !== undefined && weekDay !== '', isCustom }
     }
 
+    // 上限裁剪工具无运行时依赖, 接真实实现
+    const { ensureArrayLimit, ensureCacheLimit, ensureRecordLimit } = require(mockRootDir +
+      '/src/utils/cache')
+
+    // stl 的「同一组引用复用同一数组」会影响 memo/props 判定, 与生产实现保持一致
+    const stlCacheRoot = { next: new WeakMap() }
+    function getStlCombo(styles) {
+      let node = stlCacheRoot
+      for (const style of styles) {
+        if (!style || typeof style !== 'object') return styles.slice()
+
+        let next = node.next.get(style)
+        if (!next) {
+          next = { next: new WeakMap() }
+          node.next.set(style, next)
+        }
+
+        node = next
+      }
+
+      if (!node.value) node.value = styles.slice()
+      return node.value
+    }
+    function stl(...styles) {
+      const filteredStyles = styles.filter(Boolean)
+      if (filteredStyles.length === 1) return filteredStyles[0]
+      if (!filteredStyles.length) return filteredStyles
+
+      return getStlCombo(filteredStyles)
+    }
+
+    // 收藏动作映射为纯函数, 直接照搬生产实现避免测试拿到 undefined
+    function getAction(typeCn) {
+      if (typeCn === '书籍') return '读'
+      if (typeCn === '游戏') return '玩'
+      if (typeCn === '音乐') return '听'
+      return '看'
+    }
+
+    // node 环境无 UI 线程与原生调度队列, 同步执行保持调用语义
+    function scheduleOnRN(fn, ...args) {
+      fn(...args)
+    }
+    function scheduleOnUI(fn, ...args) {
+      fn(...args)
+    }
+
     return {
       asc,
       desc,
@@ -173,6 +220,13 @@ jest.mock(
       relativeEnToEpoch,
       safeObject,
       freeze,
+      stl,
+      getAction,
+      scheduleOnRN,
+      scheduleOnUI,
+      ensureArrayLimit,
+      ensureCacheLimit,
+      ensureRecordLimit,
       getOnAir,
       findLastIndex: () => -1,
       getPinYinFilterValue: () => '',
@@ -181,7 +235,15 @@ jest.mock(
       feedback: jest.fn(),
       getStorage: jest.fn(),
       setStorage: jest.fn(),
-      titleCase
+      titleCase,
+      // UI 副作用在 node 环境无渲染目标, 以空函数占位
+      info: jest.fn(),
+      loading: jest.fn(),
+      confirm: jest.fn(),
+      confirmDanger: jest.fn(),
+      alert: jest.fn(),
+      copy: jest.fn(),
+      appNavigate: jest.fn()
     }
   },
   { virtual: true }

@@ -2,11 +2,12 @@
  * @Author: czy0729
  * @Date: 2026-12-08
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-08
+ * @Last Modified time: 2026-12-13 04:08:22
  *
  * props 浅比较与变化描述
  */
 import { deepEqual } from '@utils/thirdParty/compare'
+import { ensureCacheLimit } from '../../cache'
 
 import type { PropDetail } from './types'
 
@@ -27,6 +28,23 @@ const SNAPSHOT_ITEMS = 15
 
 /** children 每次都是新元素, 不参与比较 */
 const IGNORE_KEYS = new Set(['children'])
+
+/** prop 变化次数, 用于区分「每次都变」与「偶发重建」 */
+const changeSeq = new Map<string, number>()
+
+const CHANGE_SEQ_MAX = 500
+
+function bumpChangeSeq(id: string) {
+  const next = (changeSeq.get(id) || 0) + 1
+  changeSeq.set(id, next)
+  ensureCacheLimit(changeSeq, CHANGE_SEQ_MAX)
+
+  return next
+}
+
+function isElement(value: unknown) {
+  return !!value && typeof value === 'object' && !!(value as { $$typeof?: symbol }).$$typeof
+}
 
 function truncate(value: string) {
   return value.length > MAX_LENGTH ? `${value.slice(0, MAX_LENGTH)}…` : value
@@ -74,7 +92,8 @@ function toSnapshot(value: unknown, depth: number): unknown {
 
   if ((value as { $$typeof?: symbol }).$$typeof) return '[Element]'
   if (depth >= SNAPSHOT_DEPTH) return Array.isArray(value) ? '[Array]' : '[Object]'
-  if (Array.isArray(value)) return value.slice(0, SNAPSHOT_ITEMS).map(item => toSnapshot(item, depth + 1))
+  if (Array.isArray(value))
+    return value.slice(0, SNAPSHOT_ITEMS).map(item => toSnapshot(item, depth + 1))
 
   const result: Record<string, unknown> = {}
   Object.keys(value)
@@ -115,13 +134,24 @@ function collectChanges(
   after: unknown,
   out: string[],
   details: PropDetail[],
-  depth: number
+  depth: number,
+  rootKey: string
 ) {
   if (out.length >= MAX_CHANGES) return
 
-  // 内联函数/新建数组是常见渲染原因, 单独标注
+  const count = bumpChangeSeq(`${rootKey}|${path}`)
+  const suffix = count > 1 ? ` ×${count}` : ''
+
+  // 内联函数/新建元素是常见渲染原因, 单独标注来源与累计次数
   if (typeof before === 'function' && typeof after === 'function') {
-    out.push(`${path}: 函数重建`)
+    // useCallback 包出来的箭头函数 name 为空, 不能据此断定是内联字面量
+    const name = (before as { name?: string }).name || ''
+    out.push(`${path}: ${name ? `具名引用 ƒ${name}` : '匿名函数重建'}${suffix}`)
+    return
+  }
+
+  if (isElement(before) && isElement(after)) {
+    out.push(`${path}: 新元素（父级或 getter 新建）${suffix}`)
     return
   }
 
@@ -130,14 +160,26 @@ function collectChanges(
     const rebuilt = sameLength && before.every((item, index) => Object.is(item, after[index]))
 
     if (rebuilt) {
-      out.push(`${path}: 新数组（值相同）`)
+      out.push(`${path}: 新数组（值相同，父级或 getter 新建）${suffix}`)
       pushDetail(details, path, before, after)
       return
     }
 
     // 长度不变但元素引用变了: 值相同说明只是重建, 值不同要给出快照才能看出内容
     if (sameLength && deepEqual(before, after)) {
-      out.push(`${path}: 新数组（元素重建, 值相同）`)
+      // 元素也是新对象, 说明父级每次都重新构造了一遍元素, 比单纯新数组更值得改
+      const rebuiltItems =
+        before.length > 0 &&
+        before.every((item, index) => {
+          const next = after[index] as unknown
+          if (Object.is(item, next)) return false
+
+          return (
+            typeof item === 'object' && item !== null && typeof next === 'object' && next !== null
+          )
+        })
+
+      out.push(`${path}: 新数组（值相同，${rebuiltItems ? '元素也新建' : '元素重建'}）${suffix}`)
     } else {
       out.push(`${path}: [${before.length}] → [${after.length}]`)
     }
@@ -155,13 +197,17 @@ function collectChanges(
       if (Object.is(before[key], after[key])) return
 
       found += 1
-      collectChanges(`${path}.${key}`, before[key], after[key], out, details, depth + 1)
+      collectChanges(`${path}.${key}`, before[key], after[key], out, details, depth + 1, rootKey)
     })
 
     if (!found) {
       // 键数超出对比范围时不能断言值相同
       const truncated = allKeys.length > MAX_KEYS
-      out.push(`${path}: 新引用${truncated ? '（未完全比较）' : '（值相同）'}`)
+      if (truncated) {
+        out.push(`${path}: 新引用（未完全比较）`)
+      } else {
+        out.push(`${path}: 新引用（值相同，父级或 getter 新建）${suffix}`)
+      }
       pushDetail(details, path, before, after)
     }
     return
@@ -188,8 +234,16 @@ export function mountProps(props: unknown): { text: string; details: PropDetail[
   }
 }
 
-/** 比较两次 props, 返回变化描述与可展开的快照 */
-export function diffProps(prev: unknown, next: unknown): {
+/**
+ * 比较两次 props, 返回变化描述与可展开的快照
+ *
+ * @param rootKey 实例渲染路径, 用作 ×N 计数的归属, 传组件 key 会让同 key 的多个实例共用计数
+ */
+export function diffProps(
+  prev: unknown,
+  next: unknown,
+  rootKey: string = ''
+): {
   text: string
   details: PropDetail[]
 } {
@@ -206,7 +260,7 @@ export function diffProps(prev: unknown, next: unknown): {
     const after = next[key]
     if (Object.is(before, after)) return
 
-    collectChanges(key, before, after, changes, details, 0)
+    collectChanges(key, before, after, changes, details, 0, rootKey)
   })
 
   if (!changes.length) return { text: '', details }

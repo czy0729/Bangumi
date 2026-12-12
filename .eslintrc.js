@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2019-03-13 05:15:36
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-08 21:00:00
+ * @Last Modified time: 2026-12-12 21:24:19
  */
 module.exports = {
   root: true,
@@ -63,6 +63,12 @@ module.exports = {
         '@typescript-eslint/no-unsafe-call': 0,
         '@typescript-eslint/no-unsafe-member-access': 0,
         '@typescript-eslint/no-unsafe-return': 0
+      }
+    },
+    {
+      files: ['src/utils/thirdParty/**', 'src/types/third-party/**', 'src/utils/worklets/**'],
+      rules: {
+        'no-restricted-imports': 0
       }
     }
   ],
@@ -163,6 +169,31 @@ module.exports = {
     'bangumi/no-unused-style-key': 'warn',
 
     /** 样式值小数应取整 */
-    'bangumi/floor-decimal-in-styles': 'warn'
+    'bangumi/floor-decimal-in-styles': 'warn',
+
+    /** 禁止绕过封装直接引用 HTML 解析引擎 / worklets */
+    'no-restricted-imports': [
+      'error',
+      {
+        paths: [
+          {
+            name: 'cheerio',
+            message: 'HTML 解析统一走 @utils/thirdParty/html 的 cParse / cFind / cMap / cText'
+          },
+          {
+            name: 'cheerio/slim',
+            message: 'HTML 解析统一走 @utils/thirdParty/html 的 cParse / cFind / cMap / cText'
+          },
+          {
+            name: 'cheerio-without-node-native',
+            message: 'legacy 引擎仅测试对照用, 生产代码不引用'
+          },
+          {
+            name: 'react-native-worklets',
+            message: '跨线程调度统一走 @utils/worklets (Android reanimated 3.6 无此 API)'
+          }
+        ]
+      }
+    ]
   }
 }

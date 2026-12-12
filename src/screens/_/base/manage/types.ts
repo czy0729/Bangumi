@@ -13,7 +13,7 @@ export type Props = WithViewStyles<{
   collection: string
 
   /** 条目类型 (中文) */
-  typeCn?: SubjectTypeCn
+  typeCn?: SubjectTypeCn | ''
 
   /** 水平布局 */
   horizontal?: boolean

@@ -62,3 +62,29 @@ store/
 | `usersStore` | 其他用户信息 |
 
 全局初始化：`src/stores/global.ts` → `GlobalStores.init()`
+
+## computed 依赖与引用稳定
+
+computed 的缓存条件是「依赖未变」，不是「输出值相同」：依赖一变就重算，重算出的新数组/对象与旧值引用不同，下游 props 会被判定为变化。项目自研 mobx（`src/utils/thirdParty/mobx`，生产构建恒用）与官方 v6.12.3 语义一致：
+
+- 依赖未变 → 返回同一引用；依赖变了 → 一定产生新引用，即使内容完全相同
+- 默认 `equals` 是 `Object.is`，对数组 / 对象必然判定不等
+- 无观察者时（`inBatch === 0 && observers_.size === 0`）不缓存，每次读取都重算
+
+因此：
+
+- **跨层传递时不要把数组 / 对象当作依赖**：computed 内部对数组做 `some` / `filter` / `length` 读取是正常的，只要自身产出原始值；问题出在把它**原样传给下游 computed / 函数，或作为 props 传出** —— 上游数组内容没变但引用重建（`state` 浅响应重新赋值、上游 `filter` / `map` 重建）就会逐层穿透，下游跟着重算。先在上游派生为原始值（`boolean` / `string` / `number`）再传：
+
+  ```typescript
+  // 反例: 内部只用 tags 判断里番、用 sites 过滤站点, 传数组导致引用变化就重算
+  getOnlineOrigins({ type, nsfw, tags: this.tags, sites: this.state.bangumiInfo.sites })
+
+  // 正例: 依赖收窄为原始值, 内容不变则值不变, computed 不会向外传播变化
+  getOnlineOrigins({ type, isHanime: this.isHanime, legalSites: this.legalSites })
+  ```
+
+- 判断标准：**返回值要作为 props 传给组件的 computed，它依赖链上的入参不应是数组 / 对象 / 元素**（自己内部读数组派生原始值不受此限）
+- 集合类数据用 `join(',')` 这类字符串化输出，比数组引用比较可靠
+- **不要为了「值相同复用引用」在 getter 里另加内容指纹缓存**（手写 `stable()` 之类），应把依赖收窄到原始值解决根因
+
+

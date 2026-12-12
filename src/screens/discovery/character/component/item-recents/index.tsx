@@ -2,10 +2,11 @@
  * @Author: czy0729
  * @Date: 2019-10-01 22:12:14
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-10-13 12:00:00
+ * @Last Modified time: 2026-12-12 23:14:50
  *
  * 人物近况条目
  */
+import { useCallback } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Avatar, Cover, Flex, Iconfont, Katakana, Text, Touchable } from '@components'
@@ -47,7 +48,7 @@ function ItemRecents({
   const isNSFW = x18(id, name || nameJP)
   const topActors = actors.slice(0, 4)
 
-  const handlePressManage = () => {
+  const handlePressManage = useCallback(() => {
     uiStore.showManageModal(
       {
         subjectId: id,
@@ -58,7 +59,7 @@ function ItemRecents({
       },
       '人物近况'
     )
-  }
+  }, [id, left, right, collection, typeCn])
 
   const handlePressSubject = () => {
     navigation.push('Subject', {
@@ -161,10 +162,7 @@ function ItemRecents({
             <InView style={_.mt.sm} y={y}>
               <Flex wrap='wrap'>
                 {topActors.map(item => (
-                  <Flex
-                    key={item.id}
-                    style={stl(topActors.length > 1 && styles.actors, _.mt.md)}
-                  >
+                  <Flex key={item.id} style={stl(topActors.length > 1 && styles.actors, _.mt.md)}>
                     <Touchable animate onPress={() => handlePressActor(item.id)}>
                       <Avatar src={item.avatar} size={32} radius={_.radiusXs} />
                     </Touchable>

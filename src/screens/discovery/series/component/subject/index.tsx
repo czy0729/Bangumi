@@ -2,10 +2,11 @@
  * @Author: czy0729
  * @Date: 2022-04-20 13:52:47
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-24 02:58:57
+ * @Last Modified time: 2026-12-12 23:23:00
  *
  * 关联条目行
  */
+import { useCallback } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, Loading, Text, Touchable } from '@components'
@@ -25,6 +26,20 @@ function Subject({ style, id, small = false, section = 0 }: Props) {
 
   const styles = memoStyles()
   const subject = $.subject(id)
+  const collection = $.collection(id)
+
+  const handleManage = useCallback(() => {
+    uiStore.showManageModal(
+      {
+        subjectId: id,
+        title: subject.name,
+        // 接口返回的是数字状态, 弹窗内部按英文枚举严格比较
+        status: MODEL_COLLECTION_STATUS.getValue<CollectionStatus>(collection?.type) || ''
+      },
+      '关联系列'
+    )
+  }, [id, subject.name, collection?.type])
+
   if (subject._loaded === 0) {
     return (
       <Flex style={styles.loading} justify='center'>
@@ -33,7 +48,6 @@ function Subject({ style, id, small = false, section = 0 }: Props) {
     )
   }
 
-  const collection = $.collection(id)
   const eps = []
   if (collection?.ep) {
     eps.push(`看到 ${collection.ep} `)
@@ -124,17 +138,7 @@ function Subject({ style, id, small = false, section = 0 }: Props) {
           style={styles.manage}
           subjectId={id}
           collection={manageCollection}
-          onPress={() => {
-            uiStore.showManageModal(
-              {
-                subjectId: id,
-                title: subject.name,
-                // 接口返回的是数字状态, 弹窗内部按英文枚举严格比较
-                status: MODEL_COLLECTION_STATUS.getValue<CollectionStatus>(collection?.type) || ''
-              },
-              '关联系列'
-            )
-          }}
+          onPress={handleManage}
         />
       </Flex>
     </Touchable>

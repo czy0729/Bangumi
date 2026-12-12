@@ -7,7 +7,7 @@
  * 收藏管理弹窗交互: 状态载体与流程 (打开拉取 / 提交翻面 / 关闭触发章节自动完成);
  * 表单控件交互见 handlers.ts, 打开填充 / 提交流程 / 章节自动完成见 utils.ts
  */
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { BackHandler } from 'react-native'
 import { collectionStore, systemStore, userStore } from '@stores'
 import { getStorage, getTimestamp, info } from '@utils'
@@ -141,6 +141,9 @@ export function useManageModal({
     handleCloseRef.current = handleClose
   })
 
+  /** 供 Modal 绑定的稳定引用, 调用时转发到最新的 handleClose */
+  const handleCloseStable = useCallback(() => handleCloseRef.current?.(), [])
+
   /** 挂载: 读回评论历史与私密设置, 预填已有收藏状态 */
   useEffect(() => {
     ;(async () => {
@@ -233,6 +236,6 @@ export function useManageModal({
     handleSubmit,
 
     /** 关闭弹窗 */
-    handleClose
+    handleClose: handleCloseStable
   }
 }

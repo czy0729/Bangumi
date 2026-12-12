@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-09-08
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-06 13:00:00
+ * @Last Modified time: 2026-12-12 23:27:39
  *
  * 条目与链接解析（bgm 链接路由匹配、条目中/日文名查找、评分与颜色映射、站点链接模板, 拆分自 data-source.ts）
  */
@@ -89,7 +89,7 @@ function pickEarlier(a?: BangumiDataEntry, b?: BangumiDataEntry) {
 }
 
 /** 判断收藏动作 */
-export function getAction(typeCn: SubjectTypeCn) {
+export function getAction(typeCn: SubjectTypeCn | '') {
   if (typeCn === '书籍') return '读'
   if (typeCn === '游戏') return '玩'
   if (typeCn === '音乐') return '听'
@@ -524,7 +524,7 @@ export function matchBgmLink(url: string = ''):
 }
 
 /** TYPE_MAP 值联合 */
-export type TypeMapValue = (typeof TYPE_MAP)[keyof typeof TYPE_MAP]
+export type TypeMapValue = typeof TYPE_MAP[keyof typeof TYPE_MAP]
 
 /** 获取颜色 type (未命中时返回默认 'plain') */
 export function getType<T extends string>(label: string, defaultType: T): TypeMapValue | T
@@ -534,7 +534,7 @@ export function getType(label: string, defaultType?: string) {
 }
 
 /** 获取评分中文 (score 缺失时返回空串) */
-export function getRating(score?: number): (typeof RATING_MAP)[keyof typeof RATING_MAP] | '' {
+export function getRating(score?: number): typeof RATING_MAP[keyof typeof RATING_MAP] | '' {
   if (score === undefined) return ''
 
   // 键为数字字面量, 计算结果为 number, 需收窄否则索引为隐式 any
@@ -600,7 +600,7 @@ export function unzipBangumiData(
   } = {}
 ) {
   const sites: {
-    site: (typeof SITE_MAP)[keyof typeof SITE_MAP] | 'bangumi'
+    site: typeof SITE_MAP[keyof typeof SITE_MAP] | 'bangumi'
     id: string
   }[] = [
     {

@@ -47,6 +47,12 @@ export type RenderRecord = {
   ident?: string
   src: string
   parent: string
+
+  /** 父组件源码位置, 用于定位 prop 的提供方 */
+  parentSrc?: string
+
+  /** 父级链路 (由近及远, 最多 3 级), 形如 'A#1 > B#2' */
+  chain?: string
   count: number
   gap: number
   kind: RenderKind

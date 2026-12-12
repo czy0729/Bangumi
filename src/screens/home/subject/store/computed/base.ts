@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-05-11 19:26:49
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-28 10:00:00
+ * @Last Modified time: 2026-12-13 04:07:54
  *
  * 条目基础派生数据 (条目信息 / 收藏 / 标签 / 名称 / 源头)
  */
@@ -21,16 +21,11 @@ import {
   x18
 } from '@utils'
 import { logger } from '@utils/dev'
-import { HOST, IMG_DEFAULT, MODEL_SUBJECT_TYPE } from '@constants'
+import { HOST, IMG_DEFAULT, MODEL_SUBJECT_TYPE, SITES_DS } from '@constants'
 import State from '../state'
 import { EXCLUDE_STATE, NAMESPACE } from '../ds'
 import { getOriginConfig } from '../../../../user/origin-setting/utils'
-import {
-  checkIsPS,
-  filterSubjectComments,
-  getOnlineOrigins,
-  getValidPlaySources
-} from '../utils'
+import { checkIsPS, filterSubjectComments, getOnlineOrigins, getValidPlaySources } from '../utils'
 
 import type { LayoutKey } from '@stores/subject/types'
 import type { SubjectType, SubjectTypeCn } from '@types'
@@ -256,14 +251,26 @@ export default class Base extends State {
     )
   }
 
+  /** 是否含里番标签 (源头列表只关心这个布尔) */
+  @computed get isHanime() {
+    return this.nsfw || this.tags.some(item => item.name?.includes('里番'))
+  }
+
+  /** 合法性播放站点 (逗号串, 内容不变则值相等) */
+  @computed get legalSites() {
+    return (this.state.bangumiInfo.sites || [])
+      .filter(item => (SITES_DS as readonly string[]).includes(item.site))
+      .map(item => item.site)
+      .join(',')
+  }
+
   /** 动画和三次元源头 */
   @computed get onlineOrigins() {
     return freeze(
       getOnlineOrigins({
         type: this.type,
-        nsfw: this.nsfw,
-        tags: this.tags || [],
-        sites: this.state.bangumiInfo.sites || []
+        isHanime: this.isHanime,
+        legalSites: this.legalSites
       })
     )
   }

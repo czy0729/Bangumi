@@ -49,7 +49,7 @@ export type TimerRef = ReturnType<typeof setTimeout> | null
 export type ColorValue = RNColorValue
 
 /** 图片 uri */
-export type ImageSource = ImageProps['source']
+export type ImageSource = NonNullable<ImageProps['source']>
 
 export type DeepReadonly<T> = T extends (...args: unknown[]) => unknown
   ? T

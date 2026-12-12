@@ -153,3 +153,4 @@
 - 同理避免 `.splice()`、`.push()`、`.pop()` 等原地修改 observable 数组的操作
 - 如果 `.filter()` / `.map()` 的源是 observable 数组，其返回值已经是新数组，可安全使用 `.sort()`；但如果源是其他 computed 返回值，需先 `.slice()`
 - **`computedFn` 统一从 `@utils/computed-fn` 导入**，禁止直接从 `mobx-utils` 导入。项目自定义的 `computedFn` 内部通过 Proxy 自动补齐可选参数，避免原版 DeepMap 因 `arguments.length` 不一致而崩溃（`DeepMap should be used with functions with a consistent length`）
+- **跨层传递 computed 结果时不要传数组 / 对象**：computed 内部读数组派生原始值（`some` / `length`）是正常的；把数组 / 对象原样传给下游 computed / 函数或作为 props 传出，上游引用重建会逐层穿透导致整链重算。先派生为 `boolean` / `string` 等原始值再传，集合类用 `join(',')` 输出。反例与自研 mobx 的缓存语义见 [store.md](./store.md)「computed 依赖与引用稳定」

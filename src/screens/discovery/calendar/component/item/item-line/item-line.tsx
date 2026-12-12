@@ -2,8 +2,9 @@
  * @Author: czy0729
  * @Date: 2022-07-25 23:12:59
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-16 22:25:56
+ * @Last Modified time: 2026-12-12 23:14:19
  */
+import { useCallback } from 'react'
 import { View } from 'react-native'
 import { Flex } from '@components'
 import { Manage } from '@_'
@@ -38,6 +39,18 @@ const ItemLine = memo(
     total = 0,
     sites = FROZEN_OBJECT
   }) => {
+    const handleManage = useCallback(() => {
+      uiStore.showManageModal(
+        {
+          subjectId,
+          title: HTMLDecode(name),
+          desc,
+          status: MODEL_COLLECTION_STATUS.getValue<CollectionStatus>(collection)
+        },
+        '每日放送'
+      )
+    }, [subjectId, name, desc, collection])
+
     return (
       <View style={_.container.block}>
         <Flex style={styles.item} align='start'>
@@ -52,21 +65,7 @@ const ItemLine = memo(
                   <Rating hideScore={hideScore} rank={rank} score={score} total={total} />
                 </Flex>
               </Flex.Item>
-              <Manage
-                subjectId={subjectId}
-                collection={collection}
-                onPress={() => {
-                  uiStore.showManageModal(
-                    {
-                      subjectId,
-                      title: HTMLDecode(name),
-                      desc,
-                      status: MODEL_COLLECTION_STATUS.getValue<CollectionStatus>(collection)
-                    },
-                    '每日放送'
-                  )
-                }}
-              />
+              <Manage subjectId={subjectId} collection={collection} onPress={handleManage} />
             </>
           )}
         </Flex>

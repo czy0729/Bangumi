@@ -2,10 +2,11 @@
  * @Author: czy0729
  * @Date: 2022-04-20 13:52:47
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-10-15 12:00:00
+ * @Last Modified time: 2026-12-12 23:27:43
  *
  * 列表条目
  */
+import { useCallback } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, Text } from '@components'
@@ -32,11 +33,28 @@ function Item({ item, index }: Props) {
   const { $, navigation } = useStore<Ctx>()
 
   const subject = $.subjects(item.id)
+  const collection = collectionStore.collect(item.id)
+
+  const handleManage = useCallback(() => {
+    // 回调执行时组件已确定 subject 存在, 这里重读一次避免把 typeCn 的空值分支带进依赖
+    const subject = $.subjects(item.id)
+    if (!subject) return
+
+    uiStore.showManageModal(
+      {
+        subjectId: item.id,
+        title: item.name,
+        action: getAction(MODEL_SUBJECT_TYPE.getTitle<SubjectTypeCn>(subject.type)),
+        status: MODEL_COLLECTION_STATUS.getValue<CollectionStatus>(collection)
+      },
+      '猜你喜欢'
+    )
+  }, [$, item.id, item.name, collection])
+
   if (!subject || $.state.type !== MODEL_SUBJECT_TYPE.getLabel<SubjectType>(subject.type)) {
     return null
   }
 
-  const collection = collectionStore.collect(item.id)
   if (collection && !systemStore.setting.likeCollected) return null
 
   const styles = memoStyles()
@@ -115,17 +133,7 @@ function Item({ item, index }: Props) {
                 collection={collection}
                 typeCn={typeCn}
                 horizontal
-                onPress={() => {
-                  uiStore.showManageModal(
-                    {
-                      subjectId: item.id,
-                      title: item.name,
-                      action,
-                      status: MODEL_COLLECTION_STATUS.getValue<CollectionStatus>(collection)
-                    },
-                    '猜你喜欢'
-                  )
-                }}
+                onPress={handleManage}
               />
             </View>
           </Flex>

@@ -1,10 +1,10 @@
 # 页面索引
 
-> 新增或修改页面时，同步更新此文件。
+> 各分组页面列表由 `npm run docs:screens` 从 `src/screens` 生成，`npm run docs:screens -- --check` 校验。
 
 ## Discovery
 
-adv, anime, anitama, award, bi-weekly, blog, browser, calendar, catalog, catalog-detail, channel, character, dollars, game, hentai, like, manga, music, nsfw, pic, rank, recommend, search, series, staff, tags, users, vib, wenku, wiki, word-cloud, yearbook
+adv, album, anime, anitama, award, bi-weekly, blog, browser, calendar, catalog, catalog-detail, channel, character, dollars, game, hentai, like, manga, music, nsfw, pic, rank, real, recommend, search, series, staff, tags, users, vib, wenku, wiki, word-cloud, yearbook
 
 ## Home
 
@@ -52,7 +52,7 @@ assist, token, v2
 
 ## Rakuen
 
-blog, board, group, history, mine, notify, reviews, search, setting, topic, ugc-agree, v2
+blog, board, group, history, mine, notify, reviews, search, setting, topic, v2
 
 ## Timeline
 
@@ -68,4 +68,4 @@ actions, backup, blogs, catalogs, dev, friends, milestone, origin-setting, pm, q
 
 ## WebView
 
-bilibili-sync, douban-sync, information, log, playground, share, tips, versions, web-browser, webhook
+bilibili-sync, douban-sync, information, log, playground, proxy-help, share, tips, versions, web-browser, webhook

@@ -11,7 +11,7 @@ import { ANIME_TAGS, findAnime } from '@utils/subject/anime'
 import { findGame, GAME_CATE } from '@utils/subject/game'
 import { findManga, MANGA_TAGS } from '@utils/subject/manga'
 import { findWenku, WENKU_TAGS } from '@utils/subject/wenku'
-import { SITES, SITES_DS } from '@constants'
+import { SITES } from '@constants'
 import { NON_SHOW } from '../ds'
 import { getOriginConfig } from '../../../../user/origin-setting/utils'
 
@@ -29,19 +29,13 @@ export function getValidPlaySources(epsData: EpsData) {
 }
 
 /** 获取动画和三次元的在线源头 */
-export function getOnlineOrigins(options: {
-  type: string
-  nsfw: boolean
-  tags: readonly { name?: string }[]
-  sites: readonly { site: string }[]
-}) {
-  const { type, nsfw, tags, sites } = options
+export function getOnlineOrigins(options: { type: string; isHanime: boolean; legalSites: string }) {
+  const { type, isHanime, legalSites } = options
   const data: (OriginItem | string)[] = []
 
   if (type === '动画') {
     if (userStore.isLogin) {
-      const flag = nsfw || tags?.some?.(item => item.name?.includes?.('里番'))
-      if (flag) {
+      if (isHanime) {
         getOriginConfig(subjectStore.origin, 'hanime')
           .filter(item => item.active)
           .forEach(item => data.push(item))
@@ -60,9 +54,10 @@ export function getOnlineOrigins(options: {
   }
 
   if (systemStore.setting.showLegalSource) {
-    sites
-      .filter(item => (SITES_DS as readonly string[]).includes(item.site))
-      .forEach(item => data.push(item.site))
+    legalSites
+      .split(',')
+      .filter(Boolean)
+      .forEach(site => data.push(site))
   }
 
   return data

@@ -4,8 +4,8 @@
   "main": "index.js",
   "private": true,
   "scripts": {
-    "dev": "expo run:android",
-    "metro": "expo start --no-dev",
+    "dev": "RT_TRACE=1 expo run:android",
+    "metro": "RT_TRACE=1 expo start --no-dev",
     "postinstall": "patch-package",
     "r": "sudo shutdown -r now",
     "env": "node ./packages/env.js",
@@ -20,6 +20,8 @@
     "lint:styles": "npx eslint 'src/**/styles.ts'",
     "lint:imports": "npx eslint 'src/**/*.{ts,tsx}' --quiet --config eslint-rules/.eslintrc.check-imports.js",
     "lint:hooks": "node scripts/lint-hooks.cjs",
+    "docs:screens": "node scripts/gen-screens-index.cjs",
+    "lint:deps": "node scripts/check-deps-slot.cjs",
     "fixed:chown": "sudo chown -R $(whoami):staff node_modules metro-cache dist android ios"
   },
   "resolutions": {

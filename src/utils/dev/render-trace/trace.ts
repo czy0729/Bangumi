@@ -2,12 +2,13 @@
  * @Author: czy0729
  * @Date: 2026-12-08
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-12 05:17:15
+ * @Last Modified time: 2026-12-13 00:27:27
  *
  * render 采集: useRenderTrace (组件) / rt (手动) / rtProvide (父链)
  */
 import { createElement, useContext, useLayoutEffect, useRef } from 'react'
 import { DEV } from '@src/config'
+import { ensureCacheLimit } from '../../cache'
 import { push } from './batch'
 import { isChainKey, isWatched, RENDER_TRACE } from './config'
 import { RenderTraceContext, RenderTraceMutedContext } from './context'
@@ -81,6 +82,46 @@ function buildPath(key: string, ident: string, instance: number) {
   return instance ? `${key}#${instance}` : key
 }
 
+/** path → 源码位置, 供子组件反查父组件的定位 */
+const srcByPath = new Map<string, string>()
+
+/** path → 父 path, 用于拼父级链路 */
+const parentByPath = new Map<string, string>()
+
+const PATH_CACHE_MAX = 500
+
+/** 登记本次渲染路径的定位信息, 父组件先于子组件登记, 子组件渲染时可直接反查 */
+function registerPath(path: string, src: string, parent: string) {
+  if (!path) return
+
+  if (src) {
+    srcByPath.set(path, src)
+    ensureCacheLimit(srcByPath, PATH_CACHE_MAX)
+  }
+
+  if (parent) {
+    parentByPath.set(path, parent)
+    ensureCacheLimit(parentByPath, PATH_CACHE_MAX)
+  }
+}
+
+/** 父级链路: 由近及远最多 3 级 */
+function buildChain(parent: string) {
+  if (!parent) return ''
+
+  const chain = [parent]
+  let cursor = parent
+  for (let index = 0; index < 2; index += 1) {
+    const next = parentByPath.get(cursor)
+    if (!next) break
+
+    chain.push(next)
+    cursor = next
+  }
+
+  return chain.join(' > ')
+}
+
 function collect(
   key: string,
   layer: RenderLayer,
@@ -98,8 +139,10 @@ function collect(
 
   let changes = ''
   let detail: PropDetail[] = []
+  const parentSrc = parent ? srcByPath.get(parent) || '' : ''
+  const chain = buildChain(parent)
   if (watched) {
-    const result = prev ? diffProps(prev.props, props) : mountProps(props)
+    const result = prev ? diffProps(prev.props, props, path) : mountProps(props)
     changes = result.text
     detail = result.details
   }
@@ -122,6 +165,8 @@ function collect(
       ...(ident ? { ident } : {}),
       src: src || '',
       parent: parent || '',
+      ...(parentSrc ? { parentSrc } : {}),
+      ...(chain ? { chain } : {}),
       count: snapshot.count,
       gap,
       kind,
@@ -163,6 +208,7 @@ export function useRenderTrace(
 
   const ident = deriveIdent(props)
   const path = buildPath(key, ident, instanceRef.current)
+  registerPath(path, src || '', parent)
   const { snapshot, record } = collect(
     key,
     layer,

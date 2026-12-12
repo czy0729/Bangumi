@@ -8,16 +8,17 @@ module.exports = function (api) {
   // Metro 0.76 的 transformer 不传 caller.isDev, 退回 NODE_ENV 会被 expo start --no-dev 误判;
   // 无 caller.isDev 时只认 RT_TRACE=1, 避免 release 打包被注入
   const callerIsDev = api.caller(caller => (caller ? caller.isDev : undefined))
+  const callerPlatform = api.caller(caller => (caller ? caller.platform : undefined))
   const tracingEnabled =
     typeof callerIsDev === 'boolean' ? callerIsDev : process.env.RT_TRACE === '1'
   const storybook = !!process.env.STORYBOOK
 
-  // 配置随注入开关 / storybook 变化, 必须进缓存 key, 否则会命中另一种模式产出的 transform
+  // 配置随注入开关 / storybook / 平台变化, 必须进缓存 key, 否则会命中另一种模式产出的 transform
   api.cache.using(
     () =>
       `${process.env.BABEL_ENV || ''}|${process.env.NODE_ENV || ''}|${
         tracingEnabled ? 'trace' : 'no-trace'
-      }|${storybook ? 'storybook' : ''}`
+      }|${storybook ? 'storybook' : ''}|${callerPlatform || ''}`
   )
 
   const config = {
@@ -36,8 +37,8 @@ module.exports = function (api) {
     )
   }
 
-  // reanimated 插件必须最后
-  config.plugins.push('react-native-reanimated/plugin')
+  // Android 走 reanimated 3.6, 插件必须显式注册且放最后; iOS 走 reanimated 4, 由 babel-preset-expo 注入 worklets 插件
+  if (callerPlatform !== 'ios') config.plugins.push('react-native-reanimated/plugin')
 
   return config
 }
