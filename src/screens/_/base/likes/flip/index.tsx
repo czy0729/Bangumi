@@ -2,11 +2,13 @@
  * @Author: czy0729
  * @Date: 2023-03-28 06:19:58
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-27 11:20:17
+ * @Last Modified time: 2026-12-14 06:40:55
  */
+import { memo } from 'react'
 import { observer } from 'mobx-react'
 import { Flip as FlipComp } from '@components'
 import { uiStore } from '@stores'
+import { deepEqual } from '@utils/thirdParty/compare'
 
 import type { Props } from './types'
 
@@ -25,4 +27,9 @@ function Flip({ height, topicId, id, children, ...other }: Props) {
   )
 }
 
-export default observer(Flip)
+/** 比较排除 children 与回调, users 按内容判定 */
+const compareProps = ({ children, onPress, onLongPress, ...rest }: Props) => rest
+
+export default memo(observer(Flip), (prev, next) =>
+  deepEqual(compareProps(prev), compareProps(next))
+)

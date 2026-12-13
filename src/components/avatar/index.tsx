@@ -7,6 +7,7 @@
 import { observer } from 'mobx-react'
 import { _, systemStore } from '@stores'
 import { stl } from '@utils'
+import { useStableValue } from '@utils/hooks'
 import { FROZEN_OBJECT, HOST_CDN, IMG_DEFAULT } from '@constants'
 import { Component } from '../component'
 import { Touchable } from '../touchable'
@@ -64,10 +65,15 @@ export const Avatar = observer(
 
     const handleLongPress = useAvatarLongPress(onLongPress, userId, name)
 
-    // style 依赖 mobx（systemStore.dev），不能缓存
-    const mergeStyle = stl(
-      style,
-      systemStore.dev && typeof avatarSrc === 'string' && avatarSrc.includes(HOST_CDN) && styles.dev
+    // mobx 值变化时 stl 参数变化, useStableValue 按内容比较更新引用
+    const mergeStyle = useStableValue(
+      stl(
+        style,
+        systemStore.dev &&
+          typeof avatarSrc === 'string' &&
+          avatarSrc.includes(HOST_CDN) &&
+          styles.dev
+      )
     )
 
     const el = (

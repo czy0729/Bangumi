@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-10-16 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-10-16 00:00:00
+ * @Last Modified time: 2026-12-14 06:11:18
  *
  * 目录编纂者切换条
  */
@@ -17,6 +17,11 @@ import type { Ctx } from '../../types'
 
 function Tab() {
   const { $ } = useStore<Ctx>()
+
+  const { _loaded } = $.state
+
+  // 加载门控由自身订阅, 调用方 headerRight 才能保持稳定引用
+  if (!_loaded) return null
 
   const styles = memoStyles()
 

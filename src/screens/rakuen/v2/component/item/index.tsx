@@ -11,6 +11,7 @@ import { observer } from 'mobx-react'
 import { rakuenStore, useStore } from '@stores'
 import { appNavigate, confirm, findSubjectCn, open } from '@utils'
 import { t } from '@utils/fetch'
+import { useStableFn } from '@utils/hooks'
 import { HOST, LIMIT_TOPIC_PUSH } from '@constants'
 import Item from './item'
 import { getIsGroup, getReplyCount, getTopicId, getUserId, isTopicBlocked } from './utils'
@@ -65,7 +66,7 @@ function ItemWrap({
     }, DELAY_UPDATE_READED)
   }, [avatar, group, href, navigation, replyCount, time, title, topicId, userId, userName])
 
-  const handlePress = useCallback(() => {
+  const handlePress = useStableFn(() => {
     if (replyCount > LIMIT_TOPIC_PUSH) {
       confirm(
         '帖子内容基于网页分析，帖子回复数过大可能会导致闪退，仍使用客户端打开？',
@@ -87,7 +88,7 @@ function ItemWrap({
     }
 
     handleCallback()
-  }, [handleCallback, href, replyCount])
+  })
 
   if (index >= LIMIT_HEAVY && !$.state._mounted) return null
 

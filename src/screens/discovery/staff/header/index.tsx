@@ -21,12 +21,10 @@ import type { Ctx } from '../types'
 function Header() {
   const { $ } = useStore<Ctx>()
 
-  const { _loaded } = $.state
-
   const handleHeaderRight = useCallback(
     () => (
       <>
-        {!!_loaded && <Tab />}
+        <Tab />
         <HeaderV2Popover
           data={DATA}
           onSelect={title => {
@@ -43,7 +41,7 @@ function Header() {
         />
       </>
     ),
-    [$, _loaded]
+    [$]
   )
 
   return <HeaderV2 title='新番' hm={$.hm} headerTitleAlign='left' headerRight={handleHeaderRight} />

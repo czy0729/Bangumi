@@ -132,22 +132,29 @@ type StlCacheNode = {
 
 const stlCacheRoot: StlCacheNode = { next: new WeakMap() }
 
-/** 按引用序列取组合数组; 含非对象参数时无法用 WeakMap 作键, 直接返回新数组 */
+/** 按引用序列取组合数组; 数组参数递归缓存, 元素引用不变则复用; 含非对象参数时直接返回新数组 */
 function getStlCombo(styles: unknown[]) {
   let node = stlCacheRoot
+  const combo: unknown[] = []
   for (const style of styles) {
     if (!style || typeof style !== 'object') return styles.slice()
 
-    let next = node.next.get(style)
+    const key =
+      Array.isArray(style) && style.length && style.every(item => item && typeof item === 'object')
+        ? getStlCombo(style)
+        : style
+    combo.push(key)
+
+    let next = node.next.get(key)
     if (!next) {
       next = { next: new WeakMap() }
-      node.next.set(style, next)
+      node.next.set(key, next)
     }
 
     node = next
   }
 
-  if (!node.value) node.value = styles.slice()
+  if (!node.value) node.value = combo
   return node.value
 }
 

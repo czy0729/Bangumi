@@ -83,6 +83,19 @@ computed 的缓存条件是「依赖未变」，不是「输出值相同」：�
   getOnlineOrigins({ type, isHanime: this.isHanime, legalSites: this.legalSites })
   ```
 
+- **computed 里内联派生的原始值也要提取成独立 computed**：在 getter 里直接写 `this.titleLabel.includes('小说')`、`this.list.some(...)` 之类，依赖仍是整个字符串 / 数组，无关变化照样重算；把派生结果提到独立 `@computed` 返回 `boolean` / `string` / `number`，让下游只依赖原始值：
+
+  ```typescript
+  // 反例: onlineComicOrigins 依赖整个 titleLabel 字符串
+  getOriginConfig(subjectStore.origin, this.titleLabel.includes('小说') ? 'wenku' : 'manga')
+
+  // 正例: 布尔派生独立成 computed, 标题无关变化不再触发源头重算
+  @computed get isWenku() {
+    return this.titleLabel.includes('小说')
+  }
+  getOriginConfig(subjectStore.origin, this.isWenku ? 'wenku' : 'manga')
+  ```
+
 - 判断标准：**返回值要作为 props 传给组件的 computed，它依赖链上的入参不应是数组 / 对象 / 元素**（自己内部读数组派生原始值不受此限）
 - 集合类数据用 `join(',')` 这类字符串化输出，比数组引用比较可靠
 - **不要为了「值相同复用引用」在 getter 里另加内容指纹缓存**（手写 `stable()` 之类），应把依赖收窄到原始值解决根因

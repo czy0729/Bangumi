@@ -58,7 +58,7 @@ bgm.tv (Bangumi) 第三方客户端，React Native (Expo SDK 58) 项目。作者
 | 新建/修改可复用组件（components/）         | [.claude/docs/component.md](.claude/docs/component.md)       |
 | 定义类型 / Props（含子组件、hook 参数）    | [.claude/docs/component.md](.claude/docs/component.md)       |
 | 新建/修改 Popover（长按菜单、系统菜单）    | [.claude/docs/popover.md](.claude/docs/popover.md)           |
-| 新建/修改 MobX Store                       | [.claude/docs/store.md](.claude/docs/store.md)               |
+| 新建/修改 MobX Store；computed 依赖收窄、引用稳定与无关重渲染                       | [.claude/docs/store.md](.claude/docs/store.md)               |
 | API 请求相关                               | [.claude/docs/api.md](.claude/docs/api.md)                   |
 | 测试规范                                   | [.claude/docs/testing.md](.claude/docs/testing.md)           |
 | Token 预算规则                             | [.claude/docs/token-budget.md](.claude/docs/token-budget.md) |

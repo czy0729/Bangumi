@@ -238,7 +238,7 @@ function ToggleImage(props: Props) {
         maxWidth: autoSize
       })}
     >
-      <Flex style={stl(!loaded && styles.isLoad)}>
+      <Flex style={!loaded && styles.isLoad}>
         {/**
          * 图片加载完成/失败后整体卸载: 圆环在持续旋转 (且层级已高于图片), 留着等于白跑动画, 圆角处也可能透出
          * 条件必须带上 show: 表情图 (isIcon) 不会走上面的收起分支, 收起后 Image 不挂载, 否则会留下永久空转的环

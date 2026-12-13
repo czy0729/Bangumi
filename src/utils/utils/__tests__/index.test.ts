@@ -142,6 +142,20 @@ describe('stl', () => {
     expect(stl('a', 'b')).toEqual(['a', 'b'])
     expect(stl('a', 'b')).not.toBe(stl('a', 'b'))
   })
+
+  it('数组参数元素引用不变时复用结果', () => {
+    const s1 = { color: 'red' }
+    const nested = [{ fontSize: 14 }, { color: 'blue' }]
+    expect(stl(s1, nested)).toBe(stl(s1, nested))
+    expect(stl(s1, nested)).toEqual([s1, nested])
+    expect(stl(s1, nested)).not.toBe(stl(s1, [{ fontSize: 14 }, { color: 'blue' }]))
+  })
+
+  it('数组参数含假值时按数组引用缓存', () => {
+    const s1 = { color: 'red' }
+    const nested = [{ fontSize: 14 }, false]
+    expect(stl(s1, nested)).toBe(stl(s1, nested))
+  })
 })
 
 describe('compare', () => {

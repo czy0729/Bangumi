@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-07-04 13:00:31
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-10-30 00:00:00
+ * @Last Modified time: 2026-12-14 06:50:24
  */
 import { useCallback, useMemo } from 'react'
 import { TouchableWithoutFeedback, View } from 'react-native'
@@ -15,6 +15,7 @@ import { FROZEN_ARRAY, FROZEN_FN, IOS, MODEL_RAKUEN_SCROLL_DIRECTION } from '@co
 import { COMPONENT_MAIN, DEFAULT_PROPS, HIT_SLOP } from './ds'
 
 import type { TouchableWithoutFeedbackProps } from 'react-native'
+
 export const TouchScroll = memo(
   ({
     styles,
@@ -48,19 +49,18 @@ export const TouchScroll = memo(
       [scrollDirection]
     )
 
-    const containerStyle = useMemo(
-      () =>
-        stl(
-          styles[`container${titleCase(scrollDirection)}`],
-          isVertical && {
-            top: headerHeight
-          },
-          !isVertical && {
-            bottom: bottom + 50
-          }
-        ),
-      [styles, scrollDirection, isVertical, headerHeight, bottom]
-    )
+    const containerStyle = useMemo(() => {
+      const styleKey = `container${titleCase(scrollDirection)}` as keyof typeof styles
+      return stl(
+        styles[styleKey],
+        isVertical && {
+          top: headerHeight
+        },
+        !isVertical && {
+          bottom: bottom + 50
+        }
+      )
+    }, [styles, scrollDirection, isVertical, headerHeight, bottom])
 
     const makePressProps = useCallback(
       (index: number): TouchableWithoutFeedbackProps => ({
@@ -70,21 +70,9 @@ export const TouchScroll = memo(
       [onPress]
     )
 
-    return (
-      <Flex style={containerStyle} direction={isVertical ? 'column' : undefined}>
-        {/* 顶部“1” */}
-        <Flex.Item style={styles.itemText} flex={isVertical ? 1 : 3}>
-          <TouchableWithoutFeedback {...makePressProps(-1)}>
-            <Flex style={isVertical ? styles.itemVertical : styles.itemHorizontal}>
-              <Text style={_.container.block} type='icon' size={8} align='center'>
-                1
-              </Text>
-            </Flex>
-          </TouchableWithoutFeedback>
-        </Flex.Item>
-
-        {/* 楼层列表 */}
-        {list.map((item, index) => {
+    const cells = useMemo(
+      () =>
+        list.map((item, index) => {
           const isCurrent = currentFloor && `#${currentFloor}` === item.floor
 
           let isNew = false
@@ -137,7 +125,25 @@ export const TouchScroll = memo(
               </TouchableWithoutFeedback>
             </Flex.Item>
           )
-        })}
+        }),
+      [list, currentFloor, readedTime, showFloor, isVertical, newFloorStyle, styles, makePressProps]
+    )
+
+    return (
+      <Flex style={containerStyle} direction={isVertical ? 'column' : undefined}>
+        {/* 顶部“1” */}
+        <Flex.Item style={styles.itemText} flex={isVertical ? 1 : 3}>
+          <TouchableWithoutFeedback {...makePressProps(-1)}>
+            <Flex style={isVertical ? styles.itemVertical : styles.itemHorizontal}>
+              <Text style={_.container.block} type='icon' size={8} align='center'>
+                1
+              </Text>
+            </Flex>
+          </TouchableWithoutFeedback>
+        </Flex.Item>
+
+        {/* 楼层列表 */}
+        {cells}
       </Flex>
     )
   },

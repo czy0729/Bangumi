@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-05-11 19:26:49
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-13 04:07:54
+ * @Last Modified time: 2026-12-14 07:07:10
  *
  * 条目基础派生数据 (条目信息 / 收藏 / 标签 / 名称 / 源头)
  */
@@ -285,13 +285,17 @@ export default class Base extends State {
     )
   }
 
+  /** 是否文库本 */
+  @computed get isWenku() {
+    return this.titleLabel.includes('小说')
+  }
+
   /** 漫画源头 */
   @computed get onlineComicOrigins() {
     return freeze(
-      getOriginConfig(
-        subjectStore.origin,
-        this.titleLabel.includes('小说') ? 'wenku' : 'manga'
-      ).filter(item => item.active)
+      getOriginConfig(subjectStore.origin, this.isWenku ? 'wenku' : 'manga').filter(
+        item => item.active
+      )
     )
   }
 
