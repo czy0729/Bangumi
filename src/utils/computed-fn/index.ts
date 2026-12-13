@@ -8,6 +8,9 @@ import { computed } from 'mobx'
 
 import type { IComputedValue } from 'mobx'
 
+/** 缓存条目上限, 超出后按插入顺序淘汰最早的 key */
+const MAX_CACHE_SIZE = 200
+
 /**
  * 稳定安全版 computedFn（适配 RN / MobX Store 场景）
  * - 不使用 JSON.stringify（避免循环引用/性能问题）
@@ -54,6 +57,11 @@ export function computedFn<Args extends unknown[], Ret>(
       })
 
       cache.set(key, computedFnInstance)
+
+      if (cache.size > MAX_CACHE_SIZE) {
+        const oldest = cache.keys().next().value
+        if (oldest !== undefined) cache.delete(oldest)
+      }
     }
 
     return computedFnInstance.get()

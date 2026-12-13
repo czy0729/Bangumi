@@ -2,11 +2,11 @@
  * @Author: czy0729
  * @Date: 2026-08-17 10:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-17 10:00:00
+ * @Last Modified time: 2026-12-13 05:29:53
  */
 import { computeRomajiTop } from '../anchor.android'
 
-import type { TextLayoutLine } from 'react-native'
+import type { TextLayoutLine } from '../types'
 
 const makeLine = (over: Partial<TextLayoutLine>): TextLayoutLine => ({
   x: 10,

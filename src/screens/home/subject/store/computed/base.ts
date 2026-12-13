@@ -221,6 +221,16 @@ export default class Base extends State {
     return freeze(subjectStore.vib(this.subjectId))
   }
 
+  /** VIB 是否有 AniDB 数据 (布尔门控: 仅 totals 变化时不向下游传播) */
+  @computed get hasVibAnidb() {
+    return !!this.vib.anidb
+  }
+
+  /** VIB 是否有 MAL 数据 */
+  @computed get hasVibMal() {
+    return !!this.vib.mal
+  }
+
   /** 章节正版播放源 */
   @computed get onlinePlayActionSheetData() {
     return getValidPlaySources(this.state.epsData)

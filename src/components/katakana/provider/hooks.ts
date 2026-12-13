@@ -8,14 +8,19 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { LINE_HEIGHT_INCREASE } from '../ds'
 import { getMeasuredMatches, shouldIncreaseLineHeight } from './utils'
 
-import type { TextLayoutEvent, TextLayoutLine } from 'react-native'
-import type { Matches } from './types'
+import type { TextLayoutEvent } from 'react-native'
+import type { Matches, TextLayoutLine } from './types'
+
+/** 行坐标指纹, 用于判定布局是否真的变化 */
+function signatureOf(lines: TextLayoutLine[]) {
+  return lines
+    .map(line => `${line.x},${line.y},${line.width},${line.height},${line.text}`)
+    .join('|')
+}
 
 /**
- * 片假名测量控制器, 由 Provider 消费
- *  - 收集匹配到的片假名, 并通过真实渲染 Text 的 onTextLayout 测量每行坐标
- *  - 按行内比例推算每个片假名出现的位置
- *  - 仅首行有罗马音时无需撑高整段文字 (lineHeightIncrease 收敛为 0)
+ * 片假名测量控制器
+ *
  * @param fullLineHeight 满行高态 (带 LINE_HEIGHT_INCREASE) 的行高, 用于行高收敛后的上移补偿
  */
 export function useKatakanaController(
@@ -27,9 +32,11 @@ export function useKatakanaController(
   const [matches, setMatches] = useState<Matches[]>([])
   const [lines, setLines] = useState<TextLayoutLine[]>([])
   const linesRef = useRef('')
+  const linesCacheRef = useRef<TextLayoutLine[]>([])
+  const matchesRef = useRef<Matches[]>([])
+  matchesRef.current = matches
   const [lineHeightIncrease, setLineHeightIncrease] = useState(0)
 
-  /** 收到匹配信号后, 记录片假名, 相同的只记录首个 */
   const onKatakana = useCallback(({ jp, en }: { jp: string; en: string }) => {
     setMatches(prev => {
       if (prev.findIndex(item => item.jp === jp) !== -1) return prev
@@ -37,18 +44,27 @@ export function useKatakanaController(
     })
   }, [])
 
-  /** 行布局有实际变化才更新, 避免循环 setState */
   const onTextLayout = useCallback(({ nativeEvent }: TextLayoutEvent) => {
-    const signature = nativeEvent.lines
-      .map(line => `${line.x},${line.y},${line.width},${line.height},${line.text}`)
-      .join('|')
+    linesCacheRef.current = nativeEvent.lines
+
+    if (!matchesRef.current.length) return
+
+    const signature = signatureOf(nativeEvent.lines)
     if (signature === linesRef.current) return
 
     linesRef.current = signature
     setLines(nativeEvent.lines)
   }, [])
 
-  /** 根据行坐标推算每个片假名出现的位置 */
+  // 匹配回填后直接用缓存的行坐标, 不能指望原生再发一次 onTextLayout
+  useEffect(() => {
+    if (!matches.length || lines.length) return
+    if (!linesCacheRef.current.length) return
+
+    linesRef.current = signatureOf(linesCacheRef.current)
+    setLines(linesCacheRef.current)
+  }, [matches.length, lines.length])
+
   const measured = useMemo(
     () => getMeasuredMatches(matches, lines, size, baseSize, fullLineHeight, numberOfLines),
     [matches, lines, size, baseSize, fullLineHeight, numberOfLines]

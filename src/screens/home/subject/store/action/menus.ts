@@ -2,10 +2,11 @@
  * @Author: czy0729
  * @Date: 2022-05-11 19:38:04
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-26 08:56:01
+ * @Last Modified time: 2026-12-13 04:58:07
  */
 import { calendarStore, subjectStore, userStore } from '@stores'
 import { cnjp, feedback, info, open } from '@utils'
+import { computedFn } from '@utils/computed-fn'
 import { logger } from '@utils/dev'
 import { t } from '@utils/fetch'
 import { MODEL_RATING_STATUS, SITE_MANHUADB, SITE_WK8 } from '@constants'
@@ -202,82 +203,87 @@ export default class Menus extends Ui {
   }
 
   /** 板块标题布局菜单 (标题 Popover: 收起展开 / 重置布局 / 隐藏 / 管理, 前三项只作用于本条目) */
-  blockMenu = (
-    key: LayoutKey,
-    navigation: Navigation
-  ): { data: PopoverData; onSelect: PopoverOnSelect } => {
-    const expand = this.layoutValue(key) === true
+  blockMenu = computedFn(
+    (
+      key: LayoutKey,
+      navigation: Navigation
+    ): {
+      data: PopoverData
+      onSelect: PopoverOnSelect
+    } => {
+      const expand = this.layoutValue(key) === true
 
-    const data: PopoverData = [
-      `${expand ? '收起' : '展开'} (本条目)`,
-      '重置布局 (本条目)',
-      {
-        text: '隐藏 (本条目)',
-        type: 'danger'
-      },
-      '管理'
-    ]
+      const data: PopoverData = [
+        `${expand ? '收起' : '展开'} (本条目)`,
+        '重置布局 (本条目)',
+        {
+          text: '隐藏 (本条目)',
+          type: 'danger'
+        },
+        '管理'
+      ]
 
-    return {
-      data,
-      onSelect: async (_title, index) => {
-        const i = Number(index)
-        if (Number.isNaN(i)) return
+      return {
+        data,
+        onSelect: async (_title, index) => {
+          const i = Number(index)
+          if (Number.isNaN(i)) return
 
-        // 收起 / 展开
-        if (i === 0) {
-          await subjectStore.setLayoutBlock(this.subjectId, key, !expand)
+          // 收起 / 展开
+          if (i === 0) {
+            await subjectStore.setLayoutBlock(this.subjectId, key, !expand)
 
-          t('条目.展开收起功能块', {
-            key,
-            subjectId: this.subjectId,
-            action: 'subject'
-          })
+            t('条目.展开收起功能块', {
+              key,
+              subjectId: this.subjectId,
+              action: 'subject'
+            })
 
-          // 收起切为展开时按写入后的值补拉: 全局默认收起时该数据从未请求过
-          if (!expand) this.fetchGatedData(key)
+            // 收起切为展开时按写入后的值补拉: 全局默认收起时该数据从未请求过
+            if (!expand) this.fetchGatedData(key)
 
-          return
-        }
+            return
+          }
 
-        // 清除本条目全部板块覆盖, 回到跟随全局默认
-        if (i === 1) {
-          await subjectStore.resetLayoutItem(this.subjectId)
-          info('已重置本条目布局')
+          // 清除本条目全部板块覆盖, 回到跟随全局默认
+          if (i === 1) {
+            await subjectStore.resetLayoutItem(this.subjectId)
+            info('已重置本条目布局')
 
-          t('条目.展开收起功能块', {
-            key,
-            subjectId: this.subjectId,
-            action: 'reset'
-          })
+            t('条目.展开收起功能块', {
+              key,
+              subjectId: this.subjectId,
+              action: 'reset'
+            })
 
-          // 回到全局默认后若为展开, 补拉此前被覆盖成收起时没请求过的数据
-          if (this.layoutValue(key) === true) this.fetchGatedData(key)
-          return
-        }
+            // 回到全局默认后若为展开, 补拉此前被覆盖成收起时没请求过的数据
+            if (this.layoutValue(key) === true) this.fetchGatedData(key)
+            return
+          }
 
-        // 隐藏, 隐藏后可在其它板块标题的「重置布局 (本条目)」里恢复
-        if (i === 2) {
-          await subjectStore.setLayoutBlock(this.subjectId, key, -1)
-          info(`已隐藏「${BLOCK_TITLES[key]}」`)
+          // 隐藏, 隐藏后可在其它板块标题的「重置布局 (本条目)」里恢复
+          if (i === 2) {
+            await subjectStore.setLayoutBlock(this.subjectId, key, -1)
+            info(`已隐藏「${BLOCK_TITLES[key]}」`)
 
-          t('条目.展开收起功能块', {
-            key,
-            subjectId: this.subjectId,
-            action: 'hide'
-          })
-          return
-        }
+            t('条目.展开收起功能块', {
+              key,
+              subjectId: this.subjectId,
+              action: 'hide'
+            })
+            return
+          }
 
-        // 跳转设置页的页面布局分组
-        if (i === 3) {
-          navigation.push('Setting', {
-            open: 'Subject'
-          })
+          // 跳转设置页的页面布局分组
+          if (i === 3) {
+            navigation.push('Setting', {
+              open: 'Subject'
+            })
+          }
         }
       }
     }
-  }
+  )
 
   /** 补拉按布局门控的扩展数据 (仅这两个板块的请求受 showXxx 门控, 其余数据常驻请求) */
   private fetchGatedData = (key: LayoutKey) => {

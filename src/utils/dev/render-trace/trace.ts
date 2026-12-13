@@ -105,13 +105,13 @@ function registerPath(path: string, src: string, parent: string) {
   }
 }
 
-/** 父级链路: 由近及远最多 3 级 */
+/** 父级链路: 由近及远最多 6 级 */
 function buildChain(parent: string) {
   if (!parent) return ''
 
   const chain = [parent]
   let cursor = parent
-  for (let index = 0; index < 2; index += 1) {
+  for (let index = 0; index < 5; index += 1) {
     const next = parentByPath.get(cursor)
     if (!next) break
 
@@ -120,6 +120,23 @@ function buildChain(parent: string) {
   }
 
   return chain.join(' > ')
+}
+
+/**
+ * 最近业务父级: 沿祖先链找第一个 src/screens/ 下的组件
+ *
+ * Button / Touchable 这类通用壳的父级定位对排查没有帮助, 直接给出真正调用它的页面组件
+ */
+function resolveOwner(parent: string) {
+  let cursor = parent
+  for (let depth = 0; depth < 8 && cursor; depth += 1) {
+    const src = srcByPath.get(cursor) || ''
+    if (src.startsWith('src/screens/')) return { owner: cursor, ownerSrc: src }
+
+    cursor = parentByPath.get(cursor) || ''
+  }
+
+  return { owner: '', ownerSrc: '' }
 }
 
 function collect(
@@ -141,6 +158,7 @@ function collect(
   let detail: PropDetail[] = []
   const parentSrc = parent ? srcByPath.get(parent) || '' : ''
   const chain = buildChain(parent)
+  const { owner, ownerSrc } = parent ? resolveOwner(parent) : { owner: '', ownerSrc: '' }
   if (watched) {
     const result = prev ? diffProps(prev.props, props, path) : mountProps(props)
     changes = result.text
@@ -148,6 +166,12 @@ function collect(
   }
 
   const kind: RenderKind = !prev ? 'mount' : changes ? 'props' : 'parent'
+  const childrenRebuilt =
+    !!prev &&
+    !Object.is(
+      (prev.props as { children?: unknown } | null)?.children,
+      (props as { children?: unknown } | null)?.children
+    )
   const snapshot: Snapshot = { count: (prev ? prev.count : 0) + 1, time, props }
 
   if (!watched) return { snapshot, record: null }
@@ -167,6 +191,9 @@ function collect(
       parent: parent || '',
       ...(parentSrc ? { parentSrc } : {}),
       ...(chain ? { chain } : {}),
+      ...(owner ? { owner } : {}),
+      ...(ownerSrc ? { ownerSrc } : {}),
+      ...(childrenRebuilt ? { childrenRebuilt } : {}),
       count: snapshot.count,
       gap,
       kind,

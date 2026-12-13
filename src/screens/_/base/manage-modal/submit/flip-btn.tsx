@@ -96,11 +96,10 @@ function FlipBtn({ style, disabled, flipLabel, onSubmit }: FlipBtnProps) {
   const loading = !flipping && disabled
   const onPress = flipping || disabled ? undefined : onSubmit
 
-  const containerStyle = {
-    height: height * 2
-  }
-  const animatedViewStyle = { marginTop: -height }
-  const placeholderStyle = { height }
+  const containerStyle = useMemo(() => ({ height: height * 2 }), [height])
+  const animatedViewStyle = useMemo(() => ({ marginTop: -height }), [height])
+  const placeholderStyle = useMemo(() => ({ height }), [height])
+  const bottomOffsetStyle = useMemo(() => ({ marginTop: -height }), [height])
 
   return (
     <>
@@ -129,7 +128,7 @@ function FlipBtn({ style, disabled, flipLabel, onSubmit }: FlipBtnProps) {
       </View>
 
       {/* 抵消双层容器多出的一层占位, 使整体高度与单颗按钮一致且静止位置不偏移 */}
-      <View style={{ marginTop: -height }} />
+      <View style={bottomOffsetStyle} />
     </>
   )
 }

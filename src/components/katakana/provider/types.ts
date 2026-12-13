@@ -4,8 +4,12 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-15 06:14:28
  */
+import type { TextLayoutEvent } from 'react-native'
 import type { Override, TextStyle, ViewStyle } from '@types'
 import type { TextProps } from '../../text'
+
+/** 单行标题的布局信息 (RN 公共类型未导出 TextLayoutLine, 由事件类型推导) */
+export type TextLayoutLine = TextLayoutEvent['nativeEvent']['lines'][number]
 
 export type Props = Override<
   TextProps,

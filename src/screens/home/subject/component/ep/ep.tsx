@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2019-03-24 04:39:13
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-11 23:26:49
+ * @Last Modified time: 2026-12-13 05:37:31
  */
 import { useCallback, useMemo } from 'react'
 import { View } from 'react-native'
@@ -101,7 +101,7 @@ const Ep = memo(
                       style={styles.btn}
                       size='sm'
                       type='ghostPrimary'
-                      onPress={canSubmit ? () => doUpdateSubjectEp() : undefined}
+                      onPress={canSubmit ? handleSubmitEditing : undefined}
                     >
                       更新
                     </Button>

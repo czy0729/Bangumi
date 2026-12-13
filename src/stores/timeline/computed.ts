@@ -6,6 +6,7 @@
  */
 import { computed } from 'mobx'
 import { desc } from '@utils'
+import { computedFn } from '@utils/computed-fn'
 import { LIST_EMPTY } from '@constants'
 import userStore from '../user'
 import { DEFAULT_SCOPE, DEFAULT_TYPE } from './init'
@@ -76,8 +77,8 @@ export default class Computed extends State implements StoreConstructor<typeof S
     return this.getState(STATE_KEY, ITEM_KEY, LIST_EMPTY)
   }
 
-  /** 多个用户的追踪收藏时间线 */
-  private _collectionTimelines = (userIds: UserId[] = [], subjectId: SubjectId) => {
+  /** 多个用户的追踪收藏时间线 (按参数缓存, 数据未变时返回同一数组引用) */
+  private _collectionTimelines = computedFn((userIds: UserId[] = [], subjectId: SubjectId) => {
     return userIds
       .map(userId => {
         const STATE_KEY = 'collectionTimelines'
@@ -94,7 +95,7 @@ export default class Computed extends State implements StoreConstructor<typeof S
         return null
       })
       .filter(item => item !== null)
-  }
+  })
 
   /** 用户的收藏时间线次数追踪 */
   private _collectionTimelinesTrack = (userId: UserId) => {

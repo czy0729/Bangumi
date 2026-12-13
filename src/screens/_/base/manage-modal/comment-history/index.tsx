@@ -4,11 +4,12 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-04-14 16:11:41
  */
+import { useMemo } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { ActionSheet, Text, Touchable } from '@components'
 import { feedback } from '@utils'
-import { useBoolean } from '@utils/hooks'
+import { useBoolean, useStableFn } from '@utils/hooks'
 import { IconTouchable } from '../../../icon'
 import { memoStyles } from './styles'
 
@@ -19,10 +20,20 @@ function CommentHistory({ data, onShow, onSelect }: Props) {
 
   const styles = memoStyles()
 
-  const handlePress = async () => {
+  const handlePress = useStableFn(async () => {
     await onShow()
     setTrue()
-  }
+  })
+
+  const handleSelect = useStableFn((item: string) => {
+    onSelect(item)
+    setFalse()
+    feedback(true)
+  })
+  const selectHandlers = useMemo(
+    () => data.map(item => () => handleSelect(item)),
+    [data, handleSelect]
+  )
 
   return (
     <>
@@ -31,15 +42,7 @@ function CommentHistory({ data, onShow, onSelect }: Props) {
       </View>
       <ActionSheet show={show} title='吐槽历史' onClose={setFalse}>
         {data.map((item, index) => (
-          <Touchable
-            key={index}
-            style={styles.commentHistory}
-            onPress={() => {
-              onSelect(item)
-              setFalse()
-              feedback(true)
-            }}
-          >
+          <Touchable key={index} style={styles.commentHistory} onPress={selectHandlers[index]}>
             <Text lineHeight={18}>{item}</Text>
           </Touchable>
         ))}

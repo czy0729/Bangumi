@@ -6,6 +6,12 @@
  */
 import type { SubjectId, SubjectType } from '@types'
 
+/** 标签行数据: 用户标签只有名字, 条目标签带次数 */
+export type TagEntry = {
+  name: string
+  count?: string
+}
+
 export type Props = {
   subjectId: SubjectId
   tags: string

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-08-16 09:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-16 09:00:00
+ * @Last Modified time: 2026-12-13 05:29:34
  */
 import { ROMAJI_WIDTH_RATIO } from '../ds'
 

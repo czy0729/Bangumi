@@ -4,17 +4,24 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-04-14 16:04:53
  */
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { observer } from 'mobx-react'
 import { Flex, Iconfont, Input, Text, Touchable } from '@components'
 import { _ } from '@stores'
 import { alert, detectSensitiveWords, t2s } from '@utils'
-import { useKeyboardHide } from '@utils/hooks'
+import { useKeyboardHide, useStableFn } from '@utils/hooks'
 import CommentHistory from '../comment-history'
 import { memoStyles } from './styles'
 
 import type { InputInstance } from '@components'
 import type { Props } from './types'
+
+const SENSITIVE_TIP =
+  '若吐槽中存在敏感词，保存后公开状态可能会被强制设置为「私密」。因官方词库会动态变化，结果不一定准确，仅供参考。'
+
+function showSensitiveTip() {
+  alert(SENSITIVE_TIP)
+}
 
 function CommentInput({
   forwardRef,
@@ -73,6 +80,12 @@ function CommentInput({
     return () => clearTimeout(timer)
   }, [comment])
 
+  const handleWordPress = useStableFn((word: string) => handleSelection(word))
+  const wordHandlers = useMemo(
+    () => sensitiveWords.map(word => () => handleWordPress(word)),
+    [handleWordPress, sensitiveWords]
+  )
+
   const remaining = 380 - (comment?.length || 0)
 
   return (
@@ -103,14 +116,7 @@ function CommentInput({
 
       {!!sensitiveWords?.length && (
         <Flex style={styles.sensitive} wrap='wrap'>
-          <Touchable
-            style={styles.touch}
-            onPress={() =>
-              alert(
-                '若吐槽中存在敏感词，保存后公开状态可能会被强制设置为「私密」。因官方词库会动态变化，结果不一定准确，仅供参考。'
-              )
-            }
-          >
+          <Touchable style={styles.touch} onPress={showSensitiveTip}>
             <Flex>
               <Text type='sub' size={12}>
                 敏感词
@@ -119,8 +125,8 @@ function CommentInput({
             </Flex>
           </Touchable>
 
-          {sensitiveWords.map(word => (
-            <Touchable key={word} style={styles.touch} onPress={() => handleSelection(word)}>
+          {sensitiveWords.map((word, index) => (
+            <Touchable key={word} style={styles.touch} onPress={wordHandlers[index]}>
               <Text type='danger' size={12}>
                 {word}
               </Text>

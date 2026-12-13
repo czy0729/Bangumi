@@ -7,10 +7,11 @@
  * 收藏管理弹窗交互: 状态载体与流程 (打开拉取 / 提交翻面 / 关闭触发章节自动完成);
  * 表单控件交互见 handlers.ts, 打开填充 / 提交流程 / 章节自动完成见 utils.ts
  */
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BackHandler } from 'react-native'
 import { collectionStore, systemStore, userStore } from '@stores'
 import { getStorage, getTimestamp, info } from '@utils'
+import { useStableFn } from '@utils/hooks'
 import { logger } from '@utils/dev'
 import { H, IOS, MODEL_PRIVATE } from '@constants'
 import { createManageModalHandlers } from './handlers'
@@ -49,9 +50,12 @@ export function useManageModal({
     flipKey: 0
   })
 
-  /** 局部 setState, 语义与 class 版一致 */
-  const updateState = (patch: Partial<State> | ((prev: State) => Partial<State>)) =>
-    setState(prev => ({ ...prev, ...(typeof patch === 'function' ? patch(prev) : patch) }))
+  /** 局部 setState, 语义与 class 版一致 (引用稳定, 供 handlers 缓存依赖) */
+  const updateState = useCallback(
+    (patch: Partial<State> | ((prev: State) => Partial<State>)) =>
+      setState(prev => ({ ...prev, ...(typeof patch === 'function' ? patch(prev) : patch) })),
+    []
+  )
 
   /** 评论输入框引用 */
   const commentRef = useRef<InputInstance>(null)
@@ -77,8 +81,15 @@ export function useManageModal({
   /** 由 action 与条目类型推导 SubjectType */
   const type = getTypeByAction(action, subjectId)
 
-  /** 表单控件交互 (评分 / 标签 / 评论输入 / 私密开关) */
-  const handlers = createManageModalHandlers({ subjectId, stateRef, commentRef, updateState })
+  /**
+   * 表单控件交互 (评分 / 标签 / 评论输入 / 私密开关)
+   *
+   * 依赖均为 ref / 稳定回调, memo 之后各 handler 引用恒定, 下游表单控件不会因父级重渲染跟着重渲染
+   */
+  const handlers = useMemo(
+    () => createManageModalHandlers({ subjectId, stateRef, commentRef, updateState }),
+    [subjectId, stateRef, commentRef, updateState]
+  )
   const { setCommentHistory } = handlers
 
   /** 由小时级缓存决定是否拉取用户标签 */
@@ -90,7 +101,7 @@ export function useManageModal({
     return userStore.fetchTags(subjectId, type)
   }
 
-  const handleSubmit = async () => {
+  const handleSubmit = useStableFn(async () => {
     const { rating, tags, comment, status, privacy } = state
     if (!fetchedRef.current && !status) {
       info('收藏数据仍在获取中，请稍等')
@@ -117,7 +128,7 @@ export function useManageModal({
       stateRef,
       updateState
     })
-  }
+  })
 
   const handleClose = () => {
     // 如果用户输入过评论，无论如何先保存草稿

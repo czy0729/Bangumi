@@ -2,14 +2,14 @@
  * @Author: czy0729
  * @Date: 2022-05-06 21:11:22
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-15 08:00:04
+ * @Last Modified time: 2026-12-13 05:29:22
  */
 import { useMemo } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { systemStore } from '@stores'
-import { IOS } from '@constants'
 import { stl } from '@utils'
+import { IOS } from '@constants'
 import { LINE_HEIGHT_INCREASE, SIZE_DEFAULT, SIZE_MIN, SIZE_SUBTRACT } from '../ds'
 import { LineHeightIncreaseContext, Text } from '../../text'
 import { computedLineHeight } from '../../text/utils'
@@ -27,7 +27,14 @@ export type { KatakanaProviderProps }
  *  - 无需额外逐字符测量层
  */
 export const KatakanaProvider = observer(
-  ({ active = false, children, firstLineStyle, itemStyle, itemSecondStyle, ...other }: KatakanaProviderProps) => {
+  ({
+    active = false,
+    children,
+    firstLineStyle,
+    itemStyle,
+    itemSecondStyle,
+    ...other
+  }: KatakanaProviderProps) => {
     const enabled = active || systemStore.setting.katakana
     const numberOfLines = other.numberOfLines
     const baseSize = other.size || SIZE_DEFAULT
@@ -40,7 +47,8 @@ export const KatakanaProvider = observer(
       numberOfLines
     )
     const increase = enabled ? lineHeightIncrease : 0
-    const hasOnlyFirstLineRomaji = measured.length > 0 && measured.every(item => (item.lineIndex || 0) === 0)
+    const hasOnlyFirstLineRomaji =
+      measured.length > 0 && measured.every(item => (item.lineIndex || 0) === 0)
 
     const contextValue = useMemo(() => ({ enabled, onKatakana }), [enabled, onKatakana])
 

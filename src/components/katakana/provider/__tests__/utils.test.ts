@@ -7,7 +7,7 @@
 import { ROMAJI_WIDTH_RATIO } from '../../ds'
 import { getMeasuredMatches, shouldIncreaseLineHeight, shouldRenderKatakana } from '../utils'
 
-import type { TextLayoutLine } from 'react-native'
+import type { TextLayoutLine } from '../types'
 
 /** 估算罗马音宽度 */
 const rw = (en: string, size: number) => en.length * size * ROMAJI_WIDTH_RATIO

@@ -144,9 +144,15 @@ function collectChanges(
 
   // 内联函数/新建元素是常见渲染原因, 单独标注来源与累计次数
   if (typeof before === 'function' && typeof after === 'function') {
-    // useCallback 包出来的箭头函数 name 为空, 不能据此断定是内联字面量
+    // 函数 name 与 prop 同名说明它来自字面量属性或局部变量, 不是跨渲染复用的具名引用
     const name = (before as { name?: string }).name || ''
-    out.push(`${path}: ${name ? `具名引用 ƒ${name}` : '匿名函数重建'}${suffix}`)
+    if (!name) {
+      out.push(`${path}: 匿名函数重建${suffix}`)
+    } else if (name === path) {
+      out.push(`${path}: 内联函数（prop 同名, 每次渲染新建）${suffix}`)
+    } else {
+      out.push(`${path}: 具名引用 ƒ${name}${suffix}`)
+    }
     return
   }
 

@@ -6,7 +6,7 @@
  */
 import { getRomajiWidth } from './measure'
 
-import type { TextLayoutLine } from 'react-native'
+import type { TextLayoutLine } from './types'
 import type { Matches } from './types'
 
 /** 已测量项: 携带水平盒与所在行信息 */

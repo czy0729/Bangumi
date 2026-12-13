@@ -10,6 +10,7 @@ import { observer } from 'mobx-react'
 import { Component, Flex, getTextStyle, Touchable } from '@components'
 import { _, systemStore } from '@stores'
 import { stl } from '@utils'
+import { useStableFn } from '@utils/hooks'
 import { s2t } from '@utils/thirdParty/open-cc'
 import { COLLECTION_STATUS, FROZEN_FN } from '@constants'
 import { useStatusBtnGroup } from './hooks'
@@ -18,11 +19,26 @@ import { memoStyles } from './styles'
 import type { Props as StatusBtnGroupProps } from './types'
 export type { StatusBtnGroupProps }
 
+/** 收藏状态取值 */
+type StatusValue = (typeof COLLECTION_STATUS)[number]['value']
+
 /** 条目状态选择按钮组 */
 export const StatusBtnGroup = observer(
   ({ style, value = '', action = '看', onSelect = FROZEN_FN }: StatusBtnGroupProps) => {
     const { blockStyle, buttonStyles, handleContainerLayout, handleButtonPress } =
       useStatusBtnGroup(value)
+
+    const handlePress = useStableFn((index: number, nextValue: StatusValue) => {
+      handleButtonPress(index)
+
+      setTimeout(() => {
+        onSelect(nextValue)
+      }, 0)
+    })
+    const pressHandlers = useMemo(
+      () => COLLECTION_STATUS.map((item, index) => () => handlePress(index, item.value)),
+      [handlePress]
+    )
 
     const styles = memoStyles()
 
@@ -43,15 +59,7 @@ export const StatusBtnGroup = observer(
           {COLLECTION_STATUS.map((item, index) => {
             return (
               <Flex.Item key={item.label}>
-                <Touchable
-                  onPress={() => {
-                    handleButtonPress(index)
-
-                    setTimeout(() => {
-                      onSelect(item.value)
-                    }, 0)
-                  }}
-                >
+                <Touchable onPress={pressHandlers[index]}>
                   <Flex style={styles.btn} justify='center'>
                     <Animated.Text
                       style={getTextStyle({

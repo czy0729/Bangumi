@@ -8,6 +8,7 @@ import { observer } from 'mobx-react'
 import { Component, Flex, Touchable } from '@components'
 import { _ } from '@stores'
 import { open, stl } from '@utils'
+import { useStableFn } from '@utils/hooks'
 import { HOST, WEB } from '@constants'
 import { IconTouchable } from '../../icon/touchable'
 import Content from './content'
@@ -31,6 +32,15 @@ export const Manage = observer(
     showRedirect,
     onPress
   }: ManageProps) => {
+    const handlePress = useStableFn(() => {
+      if (WEB) {
+        open(`${HOST}/subject/${subjectId}`)
+        return
+      }
+
+      onPress()
+    })
+
     if (WEB) {
       if (!subjectId) return null
 
@@ -41,9 +51,7 @@ export const Manage = observer(
               name='md-open-in-new'
               color={_.colorSub}
               size={20}
-              onPress={() => {
-                open(`${HOST}/subject/${subjectId}`)
-              }}
+              onPress={handlePress}
             />
           </Component>
         )
@@ -96,14 +104,7 @@ export const Manage = observer(
             animate
             scale={0.9}
             hitSlop={HIT_SLOP}
-            onPress={() => {
-              if (WEB) {
-                open(`${HOST}/subject/${subjectId}`)
-                return
-              }
-
-              onPress()
-            }}
+            onPress={handlePress}
           >
             <Flip subjectId={subjectId} height={40} {...passProps}>
               <Content {...passProps} />

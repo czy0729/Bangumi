@@ -8,6 +8,7 @@ import { observer } from 'mobx-react'
 import { Touchable } from '@components'
 import { getCoverSrc } from '@components/cover/utils'
 import { appNavigate, stl } from '@utils'
+import { useStableFn } from '@utils/hooks'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
@@ -27,25 +28,23 @@ function Container({
 }: Props) {
   const styles = memoStyles()
 
+  const handlePress = useStableFn(() => {
+    appNavigate(
+      String(id),
+      navigation,
+      {
+        _jp: name,
+        _cn: nameCn,
+        _image: getCoverSrc(cover, width),
+        _type: typeCn,
+        _collection: collection
+      },
+      event
+    )
+  })
+
   return (
-    <Touchable
-      style={stl(styles.container, style)}
-      animate
-      onPress={() => {
-        appNavigate(
-          String(id),
-          navigation,
-          {
-            _jp: name,
-            _cn: nameCn,
-            _image: getCoverSrc(cover, width),
-            _type: typeCn,
-            _collection: collection
-          },
-          event
-        )
-      }}
-    >
+    <Touchable style={stl(styles.container, style)} animate onPress={handlePress}>
       {children}
     </Touchable>
   )

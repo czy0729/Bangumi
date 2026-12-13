@@ -6,7 +6,8 @@
  *
  * 冷启动设置快照上报, 并按面板命令修改当前设置
  */
-import { DevSettings, NativeModules } from 'react-native'
+import { DevSettings, NativeModules, Platform } from 'react-native'
+import { reloadAppAsync } from 'expo'
 import { DEBUG_HEADERS, getDeviceInfo, getRenderTraceOrigin, getSession } from './ds'
 
 import type { SettingsAckResult, SettingsCommand } from './types'
@@ -108,16 +109,7 @@ function applyCommand(command: SettingsCommand) {
 
     // 先完成回执/长轮询收尾，再重载，避免命令状态卡在 pending
     setTimeout(() => {
-      try {
-        // Expo 49 / bare Android 没有 reloadAppAsync，使用 RN 原生开发重载
-        if (typeof DevSettings.reload === 'function') {
-          DevSettings.reload('umami')
-          return
-        }
-
-        const nativeDevSettings = NativeModules.DevSettings as { reload?: () => void } | undefined
-        nativeDevSettings?.reload?.()
-      } catch {}
+      reloadApp()
     }, 100)
     return
   }
@@ -174,6 +166,40 @@ async function ack(results: SettingsAckResult[]) {
       headers: { 'Content-Type': 'application/json', ...DEBUG_HEADERS },
       body: JSON.stringify({ results })
     })
+  } catch {}
+}
+
+/**
+ * 重载 App
+ *  - iOS: expo 的 reloadAppAsync
+ *  - Android: RN 原生 DevSettings (reloadAppAsync 在安卓下不可用)
+ */
+function reloadApp() {
+  if (Platform.OS === 'ios') {
+    void reloadAppAsync().catch(() => {})
+    return
+  }
+
+  reloadAndroid()
+}
+
+/** Android 走 RN 原生 DevSettings */
+function reloadAndroid() {
+  try {
+    const nativeDevSettings = NativeModules.DevSettings as
+      | { reloadWithReason?: (reason: string) => void; reload?: () => void }
+      | undefined
+    if (typeof nativeDevSettings?.reloadWithReason === 'function') {
+      nativeDevSettings.reloadWithReason('umami')
+      return
+    }
+
+    if (typeof nativeDevSettings?.reload === 'function') {
+      nativeDevSettings.reload()
+      return
+    }
+
+    DevSettings.reload('umami')
   } catch {}
 }
 

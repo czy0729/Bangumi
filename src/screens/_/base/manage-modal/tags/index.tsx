@@ -2,16 +2,18 @@
  * @Author: czy0729
  * @Date: 2024-07-28 04:24:25
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-12 05:44:34
+ * @Last Modified time: 2026-12-13 06:30:00
+ *
+ * 标签选择区 (常用 / 我的 两个来源, 标签按钮见 item/)
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { ActivityIndicator, Flex, ScrollView, Text, Touchable } from '@components'
 import { _, subjectStore, userStore } from '@stores'
-import { stl } from '@utils'
+import TagItem from './item'
 import { memoStyles } from './styles'
 
-import type { Props } from './types'
+import type { Props, TagEntry } from './types'
 
 function Tags({
   subjectId,
@@ -47,6 +49,9 @@ function Tags({
   }
 
   const selected = tags.split(' ')
+  const list: TagEntry[] = showUserTags
+    ? (userStore.tags(type) as { list: string[] }).list.map(name => ({ name }))
+    : subject.tags.filter(item => !String(item.count).includes('更多'))
 
   return (
     <View>
@@ -66,37 +71,15 @@ function Tags({
 
       <ScrollView style={styles.wrap}>
         <Flex wrap='wrap'>
-          {(showUserTags ? userStore.tags(type).list : subject.tags)
-            .filter(item => !String(item.count).includes('更多'))
-            .map(item => {
-              const name = showUserTags ? item : item.name
-              const count = showUserTags ? undefined : item.count
-              const isSelected = selected.includes(name)
-
-              return (
-                <Touchable style={styles.touchTag} key={name} onPress={() => onToggleTag(name)}>
-                  <Flex style={stl(styles.tag, isSelected && styles.selected)}>
-                    <Text
-                      type={_.select('desc', isSelected ? 'main' : 'desc')}
-                      size={12}
-                      bold
-                      s2t={false}
-                    >
-                      {name}
-                    </Text>
-                    {!!count && (
-                      <Text
-                        style={_.ml.xs}
-                        type={_.select('sub', isSelected ? 'main' : 'sub')}
-                        size={11}
-                      >
-                        {count}
-                      </Text>
-                    )}
-                  </Flex>
-                </Touchable>
-              )
-            })}
+          {list.map(item => (
+            <TagItem
+              key={item.name}
+              name={item.name}
+              count={item.count}
+              isSelected={selected.includes(item.name)}
+              onToggle={onToggleTag}
+            />
+          ))}
         </Flex>
       </ScrollView>
     </View>

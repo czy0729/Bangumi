@@ -1,14 +1,14 @@
+import { computeRomajiTop } from './anchor'
 /*
  * @Author: czy0729
  * @Date: 2024-05-03 07:58:20
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-16 09:00:00
+ * @Last Modified time: 2026-12-13 05:29:51
  */
 import { layoutLineItems } from './layout'
-import { computeRomajiTop } from './anchor'
 import { charWidthSum, getCharWidth } from './measure'
 
-import type { TextLayoutLine } from 'react-native'
+import type { TextLayoutLine } from './types'
 import type { Matches } from './types'
 import type { MeasuredItem } from './layout'
 
@@ -207,10 +207,9 @@ function measureItem(
     typeof line.ascender === 'number' &&
     typeof line.capHeight === 'number' &&
     typeof line.descender === 'number'
-  const top = hasMetrics
-    ? computeRomajiTop(line, size, baseSize, fullLineHeight)
-    : line.y - size
-  const boxLeft = line.x + (total ? (charWidthSum(line.text, 0, res.offset) / total) * line.width : 0)
+  const top = hasMetrics ? computeRomajiTop(line, size, baseSize, fullLineHeight) : line.y - size
+  const boxLeft =
+    line.x + (total ? (charWidthSum(line.text, 0, res.offset) / total) * line.width : 0)
   const boxWidth = total
     ? (charWidthSum(line.text, res.offset, res.offset + res.prefixLength) / total) * line.width
     : 0

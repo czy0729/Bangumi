@@ -2,11 +2,11 @@
  * @Author: czy0729
  * @Date: 2026-08-17 10:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-17 10:00:00
+ * @Last Modified time: 2026-12-13 05:27:00
  */
 import { getLineHeightCompensation } from './layout'
 
-import type { TextLayoutLine } from 'react-native'
+import type { TextLayoutLine } from './types'
 
 /**
  * 计算罗马音垂直位置 (iOS/默认)

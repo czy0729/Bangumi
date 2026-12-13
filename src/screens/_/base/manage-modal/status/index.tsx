@@ -10,6 +10,7 @@ import { observer } from 'mobx-react'
 import { Flex, Iconfont, Text, Touchable } from '@components'
 import { _, systemStore } from '@stores'
 import { feedback } from '@utils'
+import { useStableFn } from '@utils/hooks'
 import { StatusBtnGroup } from '../../status-btn-group'
 import { AUTO_COMPLETE } from './ds'
 import { styles } from './styles'
@@ -20,6 +21,13 @@ function Status({ status, action, onSelect }: Props) {
   const config = AUTO_COMPLETE[action]
   const enabled = config && systemStore.setting[config.key]
   const showSetting = status === 'collect'
+
+  const handlePressSetting = useStableFn(() => {
+    if (!config) return
+
+    systemStore.switchSetting(config.key)
+    feedback(true)
+  })
 
   /** 设置行透明度, 常驻占位使高度恒定, 仅做淡入淡出 */
   const opacity = useSharedValue(showSetting ? 1 : 0)
@@ -43,13 +51,7 @@ function Status({ status, action, onSelect }: Props) {
           style={[styles.setting, settingAnimatedStyle]}
           pointerEvents={showSetting ? 'auto' : 'none'}
         >
-          <Touchable
-            withoutFeedback
-            onPress={() => {
-              systemStore.switchSetting(config.key)
-              feedback(true)
-            }}
-          >
+          <Touchable withoutFeedback onPress={handlePressSetting}>
             <Flex>
               <Text type='sub' size={11} bold>
                 {config.label}

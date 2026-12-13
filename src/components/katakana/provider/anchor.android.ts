@@ -2,12 +2,12 @@
  * @Author: czy0729
  * @Date: 2026-08-17 10:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-17 10:00:00
+ * @Last Modified time: 2026-12-13 05:26:54
  */
 import { ROMAJI_OVERLAP } from '../ds'
 import { getLineHeightCompensation } from './layout'
 
-import type { TextLayoutLine } from 'react-native'
+import type { TextLayoutLine } from './types'
 
 /**
  * 计算罗马音垂直位置 (Android)
@@ -21,7 +21,5 @@ export function computeRomajiTop(
   _baseSize: number,
   fullLineHeight: number
 ): number {
-  return (
-    line.y + ROMAJI_OVERLAP - size - getLineHeightCompensation(line, fullLineHeight)
-  )
+  return line.y + ROMAJI_OVERLAP - size - getLineHeightCompensation(line, fullLineHeight)
 }

@@ -4,6 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-09-09 01:30:00
  */
+import { useMemo } from 'react'
 import { observer } from 'mobx-react'
 import { stl } from '@utils'
 import { useInsets } from '@utils/hooks'
@@ -29,14 +30,13 @@ function HeaderMode({
   const { headerHeight, statusBarHeight } = useInsets()
 
   const backColor = color || colors[statusBarEventsType]?.(fixed)
+  const headerStyle = useMemo(
+    () => stl(styles.header, { height: headerHeight, paddingTop: statusBarHeight }),
+    [headerHeight, statusBarHeight]
+  )
 
   return (
-    <Flex
-      style={stl(styles.header, {
-        height: headerHeight,
-        paddingTop: statusBarHeight
-      })}
-    >
+    <Flex style={headerStyle}>
       <Transition fixed={fixed} title={title} headerTitle={headerTitle} />
       <Back style={styles.back} color={backColor} onPress={onBackPress} />
       {headerLeft}

@@ -86,8 +86,8 @@ export default class Derived extends Show {
   /** VIB 评分透视菜单 */
   @computed get vibData() {
     const data = [TEXT_VIB]
-    if (this.vib.anidb) data.push(TEXT_ANI_DB)
-    if (this.vib.mal) data.push(TEXT_MAL)
+    if (this.hasVibAnidb) data.push(TEXT_ANI_DB)
+    if (this.hasVibMal) data.push(TEXT_MAL)
     if (this.type === '动画') data.push(TEXT_NETABA)
     return data
   }

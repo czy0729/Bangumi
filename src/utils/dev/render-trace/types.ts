@@ -51,8 +51,17 @@ export type RenderRecord = {
   /** 父组件源码位置, 用于定位 prop 的提供方 */
   parentSrc?: string
 
-  /** 父级链路 (由近及远, 最多 3 级), 形如 'A#1 > B#2' */
+  /** 父级链路 (由近及远, 最多 6 级), 形如 'A#1 > B#2' */
   chain?: string
+
+  /** children 引用是否变化: 列表类容器每帧重建 cells 时置位, 用于解释「props 同值仍重渲染」 */
+  childrenRebuilt?: boolean
+
+  /** 最近业务父级路径 (src/screens/ 下), 跳过 Button / Touchable 等通用壳 */
+  owner?: string
+
+  /** 最近业务父级源码位置 */
+  ownerSrc?: string
   count: number
   gap: number
   kind: RenderKind
