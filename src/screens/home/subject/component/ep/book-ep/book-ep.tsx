@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-07-09 16:36:29
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-11 23:26:42
+ * @Last Modified time: 2026-12-14 02:57:59
  *
  * 书籍章节 / 卷数进度编辑区块
  */
@@ -12,6 +12,7 @@ import { Button, Flex, Heatmap, Input, ProgressBar, Text } from '@components'
 import { SectionTitle } from '@_'
 import { _ } from '@stores'
 import { memo } from '@utils/decorators'
+import { useStableFn } from '@utils/hooks'
 import { FROZEN_FN } from '@constants'
 import { TITLE_EP } from '../../../ds'
 import IconManga from '../../icon/manga'
@@ -45,6 +46,11 @@ const BookEp = memo(
     const canSubmit = !!status.name && status.name !== '未收藏'
 
     const handleSubmitEditing = useCallback(() => doUpdateBookEp(), [doUpdateBookEp])
+    const handleUpdateNext = useStableFn((type: InputBlockParams['type']) => doUpdateNext(type))
+    const updateNextHandlers = useMemo(
+      () => ({ chap: () => handleUpdateNext('chap'), vol: () => handleUpdateNext('vol') }),
+      [handleUpdateNext]
+    )
     const changeTextHandlers = useMemo(
       () => ({
         chap: (text: string) => onChangeText('chap', text.replace(/[^\d]/g, '')),
@@ -114,7 +120,7 @@ const BookEp = memo(
               style={styles.btnPlus}
               styleText={styles.btnText}
               type='ghostPrimary'
-              onPress={() => doUpdateNext(type)}
+              onPress={updateNextHandlers[type]}
             >
               +
             </Button>
@@ -159,7 +165,7 @@ const BookEp = memo(
                 style={styles.btn}
                 styleText={styles.btnSubmit}
                 type='ghostPrimary'
-                onPress={() => doUpdateBookEp()}
+                onPress={handleSubmitEditing}
               >
                 更新
               </Button>

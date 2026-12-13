@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-07-26 19:00:21
  */
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { View } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -86,6 +86,7 @@ function Scroll({
   }, [dragHint, hintOpacity])
 
   const styles = memoStyles()
+  const scrollStyle = useMemo(() => stl(styles.scroll, { height }), [styles, height])
 
   if (scrollEnabled) {
     return (
@@ -97,12 +98,7 @@ function Scroll({
         </Animated.View>
         <ScrollView
           forwardRef={forwardRef}
-          style={[
-            styles.scroll,
-            {
-              height
-            }
-          ]}
+          style={scrollStyle}
           contentContainerStyle={stl(_.container.bottom, contentContainerStyle)}
           onScrollBeginDrag={IOS ? handleScrollBeginDrag : undefined}
           onScroll={IOS ? handleScroll : onScroll}

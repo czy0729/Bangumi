@@ -2,14 +2,15 @@
  * @Author: czy0729
  * @Date: 2024-08-13 11:42:11
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-16 04:30:02
+ * @Last Modified time: 2026-12-14 00:47:30
  */
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { observer } from 'mobx-react'
 import { Image, ScrollView, Squircle } from '@components'
 import { _, useStore } from '@stores'
 import { showImageViewer } from '@utils'
 import { t } from '@utils/fetch'
+import { useStableFn } from '@utils/hooks'
 import { getThumbs } from './utils'
 import { THUMB_HEIGHT, THUMB_WIDTH } from './ds'
 import { styles } from './styles'
@@ -26,6 +27,22 @@ function Thumbs() {
   }, [scrolled])
 
   const thumbs = getThumbs($.subjectId, $.gameInfo?.isADV)
+  const handlePress = useStableFn((index: number) => {
+    const previews = getThumbs($.subjectId, $.gameInfo?.isADV, false).map(item => ({
+      url: item
+    }))
+    if (!previews.length) return
+
+    showImageViewer(previews, index)
+
+    t('条目.游戏截图', {
+      subjectId: $.subjectId
+    })
+  })
+  const pressHandlers = useMemo(
+    () => Array.from({ length: thumbs?.length || 0 }, (_, index) => () => handlePress(index)),
+    [handlePress, thumbs?.length]
+  )
   if (!thumbs?.length) return null
 
   return (
@@ -51,18 +68,7 @@ function Thumbs() {
               height={THUMB_HEIGHT}
               radius={0}
               errorToHide
-              onPress={() => {
-                const previews = getThumbs($.subjectId, $.gameInfo?.isADV, false).map(item => ({
-                  url: item
-                }))
-                if (!previews.length) return
-
-                showImageViewer(previews, index)
-
-                t('条目.游戏截图', {
-                  subjectId: $.subjectId
-                })
-              }}
+              onPress={pressHandlers[index]}
             />
           </Squircle>
         ))}

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2025-02-14 04:45:21
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-11 23:24:41
+ * @Last Modified time: 2026-12-14 00:48:23
  */
 import { useCallback } from 'react'
 import { View } from 'react-native'
@@ -12,7 +12,7 @@ import { IconTouchable } from '@_'
 import { _, useStore } from '@stores'
 import { clamp, desc, stl } from '@utils'
 import { t } from '@utils/fetch'
-import { useBoolean } from '@utils/hooks'
+import { useBoolean, useStableFn } from '@utils/hooks'
 import typeScore from '@assets/json/type_score_distribution.json'
 import { useVIBTrend } from './hooks'
 import { getPercentile } from './utils'
@@ -33,6 +33,12 @@ function VibTrend() {
     setTrue()
     t('条目.趋势', { subjectId })
   }, [setTrue, subjectId])
+  const handleInfoPress = useStableFn(() => {
+    navigation.push('Information', {
+      title: '评分趋势',
+      message: ['数据来源自「评分月刊」，反映该条目数据快照「变动幅度大」的关键节点。']
+    })
+  })
 
   if (!subjectType || !rating?.score) return null
 
@@ -110,14 +116,7 @@ function VibTrend() {
                 style={styles.info}
                 name='md-info-outline'
                 size={16}
-                onPress={() => {
-                  navigation.push('Information', {
-                    title: '评分趋势',
-                    message: [
-                      '数据来源自「评分月刊」，反映该条目数据快照「变动幅度大」的关键节点。'
-                    ]
-                  })
-                }}
+                onPress={handleInfoPress}
               />
             </Flex>
             <View style={_.mt.md}>

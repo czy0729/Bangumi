@@ -2,15 +2,16 @@
  * @Author: czy0729
  * @Date: 2019-03-23 09:16:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-19 22:00:37
+ * @Last Modified time: 2026-12-14 00:46:29
  */
-import { useCallback, useMemo } from 'react'
+import { useCallback, useMemo, useRef } from 'react'
 import { View } from 'react-native'
 import { Flex, Heatmap, Link, Text } from '@components'
 import { SectionTitle } from '@_'
 import { _ } from '@stores'
 import { appNavigate } from '@utils'
 import { memo } from '@utils/decorators'
+import { useStableFn } from '@utils/hooks'
 import { FROZEN_ARRAY, FROZEN_FN, SHARE_MODE } from '@constants'
 import { TITLE_BOX } from '../../ds'
 import IconClose from '../icon/close'
@@ -20,6 +21,8 @@ import Comment from './comment'
 import Extra from './extra'
 import FlipBtn from './flip-btn'
 import { COMPONENT_MAIN, DEFAULT_PROPS } from './ds'
+
+import type { RatingStatus } from '@types'
 
 const Box = memo(
   ({
@@ -60,6 +63,20 @@ const Box = memo(
       navigation.push('LoginV2')
     }, [isLogin, navigation, showManageModel, url])
 
+    const handleRating = useStableFn((statusText: '' | RatingStatus) => {
+      toRating(navigation, '收藏', statusText)
+    })
+    const ratingHandlersRef = useRef(new Map<string, () => void>())
+    const getRatingHandler = (statusText: '' | RatingStatus) => {
+      const handlers = ratingHandlersRef.current
+      let handler = handlers.get(statusText)
+      if (!handler) {
+        handler = () => handleRating(statusText)
+        handlers.set(statusText, handler)
+      }
+      return handler
+    }
+
     return (
       <View style={styles.container}>
         <SectionTitle style={styles.sectionTitle} right={elRight} splitStyles>
@@ -84,9 +101,7 @@ const Box = memo(
                     key={item.status}
                     size={statusSize}
                     type='sub'
-                    onPress={() => {
-                      toRating(navigation, '收藏', item.status)
-                    }}
+                    onPress={getRatingHandler(item.status)}
                   >
                     {`${index ? ' / ' : ''}${item.text}`}
                   </Text>

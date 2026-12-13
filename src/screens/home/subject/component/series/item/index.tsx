@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-11-24 19:20:01
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-25 05:13:49
+ * @Last Modified time: 2026-12-14 00:48:27
  */
 import { observer } from 'mobx-react'
 import { Cover, Flex, Heatmap, Squircle, Text, Touchable } from '@components'
@@ -10,6 +10,7 @@ import { getCoverSrc } from '@components/cover/utils'
 import { useStore } from '@stores'
 import { x18 } from '@utils'
 import { t } from '@utils/fetch'
+import { useStableFn } from '@utils/hooks'
 import { IMG_DEFAULT } from '@constants'
 import { COVER_HEIGHT, COVER_WIDTH } from '../ds'
 import { styles } from './styles'
@@ -22,25 +23,22 @@ function Item({ from, data }: Props) {
 
   const _from = `系列${from}`
 
-  return (
-    <Touchable
-      style={styles.touch}
-      animate
-      scale={0.9}
-      onPress={() => {
-        navigation.push('Subject', {
-          subjectId: data.id,
-          _jp: data.title,
-          _image: getCoverSrc(data.image, COVER_WIDTH)
-        })
+  const handlePress = useStableFn(() => {
+    navigation.push('Subject', {
+      subjectId: data.id,
+      _jp: data.title,
+      _image: getCoverSrc(data.image, COVER_WIDTH)
+    })
 
-        t('条目.跳转', {
-          to: 'Subject',
-          from: _from,
-          subjectId: $.subjectId
-        })
-      }}
-    >
+    t('条目.跳转', {
+      to: 'Subject',
+      from: _from,
+      subjectId: $.subjectId
+    })
+  })
+
+  return (
+    <Touchable style={styles.touch} animate scale={0.9} onPress={handlePress}>
       <Flex>
         <Squircle width={COVER_WIDTH} height={COVER_HEIGHT} radius={4}>
           <Cover

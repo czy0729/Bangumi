@@ -2,14 +2,14 @@
  * @Author: czy0729
  * @Date: 2025-08-09 16:05:15
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-30 05:59:09
+ * @Last Modified time: 2026-12-14 02:46:41
  */
 import { useCallback, useMemo } from 'react'
 import { observer } from 'mobx-react'
 import { appNavigate as navigate, open } from '@utils'
 import { logger } from '@utils/dev'
 import { t } from '@utils/fetch'
-import { useNavigation } from '@utils/hooks'
+import { useNavigation, useStableFn } from '@utils/hooks'
 import { Touchable } from '../touchable'
 import { COMPONENT } from './ds'
 
@@ -49,32 +49,29 @@ export const Link = observer(<T extends Paths>(props: LinkProps<T>) => {
     if (eventId) t(eventId, resolvedEventData)
   }, [eventId, resolvedEventData])
 
-  const handlePress = useCallback(
-    (evt: TouchablePressEvent) => {
-      if (disabled) return
+  const handlePress = useStableFn((evt: TouchablePressEvent) => {
+    if (disabled) return
 
-      onPress?.(evt)
+    onPress?.(evt)
 
-      if (appNavigate) {
-        navigate(path, navigation, resolvedParams as Record<string, unknown>)
+    if (appNavigate) {
+      navigate(path, navigation, resolvedParams as Record<string, unknown>)
+    } else {
+      if (path.startsWith('https://')) {
+        open(path)
       } else {
-        if (path.startsWith('https://')) {
-          open(path)
-        } else {
-          navigation?.push?.(
-            // @ts-ignore
-            path,
-            resolvedParams
-          )
-        }
+        navigation?.push?.(
+          // @ts-ignore
+          path,
+          resolvedParams
+        )
       }
+    }
 
-      handleEvent()
+    handleEvent()
 
-      logger.purple(COMPONENT, appNavigate ? 'appNavigate' : 'to', { path })
-    },
-    [disabled, onPress, appNavigate, path, handleEvent, navigation, resolvedParams]
-  )
+    logger.purple(COMPONENT, appNavigate ? 'appNavigate' : 'to', { path })
+  })
 
   return (
     <Touchable {...other} onPress={handlePress}>

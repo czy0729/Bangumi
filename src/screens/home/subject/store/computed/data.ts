@@ -2,10 +2,10 @@
  * @Author: czy0729
  * @Date: 2022-05-11 19:26:49
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-25 05:15:23
+ * @Last Modified time: 2026-12-14 02:10:47
  */
 import { computed } from 'mobx'
-import { systemStore } from '@stores'
+import { monoStore, systemStore } from '@stores'
 import { keepBasicChars } from '@utils'
 import {
   TEXT_ACTIONS_MANAGE,
@@ -20,6 +20,7 @@ import {
 import {
   buildCrtKeywords,
   buildKeywords,
+  findMaxIndex,
   findOriginArtist,
   getDuration,
   mapNames,
@@ -28,6 +29,8 @@ import {
   parseMusicDuration
 } from '../utils'
 import Show from './show'
+
+import type { PicData } from '../types'
 
 /** 杂项派生数据 */
 export default class Derived extends Show {
@@ -107,6 +110,59 @@ export default class Derived extends Show {
   /** 角色图集关键字 */
   @computed get crtKeywords() {
     return buildCrtKeywords(this.crt, 12, 4)
+  }
+
+  /** 图集关键字与最大值 */
+  @computed get pic(): Pick<PicData, 'keyword' | 'max'> {
+    const findMax = (keywords: string[]) => {
+      const totals = keywords.map(item => Number(monoStore.picTotal(item) || 0))
+      const index = findMaxIndex(totals)
+      if (index === -1) return null
+
+      return {
+        keyword: keywords[index],
+        max: totals[index]
+      }
+    }
+
+    let result = findMax(this.subjectKeywords)
+    if (!result) result = findMax(this.crtKeywords)
+
+    let keyword = result?.keyword || ''
+    if (!keyword && this.status[this.status.length - 1]?.sum >= 3000) {
+      keyword = this.cn || this.jp
+    }
+
+    return { keyword, max: result?.max || 0 }
+  }
+
+  /** 图集关键字 */
+  @computed get picKeyword() {
+    return this.pic.keyword
+  }
+
+  /** 图集数 */
+  @computed get picMax() {
+    return this.pic.max
+  }
+
+  /** 图集关键字集合键 */
+  @computed get picKeywordsKey() {
+    return [...this.subjectKeywords, ...this.crtKeywords].join('\u0001')
+  }
+
+  /** 图集关键字集合 */
+  @computed get picKeywords(): PicData['params']['keywords'] {
+    const key = this.picKeywordsKey
+    return key ? key.split('\u0001') : []
+  }
+
+  /** 图集路由参数 */
+  @computed get picParams(): PicData['params'] {
+    return {
+      name: this.picKeyword,
+      keywords: this.picKeywords
+    }
   }
 
   /** 吐槽项事件 */

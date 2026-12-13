@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2020-10-12 12:19:03
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-17 04:30:35
+ * @Last Modified time: 2026-12-14 00:48:32
  */
 import { useCallback, useState } from 'react'
 import { observer } from 'mobx-react'
@@ -19,6 +19,7 @@ import {
 import { InView, PreventTouchPlaceholder } from '@_'
 import { _, useStore } from '@stores'
 import { findSubjectCn, openSearch, stl } from '@utils'
+import { useStableFn } from '@utils/hooks'
 import { HOST_DB_REFERER } from '@constants'
 import { TITLE_THUMBS } from '../../ds'
 import BlockAnchor from '../block-anchor'
@@ -44,6 +45,7 @@ function Thumbs({ onBlockRef }: Props) {
   const handleScroll = useCallback(() => {
     if (!scrolled) setScrolled(true)
   }, [scrolled])
+  const handleOpenSearch = useStableFn(() => openSearch($.thumbsReferenceUrl))
 
   if (!$.showThumbs[1]) {
     return (
@@ -57,7 +59,7 @@ function Thumbs({ onBlockRef }: Props) {
 
   const showThumbs = $.showThumbs[0]
   const { epsThumbsHeader, videos = [] } = $.state
-  const { thumbsData, thumbsList, thumbsReference, thumbsReferenceUrl, thumbsTitle } = $
+  const { thumbsData, thumbsList, thumbsReference, thumbsTitle } = $
 
   // 右侧按钮
   let elRight: ReactNode
@@ -134,7 +136,7 @@ function Thumbs({ onBlockRef }: Props) {
                 style={stl(flexStyle(), {
                   marginTop: -2
                 })}
-                onPress={() => openSearch(thumbsReferenceUrl)}
+                onPress={handleOpenSearch}
               >
                 <Text type={_.select('sub', 'icon')} size={10} lineHeight={12} align='right'>
                   {`来源自 ${thumbsReference}`}

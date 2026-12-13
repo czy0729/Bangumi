@@ -2,13 +2,14 @@
  * @Author: czy0729
  * @Date: 2023-04-01 05:34:43
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-11 23:25:10
+ * @Last Modified time: 2026-12-14 01:18:27
  */
 import { observer } from 'mobx-react'
 import { Bgm, BgmText, flexStyle, Text, Touchable } from '@components'
 import { rakuenStore, timelineStore, uiStore, userStore } from '@stores'
 import { stl } from '@utils'
 import { t } from '@utils/fetch'
+import { useStableFn } from '@utils/hooks'
 import { WEB } from '@constants'
 import { HIT_SLOP } from '../ds'
 import { getLikesGridEmoji } from '../../likes-grid/utils'
@@ -25,7 +26,7 @@ function Btn({ topicId, id, formhash, onPress, onLongPress, ...item }: LikesPass
   const emoji = getLikesGridEmoji(value)
   const type = Number(typeRaw)
 
-  const handlePress = () => {
+  const handlePress = useStableFn(() => {
     if (typeof onPress === 'function') {
       onPress(users, emoji)
       return
@@ -79,17 +80,18 @@ function Btn({ topicId, id, formhash, onPress, onLongPress, ...item }: LikesPass
         userStore.userInfo
       )
     }, 40)
-  }
+  })
 
-  const handleLongPress =
-    typeof onLongPress === 'function' ? () => onLongPress(users, emoji) : undefined
+  const handleLongPress = useStableFn(() => {
+    if (typeof onLongPress === 'function') onLongPress(users, emoji)
+  })
 
   return (
     <Touchable
       style={stl(flexStyle({ justify: 'center' }), styles.item, selected && styles.itemActive)}
       hitSlop={HIT_SLOP}
       onPress={handlePress}
-      onLongPress={handleLongPress}
+      onLongPress={typeof onLongPress === 'function' ? handleLongPress : undefined}
     >
       {WEB ? (
         <Bgm style={styles.image} index={emoji} size={16} textOnly={false} />

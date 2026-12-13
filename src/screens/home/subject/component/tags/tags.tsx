@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2019-03-25 05:52:24
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-04-03 19:15:09
+ * @Last Modified time: 2026-12-14 00:48:29
  */
 import { useMemo } from 'react'
 import { View } from 'react-native'
@@ -11,9 +11,10 @@ import { PreventTouchPlaceholder } from '@_'
 import { _, systemStore } from '@stores'
 import { stl } from '@utils'
 import { memo } from '@utils/decorators'
+import { useStableFn } from '@utils/hooks'
 import { TITLE_TAGS } from '../../ds'
-import IconGame from '../icon/game'
 import BlockTitle from '../block-title'
+import IconGame from '../icon/game'
 import RecSegement from './rec-segment'
 import TagsList from './tags-list'
 import { COMPONENT_MAIN, DEFAULT_PROPS } from './ds'
@@ -38,6 +39,7 @@ const Tags = memo(
         ) : null,
       [focusOrigin, rank, showTags]
     )
+    const handleToggleExpand = useStableFn(() => systemStore.switchSetting('subjectTagsExpand'))
 
     return (
       <View
@@ -76,7 +78,7 @@ const Tags = memo(
 
         {show && (
           <View style={styles.more}>
-            <Touchable onPress={() => systemStore.switchSetting('subjectTagsExpand')}>
+            <Touchable onPress={handleToggleExpand}>
               <Flex justify='center'>
                 <Iconfont
                   name={subjectTagsExpand ? 'md-keyboard-arrow-up' : 'md-keyboard-arrow-down'}

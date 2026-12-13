@@ -2,9 +2,9 @@
  * @Author: czy0729
  * @Date: 2019-07-13 20:58:50
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-11 20:21:25
+ * @Last Modified time: 2026-12-14 01:37:40
  */
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { KeyboardAvoidingView } from 'react-native'
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
@@ -41,6 +41,16 @@ export const Pagination = observer(
 
     const styles = memoStyles()
 
+    const handlePrev = useCallback(() => {
+      onPrev()
+      feedback(true)
+    }, [onPrev])
+
+    const handleNext = useCallback(() => {
+      onNext()
+      feedback(true)
+    }, [onNext])
+
     /** 左右按钮（前后翻页） */
     const renderButton = (
       name: 'md-navigate-before' | 'md-navigate-next',
@@ -56,10 +66,7 @@ export const Pagination = observer(
           disabled && styles.disabled
         )}
         disabled={disabled}
-        onPress={() => {
-          onPress()
-          feedback(true)
-        }}
+        onPress={onPress}
       >
         <Iconfont name={name} size={22} color={_.colorDesc} />
         {!!heatmapId && <Heatmap id={heatmapId} />}
@@ -97,7 +104,7 @@ export const Pagination = observer(
           <SafeAreaBottom type='paddingBottom'>
             <Flex style={stl(styles.container, style)}>
               <Flex.Item>
-                {renderButton('md-navigate-before', onPrev, heatmaps.prev, input === '1')}
+                {renderButton('md-navigate-before', handlePrev, heatmaps.prev, input === '1')}
               </Flex.Item>
 
               <Flex.Item style={_.ml.lg}>
@@ -108,7 +115,7 @@ export const Pagination = observer(
               <Flex.Item style={_.ml.lg}>
                 {renderButton(
                   'md-navigate-next',
-                  onNext,
+                  handleNext,
                   heatmaps.next,
                   pageTotal && String(pageTotal) === input ? true : false
                 )}

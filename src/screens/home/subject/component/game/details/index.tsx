@@ -2,15 +2,16 @@
  * @Author: czy0729
  * @Date: 2024-08-13 12:23:14
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-11 23:26:38
+ * @Last Modified time: 2026-12-14 00:47:13
  */
-import { useCallback } from 'react'
+import { useMemo } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, Iconfont, Text, Touchable } from '@components'
 import { DigitClock } from '@_'
 import { _, systemStore, useStore } from '@stores'
 import { feedback, info } from '@utils'
+import { useStableFn } from '@utils/hooks'
 import { getDevelopers, getGameInfo, getPublishers } from '../utils'
 import { memoStyles } from './styles'
 
@@ -33,16 +34,20 @@ function Details() {
   const hasGameDuration = mainStory || mainExtra || completionist || vndb
 
   const { pinnedGameDuration } = systemStore.setting
-  const handlePinGameDuration = useCallback(
-    (key: typeof pinnedGameDuration) => {
-      const value = pinnedGameDuration === key ? '' : key
-      systemStore.setSetting('pinnedGameDuration', value)
-      if (value) {
-        info('置顶显示在顶部评分旁')
-        feedback(true)
-      }
-    },
-    [pinnedGameDuration]
+  const handlePinGameDuration = useStableFn((key: typeof pinnedGameDuration) => {
+    const value = systemStore.setting.pinnedGameDuration === key ? '' : key
+    systemStore.setSetting('pinnedGameDuration', value)
+    if (value) {
+      info('置顶显示在顶部评分旁')
+      feedback(true)
+    }
+  })
+  const pinHandlers = useMemo(
+    () =>
+      (['mainStory', 'mainExtra', 'completionist'] as const).map(
+        key => () => handlePinGameDuration(key)
+      ),
+    [handlePinGameDuration]
   )
 
   const renderRow = (label: string, value: string, condition: boolean = true) =>
@@ -68,7 +73,7 @@ function Details() {
                     <Flex.Item>
                       <DigitClock label={label} value={value} />
                     </Flex.Item>
-                    <Touchable style={styles.pinBtn} onPress={() => handlePinGameDuration(key)}>
+                    <Touchable style={styles.pinBtn} onPress={pinHandlers[i]}>
                       <Iconfont
                         name='md-vertical-align-top'
                         color={pinnedGameDuration === key ? _.colorDesc : _.colorIcon}

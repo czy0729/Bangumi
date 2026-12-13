@@ -2,13 +2,14 @@
  * @Author: czy0729
  * @Date: 2021-01-16 19:14:30
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-25 05:12:40
+ * @Last Modified time: 2026-12-14 00:47:46
  */
 import { observer } from 'mobx-react'
 import { Heatmap } from '@components'
 import { IconTouchable } from '@_'
 import { _, useStore } from '@stores'
 import { confirmDanger, info } from '@utils'
+import { useStableFn } from '@utils/hooks'
 import { SHARE_MODE } from '@constants'
 import i18n from '@constants/i18n'
 import { styles } from './styles'
@@ -25,6 +26,21 @@ const HIT_SLOP = {
 function IconClose() {
   const { $ } = useStore<Ctx>()
 
+  const handlePress = useStableFn(() => {
+    const { status = { name: '未收藏' } } = $.collection
+    if (status.name === '未收藏') {
+      info('当前未收藏')
+      return
+    }
+
+    if (!$.subjectFormHTML.formhash) {
+      info(`无法操作，请检查${i18n.login()}状态`)
+      return
+    }
+
+    confirmDanger('确定删除收藏？', () => $.doEraseCollection())
+  })
+
   if (SHARE_MODE) return null
 
   return (
@@ -33,20 +49,7 @@ function IconClose() {
       name='md-close'
       color={_.colorIcon}
       hitSlop={HIT_SLOP}
-      onPress={() => {
-        const { status = { name: '未收藏' } } = $.collection
-        if (status.name === '未收藏') {
-          info('当前未收藏')
-          return
-        }
-
-        if (!$.subjectFormHTML.formhash) {
-          info(`无法操作，请检查${i18n.login()}状态`)
-          return
-        }
-
-        confirmDanger('确定删除收藏？', () => $.doEraseCollection())
-      }}
+      onPress={handlePress}
     >
       <Heatmap id='条目.删除收藏' />
     </IconTouchable>

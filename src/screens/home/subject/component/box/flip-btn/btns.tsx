@@ -2,8 +2,9 @@
  * @Author: czy0729
  * @Date: 2023-03-01 03:31:25
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-27 04:11:47
+ * @Last Modified time: 2026-12-14 01:23:42
  */
+import { useMemo } from 'react'
 import { observer } from 'mobx-react'
 import { Button, Flex, Iconfont, Text } from '@components'
 import { _, systemStore } from '@stores'
@@ -16,23 +17,27 @@ import type { BtnsProps } from './types'
 
 function Btns({ btnText, rating, privacy, last, onPress }: BtnsProps) {
   const type = getType(btnText, _.select('ghostPlain', 'plain'))
+  const { focusOrigin } = systemStore.setting
 
   // 自己的收藏状态
-  const leftStyle: ViewStyle[] = []
-  const rightStyle: ViewStyle[] = []
-  if (rating) {
-    leftStyle.push(styles.left)
-    rightStyle.push(styles.right)
-  }
+  const { leftStyle, rightStyle } = useMemo(() => {
+    const left: ViewStyle[] = []
+    const right: ViewStyle[] = []
+    if (rating) {
+      left.push(styles.left)
+      right.push(styles.right)
+    }
+    if (rating && focusOrigin) {
+      left.push(styles.leftFocus)
+      right.push(styles.rightFocus)
+    }
+    return { leftStyle: left, rightStyle: right }
+  }, [rating, focusOrigin])
 
-  const { focusOrigin } = systemStore.setting
   let elRating: ReactNode
   if (rating) {
     const rate = getRating(rating)
     if (focusOrigin) {
-      leftStyle.push(styles.leftFocus)
-      rightStyle.push(styles.rightFocus)
-
       elRating = (
         <Flex.Item flex={0.75}>
           <Button

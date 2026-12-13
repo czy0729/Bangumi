@@ -2,11 +2,11 @@
  * @Author: czy0729
  * @Date: 2025-06-27 23:52:17
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-11 23:25:05
+ * @Last Modified time: 2026-12-14 02:10:31
  */
 import { observer } from 'mobx-react'
 import { Flex, Iconfont, Link, Text } from '@components'
-import { monoStore, useStore } from '@stores'
+import { useStore } from '@stores'
 import styles from './styles'
 
 import type { Ctx } from '../../types'
@@ -14,41 +14,12 @@ import type { Ctx } from '../../types'
 function IconPic() {
   const { $ } = useStore<Ctx>()
 
-  const picTotals = $.subjectKeywords.map(item => Number(monoStore.picTotal(item) || 0))
-  let maxIndex = findMaxIndex(picTotals)
-  let keyword = ''
-  let max = 0
+  if (!$.picKeyword) return null
 
-  if (maxIndex !== -1) {
-    keyword = $.subjectKeywords[maxIndex]
-    max = picTotals[maxIndex]
-  }
-
-  if (!keyword) {
-    const crtPicTotals = $.crtKeywords.map(item => Number(monoStore.picTotal(item) || 0))
-    maxIndex = findMaxIndex(crtPicTotals)
-    if (maxIndex !== -1) {
-      keyword = $.crtKeywords[maxIndex]
-      max = crtPicTotals[maxIndex]
-    }
-  }
-
-  if (!keyword) {
-    const lastStatus = $.status?.[$.status.length - 1]
-    if (lastStatus?.sum >= 3000) keyword = $.cn || $.jp
-  }
-
-  if (!keyword) return null
+  const max = $.picMax
 
   return (
-    <Link
-      style={styles.touch}
-      path='Pic'
-      getParams={() => ({
-        name: keyword,
-        keywords: [...$.subjectKeywords, ...$.crtKeywords]
-      })}
-    >
+    <Link style={styles.touch} path='Pic' params={$.picParams}>
       <Flex>
         <Text type='sub' size={12}>{`图集${max ? ` (${max > 99 ? '99+' : max})` : ''}`}</Text>
         <Iconfont name='md-navigate-next' />
@@ -58,8 +29,3 @@ function IconPic() {
 }
 
 export default observer(IconPic)
-
-function findMaxIndex(arr: number[]) {
-  if (!arr.length || arr.every(num => num === 0)) return -1
-  return arr.indexOf(Math.max(...arr))
-}

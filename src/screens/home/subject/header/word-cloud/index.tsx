@@ -2,12 +2,13 @@
  * @Author: czy0729
  * @Date: 2025-02-04 07:09:13
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-25 05:15:09
+ * @Last Modified time: 2026-12-14 00:49:07
  */
 import { observer } from 'mobx-react'
 import { Image, Touchable } from '@components'
 import { useStore } from '@stores'
 import { t } from '@utils/fetch'
+import { useStableFn } from '@utils/hooks'
 import { GROUP_THUMB_MAP } from '@assets/images'
 import { memoStyles } from './styles'
 
@@ -18,21 +19,20 @@ function WordCloud() {
 
   const styles = memoStyles()
 
-  return (
-    <Touchable
-      style={styles.wordCloud}
-      onPress={() => {
-        navigation.push('WordCloud', {
-          subjectId: $.subjectId,
-          _type: $.type
-        })
+  const handlePress = useStableFn(() => {
+    navigation.push('WordCloud', {
+      subjectId: $.subjectId,
+      _type: $.type
+    })
 
-        t('条目.跳转', {
-          to: 'WordCloud',
-          subjectId: $.subjectId
-        })
-      }}
-    >
+    t('条目.跳转', {
+      to: 'WordCloud',
+      subjectId: $.subjectId
+    })
+  })
+
+  return (
+    <Touchable style={styles.wordCloud} onPress={handlePress}>
       <Image
         src={GROUP_THUMB_MAP.wordcloud}
         size={19}

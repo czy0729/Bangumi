@@ -2,11 +2,11 @@
  * @Author: czy0729
  * @Date: 2026-05-24 12:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-28 21:00:00
+ * @Last Modified time: 2026-12-14 00:47:26
  *
  * 外部站点游戏截图横滑列表 (VNDB / DLsite)
  */
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, Image, ScrollView, Text, Touchable } from '@components'
@@ -14,6 +14,7 @@ import { IconTouchable, Segment } from '@_'
 import { _, systemStore, useStore } from '@stores'
 import { open, showImageViewer, stl } from '@utils'
 import { t } from '@utils/fetch'
+import { useStableFn } from '@utils/hooks'
 import { isNsfwScreenshot } from '@utils/thirdParty/dlsite-vndb'
 import { memoStyles } from './styles'
 
@@ -49,7 +50,7 @@ function ExternalThumbs() {
   const handleSelect = useCallback((_: unknown, index: number) => {
     setSourceIndex(index)
   }, [])
-  const handlePressImage = (url: string, nsfw: boolean) => {
+  const handlePressImage = useStableFn((url: string, nsfw: boolean) => {
     if (isVndb) {
       open(String(url).replace('/sf.t/', '/sf/'))
     } else if (nsfw && !isAdvance) {
@@ -62,7 +63,27 @@ function ExternalThumbs() {
     }
 
     t('条目.游戏截图', { subjectId })
-  }
+  })
+  const imageHandlersRef = useRef(new Map<string, () => void>())
+  const getImageHandler = useStableFn((url: string, nsfw: boolean) => {
+    const handlers = imageHandlersRef.current
+    let handler = handlers.get(url)
+    if (!handler) {
+      handler = () => handlePressImage(url, nsfw)
+      handlers.set(url, handler)
+    }
+    return handler
+  })
+  const handleInfo = useStableFn(() => {
+    navigation.push('Information', {
+      title: '游戏预览截图',
+      message: [
+        '此数据是根据详情中，维基人编辑的 VNDB、DLsite 链接，进行简易匹配的结果，未必准确请自行判断。',
+        '由于 VNDB 的大图加载非常慢，暂时决定只能打开外部浏览器加载，以保证能顺利查看。',
+        '由于 DLsite 的预览图不能有效区分 NSFW，普通用户组默认使用外部浏览器加载。'
+      ] as const
+    })
+  })
   if ((!hasVndb && !hasDlsite) || !images.length) return null
 
   const styles = memoStyles()
@@ -77,21 +98,7 @@ function ExternalThumbs() {
             selectedIndex={sourceIndex}
             onSelect={handleSelect}
           />
-          <IconTouchable
-            style={_.ml.xs}
-            name='md-info-outline'
-            size={16}
-            onPress={() => {
-              navigation.push('Information', {
-                title: '游戏预览截图',
-                message: [
-                  '此数据是根据详情中，维基人编辑的 VNDB、DLsite 链接，进行简易匹配的结果，未必准确请自行判断。',
-                  '由于 VNDB 的大图加载非常慢，暂时决定只能打开外部浏览器加载，以保证能顺利查看。',
-                  '由于 DLsite 的预览图不能有效区分 NSFW，普通用户组默认使用外部浏览器加载。'
-                ] as const
-              })
-            }}
-          />
+          <IconTouchable style={_.ml.xs} name='md-info-outline' size={16} onPress={handleInfo} />
         </Flex>
       )}
 
@@ -108,7 +115,7 @@ function ExternalThumbs() {
             <Touchable
               key={item.url + index}
               style={stl(styles.image, !index && styles.side)}
-              onPress={() => handlePressImage(item.url, item.nsfw)}
+              onPress={getImageHandler(item.url, item.nsfw)}
             >
               {!isAdvance && item.nsfw ? null : (
                 <Image

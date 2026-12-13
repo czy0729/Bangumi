@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-01 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-11 23:26:35
+ * @Last Modified time: 2026-12-14 00:47:38
  *
  * 评分与时长标签
  */
@@ -11,6 +11,7 @@ import { Flex, Text, Touchable } from '@components'
 import { ScoreTag, Tag } from '@_'
 import { _ } from '@stores'
 import { info, toFixed } from '@utils'
+import { useStableFn } from '@utils/hooks'
 import { GAME_DURATION_LABELS } from './ds'
 import { memoStyles } from './styles'
 
@@ -27,6 +28,9 @@ function Meta({
   nsfw
 }: Props) {
   const styles = memoStyles()
+  const handleDurationPress = useStableFn(() =>
+    info(`平均时长：${GAME_DURATION_LABELS[pinnedGameDuration] || ''}`, 2)
+  )
 
   return (
     <Flex style={_.mt.xs}>
@@ -43,9 +47,7 @@ function Meta({
         <Tag style={styles.duration} type='sub' size={12} value={musicDuration} />
       )}
       {!!gameDuration && (
-        <Touchable
-          onPress={() => info(`平均时长：${GAME_DURATION_LABELS[pinnedGameDuration] || ''}`, 2)}
-        >
+        <Touchable onPress={handleDurationPress}>
           <Tag
             style={styles.duration}
             type='sub'

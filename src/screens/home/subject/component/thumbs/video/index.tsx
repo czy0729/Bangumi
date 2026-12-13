@@ -2,13 +2,14 @@
  * @Author: czy0729
  * @Date: 2022-06-21 20:51:51
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-17 07:33:38
+ * @Last Modified time: 2026-12-14 00:48:41
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, Image, Text, Touchable } from '@components'
 import { _, useStore } from '@stores'
 import { getVisualLength, HTMLDecode, openVideo } from '@utils'
+import { useStableFn } from '@utils/hooks'
 import { THUMB_HEIGHT, THUMB_WIDTH } from '../ds'
 import { styles } from './styles'
 
@@ -18,6 +19,8 @@ import type { Props } from './types'
 function Video({ item, epsThumbsHeader, showTitle = true }: Props) {
   const { $ } = useStore<Ctx>()
 
+  const handlePress = useStableFn(() => openVideo(item.src || item.href))
+
   if (!$.showThumbs[0]) return null
 
   const visualLength = getVisualLength(item.title)
@@ -25,7 +28,7 @@ function Video({ item, epsThumbsHeader, showTitle = true }: Props) {
 
   return (
     <View style={styles.video}>
-      <Touchable withoutFeedback onPress={() => openVideo(item.src || item.href)}>
+      <Touchable withoutFeedback onPress={handlePress}>
         <Image
           src={item.cover}
           size={THUMB_WIDTH}

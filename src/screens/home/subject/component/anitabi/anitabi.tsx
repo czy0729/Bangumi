@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2023-01-12 06:39:55
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-11 23:28:39
+ * @Last Modified time: 2026-12-14 00:46:35
  */
 import { useMemo } from 'react'
 import { View } from 'react-native'
@@ -11,7 +11,7 @@ import { InView, PreventTouchPlaceholder } from '@_'
 import { _ } from '@stores'
 import { date, showImageViewer, stl } from '@utils'
 import { memo } from '@utils/decorators'
-import { useHorizontalLazy } from '@utils/hooks'
+import { useHorizontalLazy, useStableFn } from '@utils/hooks'
 import { TITLE_ANITABI } from '../../ds'
 import BlockTitle from '../block-title'
 import { fixAnitabiImageUrl } from './utils'
@@ -31,8 +31,8 @@ const Anitabi = memo(
       litePoints: []
     } as AnitabiData
   }) => {
-    // DEFAULT_PROPS 的 data 为 {}, litePoints 运行期可能为 undefined, 需要默认值兜底
-    const { city, pointsLength, imagesLength, litePoints = [] } = data
+    // DEFAULT_PROPS 的 data 为 {}, 运行期可能缺字段, 需要默认值兜底
+    const { city = '', pointsLength = 0, imagesLength = 0, litePoints = [] } = data
 
     /**
      * 接口返回的点位图片地址缺 query 分隔符 (如 .../x.webp&plan=h160, 服务端 520), 统一纠正后再下发
@@ -56,6 +56,15 @@ const Anitabi = memo(
             url: item?.image?.replace('h160', 'h360')
           })),
       [list]
+    )
+
+    const handlePress = useStableFn((index: number) => {
+      showImageViewer(memoThumbs, Math.min(index, memoThumbs.length - 1))
+    })
+    const pressHandlers = useMemo(
+      () => list.map((_item, index) => () => handlePress(index)),
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      [handlePress, list.length]
     )
 
     const elRight = useMemo(
@@ -117,9 +126,7 @@ const Anitabi = memo(
                         src={item.image}
                         size={THUMB_WIDTH}
                         height={THUMB_HEIGHT}
-                        onPress={() => {
-                          showImageViewer(memoThumbs, Math.min(index, memoThumbs.length - 1))
-                        }}
+                        onPress={pressHandlers[index]}
                       />
                     ) : (
                       <Flex style={styles.void} direction='column' justify='center'>

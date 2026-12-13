@@ -2,8 +2,9 @@
  * @Author: czy0729
  * @Date: 2022-10-21 13:06:31
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-25 05:12:51
+ * @Last Modified time: 2026-12-14 01:24:10
  */
+import { useCallback } from 'react'
 import { observer } from 'mobx-react'
 import { Flex, Iconfont, Link, Text } from '@components'
 import { useStore } from '@stores'
@@ -22,26 +23,31 @@ type Props = {
 function IconPreview({ data, headers }: Props) {
   const { $ } = useStore<Ctx>()
 
+  const getParams = useCallback(
+    () => ({
+      subjectId: $.subjectId,
+      cn: $.cn,
+      jp: $.jp,
+      year: $.year,
+      _images: JSON.stringify(data || []),
+      _headers: JSON.stringify(headers || {})
+    }),
+    [$, data, headers]
+  )
+  const getEventData = useCallback(
+    () => ({ to: 'Preview', from: '预览', subjectId: $.subjectId }),
+    [$]
+  )
+
   if (!$.showThumbs[0]) return null
 
   return (
     <Link
       style={styles.touch}
       path='Preview'
-      params={{
-        subjectId: $.subjectId,
-        cn: $.cn,
-        jp: $.jp,
-        year: $.year,
-        _images: JSON.stringify(data || []),
-        _headers: JSON.stringify(headers || {})
-      }}
+      getParams={getParams}
       eventId='条目.跳转'
-      eventData={{
-        to: 'Preview',
-        from: '预览',
-        subjectId: $.subjectId
-      }}
+      getEventData={getEventData}
     >
       <Flex>
         <Text type='sub'>更多</Text>

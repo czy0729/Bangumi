@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2019-03-26 00:54:51
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-06-06 07:33:07
+ * @Last Modified time: 2026-12-14 01:23:56
  */
 import { useCallback, useMemo } from 'react'
 import { Heatmap, HorizontalList } from '@components'
@@ -31,25 +31,26 @@ const Character = memo(
     subjectName
   }) => {
     // 处理角色图片，避免重复逻辑
-    const processedCrt = (crt || [])
-      .map(item => {
-        try {
-          let image = item?.image || ''
-          if (typeof image === 'string' && image.includes('/r/')) {
-            const parts = image.split('/l/')
-            image = parts[1] ? `${HOST_BGM_STATIC}/pic/crt/g/${parts[1]}` : image
-          }
-          return { ...item, image }
-        } catch {
-          return item
-        }
-      })
-      .sort((a, b) => desc(getSortValue(a), getSortValue(b)))
-
-    const elRight = useMemo(
-      () => (showCharacter ? <IconCharacter /> : null),
-      [showCharacter]
+    const processedCrt = useMemo(
+      () =>
+        (crt || [])
+          .map(item => {
+            try {
+              let image = item?.image || ''
+              if (typeof image === 'string' && image.includes('/r/')) {
+                const parts = image.split('/l/')
+                image = parts[1] ? `${HOST_BGM_STATIC}/pic/crt/g/${parts[1]}` : image
+              }
+              return { ...item, image }
+            } catch {
+              return item
+            }
+          })
+          .sort((a, b) => desc(getSortValue(a), getSortValue(b))),
+      [crt]
     )
+
+    const elRight = useMemo(() => (showCharacter ? <IconCharacter /> : null), [showCharacter])
 
     const handleNavigate = useCallback(
       ({ id, name, nameJP, _image }: Crt) => {
