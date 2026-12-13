@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-08-27 02:35:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-09 01:39:26
+ * @Last Modified time: 2026-12-14 04:34:01
  *
  * 首页基础派生: 登录态 / 标签页配置 / 集合数据源
  */
@@ -20,6 +20,18 @@ import type { UserCollectionItem, CollectionStatus, SubjectId, SubjectType } fro
 import type { TabsLabel } from '../../types'
 
 export default class Base extends State {
+  /** 刷新进度是否进行中 (原始值, 供图标单独订阅) */
+  @computed get progressFetching() {
+    return this.state.progress.fetching
+  }
+
+  /** 刷新进度展示值: 收敛到 5% 档, current 逐条写入但档位不变时引用视为同值 */
+  @computed get progressPercent(): number | undefined {
+    const { current, total } = this.state.progress
+    if (current <= 0 || total <= 0) return undefined
+    return Math.round(((current / total) * 100) / 5) * 5
+  }
+
   /** 置顶的映射 */
   @computed get topMap() {
     return getTopMap(this.state.top)

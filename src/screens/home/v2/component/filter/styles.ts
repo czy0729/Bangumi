@@ -29,11 +29,5 @@ export const memoStyles = _.memoStyles(() => ({
     right: 0,
     bottom: 0,
     left: 0
-  },
-  loading: {
-    position: 'absolute',
-    zIndex: 2,
-    top: 23.5,
-    right: 27
   }
 }))

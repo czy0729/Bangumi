@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-11-27 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-07 22:57:58
+ * @Last Modified time: 2026-12-14 07:00:00
  *
  * 首页条目队列请求: 队列代号 / 条目进度指示位 / 条目信息并发队列
  */
@@ -43,6 +43,16 @@ export default class FetchQueue extends FetchProgress {
     })
   }
 
+  /** 条目是否需要请求 */
+  needFetchSubject = (subjectId: SubjectId, index: number = 0) => {
+    const subject = this.subject(subjectId)
+    let { _loaded } = subject
+    if (typeof _loaded !== 'number') _loaded = 0
+
+    // 每个条目再次请求间隔以 6 小时为间隔 index 为递增
+    return subject?._responseGroup !== 'large' || getTimestamp() - _loaded >= H6 * (index + 1)
+  }
+
   /** 请求条目信息 */
   fetchSubject = async (
     subjectId: SubjectId,
@@ -51,29 +61,16 @@ export default class FetchQueue extends FetchProgress {
     // 队列代号: 队列内传入入队时的代号, 单独调用默认取当前代号
     generation: number = this.queueGeneration
   ) => {
-    let flag = false
+    if (!this.needFetchSubject(subjectId, index)) return true
 
-    const subject = this.subject(subjectId)
-    let { _loaded } = subject
-    if (typeof _loaded !== 'number') _loaded = 0
+    const key = this.getFetchingSubjectKey()
+    this.setFetchingSubjectId(key, subjectId, generation)
 
-    // 每个条目再次请求间隔以 6 小时为间隔 index 为递增
-    if (subject?._responseGroup !== 'large' || getTimestamp() - _loaded >= H6 * (index + 1)) {
-      flag = true
-    }
+    // 全量收视进度刚刷新成功时跳过单条目进度请求, 数据已被全量覆盖
+    if (refreshUserProgress) await this.fetchUserProgress(subjectId)
+    await subjectStore.fetchSubject(subjectId)
 
-    if (flag) {
-      const key = this.getFetchingSubjectKey()
-      this.setFetchingSubjectId(key, subjectId, generation)
-
-      // 全量收视进度刚刷新成功时跳过单条目进度请求, 数据已被全量覆盖
-      if (refreshUserProgress) await this.fetchUserProgress(subjectId)
-      await subjectStore.fetchSubject(subjectId)
-
-      this.setFetchingSubjectId(key, 0, generation)
-      return true
-    }
-
+    this.setFetchingSubjectId(key, 0, generation)
     return true
   }
 
@@ -90,15 +87,20 @@ export default class FetchQueue extends FetchProgress {
     const sortedList = this.sortList(list)
     const limitedList = typeof count === 'number' && count ? sortedList.slice(0, count) : sortedList
 
-    // 进度总数取本次实际入队条目数 (由 sortList + count 截断逻辑决定), 与筛选栏显示的收藏总数无关
-    const total = limitedList.length
+    // 只把真正会发请求的条目入队; index 沿用截断后的原位 (请求间隔随 index 递增)
+    const targets = limitedList
+      .map(({ subject_id }, index) => ({ subject_id, index }))
+      .filter(({ subject_id, index }) => this.needFetchSubject(subject_id, index))
 
-    // 空列表不进 fetching, 也不写 progress, 避免无谓的状态变更
+    // 进度总数取本次实际请求的条目数, 与筛选栏显示的收藏总数无关
+    const total = targets.length
+
+    // 没有需要请求的条目时不进 fetching, 也不写 progress, 避免无谓的状态变更
     if (!total) return true
 
     // 用局部计数而不是读 state 自增: 并发任务 (queue 内部 pLimit) 同时完成时读改写会丢增量
     let done = 0
-    const fetchs = limitedList.map(({ subject_id }, index) => async () => {
+    const fetchs = targets.map(({ subject_id, index }) => async () => {
       try {
         // 全量收视进度已刷新成功时跳过单条目进度请求, 数据已被全量覆盖
         return await this.fetchSubject(subject_id, index, !skipUserProgress, generation)

@@ -2,11 +2,12 @@
  * @Author: czy0729
  * @Date: 2026-08-24 12:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-09 01:39:17
+ * @Last Modified time: 2026-12-14 07:00:00
  *
  * 验证 fetchSubjectsQueue 的 progress 复位保障:
  * 任一请求 reject 时不能让 progress.fetching 卡在 true,
  * 否则后续下拉刷新会被 initFetch 入口拦截 ("正在刷新条目信息")
+ * 进度只统计真正会发请求的条目, 没有条目需要请求时不进入 fetching
  *
  * 父类链 (Computed/State) 与测试无关且含装饰器, 直接替换为空类
  */
@@ -72,6 +73,8 @@ function createContext() {
   }
   $.sortList = (list: UserCollectionItem[]) => list
   $.fetchSubject = jest.fn(async () => true)
+  // 默认所有条目都需要请求, 用例内按需改写
+  $.needFetchSubject = jest.fn(() => true)
   $.clearListSnapshots = jest.fn()
   $.setState = jest.fn((partial: { progress?: Record<string, any> }) => {
     if (partial?.progress) Object.assign($.state.progress, partial.progress)
@@ -227,6 +230,32 @@ describe('fetchSubjectsQueue', () => {
     await expect($.fetchSubjectsQueue([])).resolves.toBe(true)
     expect($.state.progress.fetching).toBe(false)
     expect($.fetchSubject).not.toHaveBeenCalled()
+  })
+
+  it('全部条目都无需请求时不进入 fetching, 进度环不会空跑一圈', async () => {
+    const $ = createContext()
+    $.needFetchSubject.mockReturnValue(false)
+
+    await expect($.fetchSubjectsQueue([makeItem(1), makeItem(2)])).resolves.toBe(true)
+
+    expect($.fetchSubject).not.toHaveBeenCalled()
+    expect($.setState).not.toHaveBeenCalled()
+    expect($.state.progress.fetching).toBe(false)
+  })
+
+  it('无需请求的条目不计入进度, 需请求的条目沿用原 index', async () => {
+    const $ = createContext()
+    $.needFetchSubject.mockImplementation((subjectId: number) => subjectId === 3)
+    const seen: { subjectId: number; index: number; total: number }[] = []
+    $.fetchSubject.mockImplementation(async (subjectId: number, index: number) => {
+      seen.push({ subjectId, index, total: $.state.progress.total })
+      return true
+    })
+
+    const list = [makeItem(1), makeItem(2), makeItem(3)]
+    await expect($.fetchSubjectsQueue(list)).resolves.toBe(true)
+
+    expect(seen).toEqual([{ subjectId: 3, index: 2, total: 1 }])
   })
 })
 
