@@ -2,9 +2,9 @@
  * @Author: czy0729
  * @Date: 2022-07-30 12:47:09
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-10-21 16:31:01
+ * @Last Modified time: 2026-12-14 07:50:00
  *
- * 搜索状态: 历史 / 搜索类型 / 输入框 与延迟常量
+ * 搜索状态: 历史 / 搜索类型 / 布局 / 输入框 与延迟常量
  */
 import { _ } from '@stores'
 import { MODEL_SEARCH_CAT, MODEL_SEARCH_LEGACY } from '@constants'
@@ -68,6 +68,9 @@ export const STATE = {
 
   /** 是否精准查询 */
   legacy: MODEL_SEARCH_LEGACY.getValue<SearchLegacy>('模糊'),
+
+  /** 布局: list | grid */
+  layout: 'list' as 'list' | 'grid',
 
   /** 繁体设置打开时, 是否将输入框内容转成简体 */
   t2s: true,

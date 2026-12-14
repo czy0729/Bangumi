@@ -117,6 +117,7 @@ export default {
   '搜索.跳转': 'Search.to',
   '搜索.右上角菜单': 'Search.topRightMenu',
   '搜索.切换类型': 'Search.onSelect',
+  '搜索.切换布局': 'Search.switchLayout',
   '搜索.选择历史': 'Search.selectHistory',
   '搜索.删除历史': 'Search.deleteHistory',
   '搜索.搜索': 'Search.doSearch',

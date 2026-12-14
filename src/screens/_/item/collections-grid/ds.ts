@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-06-17 11:08:20
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-12-11 02:15:54
+ * @Last Modified time: 2026-12-14 08:05:00
  */
 import { _ } from '@stores'
 import { rc } from '@utils/dev'
@@ -43,6 +43,7 @@ export const DEFAULT_PROPS = {
   mid: '' as Props['mid'],
   isRectangle: false as Props['isRectangle'],
   hideScore: undefined,
+  highlight: '' as Props['highlight'],
   y: undefined as number,
   event: EVENT as Props['event']
 } as const

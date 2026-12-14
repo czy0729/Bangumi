@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2019-05-26 14:45:11
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-03-20 05:23:34
+ * @Last Modified time: 2026-12-14 08:05:00
  */
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
@@ -37,6 +37,7 @@ export const ItemCollectionsGrid = observer(
     mid,
     isRectangle,
     hideScore,
+    highlight,
     offset,
     event
   }: ItemCollectionsGridProps) => {
@@ -63,6 +64,7 @@ export const ItemCollectionsGrid = observer(
         mid={mid}
         isRectangle={isRectangle}
         hideScore={hideScore}
+        highlight={highlight}
         y={index !== undefined ? InView.y(index, gridStyles.height + 36, offset, num) : undefined}
         event={event}
       />

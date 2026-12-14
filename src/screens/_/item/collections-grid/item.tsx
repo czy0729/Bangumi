@@ -2,10 +2,10 @@
  * @Author: czy0729
  * @Date: 2022-06-17 11:10:03
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-10-30 00:08:14
+ * @Last Modified time: 2026-12-14 08:05:00
  */
 import { useMemo } from 'react'
-import { Component, Cover, Flex, Link, Text } from '@components'
+import { Component, Cover, Flex, Highlight, Link, Text } from '@components'
 import { getCoverSrc } from '@components/cover/utils'
 import { _ } from '@stores'
 import { cnjp, getSubjectId, getVisualLength, stl } from '@utils'
@@ -38,6 +38,7 @@ const Item = memo(
     mid = '',
     isRectangle = false,
     hideScore,
+    highlight = '',
     y,
     event = EVENT
   }) => {
@@ -107,16 +108,30 @@ const Item = memo(
             elCover
           )}
 
-          <Text
-            style={_.mt.sm}
-            size={textSize}
-            lineHeight={13}
-            numberOfLines={4}
-            bold
-            align='center'
-          >
-            {text}
-          </Text>
+          {highlight ? (
+            <Highlight
+              style={_.mt.sm}
+              size={textSize}
+              lineHeight={13}
+              numberOfLines={4}
+              bold
+              align='center'
+              value={highlight}
+            >
+              {text}
+            </Highlight>
+          ) : (
+            <Text
+              style={_.mt.sm}
+              size={textSize}
+              lineHeight={13}
+              numberOfLines={4}
+              bold
+              align='center'
+            >
+              {text}
+            </Text>
+          )}
 
           <Collection collection={collection} typeCn={typeCn} airtime={airtime} />
 

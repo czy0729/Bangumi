@@ -2,9 +2,9 @@
  * @Author: czy0729
  * @Date: 2024-06-03 11:47:13
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-06-26 07:29:08
+ * @Last Modified time: 2026-12-14 07:50:00
  *
- * 搜索交互: 类型切换 / 提交 / 历史
+ * 搜索交互: 类型切换 / 提交 / 历史 / 布局切换
  */
 import { systemStore, usersStore } from '@stores'
 import { debounce, info, loading, t2s, updateVisibleBottom } from '@utils'
@@ -217,6 +217,19 @@ export default class Action extends Fetch {
     this.save()
 
     info(`${value ? '开启' : '关闭'}输入内容自动转为简体`)
+  }
+
+  /** 切换布局 */
+  switchLayout = () => {
+    const layout = this.isList ? 'grid' : 'list'
+    this.setState({
+      layout
+    })
+    this.save()
+
+    t('搜索.切换布局', {
+      layout
+    })
   }
 
   /** 更新可视范围底部 y */
