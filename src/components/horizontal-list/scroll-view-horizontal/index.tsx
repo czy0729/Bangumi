@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2023-11-08 00:47:23
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-10 12:00:00
+ * @Last Modified time: 2026-12-14 21:23:07
  */
 import React, { forwardRef, memo, useCallback } from 'react'
 import { ScrollView } from '../../scroll-view'
@@ -12,7 +12,7 @@ import type { ScrollTo } from '../../scroll-view'
 import type { Props } from './types'
 
 /** FlatList 每次渲染会新建一个空 stickyHeaderIndices, 复用它避免下层 observer 误重渲染 */
-const EMPTY_STICKY_HEADER_INDICES: number[] = []
+export const EMPTY_STICKY_HEADER_INDICES: number[] = []
 
 /**
  * 横向滚动容器

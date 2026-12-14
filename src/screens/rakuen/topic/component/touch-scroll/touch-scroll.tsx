@@ -2,13 +2,13 @@
  * @Author: czy0729
  * @Date: 2022-07-04 13:00:31
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-14 06:50:24
+ * @Last Modified time: 2026-12-14 21:29:01
  */
 import { useCallback, useMemo } from 'react'
 import { TouchableWithoutFeedback, View } from 'react-native'
-import { Flex, Text } from '@components'
+import { Flex, flexStyle, Text } from '@components'
 import { _ } from '@stores'
-import { getTimestamp, stl, titleCase } from '@utils'
+import { getTimestamp, stl } from '@utils'
 import { memo } from '@utils/decorators'
 import { useInsets } from '@utils/hooks'
 import { FROZEN_ARRAY, FROZEN_FN, IOS, MODEL_RAKUEN_SCROLL_DIRECTION } from '@constants'
@@ -50,9 +50,14 @@ export const TouchScroll = memo(
     )
 
     const containerStyle = useMemo(() => {
-      const styleKey = `container${titleCase(scrollDirection)}` as keyof typeof styles
+      const container =
+        scrollDirection === MODEL_RAKUEN_SCROLL_DIRECTION.getValue('右侧')
+          ? styles.containerRight
+          : scrollDirection === MODEL_RAKUEN_SCROLL_DIRECTION.getValue('左侧')
+          ? styles.containerLeft
+          : styles.containerBottom
       return stl(
-        styles[styleKey],
+        container,
         isVertical && {
           top: headerHeight
         },
@@ -89,6 +94,12 @@ export const TouchScroll = memo(
           }
 
           const showFloorText = showFloor.includes(index)
+          const itemStyle = stl(
+            flexStyle({ justify: 'center' }),
+            isVertical ? styles.itemVertical : styles.itemHorizontal,
+            isNew && (newFloorStyle === '角标' || newFloorStyle === '红点') && styles.itemNew,
+            isNew && newFloorStyle === '背景' && styles.itemNewFull
+          )
 
           return (
             <Flex.Item
@@ -97,16 +108,7 @@ export const TouchScroll = memo(
               flex={isVertical ? 1 : showFloorText ? 3 : 1}
             >
               <TouchableWithoutFeedback {...makePressProps(index)}>
-                <Flex
-                  style={stl(
-                    isVertical ? styles.itemVertical : styles.itemHorizontal,
-                    isNew &&
-                      (newFloorStyle === '角标' || newFloorStyle === '红点') &&
-                      styles.itemNew,
-                    isNew && newFloorStyle === '背景' && styles.itemNewFull
-                  )}
-                  justify='center'
-                >
+                <View style={itemStyle}>
                   {showFloorText ? (
                     <Text
                       style={_.container.block}
@@ -121,7 +123,7 @@ export const TouchScroll = memo(
                   ) : isCurrent ? (
                     <View style={styles.dot} />
                   ) : null}
-                </Flex>
+                </View>
               </TouchableWithoutFeedback>
             </Flex.Item>
           )
@@ -134,11 +136,13 @@ export const TouchScroll = memo(
         {/* 顶部“1” */}
         <Flex.Item style={styles.itemText} flex={isVertical ? 1 : 3}>
           <TouchableWithoutFeedback {...makePressProps(-1)}>
-            <Flex style={isVertical ? styles.itemVertical : styles.itemHorizontal}>
+            <View
+              style={stl(flexStyle(), isVertical ? styles.itemVertical : styles.itemHorizontal)}
+            >
               <Text style={_.container.block} type='icon' size={8} align='center'>
                 1
               </Text>
-            </Flex>
+            </View>
           </TouchableWithoutFeedback>
         </Flex.Item>
 

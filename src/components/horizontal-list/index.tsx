@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2021-01-24 19:41:10
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-10 12:00:00
+ * @Last Modified time: 2026-12-14 21:23:06
  */
 import { Fragment, useCallback, useMemo, useRef } from 'react'
 import { FlatList } from 'react-native'
@@ -11,7 +11,7 @@ import { FROZEN_FN, FROZEN_OBJECT } from '@constants'
 import { Component } from '../component'
 import { useHorizontalList } from './hooks'
 import Item from './item'
-import ScrollViewHorizontal from './scroll-view-horizontal'
+import ScrollViewHorizontal, { EMPTY_STICKY_HEADER_INDICES } from './scroll-view-horizontal'
 
 export { ScrollViewHorizontal }
 
@@ -91,15 +91,19 @@ export const HorizontalList = observer(
 
     /** 滚动容器: 复用项目的横向 ScrollView, 保留左右渐隐遮罩 */
     const renderScrollComponent = useCallback(
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (props: any) => (
+      (props: ScrollViewHorizontalProps) => (
         <ScrollViewHorizontal
-          {...(props as ScrollViewHorizontalProps)}
+          {...props}
           animated
           // 固定节流, 与虚拟化组件要求的滚动回调频率一致 (原 ScrollViewHorizontal 的取值)
           scrollEventThrottle={16}
           showMask={showMask}
           maskWidth={maskWidth}
+          stickyHeaderIndices={
+            props.stickyHeaderIndices?.length
+              ? props.stickyHeaderIndices
+              : EMPTY_STICKY_HEADER_INDICES
+          }
         />
       ),
       [maskWidth, showMask]

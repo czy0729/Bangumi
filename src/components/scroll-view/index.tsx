@@ -2,9 +2,9 @@
  * @Author: czy0729
  * @Date: 2020-12-10 20:03:24
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-27 20:39:17
+ * @Last Modified time: 2026-12-14 21:23:07
  */
-import { useCallback } from 'react'
+import { useCallback, useMemo } from 'react'
 import { Animated, ScrollView as RNScrollView } from 'react-native'
 import { observer } from 'mobx-react'
 import { SCROLL_VIEW_RESET_PROPS } from '@constants'
@@ -52,10 +52,14 @@ export const ScrollView = observer(
     } = useHorizontalMask({ horizontal, showMask, maskColors, onContentSizeChange })
 
     /** 外部附加样式与内部 opacity 动画样式合并 (动画始终生效) */
-    const leftMaskStyles = userLeftMaskStyle ? [leftMaskStyle, userLeftMaskStyle] : leftMaskStyle
-    const rightMaskStyles = userRightMaskStyle
-      ? [rightMaskStyle, userRightMaskStyle]
-      : rightMaskStyle
+    const leftMaskStyles = useMemo(
+      () => (userLeftMaskStyle ? [leftMaskStyle, userLeftMaskStyle] : leftMaskStyle),
+      [leftMaskStyle, userLeftMaskStyle]
+    )
+    const rightMaskStyles = useMemo(
+      () => (userRightMaskStyle ? [rightMaskStyle, userRightMaskStyle] : rightMaskStyle),
+      [rightMaskStyle, userRightMaskStyle]
+    )
 
     const { ref, scrollTo } = useScrollViewRef({ scrollToTop, forwardRef, connectRef })
 

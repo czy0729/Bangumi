@@ -2,14 +2,13 @@
  * @Author: czy0729
  * @Date: 2025-12-15 13:25:56
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-03-20 01:23:52
+ * @Last Modified time: 2026-12-14 21:23:07
  */
-import { useCallback } from 'react'
 import { observer } from 'mobx-react'
 import { Image, Touchable } from '@components'
 import { _ } from '@stores'
 import { info, stl } from '@utils'
-import { useNavigation } from '@utils/hooks'
+import { useNavigation, useStableFn } from '@utils/hooks'
 import { GROUP_THUMB_MAP } from '@assets/images'
 import { getNodeId } from './utils'
 import { styles } from './styles'
@@ -20,7 +19,7 @@ export type { IconRelationProps }
 export const IconRelation = observer(({ style, subjectId, type, name }: IconRelationProps) => {
   const navigation = useNavigation()
 
-  const handlePress = useCallback(async () => {
+  const handlePress = useStableFn(async () => {
     const result = await getNodeId(subjectId)
 
     if (!result) {
@@ -35,7 +34,7 @@ export const IconRelation = observer(({ style, subjectId, type, name }: IconRela
       _subjectId: subjectId,
       _name: name
     })
-  }, [name, navigation, subjectId, type])
+  })
 
   return (
     <Touchable style={stl(styles.touch, style)} onPress={handlePress}>

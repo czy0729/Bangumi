@@ -4,13 +4,14 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-14 01:23:56
  */
-import { useCallback, useMemo } from 'react'
+import { useMemo } from 'react'
 import { Heatmap, HorizontalList } from '@components'
 import { InView } from '@_'
 import { _ } from '@stores'
 import { desc, stl } from '@utils'
 import { memo } from '@utils/decorators'
 import { t } from '@utils/fetch'
+import { useStableFn } from '@utils/hooks'
 import { FROZEN_OBJECT, HOST_BGM_STATIC } from '@constants'
 import { TITLE_CHARACTER } from '../../ds'
 import IconCharacter from '../icon/character'
@@ -52,41 +53,35 @@ const Character = memo(
 
     const elRight = useMemo(() => (showCharacter ? <IconCharacter /> : null), [showCharacter])
 
-    const handleNavigate = useCallback(
-      ({ id, name, nameJP, _image }: Crt) => {
-        navigation.push('Mono', {
-          monoId: `character/${id}`,
-          _name: name,
-          _jp: nameJP,
-          _image,
-          _count: crtCounts[id] || 0,
-          _subjectName: subjectName
-        })
+    const handleNavigate = useStableFn(({ id, name, nameJP, _image }: Crt) => {
+      navigation.push('Mono', {
+        monoId: `character/${id}`,
+        _name: name,
+        _jp: nameJP,
+        _image,
+        _count: crtCounts[id] || 0,
+        _subjectName: subjectName
+      })
 
-        t('条目.跳转', {
-          to: 'Mono',
-          from: TITLE_CHARACTER,
-          subjectId
-        })
-      },
-      [navigation, crtCounts, subjectName, subjectId]
-    )
+      t('条目.跳转', {
+        to: 'Mono',
+        from: TITLE_CHARACTER,
+        subjectId
+      })
+    })
 
-    const handleSubPress = useCallback(
-      ({ actorId, desc }: Crt) => {
-        navigation.push('Mono', {
-          monoId: `person/${actorId}`,
-          _name: desc
-        })
+    const handleSubPress = useStableFn(({ actorId, desc }: Crt) => {
+      navigation.push('Mono', {
+        monoId: `person/${actorId}`,
+        _name: desc
+      })
 
-        t('条目.跳转', {
-          to: 'Mono',
-          from: TITLE_CHARACTER,
-          subjectId
-        })
-      },
-      [navigation, subjectId]
-    )
+      t('条目.跳转', {
+        to: 'Mono',
+        from: TITLE_CHARACTER,
+        subjectId
+      })
+    })
 
     return (
       <InView keepMounted style={stl(styles.container, !showCharacter && styles.containerNotShow)}>

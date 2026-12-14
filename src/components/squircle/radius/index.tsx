@@ -2,8 +2,9 @@
  * @Author: czy0729
  * @Date: 2023-12-12 04:53:49
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-16 01:20:36
+ * @Last Modified time: 2026-12-14 21:23:07
  */
+import { useMemo } from 'react'
 import { _ } from '@stores'
 import { Component } from '../../component'
 import { Flex } from '../../flex'
@@ -21,16 +22,17 @@ function Radius({ style, width, height, radius, children }: SquircleProps) {
     borderRadius = radius
   }
 
+  const flexStyle = useMemo(
+    () => ({
+      borderRadius,
+      overflow: 'hidden'
+    } as const),
+    [borderRadius]
+  )
+
   return (
     <Component style={style} id='component-squircle'>
-      <Flex
-        style={{
-          borderRadius,
-          overflow: 'hidden'
-        }}
-      >
-        {children}
-      </Flex>
+      <Flex style={flexStyle}>{children}</Flex>
     </Component>
   )
 }

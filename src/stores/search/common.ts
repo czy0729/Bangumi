@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2020-10-23 10:49:55
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-08 09:30:00
+ * @Last Modified time: 2026-12-14 18:29:15
  */
 import { cData, cFind, cHas, cheerio, cMap, cPagination, cParse, cText, HTMLDecode } from '@utils'
 
@@ -42,10 +42,11 @@ export function cheerioSearchMono(html: string) {
     pagination: cPagination($),
     list: cMap($('.light_odd'), $row => {
       const $a = cFind($row, 'h2 a.l')
+      const cover = cData(cFind($row, 'img.avatar'), 'src')
       const [name = '', ...nameCnParts] = cText($a).split('/')
       return {
         id: cData($a, 'href'),
-        cover: cData(cFind($row, 'img.avatar'), 'src'),
+        cover: cover === '/img/info_only.png' ? '' : cover,
         name: name.trim(),
         nameCn: nameCnParts.join('/').trim(),
         tip: cText(cFind($row, '.prsn_info')),

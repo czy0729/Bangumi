@@ -2,15 +2,16 @@
  * @Author: czy0729
  * @Date: 2019-03-26 02:28:19
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-06-06 07:33:51
+ * @Last Modified time: 2026-12-14 21:23:08
  */
-import { useCallback, useMemo } from 'react'
+import { useMemo } from 'react'
 import { Heatmap, HorizontalList } from '@components'
 import { InView } from '@_'
 import { _ } from '@stores'
 import { stl } from '@utils'
 import { memo } from '@utils/decorators'
 import { t } from '@utils/fetch'
+import { useStableFn } from '@utils/hooks'
 import { TITLE_STAFF } from '../../ds'
 import BlockTitle from '../block-title'
 import IconStaff from '../icon/staff'
@@ -24,23 +25,20 @@ const Staff = memo(
   ({ navigation, showStaff = true, subjectId = 0, staff }) => {
     const elRight = useMemo(() => (showStaff ? <IconStaff /> : null), [showStaff])
 
-    const handleNavigate = useCallback(
-      ({ id, name, nameJP, _image }: StaffType) => {
-        navigation.push('Mono', {
-          monoId: `person/${id}`,
-          _name: name,
-          _jp: nameJP,
-          _image
-        })
+    const handleNavigate = useStableFn(({ id, name, nameJP, _image }: StaffType) => {
+      navigation.push('Mono', {
+        monoId: `person/${id}`,
+        _name: name,
+        _jp: nameJP,
+        _image
+      })
 
-        t('条目.跳转', {
-          to: 'Mono',
-          from: TITLE_STAFF,
-          subjectId
-        })
-      },
-      [navigation, subjectId]
-    )
+      t('条目.跳转', {
+        to: 'Mono',
+        from: TITLE_STAFF,
+        subjectId
+      })
+    })
 
     return (
       <InView keepMounted style={stl(styles.container, !showStaff && styles.containerNotShow)}>

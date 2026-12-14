@@ -61,6 +61,7 @@ bgm.tv (Bangumi) 第三方客户端，React Native (Expo SDK 58) 项目。作者
 | 新建/修改 MobX Store；computed 依赖收窄、引用稳定与无关重渲染                       | [.claude/docs/store.md](.claude/docs/store.md)               |
 | API 请求相关                               | [.claude/docs/api.md](.claude/docs/api.md)                   |
 | 测试规范                                   | [.claude/docs/testing.md](.claude/docs/testing.md)           |
+| Render Trace 可避免更新诊断与处理          | [.claude/docs/render-trace.md](.claude/docs/render-trace.md) |
 | Token 预算规则                             | [.claude/docs/token-budget.md](.claude/docs/token-budget.md) |
 | 代码规范与风格                             | [.claude/docs/code-style.md](.claude/docs/code-style.md)     |
 
@@ -78,5 +79,6 @@ bgm.tv (Bangumi) 第三方客户端，React Native (Expo SDK 58) 项目。作者
 - 新增路径别名、导航结构变化、技术栈升级 → 更新 `architecture.md`
 - 发现代码风格约定与文档不符 → 更新 `code-style.md`
 - 测试规范变化 → 更新 `testing.md`
+- Render Trace 诊断或可避免更新处理方式变化 → 更新 `render-trace.md`
 
 原则：改了什么就更新什么，不要等用户提醒。
