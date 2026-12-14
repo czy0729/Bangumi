@@ -13,7 +13,7 @@ import { Flex, Heatmap, Iconfont } from '@components'
 import { IconBack, IconHeader, Popover } from '@_'
 import { _, useStore } from '@stores'
 import { stl } from '@utils'
-import { useInsets } from '@utils/hooks'
+import { useInsets, useStableFn } from '@utils/hooks'
 import { IOS } from '@constants'
 import { IS_IOS_5_6_7_8 } from '@styles'
 import { handleMenuPopoverPress, handleSettingPress, handleUserTimelinePress } from './utils'
@@ -60,6 +60,18 @@ function Menu() {
     [id, navigation, userId, username]
   )
 
+  const handleTimeline = useStableFn(() => {
+    handleUserTimelinePress(navigation, {
+      id,
+      nickname,
+      paramsUserId,
+      username
+    })
+  })
+  const handleSetting = useStableFn(() => {
+    handleSettingPress(navigation)
+  })
+
   return (
     <>
       {!!paramsUserId && (
@@ -89,14 +101,7 @@ function Menu() {
           color={_.__colorPlain__}
           size={21}
           shadow
-          onPress={() => {
-            handleUserTimelinePress(navigation, {
-              id,
-              nickname,
-              paramsUserId,
-              username
-            })
-          }}
+          onPress={handleTimeline}
         />
       </View>
       {!paramsUserId && (
@@ -105,9 +110,7 @@ function Menu() {
             name='setting'
             shadow
             color={_.__colorPlain__}
-            onPress={() => {
-              handleSettingPress(navigation)
-            }}
+            onPress={handleSetting}
           />
           <Heatmap id='我的.跳转' to='Setting' alias='设置' />
         </View>

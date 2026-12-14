@@ -7,11 +7,12 @@
 import { observer } from 'mobx-react'
 import { Heatmap, Text } from '@components'
 import { ItemSetting } from '@_'
-import { _, systemStore, userStore } from '@stores'
+import { systemStore, userStore } from '@stores'
 import { t } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
 import { TEXT_UPDATE_QIAFAN } from '@constants'
 import { IconGift } from '../../icons'
+import { styles } from './styles'
 
 import type { WithFilterProps } from '../../../types'
 
@@ -34,9 +35,7 @@ function Qiafan({ filter }: WithFilterProps) {
         systemStore.advance &&
         `已收到巨款${amount ? ` (¥${amount})` : ''}，已成为高级用户，感谢支持`
       }
-      informationStyle={{
-        paddingRight: _.sm
-      }}
+      informationStyle={styles.information}
       informationType='success'
       filter={filter}
       ft={<Text type='sub'>{TEXT_UPDATE_QIAFAN}</Text>}

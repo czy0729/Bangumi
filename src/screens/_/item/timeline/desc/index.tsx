@@ -12,7 +12,7 @@ import { appNavigate, feedback, findSubjectCn, getCoverMedium } from '@utils'
 import { useStableFn } from '@utils/hooks'
 import { globalWarn } from '@utils/dev'
 import { t } from '@utils/fetch'
-import { styles } from './styles'
+import { styles, memoStyles } from './styles'
 
 import type { Props } from './types'
 
@@ -40,6 +40,10 @@ function Desc({
     }
   }
   const subjectName = typeof subject === 'string' ? subject : ''
+
+  const handleLinkPress = useStableFn((href: string) => {
+    appNavigate(href, navigation)
+  })
 
   const handlePress = useStableFn(() => {
     const eventData = {
@@ -83,11 +87,8 @@ function Desc({
           <Expand moreStyle={styles.more} ratio={0.64}>
             <RenderHtml
               html={text}
-              baseFontStyle={{
-                ..._.baseFontStyle.md,
-                color: _.colorDesc
-              }}
-              onLinkPress={href => appNavigate(href, navigation)}
+              baseFontStyle={memoStyles().baseFont}
+              onLinkPress={handleLinkPress}
             />
           </Expand>
         </View>

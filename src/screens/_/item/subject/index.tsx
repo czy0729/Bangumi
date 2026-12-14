@@ -8,6 +8,7 @@ import { observer } from 'mobx-react'
 import { Component, Flex, Text, Touchable } from '@components'
 import { _, collectionStore, subjectStore } from '@stores'
 import { stl } from '@utils'
+import { useStableFn } from '@utils/hooks'
 import { MODEL_SUBJECT_TYPE } from '@constants'
 import { Rate } from '../../base'
 import { ItemSearch } from '../search'
@@ -15,6 +16,7 @@ import { getSmoothTopRecent } from './utils'
 import { memoStyles } from './styles'
 
 import type { SubjectTypeCn } from '@types'
+
 export const ItemSubject = observer(
   ({ navigation, event, index, subjectId, type, subject, oss, active, total = 0 }) => {
     const styles = memoStyles()
@@ -22,15 +24,15 @@ export const ItemSubject = observer(
     const name = subject.jp || oss.name || subjectStore.jp(subjectId)
     const nameCn = subject.cn || oss.name_cn || subjectStore.cn(subjectId)
 
+    const handlePlaceholderPress = useStableFn(() => {
+      navigation.push('Subject', {
+        subjectId
+      })
+    })
+
     if (!(name || nameCn)) {
       return (
-        <Touchable
-          onPress={() => {
-            navigation.push('Subject', {
-              subjectId
-            })
-          }}
-        >
+        <Touchable onPress={handlePlaceholderPress}>
           <Flex style={styles.placeholder} direction='column' justify='center'>
             <Text size={15} bold type='sub'>
               {subjectId}

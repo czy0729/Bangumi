@@ -13,6 +13,22 @@ import { useImageSize } from './html-image-hooks'
 
 import type { ImageStyle, StyleProp } from 'react-native'
 
+/** 加载失败占位框 */
+const ERROR_STYLE = {
+  width: 50,
+  height: 50,
+  borderWidth: 1,
+  borderColor: 'lightgray',
+  overflow: 'hidden',
+  justifyContent: 'center'
+} as const
+
+/** 占位描述文字 */
+const ALT_STYLE = {
+  textAlign: 'center',
+  fontStyle: 'italic'
+} as const
+
 export interface HTMLImageProps {
   source: { uri: string }
   alt?: string
@@ -29,17 +45,8 @@ export default function HTMLImage(props: HTMLImageProps) {
 
   if (error) {
     return (
-      <View
-        style={{
-          width: 50,
-          height: 50,
-          borderWidth: 1,
-          borderColor: 'lightgray',
-          overflow: 'hidden',
-          justifyContent: 'center'
-        }}
-      >
-        {alt ? <Text style={{ textAlign: 'center', fontStyle: 'italic' }}>{alt}</Text> : false}
+      <View style={ERROR_STYLE as ImageStyle}>
+        {alt ? <Text style={ALT_STYLE}>{alt}</Text> : false}
       </View>
     )
   }

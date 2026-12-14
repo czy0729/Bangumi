@@ -153,9 +153,7 @@ function Top() {
             <RenderHtml
               style={_.mt.md}
               html={$.html}
-              baseFontStyle={{
-                lineHeight: 28
-              }}
+              baseFontStyle={styles.baseFont}
               onLinkPress={handleLinkPress}
             />
           )}

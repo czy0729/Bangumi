@@ -10,6 +10,7 @@ import { Flex, Heatmap, Iconfont, Image, Touchable } from '@components'
 import { getCDNAvatar } from '@components/avatar/utils'
 import { _, systemStore, useStore } from '@stores'
 import { fixImageProtocol } from '@utils/image'
+import { useStableFn } from '@utils/hooks'
 import { handleAvatarPress, handleOnlinePress } from './utils'
 import { AVATAR_SIZE, HIT_SLOP } from './ds'
 import { styles } from './styles'
@@ -24,9 +25,13 @@ function CenterAvatar() {
   const src = fixImageProtocol(getCDNAvatar($.avatar || avatar?.large, 'bgm_poster_200'))
   const fallback = typeof src === 'string' && !src.includes('//lain.bgm.tv/pic/user/l/')
 
+  const handlePress = useStableFn(() => {
+    handleAvatarPress(navigation)
+  })
+
   return (
     <View style={_.mt.md}>
-      <Touchable animate onPress={() => handleAvatarPress(navigation)}>
+      <Touchable animate onPress={handlePress}>
         <Image
           key={src}
           style={styles.avatar}

@@ -13,6 +13,9 @@ import BlockAnchor from '../block-anchor'
 import Split from '../split'
 import Character from './character'
 
+/** 区块上间距 */
+const CHARACTER_STYLE = { marginTop: 28 } as const
+
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
@@ -25,7 +28,6 @@ function CharacterWrap({ onBlockRef }: Props) {
     <Suspense fallback={null}>
       <Component id='screen-subject-character'>
         <BlockAnchor title={TITLE_CHARACTER} onBlockRef={onBlockRef} />
-
         <Character
           navigation={navigation}
           showCharacter={$.showCharacter[0]}
@@ -34,12 +36,7 @@ function CharacterWrap({ onBlockRef }: Props) {
           crtCounts={$.subjectFormHTML.crtCounts}
           subjectName={$.cn}
         />
-
-        <Split
-          style={{
-            marginTop: 28
-          }}
-        />
+        <Split style={CHARACTER_STYLE} />
       </Component>
     </Suspense>
   )

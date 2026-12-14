@@ -4,6 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-20 05:44:47
  */
+import { useMemo } from 'react'
 import { observer } from 'mobx-react'
 import { Cover as CoverComp } from '@components'
 import { x18 } from '@utils'
@@ -12,14 +13,10 @@ import { InView } from '../../../base'
 import type { Props } from './types'
 
 function Cover({ index, width, height, cover, subjectId, typeCn, isMono }: Props) {
+  const style = useMemo(() => ({ minWidth: width, minHeight: height }), [width, height])
+
   return (
-    <InView
-      style={{
-        minWidth: width,
-        minHeight: height
-      }}
-      y={height * (index + 1)}
-    >
+    <InView style={style} y={height * (index + 1)}>
       <CoverComp
         src={cover}
         placeholder={!isMono}

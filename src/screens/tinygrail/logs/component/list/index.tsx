@@ -17,6 +17,9 @@ import { createFilteredData, renderItem } from './utils'
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
+/** 列表内边距 */
+const LIST_STYLE = { padding: 8 } as const
+
 function List({ title = '全部' }: Props) {
   const { $ } = useStore<Ctx>()
 
@@ -24,9 +27,7 @@ function List({ title = '全部' }: Props) {
     () => (
       <Flex style={_.mt.sm} justify='center'>
         <Touchable
-          style={{
-            padding: 8
-          }}
+          style={LIST_STYLE}
           onPress={async () => {
             await $.fetchBalance(false)
             feedback(true)

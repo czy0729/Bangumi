@@ -7,6 +7,7 @@
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
 import { date, getTimestamp, open, stl } from '@utils'
+import { useStableFn } from '@utils/hooks'
 import { HOST_IMAGE_UPLOAD_RYMK } from '@constants'
 import { flexStyle } from '../../../flex'
 import { Iconfont } from '../../../iconfont'
@@ -32,6 +33,13 @@ function Btn({
   onAddSymbolText
 }: Props) {
   const textSize = _.window.width < 375 ? 10 : 11
+
+  const handleAddTime = useStableFn(() => {
+    onAddSymbolText(`[${date('Y-m-d H:i', getTimestamp())}] `, true)
+  })
+  const handleAddSymbol = useStableFn(() => {
+    text === '图床' ? open(HOST_IMAGE_UPLOAD_RYMK) : onAddSymbolText(symbol)
+  })
 
   // BGM
   if (text === 'BGM') {
@@ -68,9 +76,7 @@ function Btn({
     return (
       <Touchable
         style={stl(flexStyle({ justify: 'center' }), styles.btn, styles.icon)}
-        onPress={() => {
-          onAddSymbolText(`[${date('Y-m-d H:i', getTimestamp())}] `, true)
-        }}
+        onPress={handleAddTime}
       >
         <Iconfont name='md-access-time' color={_.colorSub} size={20} />
       </Touchable>
@@ -87,9 +93,7 @@ function Btn({
         iconName && isBtnText(iconName) && styles.text,
         iconName && styles.icon
       )}
-      onPress={() => {
-        text === '图床' ? open(HOST_IMAGE_UPLOAD_RYMK) : onAddSymbolText(symbol)
-      }}
+      onPress={handleAddSymbol}
     >
       {iconName ? (
         <Iconfont name={iconName} color={_.colorSub} size={18} />

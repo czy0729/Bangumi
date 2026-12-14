@@ -17,6 +17,9 @@ export const memoStyles = _.memoStyles(() => ({
   html: {
     minHeight: 120
   },
+  baseFont: {
+    lineHeight: 28
+  },
   loading: {
     height: 240
   },

@@ -69,13 +69,16 @@ function Popover<Data extends PopoverData>({
         trigger={['click']}
         overlay={overlayElement}
         onVisibleChange={onVisibleChange}
-        getPopupContainer={() => window.document.querySelector('component-storybook-page')}
+        getPopupContainer={getPopupContainer}
       >
         <View style={style}>{children}</View>
       </Dropdown>
     </Component>
   )
 }
+
+/** 挂到 storybook 容器内, 避免被页面滚动裁切 */
+const getPopupContainer = () => window.document.querySelector('component-storybook-page')
 
 const PopoverWithObserver = observer(Popover) as PopoverComponent
 

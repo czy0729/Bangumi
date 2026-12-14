@@ -7,6 +7,10 @@
 import { _ } from '@stores'
 
 export const styles = _.create({
+  icon: {
+    marginRight: 12,
+    marginLeft: 4
+  },
   touch: {
     paddingLeft: _.sm,
     marginTop: -5,

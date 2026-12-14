@@ -6,6 +6,7 @@
  *
  * 注目榜等宽卡片 (第 1 名)
  */
+import { useMemo } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Katakana, Squircle, Text } from '@components'
@@ -29,11 +30,18 @@ function ItemLg({ item, index, y }: Props) {
   const isMusic = $.typeCn === '音乐'
   const { width, height } = styles.cover
   const coverHeight = isMusic ? width : height
+  const inViewStyle = useMemo(
+    () => ({
+      width,
+      height: coverHeight
+    }),
+    [width, coverHeight]
+  )
   const isUseCDN = !x18(item.id, title)
 
   return (
     <View style={styles.item}>
-      <InView style={{ width, height: coverHeight }} y={y}>
+      <InView style={inViewStyle} y={y}>
         <TouchableScale
           onPress={() => {
             navigation.push('Subject', {

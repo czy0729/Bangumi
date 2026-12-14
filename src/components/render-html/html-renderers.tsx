@@ -18,6 +18,13 @@ import { _constructStyles, _getElementClassStyles } from './html-styles'
 import type { GestureResponderEvent } from 'react-native'
 import type { ReactNode } from '@types'
 import type { HTMLAttribs } from './html-utils'
+
+/** 有序列表条目行样式 */
+const LIST_ROW_STYLE = { flexDirection: 'row', marginBottom: 10 } as const
+
+/** 有序列表条目内容样式 */
+const LIST_FLEX_STYLE = { flex: 1 } as const
+
 import type { PassProps, RNStyle } from './html-styles'
 
 /** 列表前缀渲染器参数 (与 vendored 渲染器签名同形) */
@@ -235,12 +242,9 @@ export function ul(
         }
       }
       return (
-        <View
-          key={`list-${nodeIndex}-${index}-${key}`}
-          style={{ flexDirection: 'row', marginBottom: 10 }}
-        >
+        <View key={`list-${nodeIndex}-${index}-${key}`} style={LIST_ROW_STYLE}>
           {prefix}
-          <View style={{ flex: 1 }}>{child}</View>
+          <View style={LIST_FLEX_STYLE}>{child}</View>
         </View>
       )
     })

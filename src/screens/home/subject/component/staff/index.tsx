@@ -16,6 +16,9 @@ import Staff from './staff'
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
+/** 区块上间距 */
+const STAFF_STYLE = { marginTop: 28 } as const
+
 function StaffWrap({ onBlockRef }: Props) {
   const { $, navigation } = useStore<Ctx>()
 
@@ -25,19 +28,13 @@ function StaffWrap({ onBlockRef }: Props) {
     <Suspense fallback={null}>
       <Component id='screen-subject-staff'>
         <BlockAnchor title={TITLE_STAFF} onBlockRef={onBlockRef} />
-
         <Staff
           navigation={navigation}
           showStaff={$.showStaff[0]}
           subjectId={$.subjectId}
           staff={$.staff}
         />
-
-        <Split
-          style={{
-            marginTop: 28
-          }}
-        />
+        <Split style={STAFF_STYLE} />
       </Component>
     </Suspense>
   )

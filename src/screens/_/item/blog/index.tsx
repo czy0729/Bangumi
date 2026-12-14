@@ -134,9 +134,7 @@ export const ItemBlog = observer(
                   {!!subject && (
                     <>
                       <Link
-                        style={{
-                          flexShrink: 1
-                        }}
+                        style={styles.linkFlex}
                         path='Subject'
                         params={{
                           subjectId

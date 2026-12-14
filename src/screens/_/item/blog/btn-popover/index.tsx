@@ -31,14 +31,7 @@ function BtnPopover({ id, title }: Props) {
       onSelect={handleSelect}
     >
       {isSaved && (
-        <Iconfont
-          style={{
-            marginRight: 12,
-            marginLeft: 4
-          }}
-          name='md-bookmark-outline'
-          size={19}
-        />
+        <Iconfont style={styles.icon} name='md-bookmark-outline' size={19} />
       )}
       <Iconfont name='md-more-vert' size={19} />
     </Popover>

@@ -6,6 +6,7 @@
  */
 import { observer } from 'mobx-react'
 import { stl } from '@utils'
+import { useStableFn } from '@utils/hooks'
 import { Component } from '../../component'
 import { Flex } from '../../flex'
 import { Squircle } from '../../squircle'
@@ -23,16 +24,13 @@ import type { Props } from './types'
 function TextOnly({ width, height, radius, onPress }: Props) {
   const styles = memoStyles()
 
+  const handlePress = useStableFn(() => {
+    onPress?.()
+  })
+
   const elContent = (
     <Flex style={stl(styles.textOnly, { width, height })} justify='center'>
-      <Text
-        type='sub'
-        size={10}
-        bold
-        onPress={() => {
-          onPress?.()
-        }}
-      >
+      <Text type='sub' size={10} bold onPress={handlePress}>
         {/* text-only */}
       </Text>
     </Flex>

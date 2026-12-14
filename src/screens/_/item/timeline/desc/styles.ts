@@ -11,3 +11,10 @@ export const styles = _.create({
     paddingHorizontal: 0
   }
 })
+
+export const memoStyles = _.memoStyles(() => ({
+  baseFont: {
+    ..._.baseFontStyle.md,
+    color: _.colorDesc
+  }
+}))

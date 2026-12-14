@@ -20,6 +20,10 @@ export const styles = _.create({
   date: {
     width: _.r(80)
   },
+  baseFont: {
+    fontSize: 12,
+    lineHeight: 13
+  },
   empty: {
     height: _.r(240),
     marginTop: -_.md

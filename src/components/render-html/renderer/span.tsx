@@ -5,6 +5,7 @@
  * @Last Modified time: 2026-09-07 21:18:30
  */
 import { rakuenStore } from '@stores'
+import { stl } from '@utils'
 import { logger } from '@utils/dev'
 import { SPAN_MARK } from '../ds'
 import EmojiText from '../emoji-text'
@@ -38,10 +39,7 @@ export function span({
     if (style.includes(SPAN_MARK.mask)) {
       return (
         <MaskText
-          style={{
-            ...defaultBaseFontStyle,
-            ...baseFontStyle
-          }}
+          style={stl(defaultBaseFontStyle, baseFontStyle)}
         >
           {children}
         </MaskText>
@@ -55,10 +53,7 @@ export function span({
       return (
         <LineThroughtText
           key={key}
-          style={{
-            ...defaultBaseFontStyle,
-            ...baseFontStyle
-          }}
+          style={stl(defaultBaseFontStyle, baseFontStyle)}
         >
           {text}
         </LineThroughtText>
@@ -72,10 +67,7 @@ export function span({
       return (
         <HiddenText
           key={key}
-          style={{
-            ...defaultBaseFontStyle,
-            ...baseFontStyle
-          }}
+          style={stl(defaultBaseFontStyle, baseFontStyle)}
         >
           {text}
         </HiddenText>
@@ -89,10 +81,7 @@ export function span({
       return (
         <TagText
           key={key}
-          style={{
-            ...defaultBaseFontStyle,
-            ...baseFontStyle
-          }}
+          style={stl(defaultBaseFontStyle, baseFontStyle)}
         >
           {text}
         </TagText>

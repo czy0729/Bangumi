@@ -87,11 +87,7 @@ function Bottom({ id, score, rank, total, simpleStars, time, tags, hideScore, ha
       {hasRight && (
         <>
           {(hasLeft || hasCenter) && <View style={styles.split} />}
-          <Flex.Item
-            style={{
-              paddingRight: _._wind
-            }}
-          >
+          <Flex.Item style={styles.right}>
             <Tags value={tag} />
           </Flex.Item>
         </>

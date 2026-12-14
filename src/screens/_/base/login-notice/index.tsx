@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { observer } from 'mobx-react'
 import { Flex, Link, Text } from '@components'
 import { _, userStore } from '@stores'
+import { useStableFn } from '@utils/hooks'
 import { IOS, WEB } from '@constants'
 import i18n from '@constants/i18n'
 import { IconTouchable } from '../../icon/touchable'
@@ -20,6 +21,8 @@ import { memoStyles } from './styles'
 export const LoginNotice = observer(() => {
   const { bottom } = useSafeAreaInsets()
   const [show, setShow] = useState(true)
+
+  const handleClose = useStableFn(() => setShow(false))
 
   // 若主站 502 优先级会比此显示要高
   if (userStore.websiteError || !userStore.outdate || !show) return null
@@ -54,7 +57,7 @@ export const LoginNotice = observer(() => {
               </Text>
             </Link>
           </Flex.Item>
-          <IconTouchable style={_.ml.sm} name='md-close' size={18} onPress={() => setShow(false)} />
+          <IconTouchable style={_.ml.sm} name='md-close' size={18} onPress={handleClose} />
         </Flex>
       </Component>
     </View>

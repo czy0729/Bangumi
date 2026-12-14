@@ -4,11 +4,12 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-14 01:37:40
  */
-import { useCallback, useState } from 'react'
+import { useState } from 'react'
 import { KeyboardAvoidingView } from 'react-native'
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
 import { feedback, stl } from '@utils'
+import { useStableFn } from '@utils/hooks'
 import { FROZEN_FN, IOS } from '@constants'
 import { Component } from '../component'
 import { Flex, flexStyle } from '../flex'
@@ -41,15 +42,22 @@ export const Pagination = observer(
 
     const styles = memoStyles()
 
-    const handlePrev = useCallback(() => {
+    const handlePrev = useStableFn(() => {
       onPrev()
       feedback(true)
-    }, [onPrev])
+    })
 
-    const handleNext = useCallback(() => {
+    const handleNext = useStableFn(() => {
       onNext()
       feedback(true)
-    }, [onNext])
+    })
+
+    const handleFocus = useStableFn(() => setIsFocused(true))
+    const handleBlur = useStableFn(() => setIsFocused(false))
+    const handleSubmitEditing = useStableFn(() => {
+      onSearch()
+      feedback(true)
+    })
 
     /** 左右按钮（前后翻页） */
     const renderButton = (
@@ -85,12 +93,9 @@ export const Pagination = observer(
           returnKeyType='search'
           returnKeyLabel='跳转'
           onChange={onChange}
-          onFocus={() => setIsFocused(true)}
-          onBlur={() => setIsFocused(false)}
-          onSubmitEditing={() => {
-            onSearch()
-            feedback(true)
-          }}
+          onFocus={handleFocus}
+          onBlur={handleBlur}
+          onSubmitEditing={handleSubmitEditing}
         />
       </Flex>
     )

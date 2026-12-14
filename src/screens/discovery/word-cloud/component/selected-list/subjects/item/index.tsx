@@ -18,6 +18,9 @@ import { styles } from './styles'
 import type { Ctx } from '../../../../types'
 import type { Props } from './types'
 
+/** 栅格宽度 */
+const ITEM_STYLE = { width: `${Math.floor(100 / NUM_COLUMNS)}%` } as const
+
 function Item({ item, index }: Props) {
   const { $, navigation } = useStore<Ctx>()
 
@@ -29,13 +32,7 @@ function Item({ item, index }: Props) {
   if (extraTitleText.includes('年')) extraTitleText = lastDate(ts, false)
 
   return (
-    <Flex
-      style={{
-        width: `${Math.floor(100 / NUM_COLUMNS)}%`
-      }}
-      justify='center'
-      align='start'
-    >
+    <Flex style={ITEM_STYLE} justify='center' align='start'>
       <Touchable
         onPress={() => {
           navigation.push('Subject', {
@@ -52,10 +49,7 @@ function Item({ item, index }: Props) {
           })
         }}
       >
-        <Flex
-          style={stl(styles.item, { width })}
-          direction='column'
-        >
+        <Flex style={stl(styles.item, { width })} direction='column'>
           <Flex
             style={{
               width

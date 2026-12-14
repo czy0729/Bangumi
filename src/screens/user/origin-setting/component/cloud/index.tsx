@@ -43,13 +43,7 @@ function Cloud({ isLogin, active, onToggle, onDownloaded }: Props) {
       <ItemSettingBlock style={styles.container} title='同步设置' size={20}>
         <ItemSettingBlock.Item
           icon='md-ios-share'
-          iconStyle={{
-            transform: [
-              {
-                rotate: '180deg'
-              }
-            ]
-          }}
+          iconStyle={styles.iconStyle}
           title='下载'
           information={text || (!isLogin ? `需${i18n.login()}` : undefined)}
           onPress={handleDownload}

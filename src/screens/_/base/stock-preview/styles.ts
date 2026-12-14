@@ -7,6 +7,27 @@
 import { _ } from '@stores'
 
 export const memoStyles = _.memoStyles(() => ({
+  volume: {
+    paddingLeft: _.wind,
+    paddingRight: _.xs,
+    color: _.colorSub,
+    backgroundColor: _.colorPlain
+  },
+  volumeDark: {
+    paddingLeft: _.wind,
+    paddingRight: _.xs,
+    color: 'rgb(99, 117, 144)',
+    backgroundColor: _.colorTinygrailContainer
+  },
+  bid: {
+    color: _.colorBid
+  },
+  ask: {
+    color: _.colorAsk
+  },
+  noStockDark: {
+    color: 'rgb(99, 117, 144)'
+  },
   container: {
     height: '100%',
     paddingVertical: _.md,
@@ -84,6 +105,7 @@ export const memoStyles = _.memoStyles(() => ({
   },
   noStock: {
     minWidth: 40,
-    marginLeft: _.sm
+    marginLeft: _.sm,
+    color: _.colorSub
   }
 }))

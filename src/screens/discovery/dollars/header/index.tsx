@@ -15,6 +15,9 @@ import { HM } from './ds'
 
 import type { Ctx } from '../types'
 
+/** 头部留白 */
+const HEADER_STYLE = { marginBottom: 8, marginLeft: -4 } as const
+
 function Header() {
   const { $ } = useStore<Ctx>()
 
@@ -40,14 +43,7 @@ function Header() {
             color={_.colorTitle}
             onPress={() => $.onToggleAutoRefresh()}
           />
-          <Text
-            style={{
-              marginBottom: 8,
-              marginLeft: -4
-            }}
-            size={8}
-            bold
-          >
+          <Text style={HEADER_STYLE} size={8} bold>
             {autoRefresh ? 'AUTO' : 'OFF'}
           </Text>
         </Flex>

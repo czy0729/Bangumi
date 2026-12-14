@@ -21,6 +21,9 @@ import type { BaseItem, BlockProps, Props as DraggableGridProps } from './types'
 
 export type { DraggableGridProps }
 
+/** 根容器撑满 */
+const ROOT_STYLE = { flex: 1 } as const
+
 function DraggableBlock({
   id,
   positions,
@@ -164,7 +167,7 @@ export const DraggableGrid = observer(
     }, [data.length, numColumns, blockHeight])
 
     return (
-      <GestureHandlerRootView style={{ flex: 1 }}>
+      <GestureHandlerRootView style={ROOT_STYLE}>
         <View
           style={[styles.gridContainer, containerStyle]}
           onLayout={e => setContainerWidth(e.nativeEvent.layout.width)}

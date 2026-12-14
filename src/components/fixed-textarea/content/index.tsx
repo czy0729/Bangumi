@@ -9,15 +9,16 @@ import { ScrollView, View } from 'react-native'
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
 import { desc, stl } from '@utils'
+import { useStableFn } from '@utils/hooks'
 import { IOS, SCROLL_VIEW_RESET_PROPS, WSA } from '@constants'
 import { BGM_EMOJIS_GROUP_DATA } from '../ds'
 import { BgmText } from '../../bgm-text'
 import { Flex, flexStyle } from '../../flex'
-import { Iconfont } from '../../iconfont'
 import { SegmentedControl } from '../../segmented-control'
 import { Text } from '../../text'
 import { Touchable } from '../../touchable'
 import { BGM_EMOJIS_MAP } from './ds'
+import ReplyItem from './reply-item'
 import { memoStyles } from './styles'
 
 import type { Props, EmojisItem } from './types'
@@ -45,6 +46,10 @@ function Content(props: Props) {
       .sort((a, b) => desc(lockHistory === a ? 1 : 0, lockHistory === b ? 1 : 0))
   }, [replyHistory, lockHistory])
 
+  const handleChange = useStableFn((text: string) => {
+    onChange?.(text)
+  })
+
   if (!IOS && !showBgm) return null
   if (!showTextarea || (!WSA && !keyboardHeight)) return null
 
@@ -52,20 +57,13 @@ function Content(props: Props) {
 
   const renderReplyHistory = () =>
     sortedReplyHistory.map((item, index) => (
-      <Flex key={index} style={styles.replys}>
-        <Flex.Item>
-          <Touchable style={styles.reply} onPress={() => onChange(item)}>
-            <Text lineHeight={18}>{item}</Text>
-          </Touchable>
-        </Flex.Item>
-        <Touchable style={styles.lock} onPress={() => onLockHistory(item)}>
-          <Iconfont
-            name='md-vertical-align-top'
-            color={lockHistory === item ? _.colorMain : _.colorSub}
-            size={18}
-          />
-        </Touchable>
-      </Flex>
+      <ReplyItem
+        key={index}
+        text={item}
+        locked={lockHistory === item}
+        onChange={handleChange}
+        onLockHistory={onLockHistory}
+      />
     ))
 
   const renderEmojis = () => {

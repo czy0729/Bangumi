@@ -16,8 +16,6 @@ import type { ViewStyle } from '@types'
 import type { Props as StockPreviewProps } from './types'
 export type { StockPreviewProps }
 
-const colorDarkText = 'rgb(99, 117, 144)'
-
 export const StockPreview = observer(
   class StockPreview extends React.Component<StockPreviewProps> {
     static defaultProps = {
@@ -190,12 +188,7 @@ export const StockPreview = observer(
           <Flex style={show ? _.mt.xs : _.mt.sm} justify='end'>
             {show && (
               <Text
-                style={{
-                  paddingLeft: _.wind,
-                  paddingRight: _.xs,
-                  color: this.isDark ? colorDarkText : _.colorSub,
-                  backgroundColor: this.isDark ? _.colorTinygrailContainer : _.colorPlain
-                }}
+                style={this.isDark ? this.styles.volumeDark : this.styles.volume}
                 size={11}
               >
                 量{change}
@@ -204,12 +197,7 @@ export const StockPreview = observer(
             {showFloor ? (
               <Flex>
                 {show && (
-                  <Text
-                    style={{
-                      color: _.colorBid
-                    }}
-                    size={11}
-                  >
+                  <Text style={this.styles.bid} size={11}>
                     {bids}
                   </Text>
                 )}
@@ -235,27 +223,14 @@ export const StockPreview = observer(
                   />
                 </Flex>
                 {show && (
-                  <Text
-                    style={[
-                      _.ml.xs,
-                      {
-                        color: _.colorAsk
-                      }
-                    ]}
-                    size={11}
-                  >
+                  <Text style={stl(_.ml.xs, this.styles.ask)} size={11}>
                     {asks}
                   </Text>
                 )}
               </Flex>
             ) : (
               <Text
-                style={[
-                  this.styles.noStock,
-                  {
-                    color: this.isDark ? colorDarkText : _.colorSub
-                  }
-                ]}
+                style={this.isDark ? [this.styles.noStock, this.styles.noStockDark] : this.styles.noStock}
                 size={11}
                 align='right'
               >

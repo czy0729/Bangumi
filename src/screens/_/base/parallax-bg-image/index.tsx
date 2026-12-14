@@ -23,6 +23,7 @@ import { Image } from 'react-native'
 import { computeHeaders } from '@components/image/utils'
 import { _ } from '@stores'
 import { logger } from '@utils/dev'
+import { useStableFn } from '@utils/hooks'
 import { resolveImageUri } from '@utils/image'
 
 import type { Props } from './types'
@@ -49,6 +50,15 @@ export function ParallaxBgImage({ src, fallbackSrc, blurRadius }: Props) {
     [uri]
   )
 
+  const handleError = useStableFn(() => {
+    if (!fallbacked && fallbackSrc && fallbackSrc !== src) {
+      setFallbacked(true)
+      return
+    }
+
+    logger.warn('ParallaxBgImage|onError', String(source.uri))
+  })
+
   return (
     <Image
       style={_.container.fill}
@@ -56,14 +66,7 @@ export function ParallaxBgImage({ src, fallbackSrc, blurRadius }: Props) {
       resizeMode='cover'
       blurRadius={blurRadius}
       fadeDuration={0}
-      onError={() => {
-        if (!fallbacked && fallbackSrc && fallbackSrc !== src) {
-          setFallbacked(true)
-          return
-        }
-
-        logger.warn('ParallaxBgImage|onError', String(source.uri))
-      }}
+      onError={handleError}
     />
   )
 }

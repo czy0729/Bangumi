@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
 import { stl } from '@utils'
+import { useStableFn } from '@utils/hooks'
 import { IOS } from '@constants'
 import { Flex, flexStyle } from '../../flex'
 import { Iconfont } from '../../iconfont'
@@ -56,6 +57,10 @@ function Textarea({
     passProps.type = 'paddingBottom'
   }
 
+  const handleSubmit = useStableFn(() => {
+    onSubmit?.(value)
+  })
+
   return (
     <Component {...passProps}>
       <Flex align='start'>
@@ -84,7 +89,7 @@ function Textarea({
         {editing && (
           <Touchable
             style={stl(flexStyle({ justify: 'center' }), styles.touch, styles.send)}
-            onPress={() => onSubmit?.(value)}
+            onPress={handleSubmit}
           >
             <Iconfont name='md-send' size={16} color={value !== '' ? _.colorMain : _.colorSub} />
           </Touchable>

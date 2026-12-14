@@ -9,6 +9,7 @@ import { observer } from 'mobx-react'
 import { Avatar, Component, Flex, Text, Touchable, UserStatus } from '@components'
 import { _ } from '@stores'
 import { appNavigate, date, HTMLDecode } from '@utils'
+import { useStableFn } from '@utils/hooks'
 import { EVENT } from '@constants'
 import { Name } from '../../base'
 import { Y } from './ds'
@@ -33,12 +34,16 @@ export const ItemArticle = observer(
   }: ItemArticleProps) => {
     const styles = memoStyles()
 
+    const handlePress = useStableFn(() => {
+      appNavigate(url, navigation, {}, event)
+    })
+
     let time = timestamp ? date('y-m-d', timestamp) : ''
     if (time.indexOf(`${Y}-`) !== -1) time = time.replace(`${Y}-`, '')
 
     return (
       <Component id='item-article' data-key={url}>
-        <Touchable style={style} animate onPress={() => appNavigate(url, navigation, {}, event)}>
+        <Touchable style={style} animate onPress={handlePress}>
           <Flex align='start'>
             {!!avatar && (
               <View style={styles.cover}>

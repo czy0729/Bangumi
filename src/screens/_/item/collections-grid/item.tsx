@@ -59,6 +59,8 @@ const Item = memo(
       return visualLength >= 32 ? 10 : visualLength >= 20 ? 11 : 12
     }, [text])
 
+    const inViewStyle = useMemo(() => ({ minWidth: width, minHeight: height }), [width, height])
+
     return (
       <Component
         id='item-collections-grid'
@@ -95,13 +97,7 @@ const Item = memo(
           hitSlop={HIT_SLOP}
         >
           {y !== undefined ? (
-            <InView
-              style={{
-                minWidth: width,
-                minHeight: height
-              }}
-              y={y}
-            >
+            <InView style={inViewStyle} y={y}>
               {elCover}
             </InView>
           ) : (

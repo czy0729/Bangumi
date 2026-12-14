@@ -17,6 +17,9 @@ import Relations from './relations'
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
+/** 区块上间距 */
+const RELATIONS_STYLE = { marginTop: 12 } as const
+
 function RelationsWrap({ onBlockRef }: Props) {
   const { $, navigation } = useStore<Ctx>()
 
@@ -26,7 +29,6 @@ function RelationsWrap({ onBlockRef }: Props) {
     <Suspense fallback={null}>
       <Component id='screen-subject-relations'>
         <BlockAnchor title={TITLE_RELATIONS} onBlockRef={onBlockRef} />
-
         <Relations
           navigation={navigation}
           showRelations={$.showRelations[0]}
@@ -35,12 +37,7 @@ function RelationsWrap({ onBlockRef }: Props) {
           typeCn={$.type}
           name={cnjp($.cn, $.jp)}
         />
-
-        <Split
-          style={{
-            marginTop: 12
-          }}
-        />
+        <Split style={RELATIONS_STYLE} />
       </Component>
     </Suspense>
   )

@@ -10,6 +10,7 @@ import { observer } from 'mobx-react'
 import { LinearGradient } from 'expo-linear-gradient'
 import { _ } from '@stores'
 import { feedback, postTask, stl } from '@utils'
+import { useStableFn } from '@utils/hooks'
 import { Component } from '../component'
 import { flexStyle } from '../flex'
 import { Iconfont } from '../iconfont'
@@ -108,7 +109,7 @@ export const Expand = observer(
       [checkLayout, handleExpand, initialRatioHeight]
     )
 
-    const handlePress = useCallback(() => {
+    const handlePress = useStableFn(() => {
       feedback(true)
 
       if (typeof onPress === 'function') {
@@ -116,7 +117,7 @@ export const Expand = observer(
       } else {
         handleExpand()
       }
-    }, [handleExpand, onPress])
+    })
 
     useEffect(() => {
       if (!expand) return

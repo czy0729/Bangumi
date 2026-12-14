@@ -24,11 +24,16 @@
 import { Image } from '@components'
 import { _ } from '@stores'
 import { logger } from '@utils/dev'
+import { useStableFn } from '@utils/hooks'
 
 import type { Props } from './types'
 
 /** 视差头图背景 (iOS: 项目 Image / expo-image) */
 export function ParallaxBgImage({ src, fallbackSrc, blurRadius }: Props) {
+  const handleError = useStableFn(() => {
+    logger.warn('ParallaxBgImage|onError', String(src))
+  })
+
   return (
     <Image
       style={_.container.fill}
@@ -42,7 +47,7 @@ export function ParallaxBgImage({ src, fallbackSrc, blurRadius }: Props) {
       fallbackSrc={fallbackSrc}
       errorToHide
       withoutFeedback
-      onError={() => logger.warn('ParallaxBgImage|onError', String(src))}
+      onError={handleError}
     />
   )
 }

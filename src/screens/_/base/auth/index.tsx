@@ -8,7 +8,7 @@ import { observer } from 'mobx-react'
 import { Button, Component, Flex, Iconfont, Text, Touchable } from '@components'
 import { _ } from '@stores'
 import { open } from '@utils'
-import { useNavigation } from '@utils/hooks'
+import { useNavigation, useStableFn } from '@utils/hooks'
 import { URL_ZHINAN, WEB } from '@constants'
 import i18n from '@constants/i18n'
 import { IconTouchable } from '../../icon/touchable'
@@ -21,12 +21,22 @@ export const Auth = observer(() => {
 
   const styles = memoStyles()
 
+  const handleZhinan = useStableFn(() => open(URL_ZHINAN))
+  const handleMode = useStableFn(() => {
+    setTimeout(() => {
+      _.toggleMode()
+    }, 40)
+  })
+  const handleSearch = useStableFn(() => navigation.push('Search'))
+  const handleSetting = useStableFn(() => navigation.push('Setting'))
+  const handleLogin = useStableFn(() => navigation.push(WEB ? 'LoginToken' : 'LoginV2'))
+
   return (
     <Component id='base-auth' style={_.container.plain}>
       <StatusBarPlaceholder />
 
       <Flex style={styles.toolbar}>
-        <Touchable style={styles.zhinan} onPress={() => open(URL_ZHINAN)}>
+        <Touchable style={styles.zhinan} onPress={handleZhinan}>
           <Flex>
             <Iconfont name='md-chrome-reader-mode' color={_.colorDesc} size={20} />
             <Text style={_.ml.sm} size={13} lineHeight={14}>
@@ -40,11 +50,7 @@ export const Auth = observer(() => {
             name={_.isDark ? 'moon' : 'sunny'}
             color={_.colorDesc}
             size={18}
-            onPress={() => {
-              setTimeout(() => {
-                _.toggleMode()
-              }, 40)
-            }}
+            onPress={handleMode}
           />
         )}
         <Flex.Item />
@@ -53,18 +59,14 @@ export const Auth = observer(() => {
           name='md-search'
           color={_.colorDesc}
           size={22}
-          onPress={() => {
-            navigation.push('Search')
-          }}
+          onPress={handleSearch}
         />
         <IconTouchable
           style={styles.setting}
           name='setting'
           color={_.colorDesc}
           size={18}
-          onPress={() => {
-            navigation.push('Setting')
-          }}
+          onPress={handleSetting}
         />
       </Flex>
 
@@ -72,9 +74,7 @@ export const Auth = observer(() => {
         <Button
           style={styles.btn}
           shadow
-          onPress={() => {
-            navigation.push(WEB ? 'LoginToken' : 'LoginV2')
-          }}
+          onPress={handleLogin}
         >
           {i18n.login()}后管理进度
         </Button>

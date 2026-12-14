@@ -7,6 +7,7 @@
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
 import { getAdaptiveFontSize } from '@utils'
+import { useStableFn } from '@utils/hooks'
 import { Katakana } from '../../../katakana'
 import { Touchable } from '../../../touchable'
 import { REASON_MAP } from './ds'
@@ -17,9 +18,12 @@ import type { ItemData } from '../../types'
 import type { Props } from './types'
 
 function Desc<T extends ItemData>({ item, typeCn, onPress }: Props<T>) {
+  const handlePress = useStableFn(() => {
+    onPress?.(item, typeCn)
+  })
+
   const text = String(item?.desc || item?.reason || '')
   if (!text) return null
-
   const textProps: TextProps = {
     type: 'sub',
     size: getAdaptiveFontSize(text.length, [
@@ -31,14 +35,7 @@ function Desc<T extends ItemData>({ item, typeCn, onPress }: Props<T>) {
   } as const
 
   return (
-    <Touchable
-      style={_.mt.xs}
-      animate
-      scale={0.85}
-      onPress={() => {
-        onPress?.(item, typeCn)
-      }}
-    >
+    <Touchable style={_.mt.xs} animate scale={0.85} onPress={handlePress}>
       <Katakana.Provider itemStyle={styles.itemStyle} {...textProps}>
         <Katakana {...textProps}>{REASON_MAP[text] || text}</Katakana>
       </Katakana.Provider>

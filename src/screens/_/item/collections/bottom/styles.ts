@@ -7,6 +7,9 @@
 import { _ } from '@stores'
 
 export const memoStyles = _.memoStyles(() => ({
+  right: {
+    paddingRight: _._wind
+  },
   bottom: {
     marginTop: _.md,
     marginRight: -(_._wind + _.sm)

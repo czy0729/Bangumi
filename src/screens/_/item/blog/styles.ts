@@ -8,6 +8,9 @@ import { _ } from '@stores'
 import { IMG_WIDTH } from './ds'
 
 export const memoStyles = _.memoStyles(() => ({
+  linkFlex: {
+    flexShrink: 1
+  },
   item: {
     paddingHorizontal: _.wind,
     marginTop: _.md

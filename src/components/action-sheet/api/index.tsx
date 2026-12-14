@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { ActionSheetIOS, Platform, Share, Text, TouchableHighlight, View } from 'react-native'
 import { observer } from 'mobx-react'
 import { syncThemeStore } from '@utils/async'
+import { useStableFn } from '@utils/hooks'
 import { IOS } from '@constants/env'
 import { androidTextFixedStyle } from '@styles'
 import { ModalView } from '../../modal-view'
@@ -120,6 +121,10 @@ export const AndroidActionSheet = observer(function AndroidActionSheet({
 
   const { title, message, options = [], destructiveButtonIndex, cancelButtonIndex } = config
 
+  const handleClose = useStableFn(() => {
+    handlePress(cancelButtonIndex === undefined ? -1 : cancelButtonIndex)
+  })
+
   const elTitle = !!title && (
     <View style={styles.title} key='0'>
       <Text
@@ -172,11 +177,8 @@ export const AndroidActionSheet = observer(function AndroidActionSheet({
       style={styles.content}
       animationType='slide-up'
       maskClosable
-      wrapStyle={{
-        justifyContent: 'flex-end',
-        alignItems: 'stretch'
-      }}
-      onClose={() => handlePress(cancelButtonIndex === undefined ? -1 : cancelButtonIndex)}
+      wrapStyle={styles.wrap}
+      onClose={handleClose}
     >
       <View>
         {elTitle}

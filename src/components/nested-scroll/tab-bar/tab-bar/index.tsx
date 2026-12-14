@@ -8,6 +8,7 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import { Animated, View } from 'react-native'
 import { observer } from 'mobx-react'
 import { stl } from '@utils'
+import { useStableFn } from '@utils/hooks'
 import TabBarIndicator from '../tab-bar-indicator'
 import TabBarItem from '../tab-bar-item'
 import { getIndicatorWidth, getLocalLayout, setLocalLayout } from './utils'
@@ -73,9 +74,7 @@ function TabBar({
         range,
         layouts
       })
-    },
-    [layouts, tabs.length, onTabsLayout, tabBarLocalKey, indicatorWidth]
-  )
+  }, [layouts, tabs.length, onTabsLayout, tabBarLocalKey, indicatorWidth])
 
   const scrollX = useMemo(
     () =>
@@ -86,11 +85,21 @@ function TabBar({
     [offset, position, inputRange, outputRange]
   )
 
-  const handleTabPress = useCallback(
-    (index: number) => {
-      if (isIdle) onTabPress?.(index)
-    },
-    [onTabPress, isIdle]
+  const handleTabPress = useStableFn((index: number) => {
+    if (isIdle) onTabPress?.(index)
+  })
+
+  /** 逐 Tab 的稳定回调与样式 */
+  const itemProps = useMemo(
+    () =>
+      tabs.map((_, index) => ({
+        style: stl(tabStyle, {
+          marginLeft: index === 0 ? 0 : spacing
+        }),
+        onPress: () => handleTabPress(index),
+        onLayout: (event: LayoutChangeEvent) => handleTabLayout(index, event.nativeEvent.layout)
+      })),
+    [tabs, tabStyle, spacing, handleTabPress, handleTabLayout]
   )
 
   return (
@@ -100,13 +109,11 @@ function TabBar({
           key={key}
           title={title}
           tabKey={key}
-          style={stl(tabStyle, {
-            marginLeft: index === 0 ? 0 : spacing
-          })}
+          style={itemProps[index].style}
           labelStyle={labelStyle}
           renderLabel={renderLabel}
-          onPress={() => handleTabPress(index)}
-          onLayout={(event: LayoutChangeEvent) => handleTabLayout(index, event.nativeEvent.layout)}
+          onPress={itemProps[index].onPress}
+          onLayout={itemProps[index].onLayout}
         />
       ))}
       <TabBarIndicator style={stl(styles.indicator, indicatorStyle)} scrollX={scrollX} />

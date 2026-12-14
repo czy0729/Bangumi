@@ -2,15 +2,22 @@
  * @Author: czy0729
  * @Date: 2022-05-06 17:51:17
  * @Last Modified by: czy0729
- * @Last Modified time: 2022-05-06 17:53:46
+ * @Last Modified time: 2026-12-15 00:00:00
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { _, systemStore } from '@stores'
+import { useStableFn } from '@utils/hooks'
 import { Text } from '../text'
 import { memoStyles } from './styles'
 
 function Control() {
+  const handleGrid = useStableFn(() => systemStore.toggleDevEvent('grid'))
+  const handleText = useStableFn(() => systemStore.toggleDevEvent('text'))
+  const handleSum = useStableFn(() => systemStore.toggleDevEvent('sum'))
+  const handleMini = useStableFn(() => systemStore.toggleDevEvent('mini'))
+  const handleMode = useStableFn(() => _.toggleMode())
+
   const { enabled, grid, text, sum, mini } = systemStore.devEvent
   if (!enabled) return null
 
@@ -24,7 +31,7 @@ function Control() {
         size={10}
         bold
         align='center'
-        onPress={() => systemStore.toggleDevEvent('grid')}
+        onPress={handleGrid}
       >
         Grid
       </Text>
@@ -34,7 +41,7 @@ function Control() {
         size={10}
         bold
         align='right'
-        onPress={() => systemStore.toggleDevEvent('text')}
+        onPress={handleText}
       >
         Text
       </Text>
@@ -44,7 +51,7 @@ function Control() {
         size={10}
         bold
         align='right'
-        onPress={() => systemStore.toggleDevEvent('sum')}
+        onPress={handleSum}
       >
         Sum
       </Text>
@@ -54,7 +61,7 @@ function Control() {
         size={10}
         bold
         align='right'
-        onPress={() => systemStore.toggleDevEvent('mini')}
+        onPress={handleMini}
       >
         Mini
       </Text>
@@ -64,7 +71,7 @@ function Control() {
         size={10}
         bold
         align='center'
-        onPress={() => _.toggleMode()}
+        onPress={handleMode}
       >
         Dark
       </Text>

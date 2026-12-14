@@ -18,19 +18,6 @@ export const memoStyles = _.memoStyles(() => ({
     width: _.isLandscape ? '7.14%' : '14.28%',
     paddingVertical: _.md
   },
-  replys: {
-    marginHorizontal: _.wind,
-    borderTopWidth: _.hairlineWidth,
-    borderTopColor: _.select('rgba(0, 0, 0, 0.1)', 'rgba(255, 255, 255, 0.1)')
-  },
-  reply: {
-    paddingVertical: 12
-  },
-  lock: {
-    paddingVertical: 12,
-    paddingHorizontal: 6,
-    marginLeft: 14
-  },
   segmented: {
     width: 208,
     height: 24,

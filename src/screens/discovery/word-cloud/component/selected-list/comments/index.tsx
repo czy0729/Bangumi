@@ -19,6 +19,9 @@ import { styles } from './styles'
 import type { RenderItem } from '@types'
 import type { Ctx, SelectedCommentItem } from '../../../types'
 
+/** 头像占位宽度 */
+const AVATAR_STYLE = { width: AVATAR_WIDTH } as const
+
 function Comments() {
   const { $, navigation } = useStore<Ctx>()
 
@@ -30,12 +33,7 @@ function Comments() {
 
       return (
         <Flex style={_.mb.md} align='start'>
-          <InView
-            style={{
-              width: AVATAR_WIDTH
-            }}
-            y={ITEM_WIDTH * (index + 1)}
-          >
+          <InView style={AVATAR_STYLE} y={ITEM_WIDTH * (index + 1)}>
             <UserStatus userId={userId}>
               <Avatar
                 navigation={navigation}

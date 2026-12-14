@@ -4,8 +4,9 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-11-29 06:25:47
  */
-import { useCallback, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { copy, feedback, getAdaptiveFontSize, getVisualLength, HTMLDecode, stl } from '@utils'
+import { useStableFn } from '@utils/hooks'
 import { REG_SPLIT } from './ds'
 import { memoStyles } from './styles'
 
@@ -29,7 +30,7 @@ export function useComments(value: string, numberOfLines: number | undefined, st
   }, [value, isExpanded, useSplit])
 
   // 点击展开/切换换行
-  const handlePress = useCallback(() => {
+  const handlePress = useStableFn(() => {
     if (!isExpanded) {
       if (isOverflow) {
         setLines(100)
@@ -51,30 +52,27 @@ export function useComments(value: string, numberOfLines: number | undefined, st
         feedback(true)
       }
     }
-  }, [isExpanded, useSplit, isOverflow, value])
+  })
 
   // 测量实际行数，判断是否溢出
-  const handleTextLayout = useCallback(
-    (e: TextLayoutEvent) => {
-      if (!isReady) {
-        const actualLineCount = e.nativeEvent.lines.length
-        if (numberOfLines && actualLineCount > numberOfLines) {
-          setIsOverflow(true)
-          setLines(numberOfLines)
-        } else {
-          setIsOverflow(false)
-          setLines(undefined)
-        }
-        setIsReady(true)
+  const handleTextLayout = useStableFn((e: TextLayoutEvent) => {
+    if (!isReady) {
+      const actualLineCount = e.nativeEvent.lines.length
+      if (numberOfLines && actualLineCount > numberOfLines) {
+        setIsOverflow(true)
+        setLines(numberOfLines)
+      } else {
+        setIsOverflow(false)
+        setLines(undefined)
       }
-    },
-    [numberOfLines, isReady]
-  )
+      setIsReady(true)
+    }
+  })
 
   // 长按复制
-  const handleLongPress = useCallback(() => {
+  const handleLongPress = useStableFn(() => {
     copy(processedValue, '已复制评论')
-  }, [processedValue])
+  })
 
   // 样式
   const styles = memoStyles()

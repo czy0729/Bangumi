@@ -7,6 +7,7 @@
  * 好友最近关注卡片 (一行三个)
  */
 import { View } from 'react-native'
+import { useMemo } from 'react'
 import { observer } from 'mobx-react'
 import { Katakana, Squircle, Text } from '@components'
 import { getCoverSrc } from '@components/cover/utils'
@@ -29,11 +30,17 @@ function Item({ item, index, y }: Props) {
   const isMusic = $.typeCn === '音乐'
   const { width, height } = styles.cover
   const coverHeight = isMusic ? width : height
+  const inViewStyle = useMemo(
+    () => ({
+      width, height: coverHeight
+    }),
+    [width, coverHeight]
+  )
   const isUseCDN = !x18(item.id, title)
 
   return (
     <View style={stl(styles.item, index % 3 !== 2 && styles.itemMarginRight)}>
-      <InView style={{ width, height: coverHeight }} y={y}>
+      <InView style={inViewStyle} y={y}>
         <TouchableScale
           onPress={() => {
             navigation.push('Subject', {

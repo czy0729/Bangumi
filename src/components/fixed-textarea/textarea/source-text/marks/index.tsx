@@ -2,16 +2,18 @@
  * @Author: czy0729
  * @Date: 2023-08-01 04:51:20
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-10 00:42:49
+ * @Last Modified time: 2026-12-15 00:00:00
  */
 import { observer } from 'mobx-react'
-import { Text } from '../../../../text'
-import { Touchable } from '../../../../touchable'
+import { useStableFn } from '@utils/hooks'
+import Mark from './mark'
 import { styles } from './styles'
 
 import type { Props } from './types'
 
 function Marks({ marks = [], showSource, showSourceText, onAddSymbolText }: Props) {
+  const handleAddSymbolText = useStableFn(onAddSymbolText)
+
   if (!marks?.length) return null
 
   return (
@@ -22,11 +24,7 @@ function Marks({ marks = [], showSource, showSourceText, onAddSymbolText }: Prop
           return index < (showSource ? 2 : 10)
         })
         .map(item => (
-          <Touchable key={item} style={styles.mark} onPress={() => onAddSymbolText(item, true)}>
-            <Text type='sub' size={12} align='center'>
-              {item}
-            </Text>
-          </Touchable>
+          <Mark key={item} style={styles.mark} text={item} onAddSymbolText={handleAddSymbolText} />
         ))}
     </>
   )

@@ -9,6 +9,10 @@ import { syncThemeStore } from '@utils/async'
 const _ = syncThemeStore()
 
 export const memoStyles = _.memoStyles(() => ({
+  wrap: {
+    justifyContent: 'flex-end',
+    alignItems: 'stretch'
+  },
   content: {
     backgroundColor: _.select(_.colorPlain, _._colorDarkModeLevel2),
     borderRadius: _.radiusMd,

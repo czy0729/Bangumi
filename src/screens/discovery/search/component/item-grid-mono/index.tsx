@@ -6,6 +6,7 @@
  *
  * 搜索人物网格布局条目: 方形头像 + 名称 + 讨论数
  */
+import { useMemo } from 'react'
 import { observer } from 'mobx-react'
 import { Component, Cover, Highlight, Text, Touchable } from '@components'
 import { getCoverSrc } from '@components/cover/utils'
@@ -32,6 +33,13 @@ function ItemGridMono({
 
   const numColumns = $.numColumns
   const { width, marginLeft } = _.grid(numColumns)
+  const inViewStyle = useMemo(
+    () => ({
+      minWidth: width,
+      minHeight: width
+    }),
+    [width]
+  )
 
   // 网格下 index 为条目序号, 需按列数换算到行
   const y = InView.y(index, width + ITEM_GRID_MONO_INVIEW_TEXT_HEIGHT, 0, numColumns)
@@ -65,13 +73,7 @@ function ItemGridMono({
       )}
     >
       <Touchable animate onPress={handlePress}>
-        <InView
-          style={{
-            minWidth: width,
-            minHeight: width
-          }}
-          y={y}
-        >
+        <InView style={inViewStyle} y={y}>
           <Cover
             src={cover}
             placeholder={false}

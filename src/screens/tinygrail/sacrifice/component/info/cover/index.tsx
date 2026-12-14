@@ -11,18 +11,16 @@ import { getCoverLarge, tinygrailOSS } from '@utils'
 
 import type { Ctx } from '../../../types'
 
+/** 封面占位高度 */
+const COVER_STYLE = { minHeight: 96 } as const
+
 function Cover() {
   const { $ } = useStore<Ctx>()
 
   if (!$.state.showCover) return null
 
   return (
-    <Flex
-      style={{
-        minHeight: 96
-      }}
-      justify='center'
-    >
+    <Flex style={COVER_STYLE} justify='center'>
       {!!$.icon && (
         <Image
           src={tinygrailOSS($.icon, 120)}

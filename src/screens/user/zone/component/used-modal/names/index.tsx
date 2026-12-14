@@ -21,13 +21,7 @@ function Names({ name }: Props) {
                 {item.date}
               </Text>
               <Flex.Item style={styles.content}>
-                <RenderHtml
-                  html={item.content}
-                  baseFontStyle={{
-                    fontSize: 12,
-                    lineHeight: 13
-                  }}
-                />
+                <RenderHtml html={item.content} baseFontStyle={styles.baseFont} />
               </Flex.Item>
             </Flex>
           ))

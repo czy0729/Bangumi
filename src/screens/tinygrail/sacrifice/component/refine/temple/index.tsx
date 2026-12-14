@@ -15,6 +15,9 @@ import { calculateRate, calculateTempleRate, decimal } from '@tinygrail/_/utils'
 
 import type { Ctx } from '../../../types'
 
+/** 容器间距 */
+const TEMPLE_STYLE = { marginLeft: 0, marginBottom: 0 } as const
+
 function Temple() {
   const { $ } = useStore<Ctx>()
 
@@ -42,15 +45,7 @@ function Temple() {
     <Flex>
       {!!cover && (
         <Flex justify='center'>
-          <ItemTemple
-            style={{
-              marginLeft: 0,
-              marginBottom: 0
-            }}
-            cover={cover}
-            level={templeLevel}
-            refine={refine}
-          />
+          <ItemTemple style={TEMPLE_STYLE} cover={cover} level={templeLevel} refine={refine} />
         </Flex>
       )}
       <Flex.Item style={_.ml.md}>

@@ -7,6 +7,7 @@
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
 import { open, stl } from '@utils'
+import { useStableFn } from '@utils/hooks'
 import { flexItemStyle, flexStyle } from '../../flex'
 import { Iconfont } from '../../iconfont'
 import { Text } from '../../text'
@@ -16,6 +17,10 @@ import { memoStyles } from './styles'
 import type { Props } from './types'
 
 function LinkImage({ style, src }: Props) {
+  const handlePress = useStableFn(() => {
+    open(src)
+  })
+
   if (typeof src !== 'string') return null
 
   const styles = memoStyles()
@@ -28,12 +33,7 @@ function LinkImage({ style, src }: Props) {
     : 'IMG'
 
   return (
-    <Touchable
-      style={stl(flexStyle(), styles.content, style, styles.img)}
-      onPress={() => {
-        open(src)
-      }}
-    >
+    <Touchable style={stl(flexStyle(), styles.content, style, styles.img)} onPress={handlePress}>
       <Text style={flexItemStyle()} type='sub' size={12} numberOfLines={1}>
         [{ext}] {src}
       </Text>

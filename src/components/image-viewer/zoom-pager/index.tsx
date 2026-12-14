@@ -20,6 +20,9 @@ import type { ReactNode } from 'react'
 import type { ImageStyle } from 'react-native'
 import type { Props, RenderImageProps } from './types'
 
+/** 层级 */
+const LAYER_STYLE = { zIndex: 100 } as const
+
 const DEFAULT_RENDER_IMAGE = (p: RenderImageProps) => (
   <Image source={p.source} style={p.style as unknown as ImageStyle} />
 )
@@ -228,7 +231,7 @@ function ZoomPager(props: Props) {
 
   return (
     <View style={style} onLayout={handleLayout}>
-      <Animated.View style={{ zIndex: 100 }}>
+      <Animated.View style={LAYER_STYLE}>
         <Animated.View style={[pagerStyles.container, fadeStyle]}>
           {renderHeader?.(currentShowIndex)}
 

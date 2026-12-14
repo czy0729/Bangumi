@@ -8,6 +8,7 @@ import React, { useMemo, useState } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { rakuenStore } from '@stores'
+import { useStableFn } from '@utils/hooks'
 import { IOS } from '@constants'
 import { Flex } from '../../flex'
 import { Text } from '../../text'
@@ -32,9 +33,12 @@ function QuoteText({ children }: PropsWithChildren<{}>) {
     return children
   }, [children])
 
+  const handleShow = useStableFn(() => setShow(true))
+  const handleToggle = useStableFn(() => setToggle(true))
+
   if (!show) {
     return (
-      <Text style={styles.placeholder} onPress={() => setShow(true)}>
+      <Text style={styles.placeholder} onPress={handleShow}>
         「...」
       </Text>
     )
@@ -43,12 +47,7 @@ function QuoteText({ children }: PropsWithChildren<{}>) {
   return (
     <Flex>
       <View style={styles.quote}>
-        <Text
-          style={styles.text}
-          size={12}
-          numberOfLines={toggle ? 10 : 3}
-          onPress={() => setToggle(true)}
-        >
+        <Text style={styles.text} size={12} numberOfLines={toggle ? 10 : 3} onPress={handleToggle}>
           {processedChildren}
         </Text>
       </View>

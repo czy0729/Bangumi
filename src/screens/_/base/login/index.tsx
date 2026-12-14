@@ -8,7 +8,7 @@ import { observer } from 'mobx-react'
 import { Button, Component, Text } from '@components'
 import { _ } from '@stores'
 import { stl } from '@utils'
-import { useNavigation } from '@utils/hooks'
+import { useNavigation, useStableFn } from '@utils/hooks'
 import i18n from '@constants/i18n'
 import { styles } from './styles'
 
@@ -20,6 +20,10 @@ export const Login = observer(
   ({ style, text = '', btnText = `重新${i18n.login()}` }: LoginProps) => {
     const navigation = useNavigation()
 
+    const handlePress = useStableFn(() => {
+      navigation.push('LoginV2')
+    })
+
     return (
       <Component id='base-login' style={stl(_.container.column, _.container.plain, style)}>
         {!!text && (
@@ -27,7 +31,7 @@ export const Login = observer(
             {text}
           </Text>
         )}
-        <Button style={styles.btn} shadow onPress={() => navigation.push('LoginV2')}>
+        <Button style={styles.btn} shadow onPress={handlePress}>
           {btnText}
         </Button>
       </Component>

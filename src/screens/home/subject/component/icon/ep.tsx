@@ -11,6 +11,9 @@ import { _, useStore } from '@stores'
 import { t } from '@utils/fetch'
 import { useStableFn } from '@utils/hooks'
 
+/** 图标样式 */
+const EP_ICON_STYLE = { marginRight: -1, marginLeft: _.xs } as const
+
 import type { Ctx } from '../../types'
 
 function IconEp() {
@@ -33,14 +36,7 @@ function IconEp() {
   })
 
   return (
-    <IconTouchable
-      style={{
-        marginRight: -1,
-        marginLeft: _.xs
-      }}
-      name='md-menu'
-      onPress={handlePress}
-    >
+    <IconTouchable style={EP_ICON_STYLE} name='md-menu' onPress={handlePress}>
       <Heatmap right={13} id='条目.跳转' from='章节' />
     </IconTouchable>
   )

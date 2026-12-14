@@ -7,6 +7,13 @@
 import { _ } from '@stores'
 
 export const memoStyles = _.memoStyles(() => ({
+  iconStyle: {
+    transform: [
+      {
+        rotate: '180deg'
+      }
+    ]
+  },
   container: {
     paddingHorizontal: _.select(0, _.md),
     paddingVertical: _.select(0, _.md),
