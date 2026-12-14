@@ -11,7 +11,9 @@ import { ensureCacheLimit } from '../../cache'
 
 import type { PropDetail } from './types'
 
-const MAX_CHANGES = 6
+/** 单条记录最多输出的变化段数, 超出部分只留一个计数标记 */
+const MAX_CHANGES = 120
+
 const MAX_DEPTH = 2
 const MAX_KEYS = 40
 const MAX_LENGTH = 48
@@ -137,8 +139,6 @@ function collectChanges(
   depth: number,
   rootKey: string
 ) {
-  if (out.length >= MAX_CHANGES) return
-
   const count = bumpChangeSeq(`${rootKey}|${path}`)
   const suffix = count > 1 ? ` ×${count}` : ''
 
@@ -271,8 +271,12 @@ export function diffProps(
 
   if (!changes.length) return { text: '', details }
 
-  const visible = changes.slice(0, MAX_CHANGES)
-  if (changes.length > MAX_CHANGES) visible.push(`+${changes.length - MAX_CHANGES}`)
+  // 嵌套对象逐层展开后段数不可控, 超过上限只保留计数标记, 兜住上报体积
+  if (changes.length > MAX_CHANGES) {
+    const rest = changes.length - MAX_CHANGES
+    changes.length = MAX_CHANGES
+    changes.push(`…+${rest}`)
+  }
 
-  return { text: `props{${visible.join(', ')}}`, details }
+  return { text: `props{${changes.join(', ')}}`, details }
 }

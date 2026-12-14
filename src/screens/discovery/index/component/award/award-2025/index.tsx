@@ -11,7 +11,7 @@ import { LinearGradient } from 'expo-linear-gradient'
 import { Flex, Text, Touchable } from '@components'
 import { userStore } from '@stores'
 import { open } from '@utils'
-import { useNavigation } from '@utils/hooks'
+import { useNavigation, useStableFn } from '@utils/hooks'
 import { HOST } from '@constants'
 import { URI } from './ds'
 import { styles } from './styles'
@@ -20,14 +20,16 @@ import TypingCommand from './typing-command'
 function Award2025() {
   const navigation = useNavigation()
 
+  const handlePress = useStableFn(() => {
+    navigation.push('Award', { uri: URI })
+  })
+  const handleWinnerPress = useStableFn(() => {
+    open(`${HOST}/award/2025/winner`)
+  })
+
   return (
     <View style={styles.container}>
-      <Touchable
-        animate
-        onPress={() => {
-          navigation.push('Award', { uri: URI })
-        }}
-      >
+      <Touchable animate onPress={handlePress}>
         <View style={styles.item}>
           <LinearGradient style={styles.background} colors={['#14131a', '#0f1318', '#0b1115']} />
           <View style={styles.innerBorder} />
@@ -78,11 +80,7 @@ function Award2025() {
       </Touchable>
 
       <View style={styles.fixed}>
-        <Touchable
-          onPress={() => {
-            open(`${HOST}/award/2025/winner`)
-          }}
-        >
+        <Touchable onPress={handleWinnerPress}>
           <Text style={styles.tba} type='__plain__' size={11} bold>
             TBA
           </Text>

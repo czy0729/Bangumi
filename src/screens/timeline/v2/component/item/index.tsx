@@ -8,6 +8,7 @@
  */
 import { observer } from 'mobx-react'
 import { ItemTimeline, SectionHeader } from '@_'
+import { getDisplayTime } from '@_/item/timeline/utils'
 import { rakuenStore, useStore } from '@stores'
 import { getIsBlockedUser } from '@utils'
 import { MODEL_TIMELINE_SCOPE } from '@constants'
@@ -44,12 +45,17 @@ function Item({ title, item, index }: Props) {
     }
   } as const
 
+  // epoch 随每次解析漂移, 不往下传, 只传派生出的展示文本
+  const { epoch, ...restItem } = item
+  const displayTime = getDisplayTime(epoch, item.time)
+
   return (
     <>
       {!!item.date && <SectionHeader>{item.date}</SectionHeader>}
       <ItemTimeline
         navigation={navigation}
-        {...item}
+        {...restItem}
+        displayTime={displayTime}
         full={MODEL_TIMELINE_SCOPE.getLabel(scope) === '自己'}
         index={index}
         event={event}

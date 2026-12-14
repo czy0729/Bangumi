@@ -10,6 +10,7 @@ import { Iconfont } from '@components/iconfont'
 import { Text } from '@components/text'
 import { Touchable } from '@components/touchable'
 import { _ } from '@stores'
+import { useStableFn } from '@utils/hooks'
 import { WSA } from '@constants'
 import { styles } from './styles'
 
@@ -17,38 +18,31 @@ import type { Props } from './types'
 
 export const EVENT_APP_TAB_PRESS = 'appTabPress'
 
-function TabBarItem({ navigation, route, length, config, isFocused }: Props) {
+function TabBarItem({ navigation, route, config, isFocused }: Props) {
   const isHorizontal = WSA || _.isPad || _.isLandscape
-  return (
-    <Touchable
-      style={[
-        styles.item,
-        {
-          width: _.window.width / length
-        }
-      ]}
-      animate
-      scale={0.9}
-      onPress={() => {
-        const event = navigation.emit({
-          type: 'tabPress',
-          target: route.key,
-          canPreventDefault: true
-        })
 
-        if (!isFocused && !event.defaultPrevented) {
-          navigation.navigate(route.name)
-        } else if (isFocused && !event.defaultPrevented) {
-          // 通知点击了底栏
-          navigation.emit({
-            type: `${EVENT_APP_TAB_PRESS}|${route.name}`,
-            target: route.key,
-            canPreventDefault: true
-          })
-        }
-      }}
-    >
-      <Flex style={styles.item} direction={isHorizontal ? undefined : 'column'} justify='center'>
+  const handlePress = useStableFn(() => {
+    const event = navigation.emit({
+      type: 'tabPress',
+      target: route.key,
+      canPreventDefault: true
+    })
+
+    if (!isFocused && !event.defaultPrevented) {
+      navigation.navigate(route.name)
+    } else if (isFocused && !event.defaultPrevented) {
+      // 通知点击了底栏
+      navigation.emit({
+        type: `${EVENT_APP_TAB_PRESS}|${route.name}`,
+        target: route.key,
+        canPreventDefault: true
+      })
+    }
+  })
+
+  return (
+    <Touchable style={styles.item} animate scale={0.9} onPress={handlePress}>
+      <Flex style={styles.content} direction={isHorizontal ? undefined : 'column'} justify='center'>
         <Flex style={styles.icon} justify='center'>
           <Iconfont
             name={config.icon}

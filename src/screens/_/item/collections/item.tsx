@@ -14,6 +14,7 @@ import { _ } from '@stores'
 import { getSubjectId } from '@utils'
 import { memo } from '@utils/decorators'
 import { t } from '@utils/fetch'
+import { useStableFn } from '@utils/hooks'
 import { EVENT, FROZEN_FN, IMG_WIDTH } from '@constants'
 import { Comments, InView, PreventTouchPlaceholder } from '../../base'
 import { IconTouchable } from '../../icon'
@@ -95,6 +96,10 @@ const Item = memo(
         ...event.data
       })
     }, [navigation, id, name, nameCn, cover, type, event])
+
+    const handleEdit = useStableFn(() => {
+      onEdit(modify)
+    })
 
     const titleLines = useMemo(
       () => (name && nameCn && name !== nameCn && comments ? 1 : 2),
@@ -183,7 +188,7 @@ const Item = memo(
                       style={styles.edit}
                       name='md-edit'
                       size={17}
-                      onPress={() => onEdit(modify)}
+                      onPress={handleEdit}
                     />
                   )}
                 </Flex>

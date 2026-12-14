@@ -6,6 +6,7 @@
  */
 import { observer } from 'mobx-react'
 import { Katakana, Text } from '@components'
+import { useStableFn } from '@utils/hooks'
 import { Name } from '../../../base'
 import P3 from '../p3'
 
@@ -25,6 +26,14 @@ function P({
 }: Props) {
   // 是否渲染第一行
   const hasPosition = !!(p1Text || p2Text || p3Text?.length || p4Text)
+
+  const handlePress = useStableFn(() => {
+    onNavigate(p1Url, {
+      _name: p1Text,
+      _image: avatarSrc
+    })
+  })
+
   if (!hasPosition) return null
 
   const url = String(p3Url?.[0] || '')
@@ -33,18 +42,7 @@ function P({
   return (
     <Katakana.Provider type={isSubject ? 'main' : 'title'} lineHeight={16} numberOfLines={8}>
       {!!p1Text && (
-        <Name
-          userId={userId}
-          type='title'
-          lineHeight={16}
-          bold
-          onPress={() => {
-            onNavigate(p1Url, {
-              _name: p1Text,
-              _image: avatarSrc
-            })
-          }}
-        >
+        <Name userId={userId} type='title' lineHeight={16} bold onPress={handlePress}>
           {p1Text}
         </Name>
       )}

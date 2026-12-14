@@ -8,8 +8,8 @@ import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Image, Squircle, Touchable } from '@components'
 import { systemStore } from '@stores'
-import { withT } from '@utils/fetch'
-import { useNavigation } from '@utils/hooks'
+import { t } from '@utils/fetch'
+import { useNavigation, useStableFn } from '@utils/hooks'
 import { ASSETS_AWARDS, HOST } from '@constants'
 import { styles } from './styles'
 
@@ -20,24 +20,20 @@ function Block({ year }: Props) {
 
   const { width, height } = styles.item
 
+  const handlePress = useStableFn(() => {
+    navigation.push('Award', {
+      uri: `${HOST}/award/${year}`
+    })
+
+    t('发现.跳转', {
+      to: 'Award',
+      year,
+      from: 'Award'
+    })
+  })
+
   return (
-    <Touchable
-      style={styles.item}
-      animate
-      onPress={withT(
-        () => {
-          navigation.push('Award', {
-            uri: `${HOST}/award/${year}`
-          })
-        },
-        '发现.跳转',
-        {
-          to: 'Award',
-          year,
-          from: 'Award'
-        }
-      )}
-    >
+    <Touchable style={styles.item} animate onPress={handlePress}>
       <Squircle width={width} height={height} radius={systemStore.coverRadius}>
         <View style={styles[`item${year}` as const]}>
           <Image

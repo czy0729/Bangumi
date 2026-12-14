@@ -9,7 +9,7 @@ import { Animated } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex } from '@components'
 import { _, uiStore, useStore } from '@stores'
-import { useInsets } from '@utils/hooks'
+import { useInsets, useStableFn } from '@utils/hooks'
 import { H_HEADER } from '../ds'
 import ParallaxImage from './parallax-image'
 import Tab from './tab'
@@ -17,6 +17,7 @@ import { FIXED_OFFSET } from './ds'
 
 import type { ScrollEvent } from '@types'
 import type { Ctx } from '../types'
+
 /** iOS 和 WEB 用 */
 function Scroll() {
   const { $ } = useStore<Ctx>()
@@ -33,24 +34,21 @@ function Scroll() {
   const fixedRef = useRef(false)
   const [fixed, setFixed] = useState(false)
 
-  const handleScrollCallback = useCallback(
-    (e: ScrollEvent) => {
-      $.onScroll(e)
-      y.current = e.nativeEvent.contentOffset.y
+  const handleScrollCallback = useStableFn((e: ScrollEvent) => {
+    $.onScroll(e)
+    y.current = e.nativeEvent.contentOffset.y
 
-      if (fixedRef.current && y.current < fixedHeight - FIXED_OFFSET) {
-        fixedRef.current = false
-        setFixed(false)
-        return
-      }
+    if (fixedRef.current && y.current < fixedHeight - FIXED_OFFSET) {
+      fixedRef.current = false
+      setFixed(false)
+      return
+    }
 
-      if (!fixedRef.current && y.current >= fixedHeight - FIXED_OFFSET) {
-        fixedRef.current = true
-        setFixed(true)
-      }
-    },
-    [fixedHeight, $]
-  )
+    if (!fixedRef.current && y.current >= fixedHeight - FIXED_OFFSET) {
+      fixedRef.current = true
+      setFixed(true)
+    }
+  })
 
   const handleUpdatePageOffset = useCallback(
     (offsets: number | number[]) => {
@@ -78,31 +76,25 @@ function Scroll() {
     [fixed, fixedHeight, $, page]
   )
 
-  const handleSwipeStart = useCallback(() => {
+  const handleSwipeStart = useStableFn(() => {
     handleUpdatePageOffset([-1, 1])
 
     uiStore.closeAll()
-  }, [handleUpdatePageOffset])
+  })
 
-  const handleIndexChange = useCallback(
-    (index: number) => {
-      $.onChange(index)
+  const handleIndexChange = useStableFn((index: number) => {
+    $.onChange(index)
 
-      requestAnimationFrame(() => {
-        handleUpdatePageOffset([0])
-      })
-    },
-    [$, handleUpdatePageOffset]
-  )
+    requestAnimationFrame(() => {
+      handleUpdatePageOffset([0])
+    })
+  })
 
-  const handleRefreshOffset = useCallback(
-    (offsets: number | number[] = [0]) => {
-      requestAnimationFrame(() => {
-        handleUpdatePageOffset(offsets)
-      })
-    },
-    [handleUpdatePageOffset]
-  )
+  const handleRefreshOffset = useStableFn((offsets: number | number[] = [0]) => {
+    requestAnimationFrame(() => {
+      handleUpdatePageOffset(offsets)
+    })
+  })
 
   return (
     <Flex.Item>

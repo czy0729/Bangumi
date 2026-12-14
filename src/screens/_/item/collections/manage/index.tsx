@@ -9,6 +9,7 @@
 import { observer } from 'mobx-react'
 import { uiStore } from '@stores'
 import { getAction } from '@utils'
+import { useStableFn } from '@utils/hooks'
 import { MODEL_COLLECTION_STATUS } from '@constants'
 import { Manage as ManageComp } from '../../../base'
 
@@ -16,23 +17,25 @@ import type { CollectionStatus } from '@types'
 import type { Props } from './types'
 
 function Manage({ subjectId, name, nameCn, collection, typeCn }: Props) {
+  const handlePress = useStableFn(() => {
+    uiStore.showManageModal(
+      {
+        subjectId,
+        title: nameCn,
+        desc: name,
+        status: MODEL_COLLECTION_STATUS.getValue<CollectionStatus>(collection),
+        action: getAction(typeCn)
+      },
+      '收藏'
+    )
+  })
+
   return (
     <ManageComp
       subjectId={subjectId}
       collection={collection}
       typeCn={typeCn}
-      onPress={() => {
-        uiStore.showManageModal(
-          {
-            subjectId,
-            title: nameCn,
-            desc: name,
-            status: MODEL_COLLECTION_STATUS.getValue<CollectionStatus>(collection),
-            action: getAction(typeCn)
-          },
-          '收藏'
-        )
-      }}
+      onPress={handlePress}
     />
   )
 }

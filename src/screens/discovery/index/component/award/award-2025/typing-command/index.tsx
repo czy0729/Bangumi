@@ -9,14 +9,19 @@
  * - 打字节奏 90ms / 200ms / 220ms 保持不变
  */
 import { useEffect, useRef, useState } from 'react'
-import { Animated } from 'react-native'
+import { Animated, View } from 'react-native'
 import { Flex, Text } from '@components'
+import { _ } from '@stores'
 import { useActive } from '@utils/hooks'
 import { styles } from './styles'
 import { messages } from './ds'
 
 import type { TimerRef } from '@types'
+import type { ViewInstance } from 'react-native'
 import type { Props } from './types'
+
+/** 可见时每多少次 tick 校验一次位置, 不可见时每次都校验 */
+const VISIBLE_CHECK_INTERVAL = 8
 
 function TypingCommand({ userName }: Props) {
   const active = useActive()
@@ -27,6 +32,9 @@ function TypingCommand({ userName }: Props) {
   const holdRef = useRef(0)
   const lastTextRef = useRef('')
   const timerRef = useRef<TimerRef>(null)
+  const rootRef = useRef<ViewInstance>(null)
+  const visibleRef = useRef(true)
+  const checkCountRef = useRef(0)
 
   const cursorOpacity = useRef(new Animated.Value(1)).current
 
@@ -63,7 +71,22 @@ function TypingCommand({ userName }: Props) {
     textRef.current = candidate
   }
 
+  /** 自身是否在屏幕可视范围内 */
+  function checkVisible() {
+    rootRef.current?.measureInWindow((_x, y, _width, height) => {
+      visibleRef.current = y + height > 0 && y < _.window.height
+    })
+  }
+
   function tick() {
+    // 滚出视口时暂停打字, 保留当前位置; 回到视口后继续
+    checkCountRef.current += 1
+    if (!visibleRef.current || checkCountRef.current % VISIBLE_CHECK_INTERVAL === 0) checkVisible()
+    if (!visibleRef.current) {
+      timerRef.current = setTimeout(tick, 300)
+      return
+    }
+
     const text = textRef.current
 
     if (idxRef.current < text.length) {
@@ -90,6 +113,7 @@ function TypingCommand({ userName }: Props) {
     if (!active) return
 
     // 页面聚焦时启动动画
+    checkVisible()
     nextText()
     tick()
 
@@ -108,14 +132,16 @@ function TypingCommand({ userName }: Props) {
   }, [active])
 
   return (
-    <Flex style={styles.commandRow}>
-      <Text overrideStyle={styles.prompt} shrink numberOfLines={1} ellipsizeMode='middle'>
-        {userName}@bgm2025
-      </Text>
-      <Text overrideStyle={styles.prompt}>:~$</Text>
-      <Text overrideStyle={styles.command}>{displayText}</Text>
-      <Animated.View style={[styles.cursor, { opacity: cursorOpacity }]} />
-    </Flex>
+    <View ref={rootRef} collapsable={false}>
+      <Flex style={styles.commandRow}>
+        <Text overrideStyle={styles.prompt} shrink numberOfLines={1} ellipsizeMode='middle'>
+          {userName}@bgm2025
+        </Text>
+        <Text overrideStyle={styles.prompt}>:~$</Text>
+        <Text overrideStyle={styles.command}>{displayText}</Text>
+        <Animated.View style={[styles.cursor, { opacity: cursorOpacity }]} />
+      </Flex>
+    </View>
   )
 }
 

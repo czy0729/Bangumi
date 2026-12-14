@@ -9,6 +9,7 @@ import { observer } from 'mobx-react'
 import { Expand, Katakana, RenderHtml } from '@components'
 import { _, systemStore, uiStore } from '@stores'
 import { appNavigate, feedback, findSubjectCn, getCoverMedium } from '@utils'
+import { useStableFn } from '@utils/hooks'
 import { globalWarn } from '@utils/dev'
 import { t } from '@utils/fetch'
 import { styles } from './styles'
@@ -40,40 +41,38 @@ function Desc({
   }
   const subjectName = typeof subject === 'string' ? subject : ''
 
+  const handlePress = useStableFn(() => {
+    const eventData = {
+      to: 'Subject',
+      subjectId,
+      ...data
+    }
+    if (subjectId && systemStore.setting.timelinePopable) {
+      uiStore.showPopableSubject({
+        subjectId
+      })
+      feedback(true)
+
+      t('时间胶囊.缩略框', eventData)
+      return
+    }
+
+    navigation.push('Subject', {
+      subjectId,
+      _cn: findSubjectCn(subjectName, subjectId),
+      _jp: subjectName,
+      _image: getCoverMedium(!!image.length && image[0])
+    })
+
+    t(id, eventData)
+  })
+
   return (
     <>
       {!!subjectName && (
         <View style={_.mt.sm}>
           <Katakana.Provider>
-            <Katakana
-              type='main'
-              bold
-              onPress={() => {
-                const eventData = {
-                  to: 'Subject',
-                  subjectId,
-                  ...data
-                }
-                if (subjectId && systemStore.setting.timelinePopable) {
-                  uiStore.showPopableSubject({
-                    subjectId
-                  })
-                  feedback(true)
-
-                  t('时间胶囊.缩略框', eventData)
-                  return
-                }
-
-                navigation.push('Subject', {
-                  subjectId,
-                  _cn: findSubjectCn(subjectName, subjectId),
-                  _jp: subjectName,
-                  _image: getCoverMedium(!!image.length && image[0])
-                })
-
-                t(id, eventData)
-              }}
-            >
+            <Katakana type='main' bold onPress={handlePress}>
               {findSubjectCn(subjectName, subjectId)}
             </Katakana>
           </Katakana.Provider>

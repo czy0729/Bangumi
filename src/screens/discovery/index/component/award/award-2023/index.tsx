@@ -9,7 +9,7 @@ import { observer } from 'mobx-react'
 import { Flex, Text, Touchable } from '@components'
 import { _ } from '@stores'
 import { stl } from '@utils'
-import { useNavigation } from '@utils/hooks'
+import { useNavigation, useStableFn } from '@utils/hooks'
 import { HOST } from '@constants'
 import { memoStyles } from './styles'
 
@@ -20,6 +20,12 @@ function Award2023({ width, height }: Props) {
 
   const styles = memoStyles()
 
+  const handlePress = useStableFn(() => {
+    navigation.push('Award', {
+      uri: `${HOST}/award/2023`
+    })
+  })
+
   return (
     <View
       style={stl(styles.container, {
@@ -27,14 +33,7 @@ function Award2023({ width, height }: Props) {
         marginRight: height ? 0 : styles.container.marginRight
       })}
     >
-      <Touchable
-        animate
-        onPress={() => {
-          navigation.push('Award', {
-            uri: `${HOST}/award/2023`
-          })
-        }}
-      >
+      <Touchable animate onPress={handlePress}>
         <View
           style={stl(styles.body, {
             width: width || styles.body.width,

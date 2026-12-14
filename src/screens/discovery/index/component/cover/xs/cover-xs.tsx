@@ -11,7 +11,8 @@ import { Avatar, Cover, CoverBlur, TouchableScale } from '@_'
 import { _ } from '@stores'
 import { getCoverMedium, stl, x18 } from '@utils'
 import { memo } from '@utils/decorators'
-import { withT } from '@utils/fetch'
+import { t } from '@utils/fetch'
+import { useStableFn } from '@utils/hooks'
 import { COMPONENT_MAIN, DEFAULT_PROPS, SCRIM_HEIGHT } from './ds'
 import { AVATAR_SIZE, styles } from './styles'
 
@@ -38,28 +39,25 @@ const CoverXs = memo(
     const isUseCDN = !x18(subjectId)
     const coverSrc = getCoverMedium(cover)
 
+    const handlePress = useStableFn(() => {
+      navigation.push('Subject', {
+        subjectId,
+        _jp: jp,
+        _cn: cn,
+        _image: getCoverSrc(cover, width),
+        _type: title
+      })
+
+      t('发现.跳转', {
+        to: 'Subject',
+        subjectId,
+        from: `CoverXs|${title}`
+      })
+    })
+
     return (
       <View>
-        <TouchableScale
-          style={styles.item}
-          onPress={withT(
-            () => {
-              navigation.push('Subject', {
-                subjectId,
-                _jp: jp,
-                _cn: cn,
-                _image: getCoverSrc(cover, width),
-                _type: title
-              })
-            },
-            '发现.跳转',
-            {
-              to: 'Subject',
-              subjectId,
-              from: `CoverXs|${title}`
-            }
-          )}
-        >
+        <TouchableScale style={styles.item} onPress={handlePress}>
           <Squircle width={width} height={height} radius={_.radiusSm}>
             <Cover src={coverSrc} width={width} height={height} cdn={isUseCDN} />
             <CoverBlur

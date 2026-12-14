@@ -6,6 +6,7 @@
  */
 import { observer } from 'mobx-react'
 import { ItemTimeline } from '@_'
+import { getDisplayTime } from '@_/item/timeline/utils'
 import { useStore } from '@stores'
 import { EVENT } from '../ds'
 
@@ -16,12 +17,16 @@ import type { Ctx } from '../../../types'
 function Item({ item, index }: RenderItem<TimelineItem>) {
   const { $, navigation } = useStore<Ctx>()
 
+  // epoch 随每次解析漂移, 不往下传, 只传派生出的展示文本
+  const { epoch, ...restItem } = item
+
   return (
     <ItemTimeline
       navigation={navigation}
       index={index}
       event={EVENT}
-      {...item}
+      {...restItem}
+      displayTime={getDisplayTime(epoch, item.time)}
       full
       onDelete={$.doDelete}
     />

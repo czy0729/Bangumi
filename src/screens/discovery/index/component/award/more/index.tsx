@@ -7,8 +7,8 @@
 import { observer } from 'mobx-react'
 import { Flex, Squircle, Text, Touchable } from '@components'
 import { _, systemStore } from '@stores'
-import { withT } from '@utils/fetch'
-import { useNavigation } from '@utils/hooks'
+import { t } from '@utils/fetch'
+import { useNavigation, useStableFn } from '@utils/hooks'
 import { memoStyles } from './styles'
 
 function More() {
@@ -17,21 +17,17 @@ function More() {
   const styles = memoStyles()
   const { width, height } = styles.more
 
+  const handlePress = useStableFn(() => {
+    navigation.push('Yearbook')
+
+    t('发现.跳转', {
+      to: 'Yearbook',
+      from: 'Award'
+    })
+  })
+
   return (
-    <Touchable
-      style={_.container.touch}
-      animate
-      onPress={withT(
-        () => {
-          navigation.push('Yearbook')
-        },
-        '发现.跳转',
-        {
-          to: 'Yearbook',
-          from: 'Award'
-        }
-      )}
-    >
+    <Touchable style={_.container.touch} animate onPress={handlePress}>
       <Squircle width={width} height={height} radius={systemStore.coverRadius}>
         <Flex style={styles.more} justify='center' direction='column'>
           <Text type='__plain__' size={18} bold>

@@ -11,8 +11,8 @@ import { getCoverSrc } from '@components/cover/utils'
 import { Cover, CoverBlur, TouchableScale } from '@_'
 import { _, systemStore } from '@stores'
 import { cnjp, getCoverMedium, HTMLDecode, x18 } from '@utils'
-import { withT } from '@utils/fetch'
-import { useNavigation } from '@utils/hooks'
+import { t } from '@utils/fetch'
+import { useNavigation, useStableFn } from '@utils/hooks'
 import { SCRIM_HEIGHT_RATIO, WEEKDAY_CN } from './ds'
 import { memoStyles } from './styles'
 
@@ -28,26 +28,23 @@ function CoverToday({ data }: Props) {
   const isUseCDN = !x18(subjectId)
   const coverSrc = getCoverMedium(data?.images?.common)
 
+  const handlePress = useStableFn(() => {
+    navigation.push('Subject', {
+      subjectId,
+      _jp: data.name,
+      _cn: data.name_cn,
+      _image: getCoverSrc(data?.images?.common, width)
+    })
+
+    t('发现.跳转', {
+      to: 'Subject',
+      subjectId,
+      from: 'CoverToday'
+    })
+  })
+
   return (
-    <TouchableScale
-      style={styles.item}
-      onPress={withT(
-        () => {
-          navigation.push('Subject', {
-            subjectId,
-            _jp: data.name,
-            _cn: data.name_cn,
-            _image: getCoverSrc(data?.images?.common, width)
-          })
-        },
-        '发现.跳转',
-        {
-          to: 'Subject',
-          subjectId,
-          from: 'CoverToday'
-        }
-      )}
-    >
+    <TouchableScale style={styles.item} onPress={handlePress}>
       <Squircle width={width} height={height} radius={systemStore.coverRadius}>
         <Cover src={coverSrc} width={width} height={height} cdn={isUseCDN} />
         <CoverBlur

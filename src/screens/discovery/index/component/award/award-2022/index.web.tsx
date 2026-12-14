@@ -10,8 +10,8 @@ import { observer } from 'mobx-react'
 import { Squircle, Touchable } from '@components'
 import { systemStore } from '@stores'
 import { stl } from '@utils'
-import { withT } from '@utils/fetch'
-import { useActive, useNavigation } from '@utils/hooks'
+import { t } from '@utils/fetch'
+import { useActive, useNavigation, useStableFn } from '@utils/hooks'
 import { HOST } from '@constants'
 import { getHtml } from './utils'
 import { styles } from './styles'
@@ -37,6 +37,18 @@ function Award2022({ width, height }: Props) {
   const w = width || styles.item2022.width
   const h = height || styles.item2022.height
 
+  const handlePress = useStableFn(() => {
+    navigation.push('Award', {
+      uri: `${HOST}/award/2022`
+    })
+
+    t('发现.跳转', {
+      to: 'Award',
+      year: 2022,
+      from: 'Award2022'
+    })
+  })
+
   return (
     <View
       style={stl(styles.container, {
@@ -51,19 +63,7 @@ function Award2022({ width, height }: Props) {
             height: h
           })}
           animate
-          onPress={withT(
-            () => {
-              navigation.push('Award', {
-                uri: `${HOST}/award/2022`
-              })
-            },
-            '发现.跳转',
-            {
-              to: 'Award',
-              year: 2022,
-              from: 'Award2022'
-            }
-          )}
+          onPress={handlePress}
         >
           <View ref={ref} />
         </Touchable>

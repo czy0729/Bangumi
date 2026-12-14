@@ -8,8 +8,8 @@ import { observer } from 'mobx-react'
 import { Flex, Iconfont, Text, Touchable } from '@components'
 import { SectionTitle as SectionTitleComp } from '@_'
 import { _ } from '@stores'
-import { withT } from '@utils/fetch'
-import { useNavigation } from '@utils/hooks'
+import { t } from '@utils/fetch'
+import { useNavigation, useStableFn } from '@utils/hooks'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
@@ -19,26 +19,23 @@ function SectionTitle({ title, type }: Props) {
 
   const styles = memoStyles()
 
+  const handlePress = useStableFn(() => {
+    navigation.push('Channel', {
+      type
+    })
+
+    t('发现.跳转', {
+      to: 'Channel',
+      title,
+      from: 'SectionTitle'
+    })
+  })
+
   return (
     <SectionTitleComp
       style={styles.section}
       right={
-        <Touchable
-          style={styles.touch}
-          onPress={withT(
-            () => {
-              navigation.push('Channel', {
-                type
-              })
-            },
-            '发现.跳转',
-            {
-              to: 'Channel',
-              title,
-              from: 'SectionTitle'
-            }
-          )}
-        >
+        <Touchable style={styles.touch} onPress={handlePress}>
           <Flex>
             <Text>　　</Text>
             <Iconfont name='md-navigate-next' color={_.colorTitle} />

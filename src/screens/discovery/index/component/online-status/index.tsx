@@ -8,10 +8,16 @@ import { observer } from 'mobx-react'
 import { Text, Touchable } from '@components'
 import { discoveryStore, userStore } from '@stores'
 import { feedback, info } from '@utils'
+import { useStableFn } from '@utils/hooks'
 import { memoStyles } from './styles'
 
 /** 在线人数状态 */
 function OnlineStatus() {
+  const handlePress = useStableFn(() => {
+    info('客户端最近公开的在线人数')
+    feedback(true)
+  })
+
   if (!discoveryStore.online) return null
 
   const styles = memoStyles()
@@ -23,13 +29,7 @@ function OnlineStatus() {
         online {discoveryStore.online}
       </Text>
       {!!length && (
-        <Touchable
-          style={styles.badge}
-          onPress={() => {
-            info('客户端最近公开的在线人数')
-            feedback(true)
-          }}
-        >
+        <Touchable style={styles.badge} onPress={handlePress}>
           <Text type='sub' size={11} bold>
             {length}
           </Text>

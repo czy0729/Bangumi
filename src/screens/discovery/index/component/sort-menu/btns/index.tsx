@@ -12,11 +12,12 @@ import { IconTouchable } from '@_'
 import { _ } from '@stores'
 import { INIT_DISCOVERY_MENU } from '@stores/system/init'
 import { stl } from '@utils'
-import { withT } from '@utils/fetch'
-import { useInsets, useNavigation } from '@utils/hooks'
+import { t } from '@utils/fetch'
+import { useInsets, useNavigation, useStableFn } from '@utils/hooks'
 import { ANDROID, WEB } from '@constants'
 import { memoStyles } from './styles'
 
+import type { ViewInstance } from 'react-native'
 import type { MenuItem } from '@types'
 import type { Props } from './types'
 
@@ -28,7 +29,7 @@ const Btns = ({ setMenu, onCancel, onSave }: Props) => {
   const { height: windowHeight } = useWindowDimensions()
   const { tabBarHeight } = useInsets()
 
-  const wrapRef = useRef<View>(null)
+  const wrapRef = useRef<ViewInstance>(null)
 
   /** 容器底边到屏幕底的距离 (bottomOffset = wrap 底边距屏幕底) */
   const [bottomOffset, setBottomOffset] = useState<number>()
@@ -47,6 +48,24 @@ const Btns = ({ setMenu, onCancel, onSave }: Props) => {
 
     return () => cancelAnimationFrame(frame)
   }, [windowHeight])
+
+  const handleReset = useStableFn(() => {
+    setMenu(INIT_DISCOVERY_MENU as MenuItem['key'][])
+  })
+  const handleSetting = useStableFn(() => {
+    navigation.push('Setting', {
+      open: 'Discovery'
+    })
+
+    setTimeout(() => {
+      onCancel()
+    }, 400)
+
+    t('发现.跳转', {
+      to: 'Setting',
+      from: 'SortMenu'
+    })
+  })
 
   return (
     <View
@@ -83,9 +102,7 @@ const Btns = ({ setMenu, onCancel, onSave }: Props) => {
           style={_.device(_.ml.md, _.ml.lg)}
           name='md-refresh'
           color={_.colorDesc}
-          onPress={() => {
-            setMenu(INIT_DISCOVERY_MENU as MenuItem['key'][])
-          }}
+          onPress={handleReset}
         />
         {!WEB && (
           <IconTouchable
@@ -93,22 +110,7 @@ const Btns = ({ setMenu, onCancel, onSave }: Props) => {
             name='icon-setting'
             size={19}
             color={_.colorDesc}
-            onPress={withT(
-              () => {
-                navigation.push('Setting', {
-                  open: 'Discovery'
-                })
-
-                setTimeout(() => {
-                  onCancel()
-                }, 400)
-              },
-              '发现.跳转',
-              {
-                to: 'Setting',
-                from: 'SortMenu'
-              }
-            )}
+            onPress={handleSetting}
           />
         )}
       </Flex>

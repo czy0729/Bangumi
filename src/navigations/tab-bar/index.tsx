@@ -32,7 +32,6 @@ function TabBar({ state, descriptors, navigation }: Props) {
             key={route.name}
             navigation={navigation}
             route={route}
-            length={state.routes.length}
             config={TAB_CONFIG_BY_NAME[route.name]}
             isFocused={state.index === index}
           />

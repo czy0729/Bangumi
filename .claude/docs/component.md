@@ -141,8 +141,19 @@ hold-menu/
 - 逻辑优先抽到 `hooks.ts` 自定义 hooks，组件体只做「hook 返回值组合 + 渲染」
 - 含 JSX 的 hook 文件用 `.tsx` 扩展名（如 `tabs-v2/hooks.tsx` 的 `useRenderTabBar`），纯逻辑 hooks 用 `.ts`
 - 一类状态机 / 一组回调封装一个 hook（如 `useScrollLock`），参数与返回值类型放 `./types.ts`（`useXxxOptions`）
-- 对外暴露的回调一律 `useCallback` 稳定引用，按真实依赖声明 deps；仅作为事件回调传下去（依赖值可能被上层频繁重建）时，改用 `useStableFn`（`@utils/hooks`）——它调用时读最新实现，引用永久稳定。注意它覆盖不到延迟调用，`setTimeout` / 异步后再回调的函数需在触发时再取最新值
+- 回调按「是否被当作 hook 依赖 / 是否需要延后执行的快照」二选一：事件回调往下传用 `useStableFn`，需要 deps 语义用 `useCallback`，判定见下节「useCallback 与 useStableFn 的选择」
 - **渲染期不直读 `ref.current`**：ref 在渲染后才赋值，渲染期直读会得到 `null`。需要传给下层组件使用的值应暴露成「调用时懒读取 ref」的稳定函数（如 `useScrollViewRef` 返回 `scrollTo` 而非裸 ref）
+
+### useCallback 与 useStableFn 的选择
+
+`useStableFn`（`@utils/hooks`）引用永久不变、调用时执行最新一次渲染的实现；`useCallback` 引用随 deps 变化、函数体是建它时的闭包。
+
+- 往下传给 `observer` / `memo` 组件的事件回调（`onPress` / `onSelect`）→ `useStableFn`
+- 要作为其它 hook 的依赖；或**回调函数本身**被延后调用、且延后期间数据可能已换成另一条记录（菜单选中后回调、异步完成回调）→ `useCallback`
+
+注意：回调内部自己用 `requestAnimationFrame` / `setTimeout` 包一层不算延后调用（触发时闭包即最新），仍用 `useStableFn`。
+
+判不准时优先 `useStableFn`。反例：事件回调写成 `useCallback` 会被上层重建的 deps 击穿；把「回调函数本身被延后调用」的写成 `useStableFn`，列表回收后会作用到另一条记录。
 
 ## 样式规范
 

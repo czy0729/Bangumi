@@ -3,7 +3,7 @@
 ## 采集口径
 
 - 面板「可避免」= `hasAvoidableProps`：存在同值 props 渲染，或最后一条 props 变化的 `changes` 全部命中 `函数重建|内联函数|值相同`
-- 原始数据在 umami `GET /api/trace/history` 的 `records[]`，按 `key` 聚合；`changes` 里的 `×N` 是全局累计次数，不是单次渲染的重叠数
+- 原始数据在 umami `GET /api/trace/history` 的 `records[]`，按 `key` 聚合；`changes` 里的 `×N` 是全局累计次数，不是单次渲染的重叠数；`changes` 输出全部变化的 props 字段，超过 120 段截断，末尾以 `…+N` 标记剩余段数
 - 先看命中组件数与来源字段，判定是否伴随真实数据变化；热/warn 里的挂载与父级带动不算可避免
 
 ## accessibilityState 新引用

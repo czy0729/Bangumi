@@ -8,7 +8,11 @@ import { _ } from '@stores'
 
 export const styles = _.create({
   item: {
+    flex: 1,
     height: 50
+  },
+  content: {
+    flex: 1
   },
   icon: {
     width: 24,

@@ -10,7 +10,6 @@ import type { BottomTab, State } from '../types'
 export type Props = {
   navigation: Navigation
   route: State['routes'][number]
-  length: number
   config: BottomTab
   isFocused: boolean
 }

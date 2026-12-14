@@ -6,9 +6,9 @@
  *
  * 本地分页状态 hook: 托管全量 data 按 limit 切片逐页放出, 数据更新后按 lastPage 重新划归当前页
  */
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { getTimestamp } from '@utils'
-import { useLatest } from '@utils/hooks'
+import { useLatest, useStableFn } from '@utils/hooks'
 import { calcPageTotal, clampPage, getPageData, getVisibleList } from './utils'
 
 import type { ListState, UsePaginationOptions, UsePaginationResult } from './types'
@@ -81,10 +81,10 @@ export function usePagination<ItemT>({
     if (onNextPageRef.current) {
       onNextPageRef.current(getPageData(data, page + 1, limit))
     }
-  }, [data, limit, resetKey])
+  }, [data, limit, resetKey, onPageRef, onNextPageRef])
 
   /** 上滑加载: 本地翻页 + 旁路预取, 再接力调用方的网络分页 */
-  const handleFooterRefresh = useCallback(async () => {
+  const handleFooterRefresh = useStableFn(async () => {
     const { page, pageTotal } = list.pagination
     if (page < pageTotal) {
       const nextPage = page + 1
@@ -108,7 +108,7 @@ export function usePagination<ItemT>({
     }
 
     await onFooterRefreshRef.current?.()
-  }, [data, limit, list])
+  })
 
   return {
     /** 托管后的列表数据 */
