@@ -26,7 +26,7 @@ function Item({ index, ...item }: Props) {
   const { value: highlight } = $.state
 
   if (!$.isList) {
-    if ($.isMono) return <ItemGridMono index={index} {...item} highlight={highlight} />
+    if ($.isMono) return <ItemGridMono index={index} {...item} highlight={highlight} highlightSplit />
 
     return (
       <ItemGrid
@@ -35,6 +35,7 @@ function Item({ index, ...item }: Props) {
         typeCn={typeCn}
         collection={collection}
         highlight={highlight}
+        highlightSplit
       />
     )
   }
@@ -48,6 +49,7 @@ function Item({ index, ...item }: Props) {
       typeCn={typeCn}
       collection={collection}
       highlight={highlight}
+      highlightSplit
     />
   )
 }

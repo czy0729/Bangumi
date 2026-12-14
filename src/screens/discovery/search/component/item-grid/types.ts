@@ -9,4 +9,5 @@
 import type { ItemSearchProps } from '@_'
 import type { Props as ItemProps } from '../item/types'
 
-export type Props = ItemProps & Pick<ItemSearchProps, 'typeCn' | 'collection' | 'highlight'>
+export type Props = ItemProps &
+  Pick<ItemSearchProps, 'typeCn' | 'collection' | 'highlight' | 'highlightSplit'>

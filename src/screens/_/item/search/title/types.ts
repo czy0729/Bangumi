@@ -6,4 +6,7 @@
  */
 import type { Props as ParentProps } from '../types'
 
-export type Props = Pick<ParentProps, 'name' | 'nameCn' | 'comments' | 'highlight'>
+export type Props = Pick<
+  ParentProps,
+  'name' | 'nameCn' | 'comments' | 'highlight' | 'highlightSplit'
+>

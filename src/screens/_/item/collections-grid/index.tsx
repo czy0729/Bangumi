@@ -38,6 +38,7 @@ export const ItemCollectionsGrid = observer(
     isRectangle,
     hideScore,
     highlight,
+    highlightSplit,
     offset,
     event
   }: ItemCollectionsGridProps) => {
@@ -65,6 +66,7 @@ export const ItemCollectionsGrid = observer(
         isRectangle={isRectangle}
         hideScore={hideScore}
         highlight={highlight}
+        highlightSplit={highlightSplit}
         y={index !== undefined ? InView.y(index, gridStyles.height + 36, offset, num) : undefined}
         event={event}
       />

@@ -27,7 +27,8 @@ function ItemGridMono({
   nameCn = '',
   cover = '',
   comments = '',
-  highlight = ''
+  highlight = '',
+  highlightSplit
 }: Props) {
   const { $, navigation } = useStore<Ctx>()
 
@@ -94,6 +95,7 @@ function ItemGridMono({
             bold
             align='center'
             value={highlight}
+            split={highlightSplit}
           >
             {text}
           </Highlight>

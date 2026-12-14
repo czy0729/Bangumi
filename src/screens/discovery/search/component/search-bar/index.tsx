@@ -32,6 +32,7 @@ function SearchBar({ iptRef }: Props) {
       ref={iptRef}
       style={stl(styles.searchIpt, NO_LEGACY_DS.includes(label) && styles.radius)}
       value={$.state._value}
+      showClear
       returnKeyType='search'
       returnKeyLabel='搜索'
       placeholder={$.isUser ? '输入完整的用户 ID' : '输入关键字'}

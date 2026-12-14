@@ -6,11 +6,11 @@
  *
  * 搜索类型选择
  */
-import { useCallback } from 'react'
 import { observer } from 'mobx-react'
 import { Button, Heatmap } from '@components'
 import { KeyboardDismiss, Popover } from '@_'
 import { useStore } from '@stores'
+import { useStableFn } from '@utils/hooks'
 import { MODEL_SEARCH_CAT } from '@constants'
 import { DATA } from './ds'
 import { styles } from './styles'
@@ -22,16 +22,16 @@ import type { Props } from './types'
 function Category({ onFocus }: Props) {
   const { $ } = useStore<Ctx>()
 
-  const handleSelect = useCallback(
-    (label: string) => {
-      $.onSelect(label)
+  const handleSelect = useStableFn((label: string) => {
+    $.onSelect(label)
 
+    // 输入为空时才聚焦, 避免只想切类型看结果时弹键盘
+    if (!$.state._value) {
       setTimeout(() => {
         onFocus()
       }, 0)
-    },
-    [$, onFocus]
-  )
+    }
+  })
 
   return (
     <Popover style={styles.touch} data={DATA} onSelect={handleSelect}>

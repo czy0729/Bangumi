@@ -6,11 +6,11 @@
  *
  * 精准与模糊搜索切换
  */
-import { useCallback } from 'react'
 import { observer } from 'mobx-react'
 import { Button, Heatmap } from '@components'
 import { KeyboardDismiss, Popover } from '@_'
 import { useStore } from '@stores'
+import { useStableFn } from '@utils/hooks'
 import { MODEL_SEARCH_CAT, MODEL_SEARCH_LEGACY } from '@constants'
 import { NO_LEGACY_DS } from '../ds'
 import { DATA } from './ds'
@@ -23,16 +23,16 @@ import type { Props } from './types'
 function Legacy({ onFocus }: Props) {
   const { $ } = useStore<Ctx>()
 
-  const handleSelect = useCallback(
-    (label: string) => {
-      $.onLegacySelect(label)
+  const handleSelect = useStableFn((label: string) => {
+    $.onLegacySelect(label)
 
+    // 输入为空时才聚焦, 避免只想切精度看结果时弹键盘
+    if (!$.state._value) {
       setTimeout(() => {
         onFocus()
       }, 0)
-    },
-    [$, onFocus]
-  )
+    }
+  })
 
   if (NO_LEGACY_DS.includes(MODEL_SEARCH_CAT.getLabel<SearchCatCn>($.state.cat))) return null
 

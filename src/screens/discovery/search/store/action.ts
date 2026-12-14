@@ -6,7 +6,8 @@
  *
  * 搜索交互: 类型切换 / 提交 / 历史 / 布局切换
  */
-import { systemStore, usersStore } from '@stores'
+import { Keyboard } from 'react-native'
+import { searchStore, systemStore, usersStore } from '@stores'
 import { debounce, info, loading, t2s, updateVisibleBottom } from '@utils'
 import { t } from '@utils/fetch'
 import { MODEL_SEARCH_CAT, MODEL_SEARCH_LEGACY } from '@constants'
@@ -107,6 +108,9 @@ export default class Action extends Fetch {
       value
     })
 
+    // 已有该关键字的搜索快照, 结果立即展示, 键盘不再需要
+    if (searchStore.search(value, this.state.cat)._loaded) Keyboard.dismiss()
+
     t('搜索.选择历史', {
       value
     })
@@ -187,6 +191,7 @@ export default class Action extends Fetch {
   /** 本地快速搜索索引点击 */
   onAdvance = (text: string, navigation?: Navigation) => {
     this.setState({
+      _value: text,
       value: text,
       focus: false
     })

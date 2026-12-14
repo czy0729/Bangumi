@@ -7,18 +7,40 @@
 import { _ } from '@stores'
 
 export const memoStyles = _.memoStyles(() => ({
-  item: {
+  wrap: {
     paddingHorizontal: _.wind
   },
-  close: {
-    padding: _.sm,
-    marginRight: -6,
-    marginLeft: _.md,
-    borderRadius: 20,
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    maxWidth: '100%',
+    marginRight: _.sm,
+    marginBottom: _.sm,
+    backgroundColor: _.select(_.colorPlain, _._colorDarkModeLevel1),
+    borderWidth: _.hairlineWidth,
+    borderColor: _.colorBorder,
+    borderRadius: 16,
     overflow: 'hidden'
+  },
+  chipText: {
+    flexShrink: 1,
+    paddingVertical: 6,
+    paddingLeft: 12,
+    paddingRight: 4
+  },
+  close: {
+    paddingVertical: 6,
+    paddingRight: 8,
+    paddingLeft: 2
   },
   clear: {
     paddingHorizontal: _.wind,
-    marginTop: _.sm
+    marginTop: _.xs
+  },
+  clearBtn: {
+    alignSelf: 'flex-start',
+    paddingVertical: 10,
+    paddingHorizontal: _.sm,
+    marginLeft: -_.sm
   }
 }))

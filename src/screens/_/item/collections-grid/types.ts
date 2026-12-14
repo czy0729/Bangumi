@@ -32,6 +32,9 @@ export type Props = WithViewStyles<{
 
   /** 高亮关键词 */
   highlight?: string
+
+  /** 高亮整串未命中时是否按字匹配 */
+  highlightSplit?: boolean
   offset?: number
   event?: EventType
 }>

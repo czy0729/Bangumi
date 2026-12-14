@@ -8,12 +8,11 @@
  */
 import { observer } from 'mobx-react'
 import { ListView } from '@components'
-import { ITEM_COLLECTIONS_GRID_TEXT_HEIGHT, ITEM_SEARCH_HEIGHT } from '@_'
-import { _, useStore } from '@stores'
-import { keyExtractor } from '@utils'
+import { useStore } from '@stores'
+import { keyExtractor, stl } from '@utils'
 import { ENTERING_ANIMATIONS_NUM } from '../ds'
-import { ITEM_GRID_MONO_TEXT_HEIGHT } from '../item-grid-mono/ds'
-import { renderItem } from './utils'
+import { useScrollTopOnRefresh } from './hooks'
+import { getEstimatedItemHeight, renderItem } from './utils'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
@@ -21,29 +20,37 @@ import type { Ctx } from '../../types'
 function List() {
   const { $ } = useStore<Ctx>()
 
-  if (!$.search._loaded) return null
+  const { _loaded, pagination } = $.search
+  const { value, cat, legacy } = $.state
+  const handleRef = useScrollTopOnRefresh({
+    loaded: _loaded,
+    page: pagination.page,
+    identity: `${value}|${cat}|${legacy}`
+  })
+
+  if (!_loaded) return null
 
   const { layout } = $.state
   const { isList, isMono, numColumns } = $
 
-  const grid = _.grid(numColumns)
-
-  // 网格 getItemLayout 的索引同为行索引, 估算行高 = 封面 + 文字区
-  const estimatedItemHeight = isList
-    ? ITEM_SEARCH_HEIGHT
-    : isMono
-    ? grid.width + ITEM_GRID_MONO_TEXT_HEIGHT
-    : ($.isMusic ? grid.width : grid.height) + ITEM_COLLECTIONS_GRID_TEXT_HEIGHT
-
   return (
     <ListView
+      ref={handleRef}
       // 网格下 FlatList 不支持原地修改 numColumns, 列数变化时以 key 强制重建
       key={isList ? layout : `${layout}|${numColumns}`}
       keyExtractor={keyExtractor}
-      contentContainerStyle={styles.contentContainerStyle}
+      contentContainerStyle={stl(
+        styles.contentContainerStyle,
+        !isList && styles.contentContainerStyleGrid
+      )}
       data={$.search}
       numColumns={isList ? undefined : numColumns}
-      estimatedItemHeight={estimatedItemHeight}
+      estimatedItemHeight={getEstimatedItemHeight({
+        isList,
+        isMono,
+        isMusic: $.isMusic,
+        numColumns
+      })}
       skipEnteringExitingAnimations={ENTERING_ANIMATIONS_NUM}
       keyboardDismissMode='on-drag'
       renderItem={renderItem}

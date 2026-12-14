@@ -10,5 +10,8 @@ export const styles = _.create({
   contentContainerStyle: {
     paddingTop: _.sm,
     paddingBottom: _.bottom
+  },
+  contentContainerStyleGrid: {
+    paddingTop: _.sm + _.md
   }
 })

@@ -15,5 +15,17 @@ export type Props = Override<
 
     /** 是否转简体 */
     t2s?: boolean
+
+    /** 中文关键词整串未命中时, 是否退化为逐字匹配 */
+    split?: boolean
   }
 >
+
+/** 高亮片段 */
+export type Segment = {
+  /** 片段文本 */
+  text: string
+
+  /** 是否命中 */
+  hit: boolean
+}

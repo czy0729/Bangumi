@@ -10,6 +10,7 @@ import { observer } from 'mobx-react'
 import { ItemCollectionsGrid } from '@_'
 import { _, useStore } from '@stores'
 import { EVENT } from '../item/ds'
+import { getAirtime } from './utils'
 
 import type { Ctx } from '../../types'
 import type { Props } from './types'
@@ -20,11 +21,13 @@ function ItemGrid({
   name,
   nameCn,
   cover,
+  tip,
   score,
   rank,
   typeCn,
   collection,
-  highlight
+  highlight,
+  highlightSplit
 }: Props) {
   const { $ } = useStore<Ctx>()
 
@@ -43,7 +46,9 @@ function ItemGrid({
       rank={rank}
       typeCn={typeCn || undefined}
       collection={collection}
+      airtime={getAirtime(tip)}
       highlight={highlight}
+      highlightSplit={highlightSplit}
       isRectangle={typeCn === '音乐'}
       event={EVENT}
     />

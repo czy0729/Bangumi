@@ -11,7 +11,7 @@ import { cnjp, getVisualLength } from '@utils'
 
 import type { Props } from './types'
 
-function Title({ name, nameCn, comments, highlight }: Props) {
+function Title({ name, nameCn, comments, highlight, highlightSplit }: Props) {
   const top = cnjp(nameCn, name)
   const bottom = cnjp(name, nameCn)
 
@@ -41,7 +41,13 @@ function Title({ name, nameCn, comments, highlight }: Props) {
         (highlight ? (
           <Flex>
             <Flex.Item>
-              <Highlight size={size} numberOfLines={numberOfLines} bold value={highlight}>
+              <Highlight
+                size={size}
+                numberOfLines={numberOfLines}
+                bold
+                value={highlight}
+                split={highlightSplit}
+              >
                 {title}
               </Highlight>
             </Flex.Item>

@@ -38,7 +38,6 @@ function Mask({
   return (
     <View onLayout={onLayout}>
       {children}
-
       {showMask && (
         <>
           <MaskGradient

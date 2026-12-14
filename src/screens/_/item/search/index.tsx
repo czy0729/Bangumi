@@ -45,6 +45,7 @@ export const ItemSearch = observer(
     showManage = true,
     screen = '',
     highlight = '',
+    highlightSplit,
     event = EVENT
   }: ItemSearchProps) => {
     const styles = memoStyles()
@@ -92,7 +93,13 @@ export const ItemSearch = observer(
               <Content tip={tip} comments={comments} position={hasPositions} isMusic={isMusic}>
                 <Flex style={styles.title} align='start'>
                   <Flex.Item>
-                    <Title name={name} nameCn={nameCn} comments={comments} highlight={highlight} />
+                    <Title
+                      name={name}
+                      nameCn={nameCn}
+                      comments={comments}
+                      highlight={highlight}
+                      highlightSplit={highlightSplit}
+                    />
                   </Flex.Item>
 
                   {showManage && !isMono && (

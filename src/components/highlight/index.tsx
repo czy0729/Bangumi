@@ -9,7 +9,7 @@ import { _ } from '@stores'
 import { t2s as t2sUtils } from '@utils'
 import { Text } from '../text'
 
-import type { Props as HighlightProps } from './types'
+import type { Props as HighlightProps, Segment } from './types'
 export type { HighlightProps }
 
 /** 多关键词: 按命中区间切分文本片段 */
@@ -25,7 +25,7 @@ function splitByValues(text: string, values: string[]) {
     }
   })
 
-  const segments: { text: string; hit: boolean }[] = []
+  const segments: Segment[] = []
   let cursor = 0
   ranges
     .sort((a, b) => a[0] - b[0])
@@ -42,6 +42,11 @@ function splitByValues(text: string, values: string[]) {
   return segments
 }
 
+/** 中文关键词按字拆分, 用于整串未命中时的逐字匹配 */
+function splitCJK(value: string) {
+  return value.match(/[\u4e00-\u9fa5]/g) || []
+}
+
 /** 文字高亮 */
 export const Highlight = observer(
   ({
@@ -52,6 +57,7 @@ export const Highlight = observer(
     lineHeight,
     bold,
     t2s = true,
+    split = false,
     children,
     ...other
   }: HighlightProps) => {
@@ -60,33 +66,24 @@ export const Highlight = observer(
       lineHeight,
       bold
     }
+    const plain = (
+      <Text style={style} type={type} {...props} {...other}>
+        {children}
+      </Text>
+    )
+
     const values = (Array.isArray(value) ? value : [value]).filter(
       item => typeof item === 'string' && !!item.trim()
     )
-    if (typeof children !== 'string' || !values.length) {
-      return (
-        <Text style={style} type={type} {...props} {...other}>
-          {children}
-        </Text>
-      )
+    if (typeof children !== 'string' || !values.length) return plain
+
+    const normalize = (item: string) => {
+      const keyword = item.toLocaleUpperCase()
+      return (t2s ? t2sUtils(keyword) : keyword).trim()
     }
 
-    // 多关键词: 逐个标出所有命中位置
-    if (typeof value !== 'string') {
-      const segments = splitByValues(
-        children,
-        values.map(item => {
-          const keyword = item.toLocaleUpperCase()
-          return (t2s ? t2sUtils(keyword) : keyword).trim()
-        })
-      )
-      if (!segments.length) {
-        return (
-          <Text style={style} type={type} {...props} {...other}>
-            {children}
-          </Text>
-        )
-      }
+    const renderSegments = (segments: Segment[]) => {
+      if (!segments.length) return plain
 
       return (
         <Text style={style} {...props} {...other}>
@@ -103,16 +100,18 @@ export const Highlight = observer(
       )
     }
 
-    const _value = t2s
-      ? t2sUtils(value.toLocaleUpperCase()).trim()
-      : value.toLocaleUpperCase().trim()
+    // 多关键词: 逐个标出所有命中位置
+    if (typeof value !== 'string') {
+      return renderSegments(splitByValues(children, values.map(normalize)))
+    }
+
+    const _value = normalize(value)
     const index = children.toLocaleUpperCase().indexOf(_value)
     if (index === -1) {
-      return (
-        <Text style={style} type={type} {...props} {...other}>
-          {children}
-        </Text>
-      )
+      // 未开启逐字匹配时保持不高亮
+      if (!split) return plain
+
+      return renderSegments(splitByValues(children, splitCJK(_value)))
     }
 
     const left = children.slice(0, index)

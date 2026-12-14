@@ -56,6 +56,9 @@ export type Props = WithNavigation<
     /** 高亮关键词 */
     highlight?: string
 
+    /** 高亮整串未命中时是否按字匹配 */
+    highlightSplit?: boolean
+
     /** 埋点事件 */
     event?: EventType
   }>
