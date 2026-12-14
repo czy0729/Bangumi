@@ -10,7 +10,7 @@ import { useCallback } from 'react'
 import { observer } from 'mobx-react'
 import { HeaderV2, HeaderV2Popover } from '@components'
 import { useStore } from '@stores'
-import { open } from '@utils'
+import { getHeaderTitleSize, open } from '@utils'
 import { t } from '@utils/fetch'
 import { TEXT_MENU_BROWSER } from '@constants'
 import Filter from '../component/filter'
@@ -21,6 +21,8 @@ import type { Ctx } from '../types'
 
 function Header() {
   const { $ } = useStore<Ctx>()
+
+  const title = $.params?.name || '用户评分'
 
   const handleSelect = useCallback(
     (title: string) => {
@@ -47,7 +49,8 @@ function Header() {
 
   return (
     <HeaderV2
-      title={$.params?.name || '用户评分'}
+      title={title}
+      headerTitleSize={getHeaderTitleSize(title)}
       headerTitleAlign='left'
       headerTitleStyle={styles.headerTitleStyle}
       alias='用户评分'

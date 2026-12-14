@@ -14,7 +14,12 @@ import type { TextStyle } from '@types'
 import type { TextLayoutEvent } from 'react-native'
 
 /** 管理评论文本的展开/收起/测量逻辑 */
-export function useComments(value: string, numberOfLines: number | undefined, style?: TextStyle) {
+export function useComments(
+  value: string,
+  numberOfLines: number | undefined,
+  style?: TextStyle,
+  fixedSize?: number
+) {
   const [lines, setLines] = useState<number | undefined>(undefined)
   const [isOverflow, setIsOverflow] = useState(false)
   const [isReady, setIsReady] = useState(false)
@@ -76,11 +81,13 @@ export function useComments(value: string, numberOfLines: number | undefined, st
 
   // 样式
   const styles = memoStyles()
-  const visualLength = getVisualLength(processedValue)
-  const size = getAdaptiveFontSize(visualLength, [
-    [80, 13],
-    [0, 14]
-  ])
+
+  const size =
+    fixedSize ??
+    getAdaptiveFontSize(getVisualLength(processedValue), [
+      [80, 13],
+      [0, 14]
+    ])
   const textStyle = useMemo(
     () => stl(styles.comments, style, !isReady && { opacity: 0 }),
     [styles.comments, style, isReady]

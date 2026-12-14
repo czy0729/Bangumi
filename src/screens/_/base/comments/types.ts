@@ -13,6 +13,12 @@ export type Props = {
   /** 限制显示行数，超出时测量后收起，点击可展开 */
   numberOfLines?: number
 
+  /** 固定字号, 不传则按视觉长度自适应 */
+  size?: number
+
+  /** 是否允许选中文本 */
+  selectable?: boolean
+
   /** 评论原始文本（支持 HTML 实体自动解码） */
   value: string
 

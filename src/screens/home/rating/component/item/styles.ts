@@ -12,11 +12,7 @@ export const memoStyles = _.memoStyles(() => ({
     paddingVertical: _.sm + 2
   },
   comment: {
-    padding: _.sm,
     marginTop: _.sm,
-    marginRight: _.sm,
-    backgroundColor: _.select(_.colorBg, _._colorDarkModeLevel1),
-    borderRadius: _.radiusXs,
-    overflow: 'hidden'
+    marginRight: _.sm
   }
 }))

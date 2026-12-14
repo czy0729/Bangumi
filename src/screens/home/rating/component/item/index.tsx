@@ -9,11 +9,12 @@
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, Text, UserStatus } from '@components'
-import { Avatar, Stars, UserAge } from '@_'
+import { Avatar, Comments, Stars, UserAge } from '@_'
 import { _ } from '@stores'
-import { getVisualLength, simpleTime } from '@utils'
+import { simpleTime } from '@utils'
 import { useNavigation } from '@utils/hooks'
 import { EVENT } from './ds'
+import { getTitleSize } from './utils'
 import { memoStyles } from './styles'
 
 import type { RatingItem } from '@stores/subject/types'
@@ -25,7 +26,6 @@ function Item({ id, avatar, name, time, star, comment }: WithIndex<RatingItem>) 
   const styles = memoStyles()
 
   const recent = simpleTime(time).split(' ')?.[0] || ''
-  const visualLength = getVisualLength(name)
 
   return (
     <View style={styles.container}>
@@ -33,14 +33,9 @@ function Item({ id, avatar, name, time, star, comment }: WithIndex<RatingItem>) 
         <UserStatus userId={id}>
           <Avatar navigation={navigation} size={36} event={EVENT} userId={id} src={avatar} radius />
         </UserStatus>
-
         <Flex.Item style={_.ml.sm}>
           <Flex>
-            <Text
-              size={visualLength >= 8 ? 10 : visualLength >= 6 ? 11 : 12}
-              bold
-              numberOfLines={1}
-            >
+            <Text size={getTitleSize(name)} bold numberOfLines={1}>
               {name}
             </Text>
             <Flex.Item>
@@ -58,12 +53,9 @@ function Item({ id, avatar, name, time, star, comment }: WithIndex<RatingItem>) 
           </View>
         </Flex.Item>
       </Flex>
-
       {!!comment && (
-        <Flex style={_.mt.xs}>
-          <Text style={styles.comment} size={12} lineHeight={14} selectable>
-            {comment}
-          </Text>
+        <Flex>
+          <Comments style={styles.comment} size={13} numberOfLines={10} selectable value={comment} />
         </Flex>
       )}
     </View>
