@@ -8,7 +8,9 @@ import { cheerio, feedback, getTimestamp } from '@utils'
 import { getBucketId } from '@utils/bucket'
 import { fetchHTML, xhrCustom } from '@utils/fetch'
 import { get, gets } from '@utils/kv'
+import { axios } from '@utils/thirdParty'
 import {
+  API_MK_STATUS_ONLINE,
   HOST,
   HTML_BLOG_LIST,
   HTML_CATALOG,
@@ -30,14 +32,17 @@ import {
 } from './common'
 import Computed from './computed'
 import { DEFAULT_TYPE, INIT_CATALOG_ITEM } from './init'
-import { getDollarsKey } from './utils'
+import { filterOnlinePoints, getDollarsKey } from './utils'
 
 import type { CheerioNode } from '@utils/thirdParty/html/types'
 import type { Id, SubjectType } from '@types'
-import type { CatalogDetailFromOSS, CatalogType, DollarsItem, FetchBlogArgs } from './types'
+import type { CatalogDetailFromOSS, CatalogType, DollarsItem, FetchBlogArgs, OnlinePoint } from './types'
 import type { ResultData } from '@utils/kv/type'
 
 export default class Fetch extends Computed {
+  private _onlineHistoryPromise: Promise<OnlinePoint[]> | null = null
+  private _onlineHistoryAt = 0
+
   fetchGCTimeline = async (page: number = 1) => {
     const TARGET = NEWS[0]
     const STATE_KEY = 'gcTimeline'
@@ -416,6 +421,60 @@ export default class Fetch extends Computed {
     }
 
     return this.online
+  }
+
+  /** 24 小时在线人数历史 */
+  fetchOnlineHistory = () => {
+    if (this._onlineHistoryPromise) return this._onlineHistoryPromise
+    if (this._onlineHistoryAt && Date.now() - this._onlineHistoryAt < 60 * 1000) {
+      return Promise.resolve(this.state.onlineHistory || [])
+    }
+
+    this._onlineHistoryPromise = this.requestOnlineHistory().finally(() => {
+      this._onlineHistoryPromise = null
+    })
+    return this._onlineHistoryPromise
+  }
+
+  private requestOnlineHistory = async (): Promise<OnlinePoint[]> => {
+    try {
+      const response = await axios<unknown>({
+        method: 'get',
+        url: API_MK_STATUS_ONLINE
+      })
+      const list: OnlinePoint[] = []
+      if (Array.isArray(response?.data)) {
+        response.data.forEach((item: unknown) => {
+          if (!item || typeof item !== 'object') return
+
+          const { ts, count } = item as Partial<OnlinePoint>
+          if (
+            typeof ts === 'number' &&
+            Number.isFinite(ts) &&
+            typeof count === 'number' &&
+            Number.isFinite(count)
+          ) {
+            list.push({ ts, count })
+          }
+        })
+      }
+
+      if (list.length) {
+        list.sort((a, b) => a.ts - b.ts)
+        const cleaned = filterOnlinePoints(list)
+        const key = 'onlineHistory'
+        this.setState({
+          [key]: cleaned
+        })
+        this._onlineHistoryAt = Date.now()
+        return cleaned
+      }
+
+      return list
+    } catch (error) {
+      this.error('fetchOnlineHistory', error)
+      return []
+    }
   }
 
   /** 维基人 */

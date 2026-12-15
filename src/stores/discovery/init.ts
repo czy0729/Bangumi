@@ -15,6 +15,7 @@ import type {
   Channel,
   Dollars,
   News,
+  OnlinePoint,
   Tags,
   Wiki
 } from './types'
@@ -79,6 +80,9 @@ const STATE = {
 
   /** 在线人数 */
   online: 0,
+
+  /** 24 小时在线人数历史 */
+  onlineHistory: [] as OnlinePoint[],
 
   /** 维基人 */
   wiki: {

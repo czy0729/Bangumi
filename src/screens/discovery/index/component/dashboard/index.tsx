@@ -40,7 +40,7 @@ function Dashboard() {
           <Flex style={styles.wrap}>
             <OnlineStatus />
             <Flex.Item>
-              <Text style={styles.compact} align='right' size={12} numberOfLines={1}>
+              <Text style={styles.compact} align='right' size={11} numberOfLines={1}>
                 {$.today || $.home.today}
               </Text>
             </Flex.Item>

@@ -38,6 +38,10 @@ export const API_P1 = 'https://next.bgm.tv/p1' as const
 /** bangumi status */
 export const API_MK_STATUS_HOST = 'https://bgm-status.ry.mk' as const
 
+/** bangumi status 在线人数 24 小时历史 */
+export const API_MK_STATUS_ONLINE =
+  'https://bgm-status.ry.mk/api/online?uid=632a9ddc43df4cf2bdcd734b941528fe' as const
+
 /* -------------------------------------------------------------------------- */
 /* OAuth                                                                      */
 /* -------------------------------------------------------------------------- */

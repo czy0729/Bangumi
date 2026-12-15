@@ -9,7 +9,7 @@
 import { extractIdFromAvatar } from '@utils/app/ages'
 import { H, HOST_IMAGE } from '@constants'
 
-import type { DollarsItem } from './types'
+import type { DollarsItem, OnlinePoint } from './types'
 
 /**
  * Dollars 增量合并去重键
@@ -53,4 +53,31 @@ export function getBlogItemTime(str: string) {
     if (temps.length) return temps[temps.length - 1]
   } catch {}
   return ''
+}
+
+/** 过滤在线人数历史中的孤立异常点 (按相邻采样点均值判断; 连续异常点不处理) */
+export function filterOnlinePoints(list: OnlinePoint[]): OnlinePoint[] {
+  if (list.length < 3) return list
+
+  const result: OnlinePoint[] = []
+  list.forEach((item, index) => {
+    const prev = list[index - 1]
+    const next = list[index + 1]
+    if (!prev || !next) {
+      const neighbor = prev || next
+      if (
+        !neighbor?.count ||
+        (item.count <= neighbor.count * 1.5 && item.count >= neighbor.count * 0.6)
+      ) {
+        result.push(item)
+      }
+      return
+    }
+
+    const base = (prev.count + next.count) / 2
+    if (!base || (item.count <= base * 1.5 && item.count >= base * 0.6)) {
+      result.push(item)
+    }
+  })
+  return result.length === list.length ? list : result
 }

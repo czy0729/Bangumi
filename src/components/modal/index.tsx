@@ -34,6 +34,7 @@ export const Modal = observer(
     right,
     focus,
     maskClosable = true,
+    contentPointerEvents,
     onClose,
     children
   }: ModalProps) => {
@@ -56,6 +57,7 @@ export const Modal = observer(
         focus={focus}
         animationType='fade'
         maskClosable={maskClosable}
+        contentPointerEvents={contentPointerEvents}
         onClose={onClose}
       >
         <BlurView style={style}>

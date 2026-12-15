@@ -437,3 +437,12 @@ export type FetchBlogArgs = {
   type?: SubjectType | 'all' | ''
   page?: number
 }
+
+/** 在线人数历史采样点 */
+export type OnlinePoint = {
+  /** 秒级时间戳 */
+  ts: number
+
+  /** 在线人数 */
+  count: number
+}

@@ -4,7 +4,7 @@
  *
  * getDollarsKey 增量合并去重键
  */
-import { getDollarsKey, getDollarsOnline, getDollarsUserId } from '../utils'
+import { getDollarsKey, getDollarsOnline, getDollarsUserId, filterOnlinePoints } from '../utils'
 
 import type { DollarsItem } from '../types'
 
@@ -84,5 +84,34 @@ describe('getDollarsOnline', () => {
 
   it('空列表返回 0', () => {
     expect(getDollarsOnline([], NOW)).toBe(0)
+  })
+})
+
+describe('filterOnlinePoints', () => {
+  it('过滤孤立尖峰', () => {
+    const list = [64000, 65000, 66000, 130489, 67000, 68000].map((count, index) => ({
+      ts: index,
+      count
+    }))
+
+    expect(filterOnlinePoints(list).map(item => item.count)).toEqual([
+      64000, 65000, 66000, 67000, 68000
+    ])
+  })
+
+  it('保留昼夜波动造成的真实高低谷', () => {
+    const list = [42000, 45000, 50000, 60000, 70000, 76000, 70000, 60000, 50000, 45000].map(
+      (count, index) => ({ ts: index, count })
+    )
+
+    expect(filterOnlinePoints(list)).toBe(list)
+  })
+
+  it('数据点不足时不处理', () => {
+    const list = [
+      { ts: 1, count: 1 },
+      { ts: 2, count: 2 }
+    ]
+    expect(filterOnlinePoints(list)).toBe(list)
   })
 })

@@ -7,6 +7,7 @@
 import type { PropsWithChildren } from 'react'
 import type { ReactNode, WithViewStyles } from '@types'
 import type { TextType } from '../text/types'
+import type { Props as ModalViewProps } from '../modal-view/types'
 
 export type Props = PropsWithChildren<
   WithViewStyles<{
@@ -30,6 +31,9 @@ export type Props = PropsWithChildren<
 
     /** 点击遮罩层是否关闭弹窗 */
     maskClosable?: boolean
+
+    /** 内容容器的 pointerEvents, 需要点击穿透到遮罩时可传 box-none */
+    contentPointerEvents?: ModalViewProps['contentPointerEvents']
 
     /** 请求关闭弹窗的回调 */
     onClose: () => void

@@ -23,6 +23,7 @@ export const ModalView = observer(
     animateAppear,
     focus = false,
     maskClosable = true,
+    contentPointerEvents,
     maskStyle,
     onAnimationEnd,
     onClose,
@@ -56,7 +57,9 @@ export const ModalView = observer(
             <TouchableWithoutFeedback onPress={maskClosable ? onClose : undefined}>
               <View style={[styles.absolute, styles.mask, maskStyle]} />
             </TouchableWithoutFeedback>
-            <View style={[focusStaticStyle, style]}>{children}</View>
+            <View style={[focusStaticStyle, style]} pointerEvents={contentPointerEvents}>
+              {children}
+            </View>
           </View>
         </Portal>
       )
@@ -74,7 +77,10 @@ export const ModalView = observer(
               <View style={[styles.absolute, styles.mask, maskStyle]} />
             </Animated.View>
           </TouchableWithoutFeedback>
-          <Animated.View style={[contentAnimatedStyle, focusAnimatedStyle, style]}>
+          <Animated.View
+            style={[contentAnimatedStyle, focusAnimatedStyle, style]}
+            pointerEvents={contentPointerEvents}
+          >
             {children}
           </Animated.View>
         </View>

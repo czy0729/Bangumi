@@ -24,6 +24,9 @@ export type Props = PropsWithChildren<
     /** 点击遮罩是否关闭, 默认 true */
     maskClosable?: boolean
 
+    /** 内容容器的 pointerEvents, 需要点击穿透到遮罩时可传 box-none */
+    contentPointerEvents?: 'auto' | 'box-none' | 'box-only' | 'none'
+
     /** 遮罩样式 */
     maskStyle?: ViewStyle
 
