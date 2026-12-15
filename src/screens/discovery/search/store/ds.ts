@@ -46,6 +46,9 @@ export const EXCLUDE_STATE = {
   /** 查询搜索中 */
   searching: false,
 
+  /** 用户是否自行切换过搜索类型 */
+  touched: false,
+
   /** 收藏管理框 */
   modal: {
     visible: false,

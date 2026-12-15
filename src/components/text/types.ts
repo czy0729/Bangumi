@@ -4,9 +4,8 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-18 17:00:00
  */
-import type { MutableRefObject } from 'react'
 import type { Text as RNText, TextProps } from 'react-native'
-import type { Override, TextStyle } from '@types'
+import type { Override, Ref, TextStyle } from '@types'
 
 /**
  * 文字预设主题色
@@ -45,7 +44,7 @@ export type Props = Override<
   TextProps,
   {
     /** 获取 ref */
-    forwardRef?: MutableRefObject<RNText>
+    forwardRef?: Ref<RNText>
 
     /** 自定义样式, 追加在主题样式之后 */
     style?: TextStyle

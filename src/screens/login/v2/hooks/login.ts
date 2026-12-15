@@ -15,18 +15,17 @@ import i18n from '@constants/i18n'
 import { AUTH_RETRY_COUNT, NAMESPACE } from '../ds'
 import { fetchTouristUser, restoreLoginSetting, saveLoginResult, saveLoginSetting } from '../utils'
 
-import type { MutableRefObject } from 'react'
 import type { InputInstance } from '@components'
-import type { Navigation } from '@types'
+import type { Navigation, Ref } from '@types'
 import type { PasswordLoginService } from '../password'
 import type { LoginState } from '../types'
 
 type Options = {
   service: PasswordLoginService
   patch: (next: Partial<LoginState>) => void
-  stateRef: MutableRefObject<LoginState>
+  stateRef: Ref<LoginState>
   navigation: Navigation
-  codeRef: MutableRefObject<InputInstance | null>
+  codeRef: Ref<InputInstance>
 }
 
 export function useLoginActions(options: Options) {

@@ -6,8 +6,8 @@
  */
 import { ITEM_COLLECTIONS_GRID_TEXT_HEIGHT, ITEM_SEARCH_HEIGHT } from '@_'
 import { _ } from '@stores'
+import { ITEM_GRID_MONO_TEXT_HEIGHT } from '../ds'
 import Item from '../item'
-import { ITEM_GRID_MONO_TEXT_HEIGHT } from '../item-grid-mono/ds'
 
 import type { SearchItem } from '@stores/search/types'
 import type { RenderItem } from '@types'

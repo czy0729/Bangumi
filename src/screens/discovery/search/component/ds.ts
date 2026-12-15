@@ -15,3 +15,11 @@ export const COMPONENT = rc(PARENT, 'Component')
 export const ENTERING_ANIMATIONS_NUM = 9
 
 export const NO_LEGACY_DS = ['人物', '目录', '用户']
+
+/** 条目跳转埋点 */
+export const EVENT = {
+  id: '搜索.跳转'
+} as const
+
+/** 人物网格头像以下文字区 (名称 / 讨论数 / 底部间距) 的估算高度 */
+export const ITEM_GRID_MONO_TEXT_HEIGHT = 72

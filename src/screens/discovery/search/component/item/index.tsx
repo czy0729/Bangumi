@@ -10,9 +10,9 @@ import { observer } from 'mobx-react'
 import { ItemSearch } from '@_'
 import { collectionStore, useStore } from '@stores'
 import { MODEL_SUBJECT_TYPE } from '@constants'
+import { EVENT } from '../ds'
 import ItemGrid from '../item-grid'
 import ItemGridMono from '../item-grid-mono'
-import { EVENT } from './ds'
 
 import type { SubjectTypeCn } from '@types'
 import type { Ctx } from '../../types'
@@ -26,7 +26,8 @@ function Item({ index, ...item }: Props) {
   const { value: highlight } = $.state
 
   if (!$.isList) {
-    if ($.isMono) return <ItemGridMono index={index} {...item} highlight={highlight} highlightSplit />
+    if ($.isMono)
+      return <ItemGridMono index={index} {...item} highlight={highlight} highlightSplit />
 
     return (
       <ItemGrid

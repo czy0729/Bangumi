@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { buildOffsets, getItemLayout as calcItemLayout } from '../list/utils'
 
-import type { MutableRefObject } from 'react'
+import type { Ref } from '@types'
 
 /**
  * 列表条目高度缓存
@@ -24,7 +24,7 @@ export function useItemHeights(
   dataLength: number,
   estimate: number,
   resetKey?: string | number,
-  headerOffsetRef?: MutableRefObject<number>
+  headerOffsetRef?: Ref<number>
 ) {
   const heights = useRef<number[]>([])
   const offsets = useRef<number[]>([])

@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-12-31 02:51:05
  */
-export type Props = {
-  /** 点击分类后聚焦搜索框 */
-  onFocus: () => void
-}
+import type { Props as SelectButtonProps } from '../select-button/types'
+
+export type Props = Pick<SelectButtonProps, 'onFocus'>

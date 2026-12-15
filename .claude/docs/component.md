@@ -141,6 +141,7 @@ hold-menu/
 - 逻辑优先抽到 `hooks.ts` 自定义 hooks，组件体只做「hook 返回值组合 + 渲染」
 - 含 JSX 的 hook 文件用 `.tsx` 扩展名（如 `tabs-v2/hooks.tsx` 的 `useRenderTabBar`），纯逻辑 hooks 用 `.ts`
 - 一类状态机 / 一组回调封装一个 hook（如 `useScrollLock`），参数与返回值类型放 `./types.ts`（`useXxxOptions`）
+- 组件目录下有 2 个及以上 hook 时收进 `hooks/` 文件夹并建 `hooks/index.ts` 统一导出；`yarn lint:structure` 检查此约定（`hold-menu` 等复合组件的子目录平铺专属 hook 为例外）
 - 回调按「是否被当作 hook 依赖 / 是否需要延后执行的快照」二选一：事件回调往下传用 `useStableFn`，需要 deps 语义用 `useCallback`，判定见下节「useCallback 与 useStableFn 的选择」
 - **渲染期不直读 `ref.current`**：ref 在渲染后才赋值，渲染期直读会得到 `null`。需要传给下层组件使用的值应暴露成「调用时懒读取 ref」的稳定函数（如 `useScrollViewRef` 返回 `scrollTo` 而非裸 ref）
 

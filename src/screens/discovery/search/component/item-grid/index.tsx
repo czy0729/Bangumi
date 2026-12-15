@@ -9,7 +9,7 @@
 import { observer } from 'mobx-react'
 import { ItemCollectionsGrid } from '@_'
 import { _, useStore } from '@stores'
-import { EVENT } from '../item/ds'
+import { EVENT } from '../ds'
 import { getAirtime } from './utils'
 
 import type { Ctx } from '../../types'

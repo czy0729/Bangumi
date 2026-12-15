@@ -191,6 +191,11 @@ module.exports = {
           {
             name: 'react-native-worklets',
             message: '跨线程调度统一走 @utils/worklets (Android reanimated 3.6 无此 API)'
+          },
+          {
+            name: 'react',
+            importNames: ['MutableRefObject'],
+            message: 'ref 类型统一用 @types 的 Ref (React 19 弃用 MutableRefObject)'
           }
         ]
       }

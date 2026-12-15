@@ -36,7 +36,12 @@ export function useInitStore<T>(props: NavigationProps, Store: new () => T) {
 /** 存放唯一状态机标识, 以便向上获取属于该页面的状态机上下文 */
 export const StoreContext = createContext('')
 
-/** 获取页面的状态机 */
+/**
+ * 获取页面的状态机
+ *
+ * 从 StoreContext 读取当前页面标识, 再据此从 Stores 取对应上下文;
+ * 取不到时返回 id 为空的空壳, 保证调用方访问 $ 与 navigation 不抛错
+ */
 export function useStore<T>(): StoreContextValue<T> {
   const id = useContext(StoreContext)
 

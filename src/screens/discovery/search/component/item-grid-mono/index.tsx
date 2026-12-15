@@ -14,7 +14,7 @@ import { InView } from '@components/in-view'
 import { _, useStore } from '@stores'
 import { appNavigate, cnjp, stl } from '@utils'
 import { useStableFn } from '@utils/hooks'
-import { EVENT } from '../item/ds'
+import { EVENT } from '../ds'
 import { ITEM_GRID_MONO_INVIEW_TEXT_HEIGHT } from './ds'
 
 import type { Ctx } from '../../types'
