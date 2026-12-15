@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-09-03 23:10:47
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-03 23:10:47
+ * @Last Modified time: 2026-12-16 05:50:23
  *
  * 发现页菜单
  */
@@ -132,23 +132,31 @@ export const MENU_MAP: MenuMap = {
   },
   Wiki: {
     key: 'Wiki',
-    name: '维基人'
+    name: '维基人',
+    icon: 'icon-wiki',
+    size: 21
   },
 
   /* ==================== 默认隐藏菜单项 (第 5 行) ==================== */
   Yearbook: {
     key: 'Yearbook',
     name: '年鉴',
+    icon: 'icon-book',
+    size: 20,
     web: false
   },
   BilibiliSync: {
     key: 'BilibiliSync',
     name: 'bilibili 同步',
+    icon: 'icon-bilibili',
+    size: 20,
     web: false
   },
   DoubanSync: {
     key: 'DoubanSync',
     name: '豆瓣同步',
+    icon: 'icon-douban',
+    size: 20,
     web: false
   },
   Backup: {
@@ -161,7 +169,9 @@ export const MENU_MAP: MenuMap = {
   },
   Smb: {
     key: 'Smb',
-    name: '本地管理'
+    name: '本地管理',
+    icon: 'icon-samba',
+    size: 18
   },
 
   /* ==================== 默认隐藏菜单项 (第 6 行) ==================== */

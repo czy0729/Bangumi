@@ -7,7 +7,7 @@
 import type { WithViewStyles } from '@types'
 
 export type Props = WithViewStyles<{
-  icon?: 'wordcloud' | 'bilibili' | 'dou' | 'wiki' | 'samba' | 'book'
+  icon?: 'wordcloud'
   size?: number
   onPress: () => void
 }>

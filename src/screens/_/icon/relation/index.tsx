@@ -5,11 +5,10 @@
  * @Last Modified time: 2026-12-14 21:23:07
  */
 import { observer } from 'mobx-react'
-import { Image, Touchable } from '@components'
+import { Iconfont, Touchable } from '@components'
 import { _ } from '@stores'
 import { info, stl } from '@utils'
 import { useNavigation, useStableFn } from '@utils/hooks'
-import { GROUP_THUMB_MAP } from '@assets/images'
 import { getNodeId } from './utils'
 import { styles } from './styles'
 
@@ -38,13 +37,7 @@ export const IconRelation = observer(({ style, subjectId, type, name }: IconRela
 
   return (
     <Touchable style={stl(styles.touch, style)} onPress={handlePress}>
-      <Image
-        src={GROUP_THUMB_MAP[_.select('relation_0', 'relation')]}
-        size={18}
-        resizeMode='contain'
-        placeholder={false}
-        skeleton={false}
-      />
+      <Iconfont name='icon-series' size={18} color={_.colorTitle} />
     </Touchable>
   )
 })

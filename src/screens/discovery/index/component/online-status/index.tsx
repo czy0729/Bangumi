@@ -42,7 +42,7 @@ function OnlineStatus() {
           online
         </Text>
         <View style={styles.badge}>
-          <Text type='sub' size={11} bold>
+          <Text style={styles.compact} type='sub' size={11} bold>
             {formatCount(discoveryStore.online)}
             {!!onlineStatus && !!length && ` (${length})`}
           </Text>

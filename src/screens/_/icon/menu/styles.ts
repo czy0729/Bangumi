@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-01-17 19:25:33
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-01-18 16:04:00
+ * @Last Modified time: 2026-12-16 05:57:43
  */
 import { _ } from '@stores'
 
@@ -26,6 +26,7 @@ export const memoStyles = _.memoStyles(() => {
       height: size - 4
     },
     iconBg: {
+      paddingLeft: 1,
       backgroundColor: _.select(_.colorDesc, _._colorDarkModeLevel1)
     },
     inner: {

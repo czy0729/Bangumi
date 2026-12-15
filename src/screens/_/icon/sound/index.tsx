@@ -6,11 +6,10 @@
  */
 import { useCallback } from 'react'
 import { observer } from 'mobx-react'
-import { Image, Touchable } from '@components'
+import { Iconfont, Touchable } from '@components'
 import { _ } from '@stores'
 import { stl } from '@utils'
 import { speak } from '@utils/ui'
-import { GROUP_THUMB_MAP } from '@assets/images'
 import { styles } from './styles'
 
 import type { Props as IconSoundProps } from './types'
@@ -25,13 +24,7 @@ export const IconSound = observer(({ style, text }: IconSoundProps) => {
 
   return (
     <Touchable style={stl(styles.touch, style)} onPress={handlePress}>
-      <Image
-        src={GROUP_THUMB_MAP[_.select('sound_0', 'sound')]}
-        size={16}
-        resizeMode='contain'
-        placeholder={false}
-        skeleton={false}
-      />
+      <Iconfont name='icon-sound' size={16} color={_.colorTitle} />
     </Touchable>
   )
 })
