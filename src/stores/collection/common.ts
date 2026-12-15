@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2025-08-24 06:23:50
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-08-24 10:08:18
+ * @Last Modified time: 2026-12-16 00:00:00
  */
 import { cData, cHas, cheerio, cMap, cPagination, cText, HTMLDecode, htmlMatch } from '@utils'
 
@@ -10,8 +10,14 @@ import type { UserCollections, UserCollectionsTags } from './types'
 
 /** 用户收藏概览 */
 export function cheerioUserCollections(html: string) {
+  // 收藏列表容器或页面主体容器缺失时视为无效响应 (登录页 / 错误页 / 空响应), 上层据此保留旧数据
+  // 空分类页仍会渲染页面主体容器, 因此不能只认列表 ul
+  const ok =
+    !!html && (html.includes('id="browserItemList"') || html.includes('id="columnSubjectBrowserB"'))
+
   const $ = cheerio(htmlMatch(html, '<ul id="browserItemList"', '<div id="columnSubjectBrowserB"'))
   return {
+    _ok: ok,
     pagination: cPagination($),
     list: cMap($('#browserItemList li.item'), $row => {
       const $a = $row.find('h3 a.l')
@@ -29,7 +35,7 @@ export function cheerioUserCollections(html: string) {
         tip: HTMLDecode(cText($row.find('.info.tip')).replace(/\s+/g, ' '))
       }
     })
-  } as UserCollections
+  } as UserCollections & { _ok: boolean }
 }
 
 /** 用户收藏概览的标签 */

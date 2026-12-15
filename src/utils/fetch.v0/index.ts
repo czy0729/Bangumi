@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-01-30 22:14:41
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-07 10:00:00
+ * @Last Modified time: 2026-12-16 00:00:00
  *
  * API v0 接口
  *  - https://bangumi.github.io/api
@@ -22,6 +22,7 @@ import type {
   CollectionStatusValue,
   SubjectId,
   SubjectType,
+  SubjectTypeValue,
   UserId
 } from '@types'
 import type {
@@ -108,12 +109,15 @@ async function fetchCollectionAll(
   includeTypes: SubjectType[] = ['anime', 'book', 'real'],
   type: CollectionStatusValue = '3',
   config?: RequestConfig
-): Promise<{ all: Collection['data']; ok: boolean }> {
+): Promise<{ all: Collection['data']; ok: boolean; failedTypes: SubjectTypeValue[] }> {
   const all: Collection['data'] = []
 
   // 是否至少有一个请求拿到了有效数组响应 (空数组也算成功)
   // 用于区分「请求失败 / 授权过期」与「用户确实没有在看收藏」, 二者不能再被上层混为一谈
   let ok = false
+
+  // 任一页未拿到有效响应的 subject_type: 该类型数据残缺, 上层需与本地缓存合并
+  const failedTypes = new Set<SubjectTypeValue>()
 
   let temp: Collection
 
@@ -123,6 +127,8 @@ async function fetchCollectionAll(
     if (Array.isArray(temp?.data)) {
       ok = true
       all.push(...temp.data)
+    } else {
+      failedTypes.add('2')
     }
 
     // 高级会员才开放 3 页
@@ -133,6 +139,8 @@ async function fetchCollectionAll(
         if (Array.isArray(temp?.data)) {
           ok = true
           all.push(...temp.data)
+        } else {
+          failedTypes.add('2')
         }
       }
 
@@ -141,6 +149,8 @@ async function fetchCollectionAll(
         if (Array.isArray(temp?.data)) {
           ok = true
           all.push(...temp.data)
+        } else {
+          failedTypes.add('2')
         }
       }
     }
@@ -152,6 +162,8 @@ async function fetchCollectionAll(
     if (Array.isArray(temp?.data)) {
       ok = true
       all.push(...temp.data)
+    } else {
+      failedTypes.add('1')
     }
   }
 
@@ -161,12 +173,15 @@ async function fetchCollectionAll(
     if (Array.isArray(temp?.data)) {
       ok = true
       all.push(...temp.data)
+    } else {
+      failedTypes.add('6')
     }
   }
 
   return {
     all,
-    ok
+    ok,
+    failedTypes: Array.from(failedTypes)
   }
 }
 
@@ -191,11 +206,14 @@ export async function fetchCollectionV0(
   }
 
   try {
-    const { all, ok } = await fetchCollectionAll(userId, includeTypes, type, config)
+    const { all, ok, failedTypes } = await fetchCollectionAll(userId, includeTypes, type, config)
 
     // 本次是否拿到有效响应 (空数组也算成功): 用于区分「用户确实没有在看收藏」与「请求失败 / 授权过期」
     // 不能改写 _loaded 来承载这个信息, 它同时是缓存新鲜度, 被持久化后会影响 6 天全量刷新的判定
     data._ok = ok
+
+    // 部分类型失败时列表残缺, 交给上层与本地缓存合并
+    data._failedTypes = failedTypes
 
     if (all.length) {
       all.forEach((_item, index) => {

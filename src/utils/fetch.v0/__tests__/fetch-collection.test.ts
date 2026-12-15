@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-09-17 20:41:24
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-17 21:20:00
+ * @Last Modified time: 2026-12-16 00:00:00
  *
  * fetchCollectionV0 的两个语义必须解耦:
  *  - _loaded 是缓存新鲜度时间戳, 语义与历史一致 (无论成败都是本次请求时间), 持久化后决定 6 天全量刷新
@@ -106,7 +106,7 @@ describe('fetchCollectionV0', () => {
     expect(result._loaded).toBe(1700000000)
   })
 
-  it('部分类型失败但有一个成功: _ok 仍为 true (只判授权是否有效)', async () => {
+  it('部分类型失败但有一个成功: _ok 仍为 true (只判授权是否有效), 失败类型单独记录', async () => {
     mockRequest
       .mockResolvedValueOnce({
         data: [],
@@ -117,5 +117,6 @@ describe('fetchCollectionV0', () => {
     const result = await fetchCollectionV0('test')
 
     expect(result._ok).toBe(true)
+    expect(result._failedTypes).toEqual(['1', '6'])
   })
 })

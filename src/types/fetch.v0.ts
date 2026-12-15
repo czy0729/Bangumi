@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-07-16 07:29:32
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-08 19:30:00
+ * @Last Modified time: 2026-12-16 00:00:00
  *
  * 旧版 v0 接口的响应类型 (从 @utils/fetch.v0/types 迁出, 只有类型依赖)
  */
@@ -142,6 +142,9 @@ export type UserCollectionItem = {
 export type V0UserCollection = ListEmpty<UserCollectionItem> & {
   /** 本次请求是否拿到有效响应 (空数组也算成功), 用于区分「确实没有在看收藏」与「请求失败 / 授权过期」 */
   _ok?: boolean
+
+  /** 未拿到完整有效响应的 subject_type, 非空时上层需与本地缓存合并 */
+  _failedTypes?: SubjectTypeValue[]
 }
 
 export type Users = {

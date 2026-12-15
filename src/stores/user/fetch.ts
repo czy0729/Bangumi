@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2023-04-22 16:34:52
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-08 13:00:00
+ * @Last Modified time: 2026-12-16 00:00:00
  */
 import { toJS } from 'mobx'
 import { getTimestamp, HTMLDecode, HTMLTrim } from '@utils'
@@ -112,8 +112,17 @@ export default class Fetch extends Computed {
   fetchCollection = async (userId: UserId = this.myId) => {
     const collection = await fetchCollectionV0(userId)
 
-    // 这样可能是 access_token 过期了, 需要主动刷新 access_token
-    if (!collection.list.length && this.collection.list.length >= 2) return null
+    // 本次没有任何有效响应: 可能是 access_token 过期或网络失败, 保留本地缓存
+    if (!collection._ok && !collection.list.length) return null
+
+    // 部分类型请求失败时列表残缺, 按 subject_type 补齐本地缓存中的旧条目
+    if (collection._failedTypes?.length) {
+      const failed = new Set(collection._failedTypes)
+      const ids = new Set(collection.list.map(item => item.subject_id))
+      toJS(this.collection).list.forEach(item => {
+        if (!ids.has(item.subject_id) && failed.has(item.subject?.type)) collection.list.push(item)
+      })
+    }
 
     this.setState({
       collection

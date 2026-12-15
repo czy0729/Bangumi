@@ -2,13 +2,14 @@
  * @Author: czy0729
  * @Date: 2026-09-17 20:40:28
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-17 21:20:00
+ * @Last Modified time: 2026-12-16 00:00:00
  *
- * userStore.fetchCollection 保持历史判据不变:
- *  - null: 新列表为空且本地已有 >= 2 条 (疑似 access_token 过期), 不覆盖本地缓存
- *  - 对象: 其余情况一律落库, 包含「请求成功但用户确实 0 在看」与「本次请求失败且本地不足 2 条」
+ * userStore.fetchCollection 的落库判据:
+ *  - null: 本次没有任何有效响应 (_ok 为 false) 且列表为空, 不覆盖本地缓存
+ *  - 合并: 部分类型失败 (_failedTypes) 时补齐本地同类型旧条目, 避免残缺列表整体覆盖
+ *  - 对象: 其余情况一律落库, 包含「请求成功但用户确实 0 在看」
  *
- * 本次新增的 _ok 标记只是原样透传, 供首页 v2 区分「成功但为空」, 不参与这里的分支
+ * 本次新增的 _ok 标记用于区分「成功但为空」与「请求失败」, 并参与这里的落库判断
  */
 jest.mock('../computed', () => ({ __esModule: true, default: class {} }))
 
@@ -89,17 +90,33 @@ describe('fetchCollection', () => {
     expect($.save).not.toHaveBeenCalled()
   })
 
-  it('新列表为空且本地不足 2 条: 仍然落库 (沿用历史行为)', async () => {
+  it('请求失败且本地不足 2 条: 同样不覆盖本地缓存', async () => {
     const $ = createContext([{ subject_id: 1 }])
-    const collection = {
+    mockFetchCollectionV0.mockResolvedValue({
       list: [],
       _ok: false,
+      _loaded: 1700000000
+    })
+
+    await expect($.fetchCollection()).resolves.toBeNull()
+    expect($.setState).not.toHaveBeenCalled()
+  })
+
+  it('部分类型失败: 补齐本地同类型旧条目', async () => {
+    const $ = createContext([
+      { subject_id: 1, subject: { type: '2' } },
+      { subject_id: 2, subject: { type: '1' } }
+    ])
+    const collection = {
+      list: [{ subject_id: 3, subject: { type: '1' } }],
+      _ok: true,
+      _failedTypes: ['2'],
       _loaded: 1700000000
     }
     mockFetchCollectionV0.mockResolvedValue(collection)
 
     await expect($.fetchCollection()).resolves.toBe(collection)
-    expect($.setState).toHaveBeenCalledWith({ collection })
+    expect(collection.list.map(item => item.subject_id)).toEqual([3, 1])
   })
 
   it('成功但确实没有在看收藏: 返回空集合 (带 _ok) 并落库', async () => {

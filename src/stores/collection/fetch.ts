@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2023-04-24 03:01:50
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-07 22:58:46
+ * @Last Modified time: 2026-12-16 00:00:00
  */
 import { getTimestamp, info, queue, sleep } from '@utils'
 import { fetchHTML } from '@utils/fetch'
@@ -109,6 +109,9 @@ export default class Fetch extends Computed {
     if (!firstHtml) return { earlyReturn: true, pageTotal: 0, firstPage: null } as const
 
     const firstPage = cheerioUserCollections(firstHtml)
+    // 页面结构不对 (登录失效 / 错误页) 时视为请求失败, 不覆盖已有列表
+    if (!firstPage._ok) return { earlyReturn: true, pageTotal: 0, firstPage: null } as const
+
     const pageTotal = firstPage.pagination.pageTotal
     return { earlyReturn: false, pageTotal, firstPage } as const
   }
@@ -176,6 +179,9 @@ export default class Fetch extends Computed {
         url: HTML_USER_COLLECTIONS(userId, subjectType, type, order, tag, page)
       })
       const next = cheerioUserCollections(html)
+
+      // 页面结构不对 (登录失效 / 错误页): 不推进页码, 也不覆盖已有列表
+      if (!next._ok) return data
 
       // 倒序时，每页数据需要反转（API返回的是正序，倒序需要最新在前）
       const pageList = reverse ? [...next.list].reverse() : next.list
