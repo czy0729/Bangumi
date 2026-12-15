@@ -13,12 +13,14 @@ import { styles } from './styles'
 import type { Props } from './types'
 import type { ViewStyle } from '@types'
 
+const EMPTY_STYLE: ViewStyle = {}
+
 function TabBarItem({ title, tabKey, style, labelStyle, renderLabel, onPress, onLayout }: Props) {
   return (
     <Pressable style={stl(styles.tab, style)} onPress={onPress} onLayout={onLayout}>
       {typeof renderLabel === 'function' ? (
         renderLabel({
-          style: (labelStyle || {}) as ViewStyle,
+          style: (labelStyle || EMPTY_STYLE) as ViewStyle,
           title,
           tabKey
         })

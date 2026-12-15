@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-19 02:59:02
  */
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { View } from 'react-native'
 import Animated, {
   Easing,
@@ -39,20 +39,14 @@ export const Progress = observer(
       w.value = current / (total || 1)
     }, [w, current, total])
 
-    if (!show || !total) return null
-
     const styles = memoStyles()
+    const progressStyle = useMemo(() => [styles.progress, { width }], [styles.progress, width])
+
+    if (!show || !total) return null
 
     return (
       <Component id='component-progress'>
-        <Flex
-          style={[
-            styles.progress,
-            {
-              width
-            }
-          ]}
-        >
+        <Flex style={progressStyle}>
           <Text size={13}>
             <Text size={13}>{message}</Text>
             <Text type='sub' size={11} lineHeight={13}>

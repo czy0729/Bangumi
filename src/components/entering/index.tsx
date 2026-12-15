@@ -11,11 +11,13 @@ import Animated, { FadeInDown } from 'react-native-reanimated'
 import type { Props as EnteringProps } from './types'
 export type { EnteringProps }
 
+const ENTERING = FadeInDown.duration(640)
+
 /** 前 N 项包 FadeInDown, 第 N 项起不产生额外 View */
 export const Entering = ({ index, num, children }: EnteringProps) => {
   if (index >= num) return <>{children}</>
 
-  return <Animated.View entering={FadeInDown.duration(640)}>{children}</Animated.View>
+  return <Animated.View entering={ENTERING}>{children}</Animated.View>
 }
 
 export default Entering

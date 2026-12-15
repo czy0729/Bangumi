@@ -8,15 +8,34 @@ import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { toJS } from 'mobx'
 import { open, showActionSheet } from '@utils'
 import { logger } from '@utils/dev'
+import { useStableFn } from '@utils/hooks'
 import { HOST_DOGE, IOS } from '@constants'
 import { getCurrentUrl, getProxyImageUrls } from './utils'
 import { ACTION_SHEET_DS, COMPONENT } from './ds'
 
 import type { ImageUrl } from './types'
 
-/** 图片地址先剥离 observable 再统一套代理, 并按数组引用缓存 (防止父组件每次渲染传入新数组导致图片重置) */
+/** 图片地址先剥离 observable 再统一套代理, 按代理映射的输入 (地址 / 备用地址 / 请求头) 缓存 */
 export function useImageUrlProxy(imageUrls: ImageUrl[]): ImageUrl[] {
-  return useMemo(() => getProxyImageUrls(toJS(imageUrls)), [imageUrls])
+  const key = imageUrls
+    .map(item => {
+      const headers = item?.headers
+      const headerKey = headers
+        ? Object.keys(headers)
+            .sort()
+            .map(name => `${name}=${headers[name]}`)
+            .join(',')
+        : ''
+
+      return `${item?.url || ''}#${item?._url || ''}#${headerKey}`
+    })
+    .join('|')
+
+  return useMemo(
+    () => getProxyImageUrls(toJS(imageUrls)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [key]
+  )
 }
 
 /** 首次打开时输出调试日志 */
@@ -58,10 +77,10 @@ export function useImageMenus(proxyImageUrls: ImageUrl[], index: number, onCance
     return null
   }, [])
 
-  const handleMenus = useCallback(() => {
+  const handleMenus = useStableFn(() => {
     const currentUrl = getCurrentUrl(proxyImageUrls, index)
     return handleRenderMenus(currentUrl, onCancel)
-  }, [proxyImageUrls, index, handleRenderMenus, onCancel])
+  })
 
   return handleMenus
 }

@@ -151,6 +151,7 @@ hold-menu/
 
 - 往下传给 `observer` / `memo` 组件的事件回调（`onPress` / `onSelect`）→ `useStableFn`
 - 要作为其它 hook 的依赖；或**回调函数本身**被延后调用、且延后期间数据可能已换成另一条记录（菜单选中后回调、异步完成回调）→ `useCallback`
+- 所在模块有单测时改用子模块导入 `import useStableFn from '@utils/hooks/useStableFn'`：桶文件会连带 reanimated，jest 侧无法转换其 ESM
 
 注意：回调内部自己用 `requestAnimationFrame` / `setTimeout` 包一层不算延后调用（触发时闭包即最新），仍用 `useStableFn`。
 

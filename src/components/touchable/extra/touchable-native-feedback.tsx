@@ -2,10 +2,11 @@
  * @Author: czy0729
  * @Date: 2023-02-28 16:21:06
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-26 01:15:41
+ * @Last Modified time: 2026-12-15 20:41:30
  */
 import { TouchableNativeFeedback as RNTouchableNativeFeedback, View } from 'react-native'
 import { TouchableNativeFeedback as GHTouchableNativeFeedback } from 'react-native-gesture-handler'
+import { useStableValue } from '@utils/hooks'
 import { separateStyles, styles } from '../utils'
 
 import type { TouchableNativeFeedbackProps } from './types'
@@ -20,6 +21,8 @@ function TouchableNativeFeedback({
   // TouchableNativeFeedback 当 delayPressIn=0 时在安卓端触摸太快会触发涟漪, 需要延迟
   if (delayPressIn !== 0) delayPressIn = 80
 
+  const _styles = useStableValue(separateStyles(style))
+
   if (useRN) {
     return (
       <View style={style}>
@@ -31,7 +34,6 @@ function TouchableNativeFeedback({
     )
   }
 
-  const _styles = separateStyles(style)
   return (
     <View style={_styles.containerStyle}>
       <GHTouchableNativeFeedback style={_styles.style} delayPressIn={delayPressIn} {...other}>

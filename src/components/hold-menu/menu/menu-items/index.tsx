@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-09-15 06:34:34
  */
-import { memo, useCallback, useRef } from 'react'
+import { memo, useCallback, useMemo, useRef } from 'react'
 import { View } from 'react-native'
 import { MENU_SCROLL_THRESHOLD } from '../../ds'
 import { useHoldMenu } from '../../context'
@@ -18,6 +18,7 @@ function MenuItemsComponent({ items, actionParams }: Props) {
   const { highlight, position } = useHoldMenu()
   const offsetsRef = useRef<number[]>([])
   const heightsRef = useRef<number[]>([])
+  const itemCount = items.length
 
   const handleLayout = useCallback(
     (index: number, event: LayoutChangeEvent) => {
@@ -26,33 +27,42 @@ function MenuItemsComponent({ items, actionParams }: Props) {
       heightsRef.current[index] = height
 
       const offsets: number[] = []
-      for (let i = 0; i < items.length; i++) {
+      for (let i = 0; i < itemCount; i++) {
         offsets.push(offsetsRef.current[i] || 0)
       }
       highlight.rowOffsets.value = offsets
 
-      const measured =
-        (offsets[items.length - 1] || 0) + (heightsRef.current[items.length - 1] || 0)
+      const measured = (offsets[itemCount - 1] || 0) + (heightsRef.current[itemCount - 1] || 0)
       highlight.contentHeight.value = measured
 
       /**
        * 估算高度与实际渲染存在 1~3px 差 (行高取整 / 字体 padding)
        * 非滚动菜单在最后一项实测完成后, 按真实内容高度收紧容器, 消除底部空隙
        * */
-      if (index !== items.length - 1 || items.length > MENU_SCROLL_THRESHOLD) return
+      if (index !== itemCount - 1 || itemCount > MENU_SCROLL_THRESHOLD) return
 
       const value = position.value
       if (value && measured > 0 && measured < value.height) {
         position.value = { ...value, height: measured }
       }
     },
-    [items, highlight, position]
+    [itemCount, highlight, position]
   )
+
+  /** 逐项 onLayout 回调按索引一次性预生成 */
+  const layoutHandlers = useMemo(() => {
+    const handlers: ((event: LayoutChangeEvent) => void)[] = []
+    for (let i = 0; i < itemCount; i++) {
+      handlers.push(event => handleLayout(i, event))
+    }
+
+    return handlers
+  }, [handleLayout, itemCount])
 
   return (
     <>
       {items.map((item, index) => (
-        <View key={index} onLayout={event => handleLayout(index, event)}>
+        <View key={index} onLayout={layoutHandlers[index]}>
           <MenuItem
             item={item}
             index={index}

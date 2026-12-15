@@ -15,6 +15,9 @@ import Mask from './mask'
 import type { Props as ScrollViewProps, ScrollEvent, ScrollTo } from './types'
 export type { ScrollViewProps, ScrollTo }
 
+/** iOS 首次渲染滚动条位置依赖该默认值 */
+const DEFAULT_SCROLL_INDICATOR_INSETS = { right: 1 }
+
 /** 通用 ScrollView */
 export const ScrollView = observer(
   ({
@@ -32,9 +35,7 @@ export const ScrollView = observer(
     rightMaskStyle: userRightMaskStyle,
 
     // 此属性对于 iOS 需要有默认值, 否则会出现首次渲染滚动条位置不正确的问题
-    scrollIndicatorInsets = {
-      right: 1
-    },
+    scrollIndicatorInsets = DEFAULT_SCROLL_INDICATOR_INSETS,
     scrollEventThrottle,
     onScroll,
     onContentSizeChange,

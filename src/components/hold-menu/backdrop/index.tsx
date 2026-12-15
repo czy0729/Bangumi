@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time:  2026-11-01 04:38:24
  */
-import { memo, useContext } from 'react'
+import { memo, useContext, useMemo } from 'react'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated from 'react-native-reanimated'
 import { stl } from '@utils'
@@ -25,7 +25,7 @@ function BackdropComponent() {
    * 常驻遮罩不拦截触摸由样式 pointerEvents 控制, 手势本身不再按 show 开关
    * 避免 show 与视觉状态不一致时遮罩点不掉 (只能杀进程恢复)
    */
-  const tapGesture = Gesture.Tap().onEnd(close)
+  const tapGesture = useMemo(() => Gesture.Tap().onEnd(close), [close])
 
   /**
    * 遮罩在 open() 提交内容时挂载 (此时 show 仍为 false, opacity 从 0 起步),

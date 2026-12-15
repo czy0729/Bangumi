@@ -4,12 +4,12 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-07-26 01:16:10
  */
-import { useCallback, useRef } from 'react'
+import { useCallback, useMemo, useRef } from 'react'
 import { Animated, Easing } from 'react-native'
 import GenericTouchable, { TOUCHABLE_STATE } from 'react-native-gesture-handler/src/components/touchables/GenericTouchable'
 import { USE_NATIVE_DRIVER } from '@constants'
 
-import type { TimerRef } from '@types'
+import type { TimerRef, ViewStyle } from '@types'
 import type { TouchableAnimatedProps } from './types'
 
 const duration = 96
@@ -126,6 +126,22 @@ function TouchableAnimated({
     }, duration + delay)
   }, [onAnimateStart, onAnimateEnd, onPress])
 
+  const animatedStyle = useMemo(
+    () =>
+      [
+        style,
+        {
+          opacity: opacityRef.current,
+          transform: [
+            {
+              scale: scaleRef.current
+            }
+          ]
+        }
+      ] as unknown as ViewStyle[],
+    [style]
+  )
+
   return (
     <GenericTouchable
       {...other}
@@ -135,21 +151,7 @@ function TouchableAnimated({
       onStateChange={onStateChange}
       onPress={_onPress}
     >
-      <Animated.View
-        style={[
-          style,
-          {
-            opacity: opacityRef.current
-          },
-          {
-            transform: [
-              {
-                scale: scaleRef.current
-              }
-            ]
-          }
-        ]}
-      >
+      <Animated.View style={animatedStyle}>
         {children}
       </Animated.View>
     </GenericTouchable>

@@ -4,6 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-12-24 19:36:25
  */
+import { useMemo } from 'react'
 import { STATUS_BAR_HEIGHT } from '@styles'
 
 import type { Animated } from 'react-native'
@@ -15,18 +16,19 @@ export const useAnimatedNavbar = (
   scroll: Animated.Value,
   imageHeight: number,
   headerHeight: number
-) => {
-  const HEADER_HEIGHT_DIFFERENCE = imageHeight - headerHeight - STATUS_BAR_HEIGHT
-  const headerOpacity = scroll.interpolate({
-    inputRange: [0, HEADER_HEIGHT_DIFFERENCE * 0.75, HEADER_HEIGHT_DIFFERENCE],
-    outputRange: [0, 0, 1],
-    extrapolate: 'clamp'
-  })
-  const overflowHeaderOpacity = scroll.interpolate({
-    inputRange: [0, HEADER_HEIGHT_DIFFERENCE * 0.75, HEADER_HEIGHT_DIFFERENCE],
-    outputRange: [1, 1, 0],
-    extrapolate: 'clamp'
-  })
+) =>
+  useMemo(() => {
+    const HEADER_HEIGHT_DIFFERENCE = imageHeight - headerHeight - STATUS_BAR_HEIGHT
+    const headerOpacity = scroll.interpolate({
+      inputRange: [0, HEADER_HEIGHT_DIFFERENCE * 0.75, HEADER_HEIGHT_DIFFERENCE],
+      outputRange: [0, 0, 1],
+      extrapolate: 'clamp'
+    })
+    const overflowHeaderOpacity = scroll.interpolate({
+      inputRange: [0, HEADER_HEIGHT_DIFFERENCE * 0.75, HEADER_HEIGHT_DIFFERENCE],
+      outputRange: [1, 1, 0],
+      extrapolate: 'clamp'
+    })
 
-  return [headerOpacity, overflowHeaderOpacity]
-}
+    return [headerOpacity, overflowHeaderOpacity]
+  }, [headerHeight, imageHeight, scroll])

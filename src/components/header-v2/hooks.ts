@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-19 18:11:59
  */
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { _, useStoreContextBridge } from '@stores'
 import { useNavigation } from '@utils/hooks'
 import { getHeaderTitleAlign, getHeaderTitleStyle } from './utils'
@@ -20,14 +20,19 @@ export function useHeaderV2({
   const navigation = useNavigation()
   const bridge = useStoreContextBridge()
 
+  /** headerRight 多为内联函数, 经 ref 取最新实现, 使桥接后的渲染函数引用稳定 */
+  const headerRightRef = useRef(headerRight)
+  headerRightRef.current = headerRight
+  const hasHeaderRight = !!headerRight
+
   /**
    * 原生头部渲染 headerRight 时位于 StoreContext.Provider 之外,
    * 需要包一层 Provider, 否则内部的 useStore 拿不到页面状态机
    */
   const bridgedHeaderRight = useMemo(() => {
-    if (!headerRight) return headerRight
-    return bridge(headerRight)
-  }, [headerRight, bridge])
+    if (!hasHeaderRight) return undefined
+    return bridge(() => headerRightRef.current?.())
+  }, [bridge, hasHeaderRight])
 
   useEffect(() => {
     navigation.setOptions({

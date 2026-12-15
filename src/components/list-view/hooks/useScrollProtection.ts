@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-06-29 07:08:58
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-06-29 07:08:58
+ * @Last Modified time: 2026-12-15 20:40:30
  */
 import { useCallback, useEffect, useRef } from 'react'
 import { uiStore } from '@stores'
@@ -76,6 +76,11 @@ export function useScrollProtection() {
     scrollEndTimerRef.current = setTimeout(resetScrollState, 100)
   }, [resetScrollState])
 
+  /** 包装函数缓存: 同一 key 下用户回调与内部回调引用都不变时复用上次生成的包装函数 */
+  const mergedRef = useRef<
+    Map<PropertyKey, { user: unknown; internal: unknown; handler: unknown }>
+  >(new Map())
+
   /**
    * 合并滚动回调，确保滑动保护始终生效
    * 优化点：规范泛型和更安全的判断逻辑，剔除未定义的任意对象类型
@@ -90,10 +95,18 @@ export function useScrollProtection() {
       const userHandler = passProps[key]
 
       if (typeof userHandler === 'function') {
+        const cacheKey = key as unknown as PropertyKey
+        const cached = mergedRef.current.get(cacheKey)
+        if (cached?.user === userHandler && cached.internal === internal) {
+          passProps[key] = cached.handler as unknown as T[K]
+          return
+        }
+
         const handler = (...args: Parameters<MergeHandler<T, K>>) => {
           ;(internal as (...args: Parameters<MergeHandler<T, K>>) => void)(...args)
           ;(userHandler as (...args: Parameters<MergeHandler<T, K>>) => void)(...args)
         }
+        mergedRef.current.set(cacheKey, { user: userHandler, internal, handler })
         passProps[key] = handler as unknown as T[K]
       } else if (userHandler == null) {
         // 只有在用户没传，且不是 AnimatedEvent 的时候才赋值

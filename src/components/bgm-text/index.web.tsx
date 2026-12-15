@@ -2,29 +2,36 @@
  * @Author: czy0729
  * @Date: 2023-06-08 23:44:34
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-27 00:59:33
+ * @Last Modified time: 2026-12-15 22:06:44
  */
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
+import { stl } from '@utils'
 import { Bgm } from '../bgm'
 import { BGM_MAP } from './ds'
 import { styles } from './styles'
 
-import type { TextStyle, ViewStyle } from '@types'
-import type { Props as BgmTextProps } from './types'
 export { BGM_MAP }
+
+import type { ViewStyle } from '@types'
+import type { Props as BgmTextProps } from './types'
 
 export type { BgmTextProps }
 
 export const BgmText = observer(
   ({ style, index = 0, size = 14, lineHeight, children, ...other }: BgmTextProps) => {
-    const _style: TextStyle[] = [styles.text]
-    if (lineHeight !== undefined) {
-      _style.push({
-        lineHeight: lineHeight <= 2 ? lineHeight * size : lineHeight * _.lineHeightRatio
-      })
-    }
-    if (style) _style.push(style)
+    const lineHeightValue =
+      lineHeight === undefined
+        ? undefined
+        : lineHeight <= 2
+        ? lineHeight * size
+        : lineHeight * _.lineHeightRatio
+
+    const _style = stl(
+      styles.text,
+      lineHeightValue !== undefined ? { lineHeight: lineHeightValue } : undefined,
+      style
+    )
 
     return (
       <>

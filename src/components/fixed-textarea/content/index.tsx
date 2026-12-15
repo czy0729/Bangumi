@@ -50,6 +50,32 @@ function Content(props: Props) {
     onChange?.(text)
   })
 
+  const handleSelectBgm = useStableFn((id: string | number, close?: boolean) => {
+    onSelectBgm(id, close)
+  })
+
+  /** 逐项点击回调按 id 预生成, 避免每次渲染新建闭包 */
+  const historyHandlers = useMemo(
+    () => history.map(id => () => handleSelectBgm(id, false)),
+    [handleSelectBgm, history]
+  )
+
+  const emojisGroupName = BGM_EMOJIS_GROUP_DATA[emojisGroupSelectedIndex]
+  const emojisData = useMemo(
+    () => (BGM_EMOJIS_MAP[emojisGroupName] || []) as unknown as EmojisItem[],
+    [emojisGroupName]
+  )
+  const emojiHandlers = useMemo(() => {
+    const handlers: Record<string, () => void> = {}
+    emojisData.forEach(({ data }: EmojisItem) => {
+      Object.keys(data).forEach(id => {
+        handlers[id] = () => handleSelectBgm(id)
+      })
+    })
+
+    return handlers
+  }, [emojisData, handleSelectBgm])
+
   if (!IOS && !showBgm) return null
   if (!showTextarea || (!WSA && !keyboardHeight)) return null
 
@@ -67,9 +93,6 @@ function Content(props: Props) {
     ))
 
   const renderEmojis = () => {
-    const emojisGroupName = BGM_EMOJIS_GROUP_DATA[emojisGroupSelectedIndex]
-    const emojisData = BGM_EMOJIS_MAP[emojisGroupName]
-
     return (
       <>
         <Flex style={_.container.wind}>
@@ -88,14 +111,14 @@ function Content(props: Props) {
         </Flex>
 
         <Flex style={styles.bgms} wrap='wrap'>
-          {history.map(id => {
+          {history.map((id, index) => {
             const numId = Number(id)
 
             return (
               <Touchable
                 key={id}
                 style={stl(flexStyle({ justify: 'center' }), styles.bgm)}
-                onPress={() => onSelectBgm(id, false)}
+                onPress={historyHandlers[index]}
               >
                 <BgmText index={id} size={numId >= 600 ? 36 : 18} animated />
               </Touchable>
@@ -120,7 +143,7 @@ function Content(props: Props) {
                   <Touchable
                     key={id}
                     style={stl(flexStyle({ direction: 'column' }), styles.bgm)}
-                    onPress={() => onSelectBgm(id)}
+                    onPress={emojiHandlers[id]}
                   >
                     <BgmText index={numId} size={isSpecial ? 36 : 18} />
                     {!!descText && (

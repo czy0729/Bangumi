@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-07-26 07:05:19
  */
-import React, { useMemo, useState } from 'react'
+import React, { useState } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { rakuenStore } from '@stores'
@@ -22,16 +22,14 @@ function QuoteText({ children }: PropsWithChildren<{}>) {
   const [show, setShow] = useState(rakuenStore.setting.quote)
   const [toggle, setToggle] = useState(false)
 
-  const processedChildren = useMemo(() => {
-    if (!IOS && Array.isArray(children) && children.length > 1) {
-      return (children as React.ReactNode[]).filter(item => {
-        if (!Array.isArray(item)) return true
-        const first = item[0] as { key?: string } | undefined
-        return !(first?.key && String(first.key).indexOf('View-') === 0)
-      })
-    }
-    return children
-  }, [children])
+  const processedChildren =
+    !IOS && Array.isArray(children) && children.length > 1
+      ? (children as React.ReactNode[]).filter(item => {
+          if (!Array.isArray(item)) return true
+          const first = item[0] as { key?: string } | undefined
+          return !(first?.key && String(first.key).indexOf('View-') === 0)
+        })
+      : children
 
   const handleShow = useStableFn(() => setShow(true))
   const handleToggle = useStableFn(() => setToggle(true))

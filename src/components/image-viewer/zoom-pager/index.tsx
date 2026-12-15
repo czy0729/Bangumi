@@ -23,6 +23,9 @@ import type { Props, RenderImageProps } from './types'
 /** 层级 */
 const LAYER_STYLE = { zIndex: 100 } as const
 
+/** 底部容器定位 */
+const FOOTER_STYLE = { bottom: 0, position: 'absolute', zIndex: 9 } as const
+
 const DEFAULT_RENDER_IMAGE = (p: RenderImageProps) => (
   <Image source={p.source} style={p.style as unknown as ImageStyle} />
 )
@@ -108,6 +111,27 @@ function ZoomPager(props: Props) {
     onDoubleClick
   })
 
+  const loadingStyle = useMemo(
+    () => [pagerStyles.modalContainer, pagerStyles.loadingContainer],
+    [pagerStyles]
+  )
+  const containerStyle = useMemo(
+    () => [pagerStyles.container, fadeStyle],
+    [pagerStyles.container, fadeStyle]
+  )
+  const moveBoxStyle = useMemo(
+    () => [pagerStyles.moveBox, moveStyle, { width: viewport.width * imageUrls.length }],
+    [pagerStyles.moveBox, moveStyle, viewport.width, imageUrls.length]
+  )
+  const footerStyle = useMemo(
+    () => [FOOTER_STYLE, footerContainerStyle],
+    [footerContainerStyle]
+  )
+  const pagePlaceholderStyle = useMemo(
+    () => ({ width: viewport.width, height: viewport.height }),
+    [viewport.width, viewport.height]
+  )
+
   const pages = useMemo(() => {
     const screenWidth = viewport.width
     const screenHeight = viewport.height
@@ -116,13 +140,13 @@ function ZoomPager(props: Props) {
     for (let i = 0; i < imageUrls.length; i++) {
       const image = imageUrls[i]
       if (currentShowIndex > i + 1 || currentShowIndex < i - 1) {
-        list.push(<View key={i} style={{ width: screenWidth, height: screenHeight }} />)
+        list.push(<View key={i} style={pagePlaceholderStyle} />)
         continue
       }
 
       const imageInfo = imageSizes[i]
       if (!imageInfo || !imageInfo.status) {
-        list.push(<View key={i} style={{ width: screenWidth, height: screenHeight }} />)
+        list.push(<View key={i} style={pagePlaceholderStyle} />)
         continue
       }
 
@@ -162,7 +186,7 @@ function ZoomPager(props: Props) {
             <ZoomImage
               key={i}
               {...zoomProps}
-              style={[pagerStyles.modalContainer, pagerStyles.loadingContainer]}
+              style={loadingStyle}
               imageWidth={screenWidth}
               imageHeight={screenHeight}
             >
@@ -216,6 +240,8 @@ function ZoomPager(props: Props) {
     maxOverflow,
     failImageSource,
     pagerStyles,
+    loadingStyle,
+    pagePlaceholderStyle,
     loadingRender,
     renderImage,
     onMove,
@@ -229,10 +255,19 @@ function ZoomPager(props: Props) {
 
   const currentImage = imageUrls[currentShowIndex || 0]
 
+  const indicator = useMemo(
+    () =>
+      (renderIndicator || DEFAULT_RENDER_INDICATOR)(
+        (currentShowIndex || 0) + 1,
+        imageUrls.length
+      ),
+    [currentShowIndex, imageUrls.length, renderIndicator]
+  )
+
   return (
     <View style={style} onLayout={handleLayout}>
       <Animated.View style={LAYER_STYLE}>
-        <Animated.View style={[pagerStyles.container, fadeStyle]}>
+        <Animated.View style={containerStyle}>
           {renderHeader?.(currentShowIndex)}
 
           <View style={pagerStyles.arrowLeftContainer}>
@@ -247,16 +282,11 @@ function ZoomPager(props: Props) {
             </Touchable>
           </View>
 
-          <Animated.View
-            style={[pagerStyles.moveBox, moveStyle, { width: viewport.width * imageUrls.length }]}
-          >
+          <Animated.View style={moveBoxStyle}>
             {pages}
           </Animated.View>
 
-          {(renderIndicator || DEFAULT_RENDER_INDICATOR)(
-            (currentShowIndex || 0) + 1,
-            imageUrls.length
-          )}
+          {indicator}
 
           {currentImage?.originSizeKb && currentImage?.originUrl && (
             <View style={pagerStyles.watchOrigin}>
@@ -268,9 +298,7 @@ function ZoomPager(props: Props) {
             </View>
           )}
 
-          <View style={[{ bottom: 0, position: 'absolute', zIndex: 9 }, footerContainerStyle]}>
-            {renderFooter?.(currentShowIndex || -1)}
-          </View>
+          <View style={footerStyle}>{renderFooter?.(currentShowIndex || -1)}</View>
         </Animated.View>
       </Animated.View>
 

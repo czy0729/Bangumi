@@ -11,6 +11,7 @@ import { Iconfont } from '@components/iconfont'
 import { getTextStyle, Text } from '@components/text'
 import { Touchable } from '@components/touchable'
 import { stl } from '@utils'
+import { useStableFn } from '@utils/hooks'
 import { MENU_ITEM_ICON_SIZE, MENU_ITEM_TEXT_SIZE, MENU_ITEM_TITLE_SIZE } from '../../ds'
 import { useHoldMenu } from '../../context'
 import { memoStyles } from './styles'
@@ -51,10 +52,10 @@ function MenuItemComponent({ item, index, isLast, actionParams }: Props) {
     ? styles.destructive
     : styles.text
 
-  const handlePress = (evt?: MenuPressEvent) => {
+  const handlePress = useStableFn((evt?: MenuPressEvent) => {
     item.onPress?.(evt, ...(actionParams?.[item.text] || []))
     close()
-  }
+  })
 
   const animatedHighlightStyle = useAnimatedStyle(() => ({
     backgroundColor:

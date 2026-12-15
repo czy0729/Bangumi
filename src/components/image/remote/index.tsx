@@ -2,8 +2,9 @@
  * @Author: czy0729
  * @Date: 2023-04-12 08:32:46
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-27 10:25:41
+ * @Last Modified time: 2026-12-15 20:39:40
  */
+import { useMemo } from 'react'
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -14,6 +15,7 @@ import { observer } from 'mobx-react'
 import { _, systemStore } from '@stores'
 import { stl } from '@utils'
 import { ensureCacheLimit } from '@utils/cache'
+import { useStableFn } from '@utils/hooks'
 import { DOGE_CDN_IMG_DEFAULT, IOS } from '@constants'
 import { IMAGE_FADE_DURATION } from '../ds'
 import Image from '../image'
@@ -46,15 +48,18 @@ function Remote({
     opacity: opacity.value
   })) as ViewStyle
 
-  const source = {
-    headers: {
-      ...headers,
-      'Cache-Control': 'max-age=31536000'
-    },
-    uri,
-    cache: (IOS ? 'force-cache' : 'immutable') as ImageURISource['cache'],
-    ...(!IOS && priority ? { priority } : {})
-  }
+  const source = useMemo(
+    () => ({
+      headers: {
+        ...headers,
+        'Cache-Control': 'max-age=31536000'
+      },
+      uri,
+      cache: (IOS ? 'force-cache' : 'immutable') as ImageURISource['cache'],
+      ...(!IOS && priority ? { priority } : {})
+    }),
+    [headers, priority, uri]
+  )
   const passProps = {
     ...other,
     style: style as ImageProps['style'],
@@ -63,10 +68,7 @@ function Remote({
     onLoadEnd
   }
 
-  const skipAnimation = !systemStore.setting.imageFadeIn || memo.has(uri) || fadeDuration === 0
-  if (skipAnimation) return <Image {...passProps} />
-
-  const handleLoadEnd = () => {
+  const handleLoadEnd = useStableFn(() => {
     if (typeof onLoadEnd === 'function') onLoadEnd()
 
     opacity.value = withTiming(1, {
@@ -78,7 +80,10 @@ function Remote({
       memo.set(uri, true)
       ensureCacheLimit(memo, MEMO_MAX)
     }, IMAGE_FADE_DURATION + 100)
-  }
+  })
+
+  const skipAnimation = !systemStore.setting.imageFadeIn || memo.has(uri) || fadeDuration === 0
+  if (skipAnimation) return <Image {...passProps} />
 
   return (
     <Animated.View

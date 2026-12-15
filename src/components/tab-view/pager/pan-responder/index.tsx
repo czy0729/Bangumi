@@ -2,14 +2,18 @@
  * @Author: czy0729
  * @Date: 2026-11-21 03:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-21 03:00:00
+ * @Last Modified time: 2026-12-15 22:17:43
  */
-import * as React from 'react'
+import { Children, useCallback, useEffect, useMemo, useRef } from 'react'
 import { Animated, I18nManager, Keyboard, PanResponder, StyleSheet, View } from 'react-native'
 import { useAnimatedValue } from '../../use-animated-value'
 import { styles } from './styles'
 
-import type { GestureResponderEvent, PanResponderGestureState } from 'react-native'
+import type {
+  GestureResponderEvent,
+  PanResponderGestureState,
+  PanResponderInstance
+} from 'react-native'
 import type {
   EventEmitterProps,
   Layout,
@@ -65,19 +69,19 @@ export default function PanResponderAdapter<T extends Route>({
   // 同步初始化 panX，避免冷启动首帧 position 错误导致 indicator/内容跳动
   const panX = useAnimatedValue(-index * layout.width)
 
-  const listenersRef = React.useRef<Listener[]>([])
+  const listenersRef = useRef<Listener[]>([])
 
-  const navigationStateRef = React.useRef(navigationState)
-  const layoutRef = React.useRef(layout)
-  const onIndexChangeRef = React.useRef(onIndexChange)
+  const navigationStateRef = useRef(navigationState)
+  const layoutRef = useRef(layout)
+  const onIndexChangeRef = useRef(onIndexChange)
 
-  const currentIndexRef = React.useRef(index)
-  const pendingIndexRef = React.useRef<number | undefined>(undefined)
+  const currentIndexRef = useRef(index)
+  const pendingIndexRef = useRef<number | undefined>(undefined)
 
   const swipeVelocityThreshold = 0.15
   const swipeDistanceThreshold = layout.width / 1.75
 
-  const jumpToIndex = React.useCallback(
+  const jumpToIndex = useCallback(
     (index: number, animate = animationEnabled) => {
       const offset = -index * layoutRef.current.width
 
@@ -106,19 +110,19 @@ export default function PanResponderAdapter<T extends Route>({
     [animationEnabled, panX]
   )
 
-  React.useEffect(() => {
+  useEffect(() => {
     navigationStateRef.current = navigationState
     layoutRef.current = layout
     onIndexChangeRef.current = onIndexChange
   })
 
-  React.useEffect(() => {
+  useEffect(() => {
     const offset = -navigationStateRef.current.index * layout.width
 
     panX.setValue(offset)
   }, [layout.width, panX])
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (keyboardDismissMode === 'auto') {
       Keyboard.dismiss()
     }
@@ -164,6 +168,7 @@ export default function PanResponderAdapter<T extends Route>({
     // 动画被打断时 finished 为 false, onIndexChange 不会触发, pendingIndex 会残留毒化后续手势
     pendingIndexRef.current = undefined
     // @ts-expect-error: _value is private, but docs use it as well
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
     panX.setOffset(panX._value)
   }
 
@@ -234,7 +239,7 @@ export default function PanResponderAdapter<T extends Route>({
   }
 
   // TODO: use the listeners
-  const addEnterListener = React.useCallback((listener: Listener) => {
+  const addEnterListener = useCallback((listener: Listener) => {
     listenersRef.current.push(listener)
 
     return () => {
@@ -246,7 +251,7 @@ export default function PanResponderAdapter<T extends Route>({
     }
   }, [])
 
-  const jumpTo = React.useCallback(
+  const jumpTo = useCallback(
     (key: string) => {
       const index = navigationStateRef.current.routes.findIndex(
         (route: { key: string }) => route.key === key
@@ -257,33 +262,68 @@ export default function PanResponderAdapter<T extends Route>({
     [jumpToIndex]
   )
 
-  const panResponder = PanResponder.create({
-    onMoveShouldSetPanResponder: canMoveScreen,
-    onMoveShouldSetPanResponderCapture: canMoveScreen,
-    onPanResponderGrant: startGesture,
-    onPanResponderMove: respondToGesture,
-    onPanResponderTerminate: finishGesture,
-    onPanResponderRelease: finishGesture,
-    onPanResponderTerminationRequest: () => true
+  /** 手势回调经 ref 取最新实现, PanResponder 只创建一次 (拖动中重建会丢 gestureState) */
+  const gestureHandlersRef = useRef({
+    canMoveScreen,
+    startGesture,
+    respondToGesture,
+    finishGesture
   })
+  gestureHandlersRef.current = {
+    canMoveScreen,
+    startGesture,
+    respondToGesture,
+    finishGesture
+  }
+
+  const panResponderRef = useRef<PanResponderInstance | null>(null)
+  if (!panResponderRef.current) {
+    panResponderRef.current = PanResponder.create({
+      onMoveShouldSetPanResponder: (event, gestureState) =>
+        gestureHandlersRef.current.canMoveScreen(event, gestureState),
+      onMoveShouldSetPanResponderCapture: (event, gestureState) =>
+        gestureHandlersRef.current.canMoveScreen(event, gestureState),
+      onPanResponderGrant: () => gestureHandlersRef.current.startGesture(),
+      onPanResponderMove: (event, gestureState) =>
+        gestureHandlersRef.current.respondToGesture(event, gestureState),
+      onPanResponderTerminate: (event, gestureState) =>
+        gestureHandlersRef.current.finishGesture(event, gestureState),
+      onPanResponderRelease: (event, gestureState) =>
+        gestureHandlersRef.current.finishGesture(event, gestureState),
+      onPanResponderTerminationRequest: () => true
+    })
+  }
+
+  const panResponder = panResponderRef.current
 
   const maxTranslate = layout.width * (routes.length - 1)
-  const translateX = Animated.multiply(
-    panX.interpolate({
-      inputRange: [-maxTranslate, 0],
-      outputRange: [-maxTranslate, 0],
-      extrapolate: 'clamp'
-    }),
-    I18nManager.isRTL ? -1 : 1
+  const translateX = useMemo(
+    () =>
+      Animated.multiply(
+        panX.interpolate({
+          inputRange: [-maxTranslate, 0],
+          outputRange: [-maxTranslate, 0],
+          extrapolate: 'clamp'
+        }),
+        I18nManager.isRTL ? -1 : 1
+      ),
+    [maxTranslate, panX]
   )
 
-  const position = React.useMemo(
+  const position = useMemo(
     () => (layout.width ? Animated.divide(panX, -layout.width) : null),
     [layout.width, panX]
   )
 
+  /** 未测量到宽度时的兜底 position, 复用同一 Animated 节点并跟随 index */
+  const fallbackPositionRef = useRef<Animated.Value | null>(null)
+  if (!fallbackPositionRef.current) fallbackPositionRef.current = new Animated.Value(index)
+  useEffect(() => {
+    if (!layout.width) fallbackPositionRef.current?.setValue(index)
+  }, [index, layout.width])
+
   return children({
-    position: position ?? new Animated.Value(index),
+    position: position ?? (fallbackPositionRef.current as Animated.Value),
     addEnterListener,
     jumpTo,
     render: children => (
@@ -300,7 +340,7 @@ export default function PanResponderAdapter<T extends Route>({
         ]}
         {...panResponder.panHandlers}
       >
-        {React.Children.map(children, (child, i) => {
+        {Children.map(children, (child, i) => {
           const route = routes[i]
           const focused = i === index
 

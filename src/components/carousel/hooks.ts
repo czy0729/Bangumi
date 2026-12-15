@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Platform } from 'react-native'
 import { runAfter } from '@utils'
+import { useStableFn } from '@utils/hooks'
 import { getInitialIndex, getNextOffset, getUpdatedIndex, getVisibleIndex } from './utils'
 
 import type { NativeSyntheticEvent, ScrollViewInstance } from 'react-native'
@@ -164,9 +165,12 @@ export const useCarousel = ({
     [onScrollBeginDrag]
   )
 
+  /** 只关心 children 是否为数组, 避免其引用变化导致自动播放计时器重启 */
+  const hasChildren = Array.isArray(children)
+
   const handleAutoplay = useCallback(() => {
     clearTimeout(autoplayTimerRef.current)
-    if (!Array.isArray(children) || !autoplay || isScrollingRef.current || autoplayEnd) return
+    if (!hasChildren || !autoplay || isScrollingRef.current || autoplayEnd) return
     autoplayTimerRef.current = setTimeout(() => {
       if (!infinite && currentRef.current === count - 1) {
         setAutoplayEnd(true)
@@ -191,7 +195,7 @@ export const useCarousel = ({
       }
     }, autoplayInterval)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoplay, autoplayInterval, children, count, infinite, step, autoplayEnd])
+  }, [autoplay, autoplayInterval, count, hasChildren, infinite, step, autoplayEnd])
 
   /** 首次定位到初始页 (selectedIndex); 尺寸变化后对齐到当前页 */
   useEffect(() => {
@@ -222,26 +226,23 @@ export const useCarousel = ({
   )
 
   /** 点击分页圆点跳转到对应页 */
-  const handleDotPress = useCallback(
-    (index: number) => {
-      if (index === currentRef.current || !step) return
+  const handleDotPress = useStableFn((index: number) => {
+    if (index === currentRef.current || !step) return
 
-      pendingAlignRef.current = false
-      const target = step * (index + (infinite ? 1 : 0))
-      // 同步基准偏移, 滚动结束 handleScrollEnd 以 offsetRef 差值计算页码, 不同步会以陈旧值算出错页;
-      // 置滚动锁避免跳页动画期间自动播放计时器插入第二次 scrollTo
-      offsetRef.current = vertical ? { x: 0, y: target } : { x: target, y: 0 }
-      setCurrentSafe(index)
-      isScrollingRef.current = true
-      setIsScrolling(true)
-      if (vertical) {
-        scrollRef.current?.scrollTo({ x: 0, y: target, animated: true })
-      } else {
-        scrollRef.current?.scrollTo({ x: target, y: 0, animated: true })
-      }
-    },
-    [infinite, setCurrentSafe, step, vertical]
-  )
+    pendingAlignRef.current = false
+    const target = step * (index + (infinite ? 1 : 0))
+    // 同步基准偏移, 滚动结束 handleScrollEnd 以 offsetRef 差值计算页码, 不同步会以陈旧值算出错页;
+    // 置滚动锁避免跳页动画期间自动播放计时器插入第二次 scrollTo
+    offsetRef.current = vertical ? { x: 0, y: target } : { x: target, y: 0 }
+    setCurrentSafe(index)
+    isScrollingRef.current = true
+    setIsScrolling(true)
+    if (vertical) {
+      scrollRef.current?.scrollTo({ x: 0, y: target, animated: true })
+    } else {
+      scrollRef.current?.scrollTo({ x: target, y: 0, animated: true })
+    }
+  })
 
   useEffect(() => {
     return () => {

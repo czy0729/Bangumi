@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-12 20:20:01
  */
-import { memo } from 'react'
+import { memo, useMemo } from 'react'
 import { Animated, StyleSheet, View } from 'react-native'
 import useLatestCallback from 'use-latest-callback'
 import { useStableValue } from '@utils/hooks'
@@ -137,8 +137,15 @@ const TabBarItemInternal = <T extends Route>({
       ? labelColorFromStyle
       : DEFAULT_INACTIVE_COLOR
 
-  const activeOpacity = getActiveOpacity(position, routesLength, tabIndex)
-  const inactiveOpacity = getInactiveOpacity(position, routesLength, tabIndex)
+  // 插值节点只随 position / 数量 / 序号变化, 聚焦切换时复用避免重复挂载 Animated 子节点
+  const activeOpacity = useMemo(
+    () => getActiveOpacity(position, routesLength, tabIndex),
+    [position, routesLength, tabIndex]
+  )
+  const inactiveOpacity = useMemo(
+    () => getInactiveOpacity(position, routesLength, tabIndex),
+    [position, routesLength, tabIndex]
+  )
 
   let icon: ReactNode | null = null
   let label: ReactNode | null = null

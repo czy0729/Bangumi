@@ -2,14 +2,15 @@
  * @Author: czy0729
  * @Date: 2026-11-21 03:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-21 03:00:00
+ * @Last Modified time: 2026-12-15 22:17:28
  */
-import * as React from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { Animated, Keyboard } from 'react-native'
 import ViewPager from 'react-native-pager-view'
 import { useAnimatedValue } from '../../use-animated-value'
 import { styles } from './styles'
 
+import type { ReactElement, ReactNode } from 'react'
 import type { PageScrollStateChangedNativeEvent } from 'react-native-pager-view'
 import type { EventEmitterProps, Listener, NavigationState, PagerProps, Route } from '../../types'
 
@@ -25,12 +26,12 @@ export type Props<T extends Route> = PagerProps & {
       position: Animated.AnimatedInterpolation<number>
       // Function to actually render the content of the pager
       // The parent component takes care of rendering
-      render: (children: React.ReactNode) => React.ReactNode
+      render: (children: ReactNode) => ReactNode
       // Callback to call when switching the tab
       // The tab switch animation is performed even if the index in state is unchanged
       jumpTo: (key: string) => void
     }
-  ) => React.ReactElement
+  ) => ReactElement
 }
 
 export default function PagerViewAdapter<T extends Route>({
@@ -48,20 +49,20 @@ export default function PagerViewAdapter<T extends Route>({
 }: Props<T>) {
   const { index } = navigationState
 
-  const listenersRef = React.useRef<Listener[]>([])
+  const listenersRef = useRef<Listener[]>([])
 
-  const pagerRef = React.useRef<ViewPager | undefined>(undefined)
-  const indexRef = React.useRef<number>(index)
-  const navigationStateRef = React.useRef(navigationState)
+  const pagerRef = useRef<ViewPager | undefined>(undefined)
+  const indexRef = useRef<number>(index)
+  const navigationStateRef = useRef(navigationState)
 
   const position = useAnimatedValue(index)
   const offset = useAnimatedValue(0)
 
-  React.useEffect(() => {
+  useEffect(() => {
     navigationStateRef.current = navigationState
   })
 
-  const jumpTo = React.useCallback(
+  const jumpTo = useCallback(
     (key: string) => {
       const index = navigationStateRef.current.routes.findIndex(
         (route: { key: string }) => route.key === key
@@ -77,7 +78,7 @@ export default function PagerViewAdapter<T extends Route>({
     [animationEnabled, position]
   )
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (keyboardDismissMode === 'auto') {
       Keyboard.dismiss()
     }
@@ -119,7 +120,7 @@ export default function PagerViewAdapter<T extends Route>({
     }
   }
 
-  const addEnterListener = React.useCallback((listener: Listener) => {
+  const addEnterListener = useCallback((listener: Listener) => {
     listenersRef.current.push(listener)
 
     return () => {
@@ -131,7 +132,23 @@ export default function PagerViewAdapter<T extends Route>({
     }
   }, [])
 
-  const memoizedPosition = React.useMemo(() => Animated.add(position, offset), [offset, position])
+  const memoizedPosition = useMemo(() => Animated.add(position, offset), [offset, position])
+
+  const onPageScroll = useMemo(
+    () =>
+      Animated.event(
+        [
+          {
+            nativeEvent: {
+              position: position,
+              offset: offset
+            }
+          }
+        ],
+        { useNativeDriver: true }
+      ),
+    [offset, position]
+  )
 
   return children({
     position: memoizedPosition,
@@ -144,17 +161,7 @@ export default function PagerViewAdapter<T extends Route>({
         style={[styles.container, style]}
         initialPage={index}
         keyboardDismissMode={keyboardDismissMode === 'auto' ? 'on-drag' : keyboardDismissMode}
-        onPageScroll={Animated.event(
-          [
-            {
-              nativeEvent: {
-                position: position,
-                offset: offset
-              }
-            }
-          ],
-          { useNativeDriver: true }
-        )}
+        onPageScroll={onPageScroll}
         onPageSelected={e => {
           const index = e.nativeEvent.position
           indexRef.current = index

@@ -6,6 +6,7 @@
  */
 import { Suspense } from 'react'
 import { observer } from 'mobx-react'
+import { useStableFn } from '@utils/hooks'
 import { Flex } from '../flex'
 import { Portal } from '../portal'
 import Body from './body'
@@ -29,6 +30,8 @@ export const Drawer = observer(
   }: DrawerProps) => {
     const progress = useDrawerProgress(show)
 
+    const handleToggle = useStableFn(onToggle)
+
     const isLeft = position === 'left'
 
     return (
@@ -36,14 +39,14 @@ export const Drawer = observer(
         <Suspense>
           <Flex style={styles.menu} pointerEvents={show ? 'auto' : 'none'}>
             {!isLeft && <Flex.Item />}
-            <Mask progress={progress} color={maskColor} onToggle={onToggle} />
+            <Mask progress={progress} color={maskColor} onToggle={handleToggle} />
             <Body
               style={style}
               show={show}
               swipeToClose={swipeToClose}
               progress={progress}
               position={position}
-              onToggle={onToggle}
+              onToggle={handleToggle}
             >
               {children}
             </Body>

@@ -4,6 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-11-20 00:00:00
  */
+import { useMemo } from 'react'
 import { Animated as RNAnimated, StyleSheet, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { LinearGradient } from 'expo-linear-gradient'
@@ -25,8 +26,19 @@ const Gradient = ({ colors }: { colors: [string, string, string] }) => (
 
 const NativeShimmer = ({ width, height, colors, duration }: ShimmerProps) => {
   const animatedStyle = useShimmerAnimation(width, duration)
+  const backgroundColor = colors[0]
+  const containerStyle = useMemo(
+    () => ({
+      width,
+      height,
+      backgroundColor,
+      overflow: 'hidden' as const
+    }),
+    [backgroundColor, height, width]
+  )
+
   return (
-    <View style={{ width, height, backgroundColor: colors[0], overflow: 'hidden' }}>
+    <View style={containerStyle}>
       <RNAnimated.View style={[StyleSheet.absoluteFill, animatedStyle]}>
         <Gradient colors={colors} />
       </RNAnimated.View>
@@ -36,8 +48,19 @@ const NativeShimmer = ({ width, height, colors, duration }: ShimmerProps) => {
 
 const ReanimatedShimmer = ({ width, height, colors, duration }: ShimmerProps) => {
   const animatedStyle = useShimmerAnimationReanimated(width, duration)
+  const backgroundColor = colors[0]
+  const containerStyle = useMemo(
+    () => ({
+      width,
+      height,
+      backgroundColor,
+      overflow: 'hidden' as const
+    }),
+    [backgroundColor, height, width]
+  )
+
   return (
-    <View style={{ width, height, backgroundColor: colors[0], overflow: 'hidden' }}>
+    <View style={containerStyle}>
       <Animated.View style={[StyleSheet.absoluteFill, animatedStyle]}>
         <Gradient colors={colors} />
       </Animated.View>

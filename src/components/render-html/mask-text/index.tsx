@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-11-12 06:48:42
  */
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
 import { stl } from '@utils'
@@ -25,7 +25,10 @@ function MaskText({ style, children }: Props) {
   const lineHeight =
     flattenStyle?.lineHeight ||
     (flattenStyle?.fontSize ? Math.floor(flattenStyle.fontSize * 1.5) : 0)
-  const childrenValue = maskRichText(children, show, lineHeight)
+  const childrenValue = useMemo(
+    () => maskRichText(children, show, lineHeight),
+    [children, lineHeight, show]
+  )
 
   return (
     <Text

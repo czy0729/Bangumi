@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-19 20:05:01
  */
-import { memo } from 'react'
+import { memo, useMemo } from 'react'
 import { View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { stl } from '@utils'
@@ -18,14 +18,19 @@ import type { Props } from './types'
  */
 function ZoomImage({ children, style, ...other }: Props) {
   const { panHandlers, animatedStyle } = useZoomImage(other)
+  const cropStyle = useMemo(
+    () => ({ width: other.cropWidth, height: other.cropHeight }),
+    [other.cropWidth, other.cropHeight]
+  )
+  const sizeStyle = useMemo(
+    () => ({ width: other.imageWidth, height: other.imageHeight }),
+    [other.imageWidth, other.imageHeight]
+  )
 
   return (
-    <View
-      {...panHandlers}
-      style={stl(styles.container, style, { width: other.cropWidth, height: other.cropHeight })}
-    >
+    <View {...panHandlers} style={stl(styles.container, style, cropStyle)}>
       <Animated.View style={animatedStyle} renderToHardwareTextureAndroid>
-        <View style={{ width: other.imageWidth, height: other.imageHeight }}>{children}</View>
+        <View style={sizeStyle}>{children}</View>
       </Animated.View>
     </View>
   )

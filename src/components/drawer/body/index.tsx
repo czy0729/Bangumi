@@ -4,6 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-11-13 12:00:00
  */
+import { useMemo } from 'react'
 import { Animated, View } from 'react-native'
 import { observer } from 'mobx-react'
 import { stl } from '@utils'
@@ -27,23 +28,18 @@ function Body({
 
   const swipeHandlers = useDrawerSwipe({ progress, show, position, onToggle, swipeToClose })
 
+  const translateX = useMemo(
+    () =>
+      progress.interpolate({
+        inputRange: [0, 1],
+        outputRange: [position === 'left' ? -DRAWER_WITDH : DRAWER_WITDH, 0]
+      }),
+    [position, progress]
+  )
+  const bodyStyle = useMemo(() => ({ transform: [{ translateX }] }), [translateX])
+
   return (
-    <Animated.View
-      style={stl(
-        styles.body,
-        {
-          transform: [
-            {
-              translateX: progress.interpolate({
-                inputRange: [0, 1],
-                outputRange: [position === 'left' ? -DRAWER_WITDH : DRAWER_WITDH, 0]
-              })
-            }
-          ]
-        },
-        style
-      )}
-    >
+    <Animated.View style={stl(styles.body, bodyStyle, style)}>
       {children}
       {!!swipeHandlers && (
         <View

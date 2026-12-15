@@ -14,6 +14,8 @@ import { getChildrenCount, isInWindow } from './utils'
 import type { Props as CarouselProps } from './types'
 export type { CarouselProps }
 
+const EMPTY_DOT_STYLE = {}
+
 /**
  * 轮播图, 基于 ScrollView 分页, dot 激活态使用 reanimated 过渡动画
  */
@@ -24,9 +26,9 @@ export const Carousel = observer(
     autoplayInterval = 3000,
     bounces = true,
     children,
-    dotActiveStyle = {},
+    dotActiveStyle = EMPTY_DOT_STYLE,
     dots = true,
-    dotStyle = {},
+    dotStyle = EMPTY_DOT_STYLE,
     infinite = false,
     onMomentumScrollEnd,
     onScrollBeginDrag,

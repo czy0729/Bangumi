@@ -9,6 +9,7 @@ import { View } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { observer } from 'mobx-react'
 import { feedback, urlStringify } from '@utils'
+import { useStableValue } from '@utils/hooks'
 import { Component } from '../component'
 import { CONFIG, PERSPECTIVE } from './ds'
 
@@ -44,27 +45,30 @@ export const Flip = observer(({ style, height, onAnimated, children, ...other }:
       } as const)
   )
 
-  const [beforeProps, setBeforeProps] = useState({
+  /** rest 对象每次渲染都是新引用, 按内容稳定后 effect 才不会每帧重跑 */
+  const stableOther = useStableValue(other)
+
+  const [beforeProps, setBeforeProps] = useState(() => ({
     ...other
-  })
-  const [afterProps, setAfterProps] = useState({
+  }))
+  const [afterProps, setAfterProps] = useState(() => ({
     ...other
-  })
+  }))
 
   useEffect(() => {
     if (!animate) {
       setBeforeProps({
-        ...other
+        ...stableOther
       })
     }
-  }, [animate, other])
+  }, [animate, stableOther])
 
   const animatedRef = useRef(false)
   useEffect(() => {
     if (!animate || animatedRef.current || activeRef.value) return
 
     const state = {
-      ...other
+      ...stableOther
     }
     if (urlStringify(state) !== urlStringify(beforeProps)) {
       animatedRef.current = true
@@ -87,7 +91,7 @@ export const Flip = observer(({ style, height, onAnimated, children, ...other }:
         }, CONFIG.duration)
       }, 240)
     }
-  }, [activeRef, beforeProps, animate, onAnimated, other])
+  }, [activeRef, beforeProps, animate, onAnimated, stableOther])
 
   const space = 8
   const styles = {

@@ -4,8 +4,10 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-02-17 12:51:56
  */
+import { useMemo } from 'react'
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
+import { useStableFn } from '@utils/hooks'
 import { IOS, WEB } from '@constants'
 import { NavigationEvents } from '../navigation/events'
 import { StatusBar } from '../status-bar'
@@ -27,8 +29,6 @@ export const StatusBarEvents = observer(
     animated = IOS,
     action = 'onDidFocus'
   }: StatusBarEventsProps) => {
-    if (WEB) return null
-
     let _barStyle: StatusBarStyle
     if (tinygrail) {
       _barStyle = barStyle
@@ -37,17 +37,25 @@ export const StatusBarEvents = observer(
       _barStyle = _.mode === 'light' ? barStyle : 'light-content'
     }
 
-    const events = () => {
+    const handleEvents = useStableFn(() => {
       if (!IOS) {
         StatusBar.setBackgroundColor(backgroundColor, animated)
         StatusBar.setTranslucent(translucent)
       }
       StatusBar.setBarStyle(_barStyle, animated)
-    }
-    const props: PassProps = {
-      onDidFocus: () => events()
-    }
-    if (action === 'onWillFocus') props.onWillFocus = () => events()
+    })
+
+    /** 引用恒定的监听器, 避免每次渲染都让 NavigationEvents 重订阅 */
+    const props = useMemo<PassProps>(() => {
+      const result: PassProps = {
+        onDidFocus: handleEvents
+      }
+      if (action === 'onWillFocus') result.onWillFocus = handleEvents
+
+      return result
+    }, [action, handleEvents])
+
+    if (WEB) return null
 
     return (
       <>

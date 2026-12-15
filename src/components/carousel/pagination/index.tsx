@@ -4,6 +4,7 @@
  * @Last Modified by:   czy0729
  * @Last Modified time: 2026-08-12 10:00:00
  */
+import { useMemo } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { feedback } from '@utils'
@@ -28,6 +29,17 @@ function Pagination({
     ? ({ ...baseStyles, ...stylesOverride } as CarouselStyle)
     : baseStyles
 
+  const dotPressHandlers = useMemo(() => {
+    const handlers: (() => void)[] = []
+    for (let i = 0; i < count; i++) {
+      handlers.push(() => {
+        onDotPress?.(i)
+        feedback(true)
+      })
+    }
+    return handlers
+  }, [count, onDotPress])
+
   const dots = []
   for (let i = 0; i < count; i++) {
     dots.push(
@@ -37,14 +49,7 @@ function Pagination({
         styles={styles}
         dotStyle={dotStyle}
         dotActiveStyle={dotActiveStyle}
-        onPress={
-          onDotPress
-            ? () => {
-                onDotPress(i)
-                feedback(true)
-              }
-            : undefined
-        }
+        onPress={onDotPress ? dotPressHandlers[i] : undefined}
       />
     )
   }

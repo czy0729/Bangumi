@@ -2,18 +2,45 @@
  * @Author: czy0729
  * @Date: 2026-09-13 16:20:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-13 17:40:00
+ * @Last Modified time: 2026-12-15 20:41:51
  */
-import React, { useCallback, useRef } from 'react'
+import React, { useRef } from 'react'
 import {
   TouchableOpacity as RNTouchableOpacity,
   TouchableWithoutFeedback,
   View
 } from 'react-native'
+import { useStableFn } from '@utils/hooks'
+import { logger } from '@utils/dev'
 import { ACTIVE_OPACITY } from '../ds'
 
-import type { GestureResponderEvent, View as ViewInstance } from 'react-native'
+import type {
+  GestureResponderEvent,
+  StyleProp,
+  ViewInstance,
+  ViewStyle
+} from 'react-native'
 import type { Props } from './types'
+
+/** View 实例的 Paper 命令式方法 (新架构类型未声明) */
+type ImperativeView = ViewInstance & {
+  setNativeProps?: (props: { style: ViewStyle }) => void
+}
+
+/** setNativeProps 缺失已提示 */
+let warnedMissingSetNativeProps = false
+
+/** 直接写原生透明度; 方法不存在时提示 (新架构下该反馈不可用) */
+function applyOpacity(view: ImperativeView | null, opacity: number) {
+  if (typeof view?.setNativeProps === 'function') {
+    view.setNativeProps({ style: { opacity } })
+    return
+  }
+
+  if (warnedMissingSetNativeProps) return
+  warnedMissingSetNativeProps = true
+  logger.warn('TouchableOpacity', 'View.setNativeProps 不可用, 安卓按压变暗失效')
+}
 
 /**
  * 安卓端底座: 只替换"按下变暗"这一段实现, 事件语义仍由 TouchableWithoutFeedback (Pressability) 承载
@@ -39,23 +66,17 @@ function TouchableOpacity({
   ...other
 }: Props) {
   /** 承载样式与透明度的原生节点, collapsable=false 保证它不被拍平, ref 才有意义 */
-  const viewRef = useRef<ViewInstance>(null)
+  const viewRef = useRef<ImperativeView>(null)
 
-  const handlePressIn = useCallback(
-    (event: GestureResponderEvent) => {
-      viewRef.current?.setNativeProps({ style: { opacity: activeOpacity } })
-      if (onPressIn) onPressIn(event)
-    },
-    [activeOpacity, onPressIn]
-  )
+  const handlePressIn = useStableFn((event: GestureResponderEvent) => {
+    applyOpacity(viewRef.current, activeOpacity)
+    if (onPressIn) onPressIn(event)
+  })
 
-  const handlePressOut = useCallback(
-    (event: GestureResponderEvent) => {
-      viewRef.current?.setNativeProps({ style: { opacity: 1 } })
-      if (onPressOut) onPressOut(event)
-    },
-    [onPressOut]
-  )
+  const handlePressOut = useStableFn((event: GestureResponderEvent) => {
+    applyOpacity(viewRef.current, 1)
+    if (onPressOut) onPressOut(event)
+  })
 
   if (useRN) {
     return (
@@ -73,7 +94,7 @@ function TouchableOpacity({
 
   return (
     <TouchableWithoutFeedback onPressIn={handlePressIn} onPressOut={handlePressOut} {...other}>
-      <View ref={viewRef} style={style} collapsable={false}>
+      <View ref={viewRef} style={style as StyleProp<ViewStyle>} collapsable={false}>
         {children}
       </View>
     </TouchableWithoutFeedback>

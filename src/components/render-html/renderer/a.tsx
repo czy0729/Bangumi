@@ -4,6 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2024-08-14 07:40:40
  */
+import { stl } from '@utils'
 import A from '../a'
 
 import type { ARendererProps } from './types'
@@ -21,11 +22,7 @@ export function a({
   return (
     <A
       key={key}
-      style={{
-        ...defaultBaseFontStyle,
-        ...baseFontStyle,
-        maxWidth
-      }}
+      style={stl(defaultBaseFontStyle, baseFontStyle, { maxWidth })}
       attrs={attrs}
       passProps={passProps}
       onPress={onPress}

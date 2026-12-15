@@ -9,6 +9,7 @@ import { TouchableWithoutFeedback, View } from 'react-native'
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
 import { stl } from '@utils'
+import { useStableFn } from '@utils/hooks'
 import { FROZEN_FN, IOS } from '@constants'
 import { Component } from '../component'
 import Clear from './clear'
@@ -118,18 +119,18 @@ const InputComponent = React.forwardRef<InputInstance, InputProps>(
     /** 非 iOS 预留图标位置, 避免文字被遮挡 */
     const clearPadding = !IOS && showClear ? { paddingRight: CLEAR_PADDING_RIGHT } : undefined
 
-    const handleSubmitEditing = (evt: TextInputSubmitEditingEvent) => {
+    const handleSubmitEditing = useStableFn((evt: TextInputSubmitEditingEvent) => {
       if (typeof onSubmitEditing === 'function') {
         onSubmitEditing(evt)
         blur()
       }
-    }
+    })
 
-    const handleClearPress = () => {
+    const handleClearPress = useStableFn(() => {
       // 非受控时文本在原生侧, 需要显式清空
       if (!isControlled) inputRef.current?.clear?.()
       handleClear()
-    }
+    })
 
     if (multiline) {
       const containerHeight = INPUT_LINE_HEIGHT * numberOfLines + 18

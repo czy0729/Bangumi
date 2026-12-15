@@ -2,11 +2,13 @@
  * @Author: czy0729
  * @Date: 2023-02-28 16:46:44
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-26 01:24:10
+ * @Last Modified time: 2026-12-15 20:41:49
  */
 import { useCallback, useRef } from 'react'
 import { View } from 'react-native'
-import GenericTouchable, { TOUCHABLE_STATE } from 'react-native-gesture-handler/src/components/touchables/GenericTouchable'
+import GenericTouchable, {
+  TOUCHABLE_STATE
+} from 'react-native-gesture-handler/src/components/touchables/GenericTouchable'
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -15,6 +17,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import { observer } from 'mobx-react'
 import { stl } from '@utils'
+import { useStableValue } from '@utils/hooks'
 import { separateStyles } from '../utils'
 
 import type { TimerRef, ViewStyle } from '@types'
@@ -139,7 +142,7 @@ function TouchableAnimated({
     }, duration + 16)
   }, [onAnimateStart, onAnimateEnd, onPress])
 
-  const _styles = separateStyles(style)
+  const _styles = useStableValue(separateStyles(style))
 
   return (
     <Animated.View

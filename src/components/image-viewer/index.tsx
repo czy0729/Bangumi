@@ -60,6 +60,8 @@ export const ImageViewer = observer(
       [proxyImageUrls.length, styles]
     )
 
+    const headers = proxyImageUrls?.[0]?.headers
+
     const handleRenderImage = useCallback(
       (p: RenderImageProps) => {
         if (!(p?.style?.width || p?.style?.height)) return null
@@ -71,7 +73,7 @@ export const ImageViewer = observer(
             src={source}
             width={p?.style?.width}
             height={p?.style?.height}
-            headers={proxyImageUrls?.[0]?.headers}
+            headers={headers}
             placeholder={false}
             skeleton={false}
             // 大图来回切换, 保留内存缓存避免反复全屏解码 (默认已降级为磁盘缓存)
@@ -79,7 +81,7 @@ export const ImageViewer = observer(
           />
         )
       },
-      [proxyImageUrls]
+      [headers]
     )
 
     return (
