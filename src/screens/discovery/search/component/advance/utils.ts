@@ -29,6 +29,11 @@ export function normalizeSearch(value: string) {
   return t2s(value).toLocaleUpperCase().replace(/\s+/g, '')
 }
 
+/** 分类归一化为实际落库的存储 key */
+export function getStoreKey(cat: SearchCat): SearchCat {
+  return cat === 'subject_1' || cat === 'subject_4' || cat === 'subject_6' ? cat : 'subject_2'
+}
+
 /**
  * 分片构建分类词条的搜索索引
  * @param cat 目标分类
@@ -36,7 +41,8 @@ export function normalizeSearch(value: string) {
  * @returns Promise<boolean> 表示当前代际是否顺利构建完成
  */
 export function buildIndexAsync(cat: SearchCat, gen: number): Promise<boolean> {
-  const raw = rawStores[cat] || {}
+  const key = getStoreKey(cat)
+  const raw = rawStores[key] || {}
   const entries = Object.entries(raw)
   if (!entries.length) {
     logger.warn(COMPONENT, 'buildIndexAsync', cat, '跳过，无原始数据')
@@ -76,14 +82,14 @@ export function buildIndexAsync(cat: SearchCat, gen: number): Promise<boolean> {
         }
       } else {
         if (gen === cache.generation) {
-          indexedStores[cat] = index
+          indexedStores[key] = index
 
           // 一次性预计算: 按键长升序的 key 与标题→id 映射, 供搜索热路径直接使用
           const sortedKeys = Object.keys(index)
           sortedKeys.sort((a, b) => asc(a.length, b.length))
           const idMap: Record<SubjectTitle, SubjectId> = {}
           for (const title of sortedKeys) idMap[title] = index[title].id
-          indexMeta[cat] = { sortedKeys, idMap }
+          indexMeta[key] = { sortedKeys, idMap }
 
           logger.success(
             COMPONENT,
@@ -104,8 +110,7 @@ export function buildIndexAsync(cat: SearchCat, gen: number): Promise<boolean> {
 
 /** 确保指定分类的静态原始数据已加载到内存中 */
 export async function ensureRawLoaded(cat: SearchCat) {
-  const key: SearchCat =
-    cat === 'subject_1' || cat === 'subject_4' || cat === 'subject_6' ? cat : 'subject_2'
+  const key = getStoreKey(cat)
 
   // 按实际落库分类判断, 防止 subject_all/subject_3/user/catalog 等共用 subject_2 的分类重复加载
   if (Object.keys(rawStores[key] || {}).length) return

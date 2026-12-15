@@ -117,10 +117,12 @@ export default class Fetch extends Computed {
 
     // 部分类型请求失败时列表残缺, 按 subject_type 补齐本地缓存中的旧条目
     if (collection._failedTypes?.length) {
-      const failed = new Set(collection._failedTypes)
+      const failed = new Set(collection._failedTypes.map(String))
       const ids = new Set(collection.list.map(item => item.subject_id))
       toJS(this.collection).list.forEach(item => {
-        if (!ids.has(item.subject_id) && failed.has(item.subject?.type)) collection.list.push(item)
+        if (!ids.has(item.subject_id) && failed.has(String(item.subject?.type))) {
+          collection.list.push(item)
+        }
       })
     }
 

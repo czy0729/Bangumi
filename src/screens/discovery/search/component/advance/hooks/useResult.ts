@@ -20,7 +20,7 @@ import {
   rawKeys,
   rawStores
 } from '../ds'
-import { buildIndexAsync, ensureRawLoaded, normalizeSearch } from '../utils'
+import { buildIndexAsync, ensureRawLoaded, getStoreKey, normalizeSearch } from '../utils'
 
 import type { SearchCat, SubjectId } from '@types'
 import type { SubjectTitle } from '../types'
@@ -44,6 +44,7 @@ export function useResult(cat: SearchCat, value: string, enabled: boolean) {
 
     let active = true
     const gen = ++cache.generation
+    const key = getStoreKey(cat)
 
     // 切换分类时立即重置映射表，防止旧分类的数据污染新分类
     substrings.current = {}
@@ -53,27 +54,27 @@ export function useResult(cat: SearchCat, value: string, enabled: boolean) {
       if (!active) return
 
       // 若上次构建被新代际误杀 (状态卡 indexing 但索引未落地), 重置后重建, 避免永久降级
-      if (indexingStatus[cat] === 'indexing' && !indexMeta[cat]) {
+      if (indexingStatus[key] === 'indexing' && !indexMeta[key]) {
         logger.warn(COMPONENT, 'useResult', cat, '索引卡住，重置并重建')
-        indexingStatus[cat] = 'none'
+        indexingStatus[key] = 'none'
       }
 
-      if (indexingStatus[cat] === 'none') {
-        indexingStatus[cat] = 'indexing'
+      if (indexingStatus[key] === 'none') {
+        indexingStatus[key] = 'indexing'
 
         // 接收构建结果，若中途被新代际覆盖则返回 false
         const success = await buildIndexAsync(cat, gen)
 
         // 索引落地即同步状态，与组件是否仍挂载无关
         if (success) {
-          indexingStatus[cat] = 'done'
+          indexingStatus[key] = 'done'
           if (active) setIsReady(true)
         }
       }
     }
 
     // 同步就绪判断: 索引落地即就绪 (indexingStatus 与 indexMeta 总是同步写入)
-    setIsReady(!!indexMeta[cat])
+    setIsReady(!!indexMeta[key])
     init()
 
     return () => {
@@ -101,13 +102,14 @@ export function useResult(cat: SearchCat, value: string, enabled: boolean) {
       return
     }
 
+    const key = getStoreKey(cat)
     const memoKey = `${cat}:${q}`
-    const indexed = indexedStores[cat] || {}
-    const meta = indexMeta[cat]
+    const indexed = indexedStores[key] || {}
+    const meta = indexMeta[key]
     const hasIndex = !!meta
 
     // 映射表随分类切换被清空, 命中缓存时也要恢复, 否则点击拿不到 subjectId
-    substrings.current = hasIndex ? meta.idMap : rawStores[cat] || {}
+    substrings.current = hasIndex ? meta.idMap : rawStores[key] || {}
 
     if (MEMO.has(memoKey)) {
       setResult(MEMO.get(memoKey))
@@ -130,7 +132,7 @@ export function useResult(cat: SearchCat, value: string, enabled: boolean) {
       setResult(list)
     } else {
       // 降级模式：索引未就绪时执行低成本的基础文本包含检查
-      const keys = rawKeys[cat] || Object.keys(substrings.current)
+      const keys = rawKeys[key] || Object.keys(substrings.current)
       const list: SubjectTitle[] = []
 
       for (const k of keys) {

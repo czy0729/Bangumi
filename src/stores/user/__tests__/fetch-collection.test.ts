@@ -104,11 +104,11 @@ describe('fetchCollection', () => {
 
   it('部分类型失败: 补齐本地同类型旧条目', async () => {
     const $ = createContext([
-      { subject_id: 1, subject: { type: '2' } },
-      { subject_id: 2, subject: { type: '1' } }
+      { subject_id: 1, subject: { type: 2 } },
+      { subject_id: 2, subject: { type: 1 } }
     ])
     const collection = {
-      list: [{ subject_id: 3, subject: { type: '1' } }],
+      list: [{ subject_id: 3, subject: { type: 1 } }],
       _ok: true,
       _failedTypes: ['2'],
       _loaded: 1700000000

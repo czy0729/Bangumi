@@ -2,9 +2,9 @@
  * @Author: czy0729
  * @Date: 2023-04-12 08:32:46
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-15 20:39:40
+ * @Last Modified time: 2026-12-16 00:00:00
  */
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -82,7 +82,14 @@ function Remote({
     }, IMAGE_FADE_DURATION + 100)
   })
 
-  const skipAnimation = !systemStore.setting.imageFadeIn || memo.has(uri) || fadeDuration === 0
+  const skipRef = useRef<{ uri: string; skip: boolean } | null>(null)
+  if (skipRef.current?.uri !== uri) {
+    skipRef.current = {
+      uri,
+      skip: !systemStore.setting.imageFadeIn || memo.has(uri) || fadeDuration === 0
+    }
+  }
+  const skipAnimation = skipRef.current.skip
   if (skipAnimation) return <Image {...passProps} />
 
   return (

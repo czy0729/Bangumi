@@ -42,9 +42,9 @@ function splitByValues(text: string, values: string[]) {
   return segments
 }
 
-/** 中文关键词按字拆分, 用于整串未命中时的逐字匹配 */
-function splitCJK(value: string) {
-  return value.match(/[\u4e00-\u9fa5]/g) || []
+/** 关键词按字符拆分（忽略空白）, 用于含中文关键词整串未命中时的逐字匹配 */
+function splitChars(value: string) {
+  return Array.from(value).filter(char => !/\s/.test(char))
 }
 
 /** 文字高亮 */
@@ -108,10 +108,10 @@ export const Highlight = observer(
     const _value = normalize(value)
     const index = children.toLocaleUpperCase().indexOf(_value)
     if (index === -1) {
-      // 未开启逐字匹配时保持不高亮
-      if (!split) return plain
+      // 未开启逐字匹配或关键词不含中文时保持不高亮
+      if (!split || !/[\u4e00-\u9fa5]/.test(_value)) return plain
 
-      return renderSegments(splitByValues(children, splitCJK(_value)))
+      return renderSegments(splitByValues(children, splitChars(_value)))
     }
 
     const left = children.slice(0, index)
