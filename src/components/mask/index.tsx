@@ -6,10 +6,10 @@
  */
 import Animated from 'react-native-reanimated'
 import { observer } from 'mobx-react'
-import { LinearGradient } from 'expo-linear-gradient'
 import { _ } from '@stores'
 import { stl } from '@utils'
 import { Component } from '../component'
+import { LinearGradient } from '../linear-gradient'
 import { Touchable } from '../touchable'
 import { useMask } from './hooks'
 import { GRADIENT_DARK, GRADIENT_LIGHT } from './ds'

@@ -6,8 +6,7 @@
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { LinearGradient } from 'expo-linear-gradient'
-import { Flex, Text } from '@components'
+import { Flex, LinearGradient, Text } from '@components'
 import { stl } from '@utils'
 import { memoStyles } from './styles'
 

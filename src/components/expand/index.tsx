@@ -2,18 +2,18 @@
  * @Author: czy0729
  * @Date: 2019-05-09 16:49:41
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-04-03 16:06:45
+ * @Last Modified time: 2026-12-16 06:34:11
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, View } from 'react-native'
 import { observer } from 'mobx-react'
-import { LinearGradient } from 'expo-linear-gradient'
 import { _ } from '@stores'
 import { feedback, postTask, stl } from '@utils'
 import { useStableFn } from '@utils/hooks'
 import { Component } from '../component'
 import { flexStyle } from '../flex'
 import { Iconfont } from '../iconfont'
+import { LinearGradient } from '../linear-gradient'
 import { Touchable } from '../touchable'
 import { styles } from './styles'
 

@@ -6,7 +6,7 @@
  */
 import { memo } from 'react'
 import Animated from 'react-native-reanimated'
-import { LinearGradient } from 'expo-linear-gradient'
+import { LinearGradient } from '../../../linear-gradient'
 import { GRADIENT_DIRECTION } from './ds'
 
 import type { MaskGradientProps } from './types'

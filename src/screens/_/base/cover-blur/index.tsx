@@ -6,8 +6,8 @@
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { LinearGradient } from 'expo-linear-gradient'
 import MaskedView from '@react-native-masked-view/masked-view'
+import { LinearGradient } from '@components'
 import { _ } from '@stores'
 import BlurImage from './blur-image'
 import {

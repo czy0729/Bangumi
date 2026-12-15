@@ -6,8 +6,7 @@
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { LinearGradient } from 'expo-linear-gradient'
-import { Cover, flexStyle, Hover, Image, Text, Touchable } from '@components'
+import { Cover, flexStyle, Hover, Image, LinearGradient, Text, Touchable } from '@components'
 import { getCoverSrc } from '@components/cover/utils'
 import { _, collectionStore, useStore } from '@stores'
 import { stl, x18 } from '@utils'

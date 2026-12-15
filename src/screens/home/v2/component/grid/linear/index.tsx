@@ -5,7 +5,7 @@
  * @Last Modified time: 2026-03-20 07:29:31
  */
 import { observer } from 'mobx-react'
-import { LinearGradient } from 'expo-linear-gradient'
+import { LinearGradient } from '@components'
 import { _, systemStore } from '@stores'
 import { IOS } from '@constants'
 import { styles } from './styles'

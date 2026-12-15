@@ -6,8 +6,7 @@
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { LinearGradient } from 'expo-linear-gradient'
-import { Cover, Text } from '@components'
+import { Cover, LinearGradient, Text } from '@components'
 import { InView } from '@_'
 import { _, subjectStore, systemStore } from '@stores'
 import { MODEL_SUBJECT_TYPE } from '@constants'

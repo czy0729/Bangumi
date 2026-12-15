@@ -7,7 +7,7 @@
 import { useMemo } from 'react'
 import { Animated as RNAnimated, StyleSheet, View } from 'react-native'
 import Animated from 'react-native-reanimated'
-import { LinearGradient } from 'expo-linear-gradient'
+import { LinearGradient } from '../../linear-gradient'
 import { useShimmerAnimation, useShimmerAnimationReanimated } from './hooks'
 import { GRADIENT, USE_REANIMATED } from './ds'
 import { styles } from './styles'

@@ -7,7 +7,7 @@
  * 照片墙渐变背景
  */
 import { observer } from 'mobx-react'
-import { LinearGradient } from 'expo-linear-gradient'
+import { LinearGradient } from '@components'
 import { _, useStore } from '@stores'
 
 import type { Ctx } from '../../types'
