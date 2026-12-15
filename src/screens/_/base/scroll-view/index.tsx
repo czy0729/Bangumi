@@ -2,9 +2,9 @@
  * @Author: czy0729
  * @Date: 2025-08-15 14:52:03
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-03-19 20:23:44
+ * @Last Modified time: 2026-12-16 00:15:58
  */
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { RefreshControl } from 'react-native'
 import { ScrollView as ScrollViewComp } from '@components'
 import { _ } from '@stores'
@@ -27,6 +27,9 @@ export const ScrollView = ({
   children
 }: ScrollViewProps) => {
   const [refreshing, setRefreshing] = useState(false)
+  const { colorMain, colorSub, colorPlain } = _
+  const colorDarkModeLevel2 = _._colorDarkModeLevel2
+
   const handleRefresh = useCallback(async () => {
     if (!onRefresh) return
 
@@ -40,25 +43,42 @@ export const ScrollView = ({
     }
   }, [onRefresh])
 
+  /** 下拉刷新控件, 参数不变时复用同一元素 */
+  const refreshControl = useMemo(
+    () =>
+      onRefresh ? (
+        <RefreshControl
+          colors={colors || [colorMain]}
+          titleColor={titleColor || colorSub}
+          tintColor={tintColor || colorSub}
+          progressBackgroundColor={
+            progressBackgroundColor || _.select(colorPlain, colorDarkModeLevel2)
+          }
+          refreshing={refreshing}
+          onRefresh={handleRefresh}
+        />
+      ) : null,
+    [
+      colors,
+      handleRefresh,
+      onRefresh,
+      progressBackgroundColor,
+      refreshing,
+      tintColor,
+      titleColor,
+      colorMain,
+      colorSub,
+      colorPlain,
+      colorDarkModeLevel2
+    ]
+  )
+
   return (
     <ScrollViewComp
       forwardRef={forwardRef}
       style={style}
       contentContainerStyle={contentContainerStyle}
-      refreshControl={
-        onRefresh ? (
-          <RefreshControl
-            colors={colors || [_.colorMain]}
-            titleColor={titleColor || _.colorSub}
-            tintColor={tintColor || _.colorSub}
-            progressBackgroundColor={
-              progressBackgroundColor || _.select(_.colorPlain, _._colorDarkModeLevel2)
-            }
-            refreshing={refreshing}
-            onRefresh={handleRefresh}
-          />
-        ) : null
-      }
+      refreshControl={refreshControl}
       keyboardDismissMode='on-drag'
       onScroll={onScroll}
     >

@@ -6,7 +6,7 @@
  *
  * 抽屉开合状态与跨页收起
  */
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { BackHandler } from 'react-native'
 import { systemStore, uiStore } from '@stores'
 import { navigationReference } from '@utils'
@@ -21,9 +21,10 @@ export function useMoreMenu(): UseMoreMenu {
   const { visible, all } = uiStore.moreMenu
   const { statusBarHeight, bottom } = useInsets()
 
-  const menus = getMenus(systemStore.setting.discoveryMenu)
-  const visibleMenus = getVisibleMenus(menus)
-  const hiddenMenus = getHiddenMenus(menus)
+  const { discoveryMenu } = systemStore.setting
+  const menus = useMemo(() => getMenus(discoveryMenu), [discoveryMenu])
+  const visibleMenus = useMemo(() => getVisibleMenus(menus), [menus])
+  const hiddenMenus = useMemo(() => getHiddenMenus(menus), [menus])
 
   // 首次打开后才挂载列表
   const [rendered, setRendered] = useState(visible)

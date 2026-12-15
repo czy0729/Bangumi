@@ -25,7 +25,7 @@ export function getPosition(
   x: number,
   y: number,
   rows: number = 3,
-  recommandPosition: 'top' | 'bottom'
+  recommandPosition?: '' | 'top' | 'bottom'
 ): {
   position: Position
   style: Style
@@ -66,7 +66,7 @@ export function getPosition(
   }
 }
 
-export function getLikesGridEmoji(value: any) {
+export function getLikesGridEmoji(value: string | number) {
   const item = DATA.find(([, second]) => second === Number(value))
   return item ? item[0] : 38
 }

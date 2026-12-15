@@ -4,6 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-06-07 21:00:18
  */
+import { useMemo } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Cover, Flex, ScrollView, Touchable } from '@components'
@@ -18,27 +19,30 @@ import { styles } from './styles'
 import type { Props } from './types'
 
 function Images({ type, image, p3Text, p3Url, onNavigate }: Props) {
-  const images = image.map((item: string, index: number) => {
-    const isAvatar = !String(!!p3Url.length && p3Url[0]).includes('subject')
+  const isAvatar = !String(!!p3Url.length && p3Url[0]).includes('subject')
 
+  /** 逐张图的点击回调, 按图片列表一次性生成 */
+  const handlers = useMemo(
+    () =>
+      image.map((item, index) => () => {
+        const url = (!!p3Url.length && p3Url[index]) || ''
+        const subjectId = matchSubjectId(url)
+
+        onNavigate(url, {
+          _cn: findSubjectCn(!!p3Text.length && p3Text[index], subjectId),
+          _jp: !!p3Text.length && p3Text[index],
+          _name: !!p3Text.length && p3Text[index],
+          _image: isAvatar ? item : getCoverSrc(item, IMG_WIDTH_SM),
+          _type: type
+        })
+      }),
+    [image, isAvatar, onNavigate, p3Text, p3Url, type]
+  )
+
+  const images = image.map((item: string, index: number) => {
     return (
       <View key={item || index}>
-        <Touchable
-          style={type ? styles.type : styles.image}
-          animate
-          onPress={() => {
-            const url = (!!p3Url.length && p3Url[index]) || ''
-            const subjectId = matchSubjectId(url)
-
-            onNavigate(url, {
-              _cn: findSubjectCn(!!p3Text.length && p3Text[index], subjectId),
-              _jp: !!p3Text.length && p3Text[index],
-              _name: !!p3Text.length && p3Text[index],
-              _image: isAvatar ? item : getCoverSrc(item, IMG_WIDTH_SM),
-              _type: type
-            })
-          }}
-        >
+        <Touchable style={type ? styles.type : styles.image} animate onPress={handlers[index]}>
           <Cover
             src={item}
             size={isAvatar ? AVATAR_COVER_WIDTH : IMG_WIDTH_SM}

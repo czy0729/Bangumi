@@ -6,6 +6,7 @@
  *
  * 目录条目: 封面 / 标题描述 / 编纂者信息
  */
+import { useMemo } from 'react'
 import { observer } from 'mobx-react'
 import { Component, Flex, Link } from '@components'
 import { EVENT } from '@constants'
@@ -50,6 +51,19 @@ export const ItemCatalog = observer(
   }: ItemCatalogProps) => {
     const { data, detailValue, oss, selfIds } = useCatalogData(id, detail)
     const { total, typeCn } = getCatalogCount(typeProps)
+
+    /** 只取前三张有图的封面, 列表内容不变时复用 */
+    const covers = useMemo(
+      () =>
+        (data?.list || [])
+          .filter(item => !!item.image)
+          .slice(0, 3)
+          .map(item => ({
+            id: item.id,
+            image: item.image
+          })),
+      [data?.list]
+    )
 
     // 过滤是否全为 0
     if (!isUser && total === 0) return null
@@ -98,13 +112,7 @@ export const ItemCatalog = observer(
             <InView style={styles.inView} y={InView.y(index - 1, ITEM_CATALOG_HEIGHT)}>
               <Covers
                 title={titleValue}
-                list={list
-                  .filter(item => !!item.image)
-                  .slice(0, 3)
-                  .map(item => ({
-                    id: item.id,
-                    image: item.image
-                  }))}
+                list={covers}
                 total={Math.max(oss?.total || 0, list?.length || 0, total)}
                 typeCn={typeCn}
               />

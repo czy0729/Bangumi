@@ -18,6 +18,7 @@ import { memoStyles } from './styles'
 
 export { ITEM_BLOG_HEIGHT }
 
+import type { LinkProps } from '@components'
 import type { Props as ItemBlogProps } from './types'
 export type { ItemBlogProps }
 
@@ -45,22 +46,28 @@ export const ItemBlog = observer(
     const titleText = useMemo(() => HTMLDecode(title), [title])
     const contentText = useMemo(() => HTMLDecode(content).replace(/[ \u3000]+/g, ' '), [content])
 
-    const linkProps = {
-      path: 'Blog',
-      getParams: () => ({
-        blogId: id,
-        _title: title
+    const linkProps: LinkProps<'Blog'> = useMemo(
+      () => ({
+        path: 'Blog',
+        getParams: () => ({
+          blogId: id,
+          _title: title
+        }),
+        eventId: event.id,
+        getEventData: () => ({
+          to: 'Blog',
+          blogId: id,
+          ...event.data
+        }),
+        onPress: () => {
+          discoveryStore.updateBlogReaded(id)
+        }
       }),
-      eventId: event.id,
-      getEventData: () => ({
-        to: 'Blog',
-        blogId: id,
-        ...event.data
-      }),
-      onPress: () => {
-        discoveryStore.updateBlogReaded(id)
-      }
-    } as const
+      [event.data, event.id, id, title]
+    )
+
+    const zoneParams = useMemo(() => ({ userId }), [userId])
+    const subjectParams = useMemo(() => ({ subjectId }), [subjectId])
 
     const subTextProps = {
       type: 'sub',
@@ -120,12 +127,7 @@ export const ItemBlog = observer(
                 <Flex style={styles.sub}>
                   {!!username && (
                     <>
-                      <Link
-                        path='Zone'
-                        params={{
-                          userId
-                        }}
-                      >
+                      <Link path='Zone' params={zoneParams}>
                         <Text {...subTextProps}>{username}</Text>
                       </Link>
                       <Text {...subTextProps}> · </Text>
@@ -133,13 +135,7 @@ export const ItemBlog = observer(
                   )}
                   {!!subject && (
                     <>
-                      <Link
-                        style={styles.linkFlex}
-                        path='Subject'
-                        params={{
-                          subjectId
-                        }}
-                      >
+                      <Link style={styles.linkFlex} path='Subject' params={subjectParams}>
                         <Text {...subTextProps} ellipsizeMode='middle'>
                           {subject}
                         </Text>

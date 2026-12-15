@@ -10,6 +10,7 @@ import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { ScrollView } from '@components'
 import { _ } from '@stores'
+import { stl } from '@utils'
 import Item from '../item'
 import { memoStyles } from './styles'
 
@@ -21,7 +22,9 @@ function List({ all, bottom, visibleMenus, hiddenMenus }: Props) {
   return (
     <ScrollView
       style={_.container.flex}
-      contentContainerStyle={[styles.contentContainerStyle, { paddingBottom: _.lg + bottom }]}
+      contentContainerStyle={stl(styles.contentContainerStyle, {
+        paddingBottom: _.lg + bottom
+      })}
     >
       {all && visibleMenus.map(item => <Item key={item.key} item={item} />)}
       {all && !!visibleMenus.length && !!hiddenMenus.length && (

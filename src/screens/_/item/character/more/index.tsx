@@ -6,7 +6,7 @@
  *
  * 人物条目右上角更多操作 Popover
  */
-import { useCallback } from 'react'
+import { useCallback, useMemo } from 'react'
 import { observer } from 'mobx-react'
 import { flexStyle, Iconfont } from '@components'
 import { stl } from '@utils'
@@ -60,10 +60,12 @@ function More({ monoId, name }: Props) {
     [monoId, name, navigation, personId]
   )
 
+  const data = useMemo(() => [name, ...PERSONS_ACTORS_DATA], [name])
+
   return (
     <Popover
       style={stl(flexStyle({ justify: 'center' }), styles.navigate, styles.more)}
-      data={[name, ...PERSONS_ACTORS_DATA]}
+      data={data}
       onSelect={handleSelect}
     >
       <Iconfont name='md-more-vert' size={20} />

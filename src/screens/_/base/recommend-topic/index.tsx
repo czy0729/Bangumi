@@ -8,7 +8,7 @@ import { observer } from 'mobx-react'
 import { ActionSheet, Flex, flexStyle, Loading, Text, Touchable } from '@components'
 import { _ } from '@stores'
 import { stl } from '@utils'
-import { useNavigation } from '@utils/hooks'
+import { useNavigation, useStableFn } from '@utils/hooks'
 import { IconTouchable } from '../../icon'
 import { Notice } from '../notice'
 import Item from './item'
@@ -32,6 +32,16 @@ export const RecommendTopic = observer(
     onLoadMore
   }: RecommendTopicProps) => {
     const navigation = useNavigation()
+
+    const handlePressPoweredBy = useStableFn(() => {
+      onHide()
+
+      setTimeout(() => {
+        navigation.push('Zone', {
+          userId: 'wataame'
+        })
+      }, 320)
+    })
 
     const { list, pagination } = data
     const { page, pageTotal } = pagination
@@ -86,19 +96,7 @@ export const RecommendTopic = observer(
             )}
           </Flex>
           <Flex style={styles.ft} justify='end'>
-            <Text
-              type='icon'
-              size={11}
-              onPress={() => {
-                onHide()
-
-                setTimeout(() => {
-                  navigation.push('Zone', {
-                    userId: 'wataame'
-                  })
-                }, 320)
-              }}
-            >
+            <Text type='icon' size={11} onPress={handlePressPoweredBy}>
               Powered by ry.mk · @wataame
             </Text>
           </Flex>

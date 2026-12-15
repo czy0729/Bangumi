@@ -13,7 +13,9 @@ import { LIKE_TYPE_RAKUEN, LIKE_TYPE_SAY, LIKE_TYPE_TIMELINE, WEB } from '@const
 import { HIT_SLOP } from './ds'
 import { styles } from './styles'
 
-function Grid({ data, value, topicId, floorId, formhash, likeType }) {
+import type { GridProps } from '../types'
+
+function Grid({ data, value, topicId, floorId, formhash, likeType }: GridProps) {
   return (
     <Flex wrap='wrap'>
       {data.map(item => (
@@ -31,8 +33,8 @@ function Grid({ data, value, topicId, floorId, formhash, likeType }) {
             if (likeType == LIKE_TYPE_TIMELINE || likeType == LIKE_TYPE_SAY) {
               timelineStore.doLike(
                 {
-                  main_id: topicId,
-                  type: likeType,
+                  main_id: Number(topicId),
+                  type: Number(likeType),
                   value
                 },
                 floorId,
@@ -57,7 +59,7 @@ function Grid({ data, value, topicId, floorId, formhash, likeType }) {
             rakuenStore.doLike(
               {
                 main_id: Number(String(topicId).split('/')?.[1]) || 0,
-                type: likeType || LIKE_TYPE_RAKUEN,
+                type: Number(likeType || LIKE_TYPE_RAKUEN),
                 value
               },
               floorId,

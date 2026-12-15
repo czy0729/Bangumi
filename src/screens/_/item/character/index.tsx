@@ -69,15 +69,25 @@ export const ItemCharacter = observer(
     )
     const y = InView.y(index, type === 'person' ? ITEM_PERSON_HEIGHT : ITEM_CHARACTER_HEIGHT)
 
-    const coverProps: CoverProps = {
-      src: cover
-    }
-    if (cover && typeof cover === 'string') {
-      coverProps.autoSize = IMG_WIDTH
-    } else {
-      coverProps.width = IMG_WIDTH
-      coverProps.height = IMG_WIDTH
-    }
+    const coverProps: CoverProps = useMemo(() => {
+      if (cover && typeof cover === 'string') {
+        return {
+          src: cover,
+          autoSize: IMG_WIDTH
+        }
+      }
+
+      return {
+        src: cover,
+        width: IMG_WIDTH,
+        height: IMG_WIDTH
+      }
+    }, [cover])
+
+    const normalizedPositions = useMemo(
+      () => (positions.length ? positions : position ? [position] : []),
+      [position, positions]
+    )
 
     return (
       <Component id='item-character' data-key={id} style={styles.container}>
@@ -98,7 +108,7 @@ export const ItemCharacter = observer(
               jp={jp}
               replies={replies}
               info={info}
-              position={positions.length ? positions : position ? [position] : []}
+              position={normalizedPositions}
               positionDetails={positionDetails}
             />
             <Actors actors={actors} y={y} event={event} />

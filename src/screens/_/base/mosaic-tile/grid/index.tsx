@@ -6,6 +6,7 @@
  *
  * 热力图网格: 星期列、月份刻度与按次数的色阶
  */
+import { useMemo } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, Heatmap, ScrollView, Text, Touchable } from '@components'
@@ -27,6 +28,20 @@ function Grid({ days, monthColumns, mosaicTile, todayStr, unit }: Props) {
     4: _.select('#fe5060', 'rgba(254, 138, 149, 0.8)'),
     5: _.select('#fd293d', 'rgba(254, 138, 149, 1)')
   }
+
+  /** 逐格点击回调, 按日期一次性生成 */
+  const handlers = useMemo(() => {
+    const map: Record<string, () => void> = {}
+    days.forEach(item => {
+      const value = mosaicTile[item] || 0
+      map[item] = () => {
+        info(`${item}：${value} ${unit}`)
+        feedback(true)
+      }
+    })
+
+    return map
+  }, [days, mosaicTile, unit])
 
   return (
     <Flex style={styles.container} align='start'>
@@ -74,14 +89,7 @@ function Grid({ days, monthColumns, mosaicTile, todayStr, unit }: Props) {
                 return value === 0 ? (
                   <View key={item} style={itemStyle} />
                 ) : (
-                  <Touchable
-                    key={item}
-                    style={itemStyle}
-                    onPress={() => {
-                      info(`${item}：${value} ${unit}`)
-                      feedback(true)
-                    }}
-                  />
+                  <Touchable key={item} style={itemStyle} onPress={handlers[item]} />
                 )
               })}
             </Flex>

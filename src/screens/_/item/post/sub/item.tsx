@@ -4,6 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-11 23:28:59
  */
+import { useMemo } from 'react'
 import { View } from 'react-native'
 import { Avatar, Component, Flex, Text } from '@components'
 import { _, systemStore } from '@stores'
@@ -83,11 +84,16 @@ export default memo(
     const msg = decodedMsg
     const rawMsg = removeHTMLTag(msg)
     const isDelete = rawMsg.includes('删除了回复')
-    if (filterDelete && isDelete) return null
 
     const isAuthor = authorId === userId
     const isLayer = !isAuthor && uid === userId
     const isFriend = myFriendsMap[userId]
+    const right = useMemo(
+      () => <UserLabel isAuthor={isAuthor} isFriend={isFriend} isLayer={isLayer} />,
+      [isAuthor, isFriend, isLayer]
+    )
+
+    if (filterDelete && isDelete) return null
 
     // +N 的楼层, 只有表情的楼层
     if (isDelete || (rawMsg.length <= 10 && REG_PLUS.test(rawMsg)) || REG_BGM.test(msg.trim())) {
@@ -181,7 +187,7 @@ export default memo(
                     size={userName.length > 10 ? 12 : 14}
                     lineHeight={14}
                     bold
-                    right={<UserLabel isAuthor={isAuthor} isFriend={isFriend} isLayer={isLayer} />}
+                    right={right}
                   >
                     {userName}
                   </Name>

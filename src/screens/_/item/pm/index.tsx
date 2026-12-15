@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-20 05:29:09
  */
-import { useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Avatar, Component, Flex, Link, Text } from '@components'
@@ -15,6 +15,7 @@ import { InView, Name } from '../../base'
 import { ITEM_HEIGHT } from './ds'
 import { memoStyles } from './styles'
 
+import type { LinkProps } from '@components'
 import type { TimerRef } from '@types'
 import type { Props as ItemPMProps } from './types'
 export type { ItemPMProps }
@@ -39,27 +40,42 @@ export const ItemPM = observer(
     const refreshTimer = useRef<TimerRef>(null)
     useEffect(() => () => clearTimeout(refreshTimer.current), [])
 
+    const linkProps: LinkProps<'PM'> = useMemo(
+      () => ({
+        path: 'PM',
+        getParams: () => ({
+          id,
+          _userId: userId
+        }),
+        eventId: event.id,
+        getEventData: () => ({
+          to: 'PM',
+          ...event.data
+        }),
+        onPress: () => {
+          if (!isNew) return
+
+          refreshTimer.current = setTimeout(() => {
+            onRefresh()
+          }, 4000)
+        }
+      }),
+      [event.data, event.id, id, isNew, onRefresh, userId]
+    )
+
+    const right = useMemo(
+      () => (
+        <Text type='sub' size={11} lineHeight={15} bold>
+          {'  '}
+          {time}
+        </Text>
+      ),
+      [time]
+    )
+
     return (
       <Component id='item-pm' data-key={id}>
-        <Link
-          path='PM'
-          getParams={() => ({
-            id,
-            _userId: userId
-          })}
-          eventId={event.id}
-          getEventData={() => ({
-            to: 'PM',
-            ...event.data
-          })}
-          onPress={() => {
-            if (!isNew) return
-
-            refreshTimer.current = setTimeout(() => {
-              onRefresh()
-            }, 4000)
-          }}
-        >
+        <Link {...linkProps}>
           <Flex style={styles.container} align='start'>
             <View style={styles.avatar}>
               <InView style={styles.inView} y={ITEM_HEIGHT * (index + 1)}>
@@ -76,12 +92,7 @@ export const ItemPM = observer(
                     lineHeight={15}
                     bold
                     showFriend
-                    right={
-                      <Text type='sub' size={11} lineHeight={15} bold>
-                        {'  '}
-                        {time}
-                      </Text>
-                    }
+                    right={right}
                   >
                     {name}
                   </Name>

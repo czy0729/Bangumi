@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2020-04-28 12:02:22
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-16 01:41:39
+ * @Last Modified time: 2026-12-16 00:37:36
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
@@ -11,12 +11,11 @@ import { getCoverSrc } from '@components/cover/utils'
 import { _, collectionStore } from '@stores'
 import { cnjp, getMonoCoverSmall, x18 } from '@utils'
 import { t } from '@utils/fetch'
-import { useExpandLazy } from '@utils/hooks'
+import { useExpandLazy, useStableFn } from '@utils/hooks'
 import { EVENT, IMG_INFO_ONLY } from '@constants'
 import { InView, Tag } from '../../base'
 import {
   AVATAR_SIZE,
-  
   COVER_HEIGHT,
   COVER_WIDTH,
   ITEM_HEIGHT,
@@ -56,6 +55,21 @@ export const ItemVoice = observer(
     const cn = cnjp(nameCn, name)
     const jp = cnjp(name, nameCn)
     const y = (collected !== '全部' ? ITEM_HEIGHT_WITH_COLLECTED : ITEM_HEIGHT) * index
+
+    const handlePressMono = useStableFn(() => {
+      navigation.push('Mono', {
+        monoId: `character/${id}`,
+        _name: nameCn,
+        _jp: name,
+        _image: cover
+      })
+
+      t(event.id, {
+        ...event.data,
+        to: 'Mono',
+        monoId: id
+      })
+    })
 
     // 条目收藏状态, 同一渲染内每个 id 只查一次
     // as const 让 map 回调产出元组, 否则被推断成数组, new Map 参数类型不匹配
@@ -154,23 +168,7 @@ export const ItemVoice = observer(
       <>
         <Flex style={styles.wrap} align='start'>
           <Flex.Item flex={1.8}>
-            <Touchable
-              animate
-              onPress={() => {
-                navigation.push('Mono', {
-                  monoId: `character/${id}`,
-                  _name: nameCn,
-                  _jp: name,
-                  _image: cover
-                })
-
-                t(event.id, {
-                  ...event.data,
-                  to: 'Mono',
-                  monoId: id
-                })
-              }}
-            >
+            <Touchable animate onPress={handlePressMono}>
               <Flex align='start'>
                 <InView style={styles.inViewAvatar} y={y}>
                   <Squircle width={AVATAR_SIZE} height={AVATAR_SIZE} radius={_.radiusSm}>

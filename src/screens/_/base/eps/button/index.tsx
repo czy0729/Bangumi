@@ -50,14 +50,18 @@ function Button({ props, item, epStatus = '', isSp = false, num = 0 }: Props) {
     marginRight: !_.isLandscape && !_.isPad && !WSA && isSide ? 0 : margin,
     marginBottom: 6
   }
-  const btnPassProps = {
-    style: {
-      width,
-      height: width
-    },
-    styleText: type === 'dropped' && styles.textThrough,
-    type
-  } as const
+  const btnPassProps = useMemo(
+    () =>
+      ({
+        style: {
+          width,
+          height: width
+        },
+        styleText: type === 'dropped' && styles.textThrough,
+        type
+      } as const),
+    [styles.textThrough, type, width]
+  )
 
   const memoPopoverData = useMemo(
     () => getPopoverData(item, isSp, canPlay, login, advance, userProgress, epStatus),
@@ -65,12 +69,15 @@ function Button({ props, item, epStatus = '', isSp = false, num = 0 }: Props) {
   )
 
   // 弹出层属性 (菜单渲染方式由 Popover 内部按平台处理)
-  const popoverProps = {
-    title: [`ep${item.sort}`, item.airdate || item.duration].filter(i => !!i).join(' · '),
-    desc: item.airdate || item.duration,
-    data: memoPopoverData,
-    onSelect: (value: string) => onSelect(value, item, subjectId)
-  }
+  const popoverProps = useMemo(
+    () => ({
+      title: [`ep${item.sort}`, item.airdate || item.duration].filter(i => !!i).join(' · '),
+      desc: item.airdate || item.duration,
+      data: memoPopoverData,
+      onSelect: (value?: string) => onSelect?.(value, item, subjectId)
+    }),
+    [item, memoPopoverData, onSelect, subjectId]
+  )
 
   const elHeatMap = useMemo(() => {
     if (!heatMap) return null

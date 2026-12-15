@@ -2,25 +2,25 @@
  * @Author: czy0729
  * @Date: 2023-03-02 20:50:58
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-17 07:00:05
+ * @Last Modified time: 2026-12-16 00:00:00
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { View } from 'react-native'
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
+import Animated, { useSharedValue } from 'react-native-reanimated'
 import { observer } from 'mobx-react'
 import { Button } from '@components'
-import { CONFIG, PERSPECTIVE } from '@components/flip/ds'
+import { CONFIG } from '@components/flip/ds'
 import { _ } from '@stores'
-import { feedback, urlStringify } from '@utils'
-import { IOS } from '@constants'
+import { feedback } from '@utils'
+import { useFlipStyle } from './hooks'
+import { getHeight, getSignature } from './utils'
 
 import type { Props } from './types'
 
 let feedbacked = false
 
 function FlipBtn({ style, styleText, type, text, onAnimated }: Props) {
-  const _style = (style || {}) as Record<string, unknown>
-  const height = typeof _style.height === 'number' ? _style.height : _.device(32, 44)
+  const height = getHeight(style) ?? _.device(32, 44)
 
   const animate = true
   const activeRef = useSharedValue(0)
@@ -42,13 +42,13 @@ function FlipBtn({ style, styleText, type, text, onAnimated }: Props) {
   /** 同步 beforeProps */
   useEffect(() => {
     if (!animate) setBeforeProps(defaultProps)
-  }, [animate, style, styleText, type, text, defaultProps])
+  }, [animate, defaultProps])
 
   /** 动画触发 */
   useEffect(() => {
     if (!animate || animatedRef.current || activeRef.value) return
 
-    if (urlStringify(defaultProps) !== urlStringify(beforeProps)) {
+    if (getSignature(defaultProps) !== getSignature(beforeProps)) {
       animatedRef.current = true
       setAfterProps(defaultProps)
 
@@ -65,36 +65,14 @@ function FlipBtn({ style, styleText, type, text, onAnimated }: Props) {
         activeRef.value = 1
 
         setTimeout(() => {
-          onAnimated()
+          onAnimated?.()
         }, CONFIG.duration)
       }, 240)
     }
   }, [animate, beforeProps, defaultProps, activeRef, onAnimated])
 
-  const createAnimatedStyle = (isBefore: boolean) =>
-    useAnimatedStyle(() => {
-      const rotate = IOS
-        ? '0deg'
-        : isBefore
-        ? activeRef.value
-          ? '90deg'
-          : '0deg'
-        : activeRef.value
-        ? '0deg'
-        : '90deg'
-
-      return {
-        opacity: withTiming(isBefore ? 1 - activeRef.value : activeRef.value, CONFIG),
-        transform: [
-          { perspective: PERSPECTIVE },
-          { rotateX: withTiming(rotate, CONFIG) },
-          { translateY: withTiming(-activeRef.value * height, CONFIG) }
-        ]
-      } as const
-    })
-
-  const beforeStyleAnimated = createAnimatedStyle(true)
-  const afterStyleAnimated = createAnimatedStyle(false)
+  const beforeStyleAnimated = useFlipStyle({ activeRef, isBefore: true, height })
+  const afterStyleAnimated = useFlipStyle({ activeRef, isBefore: false, height })
 
   const space = 8
   const containerStyle = {
@@ -125,7 +103,7 @@ function FlipBtn({ style, styleText, type, text, onAnimated }: Props) {
         </Animated.View>
       </View>
 
-      <View style={{ marginTop: -height }} />
+      <View style={animatedViewStyle} />
     </>
   )
 }

@@ -2,11 +2,12 @@
  * @Author: czy0729
  * @Date: 2023-03-31 12:57:51
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-19 10:29:17
+ * @Last Modified time: 2026-12-16 00:13:50
  */
 import { observer } from 'mobx-react'
 import { Component, PopoverContent, Portal } from '@components'
 import { _, rakuenStore } from '@stores'
+import { stl } from '@utils'
 import { LIKE_TYPE_TIMELINE } from '@constants'
 import { BlurView } from '../blur-view'
 import Grid from './grid'
@@ -14,9 +15,11 @@ import { getPosition } from './utils'
 import { DATA, DATA_TIMELINE } from './ds'
 import { memoStyles } from './styles'
 
+import type { Props } from './types'
+
 /** 贴贴浮出选择框 */
 export const LikesGrid = observer(
-  ({ visible, portalKey, x, y, value, topicId, floorId, formhash, likeType, offsets }) => {
+  ({ visible, portalKey, x, y, value, topicId, floorId, formhash, likeType, offsets }: Props) => {
     if (!rakuenStore.setting.likes) return null
 
     const styles = memoStyles()
@@ -40,12 +43,7 @@ export const LikesGrid = observer(
           >
             {!!topicId && (
               <BlurView
-                style={[
-                  styles.container,
-                  {
-                    height: position.height
-                  }
-                ]}
+                style={stl(styles.container, { height: position.height })}
                 intensity={_.select(64, 80)}
               >
                 <Grid

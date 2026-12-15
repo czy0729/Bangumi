@@ -2,8 +2,9 @@
  * @Author: czy0729
  * @Date: 2022-08-13 04:56:33
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-29 19:34:00
+ * @Last Modified time: 2026-12-16 00:15:26
  */
+import { useMemo } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import {
@@ -20,6 +21,7 @@ import { getCoverSrc } from '@components/cover/utils'
 import { _, subjectStore, systemStore, uiStore } from '@stores'
 import { cnjp, navigationReference } from '@utils'
 import { t } from '@utils/fetch'
+import { useStableFn } from '@utils/hooks'
 import { IMG_HEIGHT, IMG_WIDTH } from '@constants'
 import { BlurView } from '../blur-view'
 import { Rank } from '../rank'
@@ -43,8 +45,28 @@ export const Popable = observer(({ subjectId, visible, portalKey, x, y }: Popabl
     .filter(Boolean)
     .join(' · ')
 
-  const position = getPopablePosition(x, y)
+  const position = useMemo(() => getPopablePosition(x, y), [x, y])
   const src = images?.medium
+
+  const handlePress = useStableFn(() => {
+    const navigation = navigationReference()
+    if (!navigation) return
+
+    uiStore.closePopableSubject()
+    setTimeout(() => {
+      navigation.push('Subject', {
+        subjectId,
+        _jp: name,
+        _cn: name_cn,
+        _image: getCoverSrc(src, IMG_WIDTH)
+      })
+
+      t('其他.缩略框跳转', {
+        subjectId,
+        to: 'Subject'
+      })
+    }, 40)
+  })
 
   return (
     <Component id='base-popable'>
@@ -57,27 +79,7 @@ export const Popable = observer(({ subjectId, visible, portalKey, x, y }: Popabl
           {!!subjectId && (
             <BlurView style={styles.container} intensity={_.select(64, 80)}>
               {textTop ? (
-                <Touchable
-                  onPress={() => {
-                    const navigation = navigationReference()
-                    if (!navigation) return
-
-                    uiStore.closePopableSubject()
-                    setTimeout(() => {
-                      navigation.push('Subject', {
-                        subjectId,
-                        _jp: name,
-                        _cn: name_cn,
-                        _image: getCoverSrc(src, IMG_WIDTH)
-                      })
-
-                      t('其他.缩略框跳转', {
-                        subjectId,
-                        to: 'Subject'
-                      })
-                    }, 40)
-                  }}
-                >
+                <Touchable onPress={handlePress}>
                   <Flex align='start'>
                     <Cover
                       key={subjectId}

@@ -6,22 +6,19 @@
  *
  * 单个筛选组
  */
+import { useRef } from 'react'
 import { ScrollView, View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, Heatmap, Text, Touchable } from '@components'
 import { _, useStore } from '@stores'
 import { info, isArray, scrollToX, stl } from '@utils'
+import { useStableFn } from '@utils/hooks'
 import { SCROLL_VIEW_RESET_PROPS } from '@constants'
 import i18n from '@constants/i18n'
 import { HIT_SLOP } from '../ds'
 import { memoStyles } from '../styles'
 import Option from '../option'
-import {
-  ITEM_WIDTH,
-  SCROLL_INITIAL_DELAY,
-  WIDE_ITEM_TITLES,
-  WIDE_ITEM_WIDTH
-} from './ds'
+import { ITEM_WIDTH, SCROLL_INITIAL_DELAY, WIDE_ITEM_TITLES, WIDE_ITEM_WIDTH } from './ds'
 
 import type { Ctx } from '../types'
 import type { OptionValue, Props } from './types'
@@ -51,8 +48,28 @@ function Row({ item, counts, eventId }: Props) {
     return item.nums?.[String(value)]
   }
 
-  const handleSelect = (value: OptionValue, multi?: boolean) => {
+  const handleSelect = useStableFn((value: OptionValue, multi?: boolean) => {
     if (typeof $?.onSelect === 'function') $.onSelect(item.type, value, multi)
+  })
+
+  /** 逐项回调按 value 缓存, 避免每次渲染给每个候选项新建闭包 */
+  const handlersRef = useRef<Map<string, { press: () => void; longPress?: () => void }> | null>(
+    null
+  )
+  const getHandler = (value: OptionValue) => {
+    if (!handlersRef.current) handlersRef.current = new Map()
+
+    const cacheKey = `${String(value)}|${multiSelect ? 1 : 0}`
+    let handler = handlersRef.current.get(cacheKey)
+    if (!handler) {
+      handler = {
+        press: () => handleSelect(value),
+        longPress: multiSelect ? () => handleSelect(value, true) : undefined
+      }
+      handlersRef.current.set(cacheKey, handler)
+    }
+
+    return handler
   }
 
   return (
@@ -122,8 +139,8 @@ function Row({ item, counts, eventId }: Props) {
                         disabled={!isActive(value) && getNum(value) === 0}
                         multiSelect={multiSelect}
                         eventId={eventId}
-                        onPress={() => handleSelect(value)}
-                        onLongPress={multiSelect ? () => handleSelect(value, true) : undefined}
+                        onPress={getHandler(value).press}
+                        onLongPress={getHandler(value).longPress}
                       />
                     ))}
                   </Flex>
@@ -144,7 +161,7 @@ function Row({ item, counts, eventId }: Props) {
                       active={isActive(value)}
                       disabled={!isActive(value) && getNum(value) === 0}
                       eventId={eventId}
-                      onPress={() => handleSelect(value)}
+                      onPress={getHandler(value).press}
                     />
                   ))
                 )}

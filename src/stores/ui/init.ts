@@ -45,7 +45,7 @@ export const STATE = {
     value: '',
     likeType: '' as string | number,
     offsets: {
-      recommandPosition: '',
+      recommandPosition: '' as '' | 'top' | 'bottom',
       x: 0,
       y: 0
     }

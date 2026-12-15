@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-19 17:48:45
  */
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { observer } from 'mobx-react'
 import { Component, Text } from '@components'
 import { systemStore, usersStore } from '@stores'
@@ -43,17 +43,21 @@ export const Name = observer(
 
     const showLabel = showFriend && !!usersStore.myFriendsMap[userId]
     const showRight = showLabel || right
-    const elRight = showRight ? (
-      <>
-        {showLabel && (
-          <Text type='warning' size={11} lineHeight={textLineHeight}>
-            {' '}
-            好友
-          </Text>
-        )}
-        {right}
-      </>
-    ) : null
+    const elRight = useMemo(
+      () =>
+        showRight ? (
+          <>
+            {showLabel && (
+              <Text type='warning' size={11} lineHeight={textLineHeight}>
+                {' '}
+                好友
+              </Text>
+            )}
+            {right}
+          </>
+        ) : null,
+      [right, showLabel, showRight, textLineHeight]
+    )
 
     const passProps = {
       style,

@@ -9,10 +9,13 @@
 import { observer } from 'mobx-react'
 import { Flex, Iconfont, Popover, Text } from '@components'
 import { _ } from '@stores'
+import { useStableFn } from '@utils/hooks'
 import { HEATMAP_TYPES } from '../ds'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
+
+const HEATMAP_TYPE_LABELS = HEATMAP_TYPES.map(item => item.label)
 
 function Footer({ type, loading, total, unit, onTypeChange }: Props) {
   const styles = memoStyles()
@@ -20,17 +23,19 @@ function Footer({ type, loading, total, unit, onTypeChange }: Props) {
   const currentTypeLabel =
     HEATMAP_TYPES.find(item => item.value === type)?.label || HEATMAP_TYPES[0].label
 
+  const handleSelect = useStableFn((label: string) => {
+    const next = HEATMAP_TYPES.find(item => item.label === label)
+    if (next) onTypeChange?.(next.value)
+  })
+
   return (
     <Flex style={styles.footer} align='center'>
       {!!onTypeChange && (
         <Popover
           style={styles.popover}
-          data={HEATMAP_TYPES.map(item => item.label)}
+          data={HEATMAP_TYPE_LABELS}
           value={currentTypeLabel}
-          onSelect={label => {
-            const next = HEATMAP_TYPES.find(item => item.label === label)
-            if (next) onTypeChange(next.value)
-          }}
+          onSelect={handleSelect}
         >
           <Flex style={styles.trigger} justify='center'>
             <Text type={_.select('sub', 'icon')} size={12} bold>
