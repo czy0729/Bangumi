@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-16 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-16 03:16:13
+ * @Last Modified time: 2026-12-17 02:02:22
  */
 import { _ } from '@stores'
 import { CHART_COLORS, CHART_HEIGHT, PUBLIC_ONLINE_SUCCESS_COLOR, TOOLTIP_WIDTH } from './ds'
@@ -28,12 +28,9 @@ export const memoStyles = _.memoStyles(() => ({
   chartWrap: {
     paddingTop: _.sm,
     paddingRight: _.sm,
-    paddingBottom: _.xs,
+    paddingBottom: 12,
     marginTop: _.sm,
-    backgroundColor: _.select(
-      CHART_COLORS.light.background,
-      CHART_COLORS.dark.background
-    ),
+    backgroundColor: _.select(CHART_COLORS.light.background, CHART_COLORS.dark.background),
     borderWidth: _.select(1, 0),
     borderColor: _.colorBorder,
     borderRadius: _.radiusMd
@@ -70,10 +67,7 @@ export const memoStyles = _.memoStyles(() => ({
     paddingTop: 4,
     paddingBottom: 5,
     paddingHorizontal: 8,
-    backgroundColor: _.select(
-      CHART_COLORS.light.tooltipBg,
-      CHART_COLORS.dark.tooltipBg
-    ),
+    backgroundColor: _.select(CHART_COLORS.light.tooltipBg, CHART_COLORS.dark.tooltipBg),
     borderWidth: 1,
     borderColor: _.select(CHART_COLORS.light.tooltipBorder, CHART_COLORS.dark.tooltipBorder),
     borderRadius: _.radiusXs
@@ -84,9 +78,8 @@ export const memoStyles = _.memoStyles(() => ({
   axisX: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: 2,
-    marginLeft: 46,
-    paddingRight: _.xs
+    paddingRight: _.xs,
+    marginLeft: 46
   },
   caption: {
     marginTop: _.sm

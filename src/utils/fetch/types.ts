@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-08-06 12:14:09
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-05 05:40:22
+ * @Last Modified time: 2026-12-17 01:50:29
  */
 
 /** 底层请求配置，直接传递给网络库 */
@@ -59,7 +59,7 @@ export type FetchHTMLArgs = {
   url: string
 
   /** 请求参数 */
-  data?: Record<string, string | number | boolean>
+  data?: Record<string, string | number | boolean | (string | number | boolean)[]>
 
   /** 自定义请求头 */
   headers?: Record<string, string>

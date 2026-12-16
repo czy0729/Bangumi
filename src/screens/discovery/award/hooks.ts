@@ -2,9 +2,9 @@
  * @Author: czy0729
  * @Date: 2026-04-30 00:10:04
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-10-10 10:10:00
+ * @Last Modified time: 2026-12-17 01:50:14
  *
- * 年鉴页面逻辑: 拉取并处理 html, 处理 webview 点击跳转
+ * 传统年鉴页面逻辑: 拉取并处理 html, 处理 webview 点击跳转
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { systemStore } from '@stores'
@@ -31,20 +31,22 @@ import type { MessageData, Params } from './types'
 
 const HTML_CACHE: Record<string, string> = {}
 
-/** 年鉴页面逻辑 */
+/** 传统年鉴页面逻辑 */
 export function useAwardPage({ navigation, route }: NavigationProps<Params>) {
   const [loading, setLoading] = useState(true)
   const [html, setHtml] = useState('')
-
   const uri = route?.params?.uri || ''
+
   const year = useMemo(() => getAwardYear(uri), [uri])
+  const cacheKey = uri
   const proxyBaseUrl = useMemo(() => restoreNativeUrl(applyProxy(HOST).url), [])
+  const baseUrl = proxyBaseUrl
   const source = useMemo(
     () => ({
       html,
-      baseUrl: proxyBaseUrl
+      baseUrl
     }),
-    [html, proxyBaseUrl]
+    [html, baseUrl]
   )
 
   const handleLoad = useCallback(() => {
@@ -102,9 +104,7 @@ export function useAwardPage({ navigation, route }: NavigationProps<Params>) {
           data?: MessageData
         }
 
-        if (type === 'onclick') {
-          handleDirect(data)
-        }
+        if (type === 'onclick') handleDirect(data || {})
       } catch {
         // 忽略非注入脚本的消息与解析失败
         return
@@ -119,20 +119,18 @@ export function useAwardPage({ navigation, route }: NavigationProps<Params>) {
       const rawHtml = await fetchHTML({ url })
       const transformed = transformAwardHTML(rawHtml, year)
 
-      HTML_CACHE[uri] = transformed
+      HTML_CACHE[cacheKey] = transformed
       ensureRecordLimit(HTML_CACHE, 3)
       setHtml(transformed)
 
-      if (WEB) {
-        setStorage(`${NAMESPACE}|html|${uri}`, transformed)
-      }
+      if (WEB) setStorage(`${NAMESPACE}|html|${uri}`, transformed)
     } catch {
       handleError()
     }
-  }, [uri, year, handleError])
+  }, [uri, year, cacheKey, handleError])
 
   useEffect(() => {
-    const cache = HTML_CACHE[uri]
+    const cache = HTML_CACHE[cacheKey]
     if (cache) {
       setHtml(cache)
       handleLoad()
@@ -157,7 +155,7 @@ export function useAwardPage({ navigation, route }: NavigationProps<Params>) {
     }, 3000)
 
     return () => clearTimeout(timer)
-  }, [uri, year, handleFetch, handleLoad])
+  }, [uri, year, cacheKey, handleFetch, handleLoad])
 
   return {
     /** 是否显示加载中 */

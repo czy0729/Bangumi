@@ -1,0 +1,234 @@
+/*
+ * @Author: czy0729
+ * @Date: 2026-12-16 00:00:00
+ * @Last Modified by: czy0729
+ * @Last Modified time: 2026-12-16 00:00:00
+ */
+import { getProxyStrategy } from '@utils/proxy'
+import { getSupporterConfig } from '@utils/kv/worker'
+import {
+  getWrappedImageUrl,
+  getWrappedInjectedJavaScript,
+  getWrappedYear,
+  normalizeWrappedUrl,
+  transformWrappedHTML
+} from '..'
+
+jest.mock('@utils/proxy', () => ({
+  getProxyStrategy: jest.fn()
+}))
+
+jest.mock('@utils/kv/worker', () => ({
+  getSupporterConfig: jest.fn()
+}))
+
+jest.mock('@utils/thirdParty/crypto', () => ({
+  __esModule: true,
+  default: { get: () => '[]', set: () => '' },
+  get: () => '[]',
+  set: () => '',
+  hmacSHA256: jest.fn(() => '0123456789abcdef')
+}))
+
+const mockedStrategy = getProxyStrategy as jest.Mock
+const mockedConfig = getSupporterConfig as jest.Mock
+
+beforeEach(() => {
+  mockedStrategy.mockReturnValue({ disabled: false, ech: false })
+  mockedConfig.mockReturnValue({
+    host: '',
+    secret: '',
+    lainHost: 'https://proxy.example.test',
+    lainSecret: 'secret'
+  })
+})
+
+describe('wrapped 通用地址处理', () => {
+  it('规范化地址用于比较', () => {
+    expect(normalizeWrappedUrl('HTTPS://Wrapped.BGMStat.us/2026/u/1/#x')).toBe(
+      'https://wrapped.bgmstat.us/2026/u/1'
+    )
+    expect(normalizeWrappedUrl('https://wrapped.bgmstat.us/')).toBe(
+      'https://wrapped.bgmstat.us/'
+    )
+    expect(normalizeWrappedUrl('https://wrapped.bgmstat.us/2026/?user=1')).toBe(
+      'https://wrapped.bgmstat.us/2026?user=1'
+    )
+  })
+
+  it('从 wrapped 路径提取年份', () => {
+    expect(getWrappedYear('https://wrapped.bgmstat.us/2026/u/1', '2026')).toBe('2026')
+    expect(getWrappedYear('https://wrapped.bgmstat.us/2025/u/1', '2026')).toBe('2025')
+    expect(getWrappedYear('https://wrapped.bgmstat.us/', '2026')).toBe('2026')
+  })
+})
+
+describe('图片代理改写', () => {
+  it('非直连模式改写 lain 与 bgm.tv/img 图片', () => {
+    expect(getWrappedImageUrl('https://lain.bgm.tv/r/200/pic/cover/l/1.jpg')).toBe(
+      'https://proxy.example.test/wrapped/lain/r/200/pic/cover/l/1.jpg?v=0123456789abcdef'
+    )
+    expect(getWrappedImageUrl('https://bgm.tv/img/smiles/tv/15.gif')).toBe(
+      'https://proxy.example.test/wrapped/bgm/img/smiles/tv/15.gif?v=0123456789abcdef'
+    )
+    expect(getWrappedImageUrl('https://lain.bangumi.tv/r/200/pic/cover/l/1.jpg')).toBe(
+      'https://proxy.example.test/wrapped/lain/r/200/pic/cover/l/1.jpg?v=0123456789abcdef'
+    )
+    expect(getWrappedImageUrl('https://www.bgm.tv/img/smiles/tv/15.gif')).toBe(
+      'https://proxy.example.test/wrapped/bgm/img/smiles/tv/15.gif?v=0123456789abcdef'
+    )
+    expect(getWrappedImageUrl('https://lsky.ry.mk/i/1.webp')).toBe(
+      'https://lsky.ry.mk/i/1.webp'
+    )
+    expect(getWrappedImageUrl('https://lain.bgm.tv/icon/user/avatar/1.jpg')).toBe(
+      'https://lain.bgm.tv/icon/user/avatar/1.jpg'
+    )
+    expect(getWrappedImageUrl('https://lain.bgm.tv/pic/cover/l/%2e%2e/a.jpg')).toBe(
+      'https://lain.bgm.tv/pic/cover/l/%2e%2e/a.jpg'
+    )
+    expect(getWrappedImageUrl('https://bgm.tv/user/10001')).toBe('https://bgm.tv/user/10001')
+  })
+
+  it('直连模式不改写', () => {
+    mockedStrategy.mockReturnValue({ disabled: true, ech: false })
+    expect(getWrappedImageUrl('https://lain.bgm.tv/pic/cover/l/1.jpg')).toBe(
+      'https://lain.bgm.tv/pic/cover/l/1.jpg'
+    )
+  })
+
+  it('ECH 模式同样改写', () => {
+    mockedStrategy.mockReturnValue({ disabled: true, ech: true })
+    expect(getWrappedImageUrl('https://lain.bgm.tv/pic/cover/l/1.jpg')).toBe(
+      'https://proxy.example.test/wrapped/lain/pic/cover/l/1.jpg?v=0123456789abcdef'
+    )
+  })
+
+  it('非直连但未配置内置节点时原样返回', () => {
+    mockedConfig.mockReturnValue({ host: '', secret: '', lainHost: '', lainSecret: '' })
+    expect(getWrappedImageUrl('https://lain.bgm.tv/pic/cover/l/1.jpg')).toBe(
+      'https://lain.bgm.tv/pic/cover/l/1.jpg'
+    )
+  })
+
+  it('非直连统一使用作者内置节点而非用户自定义节点', () => {
+    mockedConfig.mockReturnValue({
+      host: 'https://user-worker.example',
+      secret: 'user-secret',
+      lainHost: 'https://proxy.example.test',
+      lainSecret: 'secret'
+    })
+    expect(getWrappedImageUrl('https://lain.bgm.tv/pic/cover/l/1.jpg')).toBe(
+      'https://proxy.example.test/wrapped/lain/pic/cover/l/1.jpg?v=0123456789abcdef'
+    )
+  })
+})
+
+describe('HTML 转换', () => {
+  it('改写图片并保留站内链接与其它图源', () => {
+    const html = transformWrappedHTML(
+      [
+        '<img src="https://lain.bgm.tv/r/200/pic/cover/l/1.jpg" data-fallback="cover">',
+        '<img src="https://bgm.tv/img/smiles/tv/15.gif">',
+        '<img src="https://lsky.ry.mk/i/1.webp">',
+        '<a href="https://bgm.tv/subject/1" target="_blank">go</a>'
+      ].join('')
+    )
+
+    expect(html).toContain(
+      'src="https://proxy.example.test/wrapped/lain/r/200/pic/cover/l/1.jpg?v=0123456789abcdef"'
+    )
+    expect(html).toContain(
+      'src="https://proxy.example.test/wrapped/bgm/img/smiles/tv/15.gif?v=0123456789abcdef"'
+    )
+    expect(html).toContain('src="https://lsky.ry.mk/i/1.webp"')
+    expect(html).toContain('href="https://bgm.tv/subject/1"')
+    expect(html).not.toContain('data-fallback="cover"')
+    expect(html).toContain('<script>')
+  })
+
+  it('直连模式注入脚本关闭图片接管', () => {
+    mockedStrategy.mockReturnValue({ disabled: true, ech: false })
+    expect(getWrappedInjectedJavaScript()).toContain('var enabled = false;')
+  })
+
+  it('非直连但未配置内置节点时脚本同样关闭图片接管', () => {
+    mockedConfig.mockReturnValue({ host: '', secret: '', lainHost: '', lainSecret: '' })
+    expect(getWrappedInjectedJavaScript()).toContain('var enabled = false;')
+  })
+
+  it('未改写的图片保留 data-fallback', () => {
+    const html = transformWrappedHTML(
+      '<img src="https://lain.bgm.tv/icon/user/avatar/1.jpg" data-fallback="avatar">'
+    )
+    expect(html).toContain('src="https://lain.bgm.tv/icon/user/avatar/1.jpg"')
+    expect(html).toContain('data-fallback="avatar"')
+  })
+
+  it('没有 body 结束标签时脚本直接追加', () => {
+    const html = transformWrappedHTML('<img src="https://lain.bgm.tv/pic/cover/l/1.jpg">')
+    expect(html.endsWith('</script>')).toBe(true)
+    expect(html).toContain('wrapped/lain/pic/cover/l/1.jpg?v=0123456789abcdef')
+  })
+
+  it('有大写 body 时按函数替换, 不被脚本中的 $ 破坏', () => {
+    const html = transformWrappedHTML('<div>a</div></BODY>')
+    expect(html).toContain('<script>')
+    expect(html.endsWith('</script></body>')).toBe(true)
+    expect(html).toContain('function isAllowedPicPath(path)')
+  })
+
+  it('改写扩展域名的图片地址', () => {
+    const html = transformWrappedHTML(
+      '<img src="https://lain.bangumi.tv/r/200/pic/cover/l/1.jpg">' +
+        '<img src="https://www.bgm.tv/img/smiles/tv/15.gif">' +
+        '<img src="https://chii.in/img/smiles/tv/15.gif">'
+    )
+    expect(html).toContain('/wrapped/lain/r/200/pic/cover/l/1.jpg?v=0123456789abcdef')
+    expect(html).toContain('/wrapped/bgm/img/smiles/tv/15.gif?v=0123456789abcdef')
+  })
+
+  it('注入脚本包含点击与表单拦截及严格路径判断', () => {
+    const script = getWrappedInjectedJavaScript()
+    expect(script).toContain('addEventListener("click"')
+    expect(script).toContain('addEventListener("submit"')
+    expect(script).toContain('post("onclick"')
+    expect(script).toContain('post("navigate"')
+    expect(script).toContain('post("submit"')
+    expect(script).toContain('post("nativeForm"')
+    expect(script).toContain('function anchorPayload(anchor, href)')
+    expect(script).toContain('HTMLFormElement.prototype.submit')
+    expect(script).toContain('function isAllowedPicPath(path)')
+    expect(script).toContain('function isAllowedBgmPath(path)')
+    expect(script).toContain('post("theme"')
+    expect(script).toContain('function checkTheme()')
+  })
+
+  it('不触碰普通脚本与文本中的 URL, 处理 srcset 逗号', () => {
+    const rawScript =
+      '<script>var html = \'<img src="https://lain.bgm.tv/pic/cover/l/3.jpg">\';</script>'
+    const html = transformWrappedHTML(
+      '<script>var u = "https://lain.bgm.tv/pic/cover/l/1.jpg";</script>' +
+        rawScript +
+        '<p>https://lain.bgm.tv/pic/cover/l/1.jpg</p>' +
+        '<img srcset="https://lain.bgm.tv/pic/cover/l/1.jpg 1x, https://lain.bgm.tv/pic/cover/l/2.jpg 2x">'
+    )
+    expect(html).toContain('var u = "https://lain.bgm.tv/pic/cover/l/1.jpg";')
+    expect(html).toContain(rawScript)
+    expect(html).toContain('<p>https://lain.bgm.tv/pic/cover/l/1.jpg</p>')
+    expect(html).toContain('/wrapped/lain/pic/cover/l/1.jpg?v=0123456789abcdef 1x,')
+    expect(html).toContain('/wrapped/lain/pic/cover/l/2.jpg?v=0123456789abcdef 2x')
+  })
+
+  it('重写 json 数据脚本中的图片地址', () => {
+    const html = transformWrappedHTML(
+      '<script type=application/json>{"cover":"https://lain.bgm.tv/pic/cover/l/1.jpg"}</script>' +
+        '<style>.a{background:url("https://lain.bgm.tv/pic/cover/l/2.jpg")}</style>' +
+        '<!-- <img src="https://lain.bgm.tv/pic/cover/l/3.jpg"> -->'
+    )
+    expect(html).toContain('/wrapped/lain/pic/cover/l/1.jpg?v=0123456789abcdef')
+    expect(html).toContain(
+      'url("https://proxy.example.test/wrapped/lain/pic/cover/l/2.jpg?v=0123456789abcdef")'
+    )
+    expect(html).toContain('<!-- <img src="https://lain.bgm.tv/pic/cover/l/3.jpg"> -->')
+  })
+})

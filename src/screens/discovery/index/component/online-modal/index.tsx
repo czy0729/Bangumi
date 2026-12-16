@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-16 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-16 03:16:13
+ * @Last Modified time: 2026-12-17 02:02:55
  *
  * 在线人数弹窗: 24 小时趋势图与公开在线状态统计
  */
@@ -83,9 +83,9 @@ function OnlineModal({ visible, onClose }: Props) {
     >
       <View>
         <View style={styles.head}>
-          <Text style={styles.count} size={26} bold>
+          <Text style={styles.count} size={22} bold>
             {formatCount(discoveryStore.online)}
-            <Text type='sub' size={12}>
+            <Text type='sub' size={12} lineHeight={22}>
               {' '}
               人在线
             </Text>

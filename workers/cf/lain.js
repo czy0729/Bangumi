@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-05-30 08:02:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-05-30 08:04:12
+ * @Last Modified time: 2026-12-17 01:50:48
  */
 
 /** 允许的上游域名白名单 */
@@ -10,6 +10,12 @@ const UPSTREAM = 'https://lain.bgm.tv'
 
 /** 机密键名 */
 const SECRET_NAME = 'LAIN_SECRET'
+
+/** 2026 社区年鉴专用路径前缀 */
+const WRAPPED_PREFIX = '/wrapped/'
+
+/** 2026 社区年鉴签名长度 */
+const WRAPPED_SIGN_LENGTH = 16
 
 export default {
   async fetch(request, env, ctx) {
@@ -29,6 +35,11 @@ export default {
     // 只允许 GET/HEAD
     if (!['GET', 'HEAD'].includes(request.method)) {
       return new Response('Method Not Allowed', { status: 405 })
+    }
+
+    // 2026 社区年鉴专用图片代理 (独立路径、独立签名长度、上游路径白名单)
+    if (url.pathname.startsWith(WRAPPED_PREFIX)) {
+      return handleWrapped(request, url, env, ctx)
     }
 
     // ── 鉴权: 验证 ?v= 参数 (HMAC-SHA256 of pathname) ──
@@ -118,8 +129,162 @@ function corsHeaders(origin) {
   }
 }
 
+/**
+ * 2026 社区年鉴专用图片代理
+ * - 仅允许 lain.bgm.tv 图片与 bgm.tv/img 图片, 路径白名单校验
+ * - 使用 LAIN_SECRET 对完整 pathname 做 HMAC-SHA256 签名 (16 位)
+ * - 响应仅允许 image/*, 独立 Cache API 缓存
+ */
+async function handleWrapped(request, url, env, ctx) {
+  const secret = env[SECRET_NAME]
+  if (!secret) {
+    return new Response('Forbidden', { status: 403 })
+  }
+
+  const token = url.searchParams.get('v')
+  if (!token) {
+    return new Response('Forbidden', { status: 403 })
+  }
+
+  const expected = await hmacSign(secret, url.pathname, WRAPPED_SIGN_LENGTH)
+  if (!safeEqual(token, expected)) {
+    return new Response('Forbidden', { status: 403 })
+  }
+
+  const upstream = resolveWrappedUpstream(url)
+  if (!upstream) {
+    return new Response('Not Found', { status: 404 })
+  }
+
+  const cleanSearch = new URLSearchParams(url.search)
+  cleanSearch.delete('v')
+  const searchStr = cleanSearch.toString()
+  const upstreamUrl = `${upstream.origin}${upstream.pathname}${searchStr ? `?${searchStr}` : ''}`
+
+  const method = request.method === 'HEAD' ? 'HEAD' : 'GET'
+  const accept = (request.headers.get('Accept') || 'image/*').trim().toLowerCase()
+  const acceptCategory = accept.includes('image/avif')
+    ? 'avif'
+    : accept.includes('image/webp')
+    ? 'webp'
+    : 'default'
+  const cache = caches.default
+  const cacheKey = new Request(
+    `${url.origin}/__wrapped_cache/${acceptCategory}${url.pathname}${
+      searchStr ? `?${searchStr}` : ''
+    }`,
+    { method: 'GET' }
+  )
+  if (method === 'GET') {
+    const cached = await cache.match(cacheKey)
+    if (cached) return cached
+  }
+
+  const headers = new Headers()
+  headers.set('Accept', request.headers.get('Accept') || 'image/*')
+  headers.set('User-Agent', request.headers.get('User-Agent') || 'Bangumi32-Proxy')
+
+  const response = await fetch(upstreamUrl, {
+    method,
+    headers
+  })
+
+  if (response.status === 304) {
+    try {
+      await response.body?.cancel?.()
+    } catch {}
+    return new Response(null, { status: 304 })
+  }
+
+  if (!response.ok) {
+    try {
+      await response.body?.cancel?.()
+    } catch {}
+    return new Response(null, {
+      status: response.status,
+      statusText: response.statusText
+    })
+  }
+
+  const contentType = response.headers.get('Content-Type') || ''
+  if (!contentType.toLowerCase().startsWith('image/')) {
+    try {
+      await response.body?.cancel?.()
+    } catch {}
+    return new Response('Not Found', { status: 404 })
+  }
+
+  const respHeaders = new Headers()
+  respHeaders.set('Content-Type', contentType)
+  respHeaders.set('Cache-Control', 'public, max-age=31536000, immutable')
+  respHeaders.set('Access-Control-Allow-Origin', '*')
+  respHeaders.set('X-Content-Type-Options', 'nosniff')
+
+  if (method === 'HEAD') {
+    try {
+      await response.body?.cancel?.()
+    } catch {}
+    return new Response(null, {
+      status: response.status,
+      statusText: response.statusText,
+      headers: respHeaders
+    })
+  }
+
+  const cacheableResponse = new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: respHeaders
+  })
+
+  ctx.waitUntil(cache.put(cacheKey, cacheableResponse.clone()))
+  return cacheableResponse
+}
+
+/** 解析 2026 社区年鉴上游地址 (只允许图片路径) */
+function resolveWrappedUpstream(url) {
+  const rest = url.pathname.slice(WRAPPED_PREFIX.length)
+
+  if (rest.startsWith('lain/')) {
+    const path = `/${rest.slice(5)}`
+    if (!isAllowedLainPath(path)) return null
+    return { origin: 'https://lain.bgm.tv', pathname: path }
+  }
+
+  if (rest.startsWith('bgm/')) {
+    const path = `/${rest.slice(4)}`
+    if (!isAllowedBgmPath(path)) return null
+    return { origin: 'https://bgm.tv', pathname: path }
+  }
+
+  return null
+}
+
+/** 是否允许的 lain 图片路径 */
+function isAllowedLainPath(path) {
+  if (!path || path.includes('%') || path.includes('..') || path.includes('//')) return false
+  const match = path.match(/^\/(?:r\/[A-Za-z0-9]+\/)?pic\/([A-Za-z0-9._~/-]+)$/)
+  return !!match && !match[1].endsWith('/')
+}
+
+/** 是否允许的 bgm.tv 图片路径 */
+function isAllowedBgmPath(path) {
+  if (!path || path.includes('%') || path.includes('..') || path.includes('//')) return false
+  return /^\/img\/[A-Za-z0-9._~/-]+\.(?:gif|png|jpe?g|webp|svg)$/i.test(path)
+}
+
+/** 恒定时间字符串比较 */
+function safeEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false
+  let diff = 0
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i)
+  }
+  return diff === 0
+}
+
 /** HMAC-SHA256 签名, 返回 hex 字符串 */
-async function hmacSign(secret, pathname) {
+async function hmacSign(secret, pathname, length = 4) {
   const key = await crypto.subtle.importKey(
     'raw',
     new TextEncoder().encode(secret),
@@ -131,5 +296,5 @@ async function hmacSign(secret, pathname) {
   return Array.from(new Uint8Array(sig))
     .map(b => b.toString(16).padStart(2, '0'))
     .join('')
-    .slice(0, 4)
+    .slice(0, length)
 }

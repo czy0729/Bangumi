@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2021-10-07 06:37:41
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-15 20:07:27
+ * @Last Modified time: 2026-12-17 01:50:31
  */
 import { Linking } from 'react-native'
 import * as WebBrowser from 'expo-web-browser'
@@ -364,21 +364,23 @@ export async function openSearch(url: string): Promise<boolean> {
 
 /** url 字符串化 */
 export function urlStringify(
-  data?: Record<string, string | number | boolean>,
+  data?: Record<string, string | number | boolean | (string | number | boolean)[]>,
   encode: boolean = true,
   sort: boolean = false
 ): string {
   if (!data) return ''
 
-  if (sort) {
-    return Object.entries(data)
-      .sort((a, b) => asc(a[0], b[0]))
-      .map(([key, value]) => `${key}=${encode ? encodeURIComponent(value) : value}`)
-      .join('&')
-  }
+  const entries = Object.entries(data)
+  if (sort) entries.sort((a, b) => asc(a[0], b[0]))
 
-  return Object.entries(data)
-    .map(([key, value]) => `${key}=${encode ? encodeURIComponent(value) : value}`)
+  return entries
+    .map(([key, value]) => {
+      if (Array.isArray(value)) {
+        return value.map(item => `${key}=${encode ? encodeURIComponent(item) : item}`).join('&')
+      }
+      return `${key}=${encode ? encodeURIComponent(value) : value}`
+    })
+    .filter(Boolean)
     .join('&')
 }
 

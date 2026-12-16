@@ -2,10 +2,12 @@
  * @Author: czy0729
  * @Date: 2019-05-29 19:37:12
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-10-10 10:10:00
+ * @Last Modified time: 2026-12-17 01:50:16
  */
 import { observer } from 'mobx-react'
 import { Component, Page } from '@components'
+import WrappedPage from '@_/wrapped/page'
+import { isWrappedUri, WRAPPED_EDITION } from '@_/wrapped/wrapped-2026'
 import { stl } from '@utils'
 import Extra from './component/extra'
 import Loading from './component/loading'
@@ -16,8 +18,8 @@ import { styles } from './styles'
 import type { NavigationProps } from '@types'
 import type { Params } from './types'
 
-/** 年鉴 */
-function Award(props: NavigationProps<Params>) {
+/** 传统年鉴页面 */
+const LegacyAward = observer((props: NavigationProps<Params>) => {
   const { loading, year, html, source, handleOpen, handleLoad, handleError, handleMessage } =
     useAwardPage(props)
 
@@ -40,6 +42,14 @@ function Award(props: NavigationProps<Params>) {
       </Page>
     </Component>
   )
+})
+
+/** 年鉴 */
+function Award(props: NavigationProps<Params>) {
+  const uri = props.route?.params?.uri || ''
+  if (isWrappedUri(uri)) return <WrappedPage {...props} edition={WRAPPED_EDITION} />
+
+  return <LegacyAward {...props} />
 }
 
 export default observer(Award)

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-09-02 11:57:54
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-05-30 08:44:00
+ * @Last Modified time: 2026-12-17 01:49:46
  */
 
 /**
@@ -22,6 +22,9 @@ export const HOST_3 = 'https://chii.in'
 
 /** 源站图片域名（协议相对） */
 export const HOST_IMAGE = '//lain.bgm.tv'
+
+/** 社区年鉴 */
+export const HOST_WRAPPED = 'https://wrapped.bgmstat.us'
 
 /** 静态资源域 */
 export const HOST_BGM_STATIC = `https:${HOST_IMAGE}`

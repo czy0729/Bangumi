@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2019-02-21 21:30:44
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-23 01:04:40
+ * @Last Modified time: 2026-12-17 01:49:47
  *
  * 接口定义
  *  - https://github.com/bangumi/api
@@ -39,8 +39,7 @@ export const API_P1 = 'https://next.bgm.tv/p1' as const
 export const API_MK_STATUS_HOST = 'https://bgm-status.ry.mk' as const
 
 /** bangumi status 在线人数 24 小时历史 */
-export const API_MK_STATUS_ONLINE =
-  'https://bgm-status.ry.mk/api/online?uid=632a9ddc43df4cf2bdcd734b941528fe' as const
+export const API_MK_STATUS_ONLINE = `${API_MK_STATUS_HOST}/api/online` as const
 
 /* -------------------------------------------------------------------------- */
 /* OAuth                                                                      */

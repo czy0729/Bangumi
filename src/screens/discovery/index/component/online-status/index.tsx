@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-06-26 10:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-16 00:00:00
+ * @Last Modified time: 2026-12-17 01:59:52
  */
 import { useEffect, useState } from 'react'
 import { View } from 'react-native'
@@ -34,6 +34,7 @@ function OnlineStatus() {
 
   const styles = memoStyles()
   const length = getBadgeCounts(userStore.state.onlines, getTimestamp()).total
+  const showBadgeDetail = !!onlineStatus && !!length
 
   return (
     <>
@@ -42,9 +43,9 @@ function OnlineStatus() {
           online
         </Text>
         <View style={styles.badge}>
-          <Text style={styles.compact} type='sub' size={11} bold>
+          <Text style={styles.compact} type='sub' size={showBadgeDetail ? 10 : 11} bold>
             {formatCount(discoveryStore.online)}
-            {!!onlineStatus && !!length && ` (${length})`}
+            {showBadgeDetail && ` (${length})`}
           </Text>
         </View>
       </Touchable>

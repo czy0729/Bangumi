@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-05-17 04:42:03
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-13 04:47:30
+ * @Last Modified time: 2026-12-17 01:49:41
  */
 const path = require('path')
 
@@ -444,6 +444,7 @@ jest.mock(
     })
     return {
       HOST_IMAGE: '//lain.bgm.tv',
+      HOST_WRAPPED: 'https://wrapped.bgmstat.us',
       H: 60 * 60,
       HOST_CDN_AVATAR: 'https://cdn.example.com',
       IMG_AVATAR_DEFAULT: 'IMG_AVATAR_DEFAULT',

@@ -2,9 +2,9 @@
  * @Author: czy0729
  * @Date: 2023-10-21 17:09:55
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-10-10 10:10:00
+ * @Last Modified time: 2026-12-17 01:50:18
  *
- * 承载年鉴 html 的 webview
+ * 承载传统年鉴 html 的 webview
  */
 import WebViewComp from 'react-native-webview'
 import { observer } from 'mobx-react'
