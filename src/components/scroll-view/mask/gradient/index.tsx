@@ -7,11 +7,10 @@
 import { memo, useMemo } from 'react'
 import Animated from 'react-native-reanimated'
 import { LinearGradient } from '../../../linear-gradient'
+import { _ } from '@stores'
 import { GRADIENT_DIRECTION } from './ds'
 
 import type { MaskGradientProps } from './types'
-
-const AnimatedLinearGradient = Animated.createAnimatedComponent(LinearGradient)
 
 /** 单个渐隐遮罩层, 右侧通过 reverse 反向渐变实现镜像淡出 */
 function MaskGradient({
@@ -23,7 +22,7 @@ function MaskGradient({
 }: MaskGradientProps) {
   const [start, middle, end] = colors
 
-  // 解构重排得到可变元组: 同时满足 LinearGradient.colors 的 readonly 元组类型与 reanimated 包装的 string[] 类型
+  // 解构重排得到可变元组, 满足 LinearGradient.colors 的 readonly 元组类型
   const resolvedColors = useMemo<[string, string, string]>(
     () => (reverse ? [end, middle, start] : [start, middle, end]),
     [start, middle, end, reverse]
@@ -34,12 +33,9 @@ function MaskGradient({
   )
 
   return (
-    <AnimatedLinearGradient
-      style={style}
-      colors={resolvedColors}
-      {...GRADIENT_DIRECTION}
-      pointerEvents='none'
-    />
+    <Animated.View style={style} pointerEvents='none'>
+      <LinearGradient style={_.absoluteFill} colors={resolvedColors} {...GRADIENT_DIRECTION} />
+    </Animated.View>
   )
 }
 

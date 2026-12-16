@@ -12,6 +12,8 @@ import { BlurViewBottomTab, BlurViewRoot } from '@_'
 import { _, systemStore, useStore } from '@stores'
 import { useInsets } from '@utils/hooks'
 import Dashboard from '../dashboard'
+import StatusBarBlur from '../status-bar-blur'
+import { useStatusBarBlurScroll } from '../status-bar-blur/hooks'
 import { keyExtractor, renderItem } from './utils'
 import { memoStyles } from './styles'
 
@@ -33,6 +35,8 @@ function List({ onTouchMove }: Props) {
   const styles = memoStyles()
   const { dragging } = $.state
 
+  const { scrollY, handleScroll } = useStatusBarBlurScroll($.onScroll)
+
   return (
     <BlurViewRoot>
       <View
@@ -50,9 +54,10 @@ function List({ onTouchMove }: Props) {
           scrollEnabled={!dragging}
           scrollEventThrottle={16}
           renderItem={renderItem}
-          onScroll={$.onScroll}
+          onScroll={handleScroll}
           onHeaderRefresh={dragging ? undefined : $.onHeaderRefresh}
         />
+        <StatusBarBlur scrollY={scrollY} statusBarHeight={statusBarHeight} />
       </View>
       <BlurViewBottomTab />
     </BlurViewRoot>
