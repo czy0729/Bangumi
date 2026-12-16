@@ -45,12 +45,15 @@ public class BangumiBlurRootView extends ViewGroup {
   /** 值类型为 RenderNode, 只在 API 31+ 的 Api31 里强转, 避免旧版本类校验加载不到该类 */
   private final Map<Float, Object> blurNodes = new HashMap<>();
   private final Map<BangumiBlurView, Boolean> consumers = new WeakHashMap<>();
+  private final ArrayList<BangumiBlurView> consumerSnapshot = new ArrayList<>();
   private final int[] viewLocation = new int[2];
   private final int[] rootLocation = new int[2];
   private final Rect srcRect = new Rect();
   private final Rect dstRect = new Rect();
 
   private Bitmap capture;
+  private int[] blurPixels = new int[0];
+  private int[] blurBuffer = new int[0];
   private float scaleX = 1f;
   private float scaleY = 1f;
   private boolean capturing = false;
@@ -78,10 +81,17 @@ public class BangumiBlurRootView extends ViewGroup {
     public void doFrame(long frameTimeNanos) {
       if (!isAttachedToWindow()) return;
 
-      long drawingTime = getDrawingTime();
-      if (drawingTime != lastDrawingTime) {
-        lastDrawingTime = drawingTime;
-        captureOnce();
+      boolean canCapture = !consumers.isEmpty()
+          && isShown()
+          && getWindowVisibility() == VISIBLE;
+      if (canCapture) {
+        long drawingTime = getDrawingTime();
+        if (drawingTime != lastDrawingTime) {
+          lastDrawingTime = drawingTime;
+          captureOnce();
+        }
+      } else {
+        lastDrawingTime = -1;
       }
       Choreographer.getInstance().postFrameCallback(this);
     }
@@ -101,6 +111,18 @@ public class BangumiBlurRootView extends ViewGroup {
     unregisterNode();
     releaseCapture();
     super.onDetachedFromWindow();
+  }
+
+  @Override
+  protected void onVisibilityChanged(View changedView, int visibility) {
+    super.onVisibilityChanged(changedView, visibility);
+    lastDrawingTime = -1;
+  }
+
+  @Override
+  protected void onWindowVisibilityChanged(int visibility) {
+    super.onWindowVisibilityChanged(visibility);
+    lastDrawingTime = -1;
   }
 
   @Override
@@ -155,6 +177,7 @@ public class BangumiBlurRootView extends ViewGroup {
 
   void registerConsumer(BangumiBlurView view) {
     consumers.put(view, Boolean.TRUE);
+    lastDrawingTime = -1;
     invalidate();
   }
 
@@ -162,9 +185,15 @@ public class BangumiBlurRootView extends ViewGroup {
     consumers.remove(view);
   }
 
+  private ArrayList<BangumiBlurView> snapshotConsumers() {
+    consumerSnapshot.clear();
+    consumerSnapshot.addAll(consumers.keySet());
+    return consumerSnapshot;
+  }
+
   /** 节点重建或 name 变化后, 让旧实例重新绑定 */
   private void bindConsumers() {
-    for (BangumiBlurView view : new ArrayList<>(consumers.keySet())) {
+    for (BangumiBlurView view : snapshotConsumers()) {
       view.refreshRoot();
     }
   }
@@ -208,7 +237,7 @@ public class BangumiBlurRootView extends ViewGroup {
     }
 
     invalidateBlurCache();
-    for (BangumiBlurView view : new ArrayList<>(consumers.keySet())) {
+    for (BangumiBlurView view : snapshotConsumers()) {
       view.invalidate();
     }
   }
@@ -338,21 +367,24 @@ public class BangumiBlurRootView extends ViewGroup {
     return Math.max(min, Math.min(max, value));
   }
 
-  private static void boxBlur(Bitmap bitmap, int radius) {
+  private void boxBlur(Bitmap bitmap, int radius) {
     int width = bitmap.getWidth();
     int height = bitmap.getHeight();
     if (radius <= 0 || width < 3 || height < 3) return;
 
-    int[] pixels = new int[width * height];
-    int[] buffer = new int[width * height];
-    bitmap.getPixels(pixels, 0, width, 0, 0, width, height);
+    int size = width * height;
+    if (blurPixels.length < size) {
+      blurPixels = new int[size];
+      blurBuffer = new int[size];
+    }
+    bitmap.getPixels(blurPixels, 0, width, 0, 0, width, height);
 
     // 三次 box blur 近似高斯
     for (int i = 0; i < 3; i++) {
-      blurPass(pixels, buffer, width, height, radius, true);
-      blurPass(buffer, pixels, width, height, radius, false);
+      blurPass(blurPixels, blurBuffer, width, height, radius, true);
+      blurPass(blurBuffer, blurPixels, width, height, radius, false);
     }
-    bitmap.setPixels(pixels, 0, width, 0, 0, width, height);
+    bitmap.setPixels(blurPixels, 0, width, 0, 0, width, height);
   }
 
   private static void blurPass(
@@ -384,8 +416,8 @@ public class BangumiBlurRootView extends ViewGroup {
         int index = horizontal ? line * width + i : i * width + line;
         dst[index] = (outAlpha << 24) | (outRed << 16) | (outGreen << 8) | outBlue;
 
-        int addIndex = clamp(i + radius + 1, 0, length - 1);
-        int removeIndex = clamp(i - radius, 0, length - 1);
+        int addIndex = Math.min(i + radius + 1, length - 1);
+        int removeIndex = Math.max(i - radius, 0);
         int add = horizontal ? src[line * width + addIndex] : src[addIndex * width + line];
         int remove = horizontal ? src[line * width + removeIndex] : src[removeIndex * width + line];
         alpha += ((add >>> 24) & 0xFF) - ((remove >>> 24) & 0xFF);

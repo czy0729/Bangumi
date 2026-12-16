@@ -22,6 +22,9 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 
 /**
  * 系统媒体存储模块: 替代 react-native-fs / rn-fetch-blob / @react-native-community/cameraroll
@@ -33,6 +36,12 @@ import java.nio.charset.StandardCharsets;
  */
 public class StorageModule extends ReactContextBaseJavaModule {
 
+  private final ExecutorService executor = Executors.newSingleThreadExecutor(runnable -> {
+    Thread thread = new Thread(runnable, "BangumiStorage");
+    thread.setDaemon(true);
+    return thread;
+  });
+
   public StorageModule(ReactApplicationContext reactContext) {
     super(reactContext);
   }
@@ -43,6 +52,12 @@ public class StorageModule extends ReactContextBaseJavaModule {
     return "StorageModule";
   }
 
+  @Override
+  public void invalidate() {
+    executor.shutdown();
+    super.invalidate();
+  }
+
   /**
    * 保存 base64 图片到系统相册
    *
@@ -51,6 +66,14 @@ public class StorageModule extends ReactContextBaseJavaModule {
    */
   @ReactMethod
   public void saveImage(String base64Data, String mimeType, Promise promise) {
+    try {
+      executor.execute(() -> saveImageOnBackground(base64Data, mimeType, promise));
+    } catch (RejectedExecutionException e) {
+      promise.reject("E_SAVE_IMAGE", "module invalidated", e);
+    }
+  }
+
+  private void saveImageOnBackground(String base64Data, String mimeType, Promise promise) {
     try {
       if (base64Data == null) {
         promise.reject("E_SAVE_IMAGE", "empty base64 data");
@@ -106,6 +129,14 @@ public class StorageModule extends ReactContextBaseJavaModule {
    */
   @ReactMethod
   public void saveDownload(String fileName, String content, Promise promise) {
+    try {
+      executor.execute(() -> saveDownloadOnBackground(fileName, content, promise));
+    } catch (RejectedExecutionException e) {
+      promise.reject("E_SAVE_DOWNLOAD", "module invalidated", e);
+    }
+  }
+
+  private void saveDownloadOnBackground(String fileName, String content, Promise promise) {
     try {
       byte[] data = content.getBytes(StandardCharsets.UTF_8);
       String mimeType = mimeOf(fileName);

@@ -114,6 +114,10 @@ public class PopMenuModule extends ReactContextBaseJavaModule
     UiThreadUtil.runOnUiThread(() -> showOnUiThread(activity, anchorTag, dark, rows, onSelect));
   }
 
+  private static boolean hasValue(ReadableMap item, String key) {
+    return item.hasKey(key) && !item.isNull(key);
+  }
+
   /** 在调用线程把 bridge 参数拷成基础类型; 颜色缺省用 hasColors 区分 (0 是合法的 transparent) */
   private Rows buildRows(ReadableArray items) {
     int size = items.size();
@@ -124,11 +128,10 @@ public class PopMenuModule extends ReactContextBaseJavaModule
       if (item == null) continue;
 
       rows.titles[i] = item.hasKey("isTitle") && item.getBoolean("isTitle");
-      rows.texts[i] = item.hasKey("text") && !item.isNull("text") ? item.getString("text") : "";
-      rows.checkeds[i] = !rows.titles[i] && item.hasKey("checked") && !item.isNull("checked")
-          && item.getBoolean("checked");
-      rows.indexes[i] = item.hasKey("index") && !item.isNull("index") ? item.getInt("index") : i;
-      rows.hasColors[i] = item.hasKey("color") && !item.isNull("color");
+      rows.texts[i] = hasValue(item, "text") ? item.getString("text") : "";
+      rows.checkeds[i] = !rows.titles[i] && hasValue(item, "checked") && item.getBoolean("checked");
+      rows.indexes[i] = hasValue(item, "index") ? item.getInt("index") : i;
+      rows.hasColors[i] = hasValue(item, "color");
       if (rows.hasColors[i]) {
         // JS 侧 parseArgb() 返回带符号 32 位 ARGB, 但 RN 桥把 number 传成 double。
         // 必须 (int)(long) 两步: JLS 5.1.3 的 double→int 是饱和转换 (无符号值 0xff808080

@@ -12,21 +12,13 @@ import com.facebook.react.defaults.DefaultReactActivityDelegate;
 import expo.modules.ReactActivityDelegateWrapper;
 
 import com.umeng.analytics.MobclickAgent;
-import com.umeng.commonsdk.UMConfigure;
 
 public class MainActivity extends ReactActivity {
-  private static final String TAG = "MainActivity";
-  private static boolean isInitialized = false;
 
   @Override
   protected void onCreate(Bundle savedInstanceState) {
     setTheme(R.style.AppTheme);
     super.onCreate(null);
-
-    UMConfigure.setProcessEvent(true);
-    UMConfigure.init(this, "5ddceaa10cafb2ea9900066a", "Umeng", UMConfigure.DEVICE_TYPE_PHONE, null);
-    MobclickAgent.setSessionContinueMillis(45000);
-    MobclickAgent.setPageCollectionMode(MobclickAgent.PageMode.LEGACY_MANUAL);
 
     // 处理分享文本（冷启动情况）
     handleSendText(getIntent());

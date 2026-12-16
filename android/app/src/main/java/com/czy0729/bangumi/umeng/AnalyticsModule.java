@@ -69,17 +69,8 @@ public class AnalyticsModule extends ReactContextBaseJavaModule {
         ReadableMapKeySetIterator iterator = map.keySetIterator();
         while (iterator.hasNextKey()) {
             String key = iterator.nextKey();
-            if (ReadableType.Array == map.getType(key)) {
-                rMap.put(key, map.getArray(key).toString());
-            } else if (ReadableType.Boolean == map.getType(key)) {
-                rMap.put(key, String.valueOf(map.getBoolean(key)));
-            } else if (ReadableType.Number == map.getType(key)) {
-                rMap.put(key, String.valueOf(map.getInt(key)));
-            } else if (ReadableType.String == map.getType(key)) {
-                rMap.put(key, map.getString(key));
-            } else if (ReadableType.Map == map.getType(key)) {
-                rMap.put(key, map.getMap(key).toString());
-            }
+            ReadableType type = map.getType(key);
+            if (type != ReadableType.Null) rMap.put(key, stringify(map, key, type));
         }
         MobclickAgent.onEvent(context, eventId, rMap);
     }
@@ -89,17 +80,8 @@ public class AnalyticsModule extends ReactContextBaseJavaModule {
         ReadableMapKeySetIterator iterator = map.keySetIterator();
         while (iterator.hasNextKey()) {
             String key = iterator.nextKey();
-            if (ReadableType.Array == map.getType(key)) {
-                rMap.put(key, map.getArray(key).toString());
-            } else if (ReadableType.Boolean == map.getType(key)) {
-                rMap.put(key, String.valueOf(map.getBoolean(key)));
-            } else if (ReadableType.Number == map.getType(key)) {
-                rMap.put(key, String.valueOf(map.getInt(key)));
-            } else if (ReadableType.String == map.getType(key)) {
-                rMap.put(key, map.getString(key));
-            } else if (ReadableType.Map == map.getType(key)) {
-                rMap.put(key, map.getMap(key).toString());
-            }
+            ReadableType type = map.getType(key);
+            if (type != ReadableType.Null) rMap.put(key, stringify(map, key, type));
         }
         MobclickAgent.onEventValue(context, eventId, rMap, value);
     }
@@ -110,17 +92,8 @@ public class AnalyticsModule extends ReactContextBaseJavaModule {
         ReadableMapKeySetIterator iterator = property.keySetIterator();
         while (iterator.hasNextKey()) {
             String key = iterator.nextKey();
-            if (ReadableType.Array == property.getType(key)) {
-                map.put(key, property.getArray(key).toString());
-            } else if (ReadableType.Boolean == property.getType(key)) {
-                map.put(key, String.valueOf(property.getBoolean(key)));
-            } else if (ReadableType.Number == property.getType(key)) {
-                map.put(key, String.valueOf(property.getInt(key)));
-            } else if (ReadableType.String == property.getType(key)) {
-                map.put(key, property.getString(key));
-            } else if (ReadableType.Map == property.getType(key)) {
-                map.put(key, property.getMap(key).toString());
-            }
+            ReadableType type = property.getType(key);
+            if (type != ReadableType.Null) map.put(key, stringify(property, key, type));
         }
 
         MobclickAgent.onEventObject(context, eventID, map);
@@ -164,17 +137,8 @@ public class AnalyticsModule extends ReactContextBaseJavaModule {
     public void setFirstLaunchEvent(ReadableArray array) {
         List<String> list = new ArrayList();
         for (int i = 0; i < array.size(); i++) {
-            if (ReadableType.Array == array.getType(i)) {
-                list.add(array.getArray(i).toString());
-            } else if (ReadableType.Boolean == array.getType(i)) {
-                list.add(String.valueOf(array.getBoolean(i)));
-            } else if (ReadableType.Number == array.getType(i)) {
-                list.add(String.valueOf(array.getInt(i)));
-            } else if (ReadableType.String == array.getType(i)) {
-                list.add(array.getString(i));
-            } else if (ReadableType.Map == array.getType(i)) {
-                list.add(array.getMap(i).toString());
-            }
+            ReadableType type = array.getType(i);
+            if (type != ReadableType.Null) list.add(stringify(array, i, type));
         }
         MobclickAgent.setFirstLaunchEvent(context, list);
     }
@@ -194,6 +158,24 @@ public class AnalyticsModule extends ReactContextBaseJavaModule {
     @SuppressWarnings("unused")
     public void profileSignOff() {
         MobclickAgent.onProfileSignOff();
+    }
+
+    private static String stringify(ReadableMap source, String key, ReadableType type) {
+        if (ReadableType.Array == type) return source.getArray(key).toString();
+        if (ReadableType.Boolean == type) return String.valueOf(source.getBoolean(key));
+        if (ReadableType.Number == type) return String.valueOf(source.getInt(key));
+        if (ReadableType.String == type) return source.getString(key);
+        if (ReadableType.Map == type) return source.getMap(key).toString();
+        return null;
+    }
+
+    private static String stringify(ReadableArray source, int index, ReadableType type) {
+        if (ReadableType.Array == type) return source.getArray(index).toString();
+        if (ReadableType.Boolean == type) return String.valueOf(source.getBoolean(index));
+        if (ReadableType.Number == type) return String.valueOf(source.getInt(index));
+        if (ReadableType.String == type) return source.getString(index);
+        if (ReadableType.Map == type) return source.getMap(index).toString();
+        return null;
     }
 
 }

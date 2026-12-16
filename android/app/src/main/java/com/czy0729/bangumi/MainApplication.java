@@ -19,6 +19,7 @@ import expo.modules.ReactNativeHostWrapper;
 
 import java.util.List;
 
+import com.umeng.analytics.MobclickAgent;
 import com.umeng.commonsdk.UMConfigure;
 import com.czy0729.bangumi.umeng.DplusReactPackage;
 import com.czy0729.bangumi.umeng.RNUMConfigure;
@@ -85,6 +86,11 @@ public class MainApplication extends Application implements ReactApplication {
   @Override
   public void onCreate() {
     super.onCreate();
+
+    UMConfigure.setProcessEvent(true);
+    UMConfigure.init(this, "5ddceaa10cafb2ea9900066a", "Umeng", UMConfigure.DEVICE_TYPE_PHONE, null);
+    MobclickAgent.setSessionContinueMillis(45000);
+    MobclickAgent.setPageCollectionMode(MobclickAgent.PageMode.LEGACY_MANUAL);
 
     // Inject DoH DNS into the shared OkHttpClient singleton.
     // FastImage/Glide derives from the same instance, so images

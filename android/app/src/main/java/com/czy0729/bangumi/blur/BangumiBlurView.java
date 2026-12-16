@@ -3,6 +3,7 @@ package com.czy0729.bangumi.blur;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.os.SystemClock;
 import android.view.ViewGroup;
 
 /**
@@ -17,6 +18,7 @@ public class BangumiBlurView extends ViewGroup {
   private float radius = 10f;
   private int overlayColor = Color.TRANSPARENT;
   private BangumiBlurRootView root;
+  private long lastRootLookupAt = 0;
 
   public BangumiBlurView(Context context) {
     super(context);
@@ -28,6 +30,7 @@ public class BangumiBlurView extends ViewGroup {
     if (next.equals(blurNode)) return;
 
     blurNode = next;
+    lastRootLookupAt = 0;
     refreshRoot();
   }
 
@@ -86,8 +89,12 @@ public class BangumiBlurView extends ViewGroup {
 
   @Override
   protected void dispatchDraw(Canvas canvas) {
-    // 根节点可能晚于本视图挂载, 命不中时补一次绑定 (HashMap 查找, 可忽略)
-    if (root == null && !blurNode.isEmpty()) refreshRoot();
+    // 根节点可能晚于本视图挂载, 命不中时按间隔补一次绑定
+    if (root == null && !blurNode.isEmpty()
+        && SystemClock.uptimeMillis() - lastRootLookupAt >= 500) {
+      lastRootLookupAt = SystemClock.uptimeMillis();
+      refreshRoot();
+    }
 
     // 抓取期间不绘制自身, 避免自糊与叠加色被重复采样
     if (root != null && !root.isCapturing()) {

@@ -1,11 +1,11 @@
 package com.czy0729.bangumi.daynight;
 
 import android.app.Activity;
-import android.view.WindowManager;
 
 import com.facebook.react.bridge.ReactApplicationContext;
 import com.facebook.react.bridge.ReactContextBaseJavaModule;
 import com.facebook.react.bridge.ReactMethod;
+import com.facebook.react.bridge.UiThreadUtil;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -25,8 +25,12 @@ public class DayNightModule extends ReactContextBaseJavaModule {
 
     @ReactMethod
     public void setDarkMode(int mode) {
-        AppCompatDelegate.setDefaultNightMode(mode);
-        AppCompatActivity activity = (AppCompatActivity)getCurrentActivity();
-        activity.getDelegate().applyDayNight();
+        UiThreadUtil.runOnUiThread(() -> {
+            AppCompatDelegate.setDefaultNightMode(mode);
+            Activity activity = getCurrentActivity();
+            if (activity instanceof AppCompatActivity) {
+                ((AppCompatActivity) activity).getDelegate().applyDayNight();
+            }
+        });
     }
 }

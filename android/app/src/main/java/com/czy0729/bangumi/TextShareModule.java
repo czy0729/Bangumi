@@ -16,14 +16,23 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 
+import java.lang.ref.WeakReference;
+
 public class TextShareModule extends ReactContextBaseJavaModule {
-  private static ReactApplicationContext reactContext;
+  private static WeakReference<ReactApplicationContext> reactContextRef = new WeakReference<>(null);
   private static String lastSharedText = null;
   private static boolean isComponentMounted = false;
 
   public TextShareModule(ReactApplicationContext context) {
     super(context);
-    reactContext = context;
+    reactContextRef = new WeakReference<>(context);
+  }
+
+  @Override
+  public void invalidate() {
+    isComponentMounted = false;
+    reactContextRef.clear();
+    super.invalidate();
   }
 
   @NonNull
@@ -91,24 +100,32 @@ public class TextShareModule extends ReactContextBaseJavaModule {
     }
   }
 
+  private static ReactApplicationContext activeContext() {
+    ReactApplicationContext context = reactContextRef.get();
+    if (context != null && context.hasActiveReactInstance()) return context;
+    return null;
+  }
+
   public static void sendShareEvent(String text) {
     if (text == null) return;
 
     lastSharedText = text;
-    if (isComponentMounted && reactContext != null) {
+    ReactApplicationContext context = activeContext();
+    if (isComponentMounted && context != null) {
       WritableMap params = Arguments.createMap();
       params.putString("text", text);
-      reactContext
+      context
         .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter.class)
         .emit("onTextShared", params);
     }
   }
 
   private static void checkPendingShare() {
-    if (isComponentMounted && lastSharedText != null && reactContext != null) {
+    ReactApplicationContext context = activeContext();
+    if (isComponentMounted && lastSharedText != null && context != null) {
       WritableMap params = Arguments.createMap();
       params.putString("text", lastSharedText);
-      reactContext
+      context
         .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter.class)
         .emit("onTextShared", params);
       lastSharedText = null;
