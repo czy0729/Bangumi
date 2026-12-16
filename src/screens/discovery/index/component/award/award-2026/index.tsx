@@ -8,9 +8,16 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { AccessibilityInfo, Animated, Easing, StyleSheet, View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import { observer } from 'mobx-react'
-import { LinearGradient, Text, Touchable } from '@components'
+import { LinearGradient, Text } from '@components'
+import { Popover } from '@_'
+import {
+  TEXT_MENU_DISCUSS,
+  TEXT_MENU_ENTER,
+  TEXT_MENU_EXTERNAL_BROWSER
+} from '@constants/text'
 import { getWrappedUri, WRAPPED_YEAR } from '@_/wrapped/wrapped-2026'
 import { _, userStore } from '@stores'
+import { open } from '@utils'
 import { useActive, useNavigation, useStableFn } from '@utils/hooks'
 import WrappedLogo from './logo'
 import {
@@ -41,6 +48,12 @@ const BACKGROUND_COLORS = ['#221a2e', '#181420', '#121019']
 
 /** 蒙层渐变 */
 const OVERLAY_COLORS = ['rgba(255, 255, 255, 0.04)', 'rgba(0, 0, 0, 0.12)']
+
+/** 菜单项 */
+const DATA = [TEXT_MENU_ENTER, TEXT_MENU_EXTERNAL_BROWSER, TEXT_MENU_DISCUSS] as const
+
+/** 参与讨论帖子 ID */
+const TOPIC_ID = 'group/478218'
 
 /** 信号弧线路径 (顶部半圆弧, 180°), 外围预留描边空间避免被视口裁剪 */
 function getArcPath(radius: number, padding: number) {
@@ -133,75 +146,86 @@ function Award2026() {
     [progress]
   )
 
-  const handlePress = useStableFn(() => {
-    navigation.push('Award', {
-      uri: getWrappedUri(userStore.myId)
-    })
+  const handleSelect = useStableFn((title?: string) => {
+    const uri = getWrappedUri(userStore.myId)
+    if (title === TEXT_MENU_ENTER) {
+      navigation.push('Award', { uri })
+      return
+    }
+    if (title === TEXT_MENU_EXTERNAL_BROWSER) {
+      open(uri)
+      return
+    }
+    if (title === TEXT_MENU_DISCUSS) {
+      navigation.push('Topic', { topicId: TOPIC_ID })
+    }
   })
 
   return (
     <View ref={rootRef} style={styles.container} collapsable={false}>
-      <Touchable animate onPress={handlePress}>
-        <View style={styles.item}>
-          <LinearGradient style={styles.background} colors={BACKGROUND_COLORS} />
-          <LinearGradient
-            style={StyleSheet.absoluteFill}
-            pointerEvents='none'
-            colors={OVERLAY_COLORS}
-          />
+      <Popover data={DATA} onSelect={handleSelect}>
+        <View style={styles.card}>
+          <View style={styles.item}>
+            <LinearGradient style={styles.background} colors={BACKGROUND_COLORS} />
+            <LinearGradient
+              style={StyleSheet.absoluteFill}
+              pointerEvents='none'
+              colors={OVERLAY_COLORS}
+            />
 
-          <View style={styles.content}>
-            <View style={styles.signals} pointerEvents='none'>
-              {SIGNAL_RATIOS.map((ratio, index) => {
-                const radius = ratio * LOGO_WIDTH
-                const padding = SIGNAL_STROKE
-                const size = radius * 2 + padding * 2
-                return (
-                  <Animated.View
-                    key={ratio}
-                    style={[
-                      styles.signal,
-                      {
-                        left: SIGNAL_CENTER_X - radius - padding,
-                        top: SIGNAL_CENTER_Y - radius - padding,
-                        width: size,
-                        height: size,
-                        opacity: reduceMotion
-                          ? 1 - index * 0.13
-                          : isAnimating
-                          ? signalOpacities[index]
-                          : SIGNAL_MIN_OPACITY
-                      }
-                    ]}
-                  >
-                    <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-                      <Path
-                        d={getArcPath(radius, padding)}
-                        fill='none'
-                        stroke={SIGNAL_COLORS[index % SIGNAL_COLORS.length]}
-                        strokeWidth={SIGNAL_STROKE}
-                      />
-                    </Svg>
-                  </Animated.View>
-                )
-              })}
-            </View>
+            <View style={styles.content}>
+              <View style={styles.signals} pointerEvents='none'>
+                {SIGNAL_RATIOS.map((ratio, index) => {
+                  const radius = ratio * LOGO_WIDTH
+                  const padding = SIGNAL_STROKE
+                  const size = radius * 2 + padding * 2
+                  return (
+                    <Animated.View
+                      key={ratio}
+                      style={[
+                        styles.signal,
+                        {
+                          left: SIGNAL_CENTER_X - radius - padding,
+                          top: SIGNAL_CENTER_Y - radius - padding,
+                          width: size,
+                          height: size,
+                          opacity: reduceMotion
+                            ? 1 - index * 0.13
+                            : isAnimating
+                            ? signalOpacities[index]
+                            : SIGNAL_MIN_OPACITY
+                        }
+                      ]}
+                    >
+                      <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+                        <Path
+                          d={getArcPath(radius, padding)}
+                          fill='none'
+                          stroke={SIGNAL_COLORS[index % SIGNAL_COLORS.length]}
+                          strokeWidth={SIGNAL_STROKE}
+                        />
+                      </Svg>
+                    </Animated.View>
+                  )
+                })}
+              </View>
 
-            <View style={styles.titleBlock}>
-              <Text overrideStyle={styles.year} numberOfLines={1}>
-                {WRAPPED_YEAR}
-              </Text>
-              <Text overrideStyle={styles.title} numberOfLines={1}>
-                社区年鉴
-              </Text>
-            </View>
+              <View style={styles.titleBlock}>
+                <Text overrideStyle={styles.year} numberOfLines={1}>
+                  {WRAPPED_YEAR}
+                </Text>
+                <Text overrideStyle={styles.title} numberOfLines={1}>
+                  社区年鉴
+                </Text>
+              </View>
 
-            <View style={styles.mark}>
-              <WrappedLogo width={LOGO_WIDTH} height={LOGO_HEIGHT} />
+              <View style={styles.mark}>
+                <WrappedLogo width={LOGO_WIDTH} height={LOGO_HEIGHT} />
+              </View>
             </View>
           </View>
         </View>
-      </Touchable>
+      </Popover>
     </View>
   )
 }

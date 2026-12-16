@@ -11,6 +11,10 @@ export const styles = _.create({
     alignItems: 'center',
     marginTop: 4
   },
+  typing: {
+    flexDirection: 'row',
+    alignItems: 'center'
+  },
   prompt: {
     color: '#ff9fb6',
     fontFamily: 'monospace',

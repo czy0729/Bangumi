@@ -23,10 +23,6 @@ export type MessageData = {
   /** 同源页面地址 */
   url?: string
 
-  /** 表单请求方法与数据 */
-  method?: string
-  data?: Record<string, string | number | boolean | string[]>
-
   /** 动态图片原地址 */
   src?: string
 

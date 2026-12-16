@@ -274,6 +274,21 @@ export const TEXT_MENU_CANCEL_TRACK_COLLECTIONS_TIMELINE = '取消追踪动画�
 /** 菜单: 追踪管理 */
 export const TEXT_MENU_MANAGE_TRACK = '追踪管理'
 
+/** 菜单: 进入 */
+export const TEXT_MENU_ENTER = '进入'
+
+/** 菜单: 外部浏览器打开 */
+export const TEXT_MENU_EXTERNAL_BROWSER = '外部浏览器打开'
+
+/** 菜单: 参与讨论 */
+export const TEXT_MENU_DISCUSS = '参与讨论'
+
+/** 菜单: 进入 TBA */
+export const TEXT_MENU_ENTER_TBA = '进入 TBA'
+
+/** 菜单: 外部浏览器打开 TBA */
+export const TEXT_MENU_EXTERNAL_BROWSER_TBA = '外部浏览器打开 TBA'
+
 /** 标记 */
 export const TEXT_BADGES = {
   danger: '🔴',

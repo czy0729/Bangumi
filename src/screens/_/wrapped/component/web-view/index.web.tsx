@@ -17,22 +17,6 @@ const HREF_RE = /\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>`]+))/i
 const HREF_ATTR_RE = /\bhref\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'<>`]+)/i
 const CLASS_ATTR_RE = /\bclass\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>`]+))/i
 
-type FormField = {
-  name?: string
-  type?: string
-  value?: string
-  checked?: boolean
-  multiple?: boolean
-  options?: ArrayLike<{ selected?: boolean; value?: string }>
-  files?: ArrayLike<unknown>
-}
-
-type FormElementLike = {
-  tagName?: string
-  getAttribute?: (name: string) => string | null
-  elements?: ArrayLike<FormField>
-}
-
 /** 转义 HTML 属性值 */
 function escapeAttr(value: string) {
   return String(value)
@@ -83,80 +67,9 @@ function prepareHtml(html: string, baseUrl: string) {
     : `${base}${result}`
 }
 
-/** 读取表单字段 (保留多选与重复字段) */
-function readFormData(form: FormElementLike) {
-  const data: Record<string, string | number | boolean | string[]> = {}
-  const elements = form.elements
-  if (!elements) return data
-
-  const add = (name: string, value: string) => {
-    if (Object.prototype.hasOwnProperty.call(data, name)) {
-      const prev = data[name]
-      data[name] = Array.isArray(prev) ? [...prev, value] : [String(prev), value]
-    } else {
-      data[name] = value
-    }
-  }
-
-  for (let i = 0; i < elements.length; i++) {
-    const field = elements[i]
-    const name = field?.name
-    if (!field || !name) continue
-
-    const type = String(field.type || '').toLowerCase()
-    if (type === 'file') continue
-
-    if (type === 'checkbox' || type === 'radio') {
-      if (field.checked) add(name, String(field.value ?? ''))
-      continue
-    }
-
-    if (type === 'select-multiple' || field.multiple) {
-      const options = field.options
-      if (options) {
-        for (let j = 0; j < options.length; j++) {
-          if (options[j]?.selected) add(name, String(options[j].value ?? ''))
-        }
-      }
-      continue
-    }
-
-    add(name, String(field.value ?? ''))
-  }
-
-  return data
-}
-
-/** 是否有已选择的文件 */
-function hasSelectedFile(form: FormElementLike) {
-  const elements = form.elements
-  if (!elements) return false
-
-  for (let i = 0; i < elements.length; i++) {
-    const field = elements[i]
-    if (String(field?.type || '').toLowerCase() === 'file' && field.files?.length) return true
-  }
-  return false
-}
-
-/** 追加查询参数 */
-function appendData(url: URL, data: Record<string, string | number | boolean | string[]>) {
-  Object.entries(data).forEach(([key, value]) => {
-    if (Array.isArray(value)) {
-      value.forEach(item => url.searchParams.append(key, String(item)))
-    } else {
-      url.searchParams.append(key, String(value))
-    }
-  })
-}
-
-function WebView({ source, onLoad, onError, onShouldStartLoadWithRequest, onSubmit }: Props) {
+function WebView({ source, onLoad, onError, onShouldStartLoadWithRequest }: Props) {
   const shouldStartRef = useRef(onShouldStartLoadWithRequest)
   shouldStartRef.current = onShouldStartLoadWithRequest
-  const submitRef = useRef(onSubmit)
-  submitRef.current = onSubmit
-  const baseUrlRef = useRef(source.baseUrl)
-  baseUrlRef.current = source.baseUrl
 
   const html = useMemo(() => {
     try {
@@ -208,43 +121,9 @@ function WebView({ source, onLoad, onError, onShouldStartLoadWithRequest, onSubm
         if (/^https?:\/\//i.test(href)) event.preventDefault()
       }
 
-      const handleSubmit = (event: DOMEvent) => {
-        const form = event.target as FormElementLike | null
-        if (!form || form.tagName !== 'FORM') return
-
-        const method = String(form.getAttribute?.('method') || 'get').toLowerCase()
-        if (method !== 'get' && method !== 'post') return
-        if (hasSelectedFile(form)) return
-
-        const action = form.getAttribute?.('action') || baseUrlRef.current
-        let targetUrl: URL
-        try {
-          targetUrl = new URL(action, baseUrlRef.current)
-        } catch {
-          return
-        }
-
-        const baseHost = new URL(baseUrlRef.current).hostname.toLowerCase()
-        if (targetUrl.hostname.toLowerCase() !== baseHost) return
-
-        event.preventDefault()
-        if (method === 'get') {
-          appendData(targetUrl, readFormData(form))
-          try {
-            shouldStartRef.current?.({
-              url: targetUrl.href
-            } as Parameters<NonNullable<Props['onShouldStartLoadWithRequest']>>[0])
-          } catch {}
-        } else {
-          submitRef.current?.(targetUrl.href, 'POST', readFormData(form))
-        }
-      }
-
       parent.addEventListener('click', handleClick)
-      parent.addEventListener('submit', handleSubmit)
       removeListener = () => {
         parent.removeEventListener('click', handleClick)
-        parent.removeEventListener('submit', handleSubmit)
       }
     }, 400)
 

@@ -21,9 +21,8 @@ const FORCE_INSET = {
   bottom: 'never'
 } as const
 
-function WebView({ source, webViewRef, statusBarColor, onSubmit: _onSubmit, ...other }: Props) {
+function WebView({ source, webViewRef, statusBarColor, ...other }: Props) {
   const { statusBarHeight } = useInsets()
-  void _onSubmit
 
   return (
     <SafeAreaView forceInset={FORCE_INSET}>

@@ -42,17 +42,13 @@ export const styles = _.create({
   container: {
     width: CARD_WIDTH,
     height: CARD_HEIGHT,
-    marginRight: _.md,
+    marginRight: _.md
+  },
+  card: {
+    width: CARD_WIDTH,
+    height: CARD_HEIGHT,
     borderRadius: _.radiusMd,
-    backgroundColor: '#17131f',
-    shadowColor: '#000',
-    shadowOpacity: 0.4,
-    shadowRadius: 14,
-    shadowOffset: {
-      width: 0,
-      height: 4
-    },
-    elevation: 6
+    backgroundColor: '#17131f'
   },
   item: {
     width: CARD_WIDTH,

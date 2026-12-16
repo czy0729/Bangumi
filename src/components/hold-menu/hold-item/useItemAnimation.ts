@@ -49,6 +49,8 @@ export const useItemAnimation = ({
 
   // 本 item 是否展开过菜单, 仅展开的 item 显示 Portal clone
   const isActive = useSharedValue(false)
+  // 门户镜像是否已挂载, 供 worklet 判断是否隐藏原内容
+  const portalMounted = useSharedValue(false)
   // 是否已触发过展开, 用于避免首帧透明度动画造成闪动
   const wasActivated = useSharedValue(false)
   const isAnimating = useSharedValue(false)
@@ -237,6 +239,10 @@ export const useItemAnimation = ({
     }
   }, [])
 
+  useEffect(() => {
+    portalMounted.value = portalVisible
+  }, [portalMounted, portalVisible])
+
   // 卸载时若菜单仍由本 item 展开 (切页 / 列表回收), 主动收起, 避免菜单与遮罩残留
   useEffect(() => {
     return () => {
@@ -246,10 +252,12 @@ export const useItemAnimation = ({
 
   const animatedContainerStyle = useAnimatedStyle(() => {
     return {
-      // 打开时瞬时切换, 关闭时等菜单收起后再切回, 避免两份内容重叠双绘造成闪动
+      // 打开时等门户镜像真正挂载后再隐藏原内容, 避免镜像渲染较慢时出现空帧闪动
       opacity: wasActivated.value
         ? isActive.value
-          ? withTiming(0, { duration: 0 })
+          ? portalMounted.value
+            ? 0
+            : 1
           : withDelay(MENU_ANIMATION_DURATION, withTiming(1, { duration: 0 }))
         : 1,
       transform: [{ scale: itemScale.value }]

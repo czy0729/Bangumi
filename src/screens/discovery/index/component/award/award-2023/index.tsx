@@ -6,24 +6,36 @@
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Flex, Text, Touchable } from '@components'
+import { Flex, Text } from '@components'
+import { Popover } from '@_'
 import { _ } from '@stores'
-import { stl } from '@utils'
+import { open, stl } from '@utils'
 import { useNavigation, useStableFn } from '@utils/hooks'
 import { HOST } from '@constants'
+import { TEXT_MENU_ENTER, TEXT_MENU_EXTERNAL_BROWSER } from '@constants/text'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
+
+/** 菜单项 */
+const DATA = [TEXT_MENU_ENTER, TEXT_MENU_EXTERNAL_BROWSER] as const
+
+/** 年鉴地址 */
+const URI = `${HOST}/award/2023`
 
 function Award2023({ width, height }: Props) {
   const navigation = useNavigation()
 
   const styles = memoStyles()
 
-  const handlePress = useStableFn(() => {
-    navigation.push('Award', {
-      uri: `${HOST}/award/2023`
-    })
+  const handleSelect = useStableFn((title?: string) => {
+    if (title === TEXT_MENU_ENTER) {
+      navigation.push('Award', { uri: URI })
+      return
+    }
+    if (title === TEXT_MENU_EXTERNAL_BROWSER) {
+      open(URI)
+    }
   })
 
   return (
@@ -33,13 +45,12 @@ function Award2023({ width, height }: Props) {
         marginRight: height ? 0 : styles.container.marginRight
       })}
     >
-      <Touchable animate onPress={handlePress}>
+      <Popover data={DATA} onSelect={handleSelect}>
         <View
           style={stl(styles.body, {
             width: width || styles.body.width,
             height: height || styles.body.height
           })}
-          pointerEvents='none'
         >
           <View style={styles.header}>
             {!_.isDark && <View style={styles.line} />}
@@ -65,7 +76,7 @@ function Award2023({ width, height }: Props) {
             </Text>
           </Flex>
         </View>
-      </Touchable>
+      </Popover>
     </View>
   )
 }

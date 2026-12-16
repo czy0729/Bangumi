@@ -9,8 +9,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { systemStore } from '@stores'
 import { appNavigate, cheerio, ensureRecordLimit, feedback, fixedBgmUrl, info, open } from '@utils'
+import { reportRequests } from '@utils/dev/render-trace/requests'
 import { fetchHTML, t } from '@utils/fetch'
-import { getWrappedInjectedJavaScript, transformWrappedHTML } from './inject'
+import { transformWrappedHTML } from './inject'
 import {
   getWrappedImageUrl,
   getWrappedProxyContext,
@@ -25,11 +26,6 @@ import type { NavigationProps } from '@types'
 import type { MessageData, Params, WrappedEdition } from './types'
 
 const HTML_CACHE: Record<string, string> = {}
-
-type RequestState = {
-  method: 'GET' | 'POST'
-  data?: Record<string, string | number | boolean | string[]>
-}
 
 /** 校验注入脚本回传的颜色格式, 仅允许 rgb(r, g, b) */
 function isValidThemeColor(color: unknown): color is string {
@@ -52,20 +48,14 @@ export function useWrappedPage({
   const [html, setHtml] = useState('')
   const [htmlBaseUrl, setHtmlBaseUrl] = useState(route?.params?.uri || '')
   const [uri, setUri] = useState(route?.params?.uri || '')
-  const [requestSeq, setRequestSeq] = useState(0)
   const [statusBarStyle, setStatusBarStyle] = useState<'dark-content' | 'light-content'>(
     DEFAULT_STATUS_BAR_STYLE
   )
   const [pageBackgroundColor, setPageBackgroundColor] = useState(DEFAULT_PAGE_BACKGROUND)
 
   const webViewRef = useRef<WebView<{}>>(null)
-  const requestRef = useRef<RequestState>({ method: 'GET' })
   const requestIdRef = useRef(0)
   const aliveRef = useRef(true)
-  const activeMethodRef = useRef<'GET' | 'POST'>('GET')
-  const triggerKeyRef = useRef('')
-  const nativeFormRef = useRef('')
-  const nativeFallbackRef = useRef(false)
 
   useEffect(() => {
     aliveRef.current = true
@@ -86,10 +76,6 @@ export function useWrappedPage({
 
   const handleLoad = useCallback(() => {
     setLoading(false)
-    if (nativeFallbackRef.current) {
-      nativeFallbackRef.current = false
-      webViewRef.current?.injectJavaScript(`${getWrappedInjectedJavaScript()};true;`)
-    }
   }, [])
 
   const handleError = useCallback(() => {
@@ -148,35 +134,11 @@ export function useWrappedPage({
       if (!url || !isUri(url)) return
       if (normalizeWrappedUrl(url) === normalizeWrappedUrl(uri)) return
 
-      requestRef.current = { method: 'GET' }
       requestIdRef.current += 1
       setLoading(true)
       setUri(url)
     },
     [uri, isUri]
-  )
-
-  const handleSubmit = useCallback(
-    (data: MessageData) => {
-      const url = data?.url
-      if (!url || !isUri(url)) return
-
-      const method = String(data?.method || '').toUpperCase() === 'POST' ? 'POST' : 'GET'
-      if (method === 'GET') {
-        handleNavigate(url)
-        return
-      }
-
-      requestRef.current = {
-        method: 'POST',
-        data: data?.data || {}
-      }
-      requestIdRef.current += 1
-      setLoading(true)
-      setUri(url)
-      setRequestSeq(seq => seq + 1)
-    },
-    [handleNavigate, isUri]
   )
 
   const handleImage = useCallback((src?: string) => {
@@ -195,51 +157,33 @@ export function useWrappedPage({
       try {
         const { type, data } = JSON.parse(event.nativeEvent.data) as {
           type?: string
-          data?: MessageData
+          data?: MessageData & { requests?: unknown }
         }
 
         if (type === 'onclick') {
           handleDirect(data || {})
         } else if (type === 'navigate') {
           handleNavigate(typeof data?.url === 'string' ? data.url : '')
-        } else if (type === 'submit') {
-          handleSubmit(data || {})
         } else if (type === 'image') {
           handleImage(typeof data?.src === 'string' ? data.src : '')
         } else if (type === 'theme') {
           setStatusBarStyle(data?.dark === true ? 'light-content' : 'dark-content')
           if (isValidThemeColor(data?.color)) setPageBackgroundColor(data.color)
-        } else if (type === 'nativeForm') {
-          const url = typeof data?.url === 'string' ? data.url : ''
-          if (url) nativeFormRef.current = normalizeWrappedUrl(url)
+        } else if (type === 'requests') {
+          reportRequests(data?.requests)
         }
       } catch {
         // 忽略非注入脚本的消息与解析失败
         return
       }
     },
-    [handleDirect, handleImage, handleNavigate, handleSubmit]
+    [handleDirect, handleImage, handleNavigate]
   )
 
   const handleShouldStartLoad = useCallback(
-    (request: { url: string; method?: string; navigationType?: string }) => {
+    (request: { url: string }) => {
       const url = request?.url || ''
       if (!/^https?:\/\//i.test(url)) return true
-
-      // 注入脚本未接管的表单 (文件上传/其它 method): 交给原生 WebView 提交
-      // iOS 通过 navigationType, 双端均可通过注入脚本提前上报 nativeForm
-      const nativeFormUrl = nativeFormRef.current
-      const isFormSubmit =
-        request?.navigationType === 'formsubmit' ||
-        request?.navigationType === 'formresubmit' ||
-        (!!nativeFormUrl && normalizeWrappedUrl(url) === nativeFormUrl) ||
-        (!!request?.method && request.method.toUpperCase() !== 'GET')
-      if (isFormSubmit) {
-        nativeFormRef.current = ''
-        nativeFallbackRef.current = true
-        return true
-      }
-
       if (normalizeWrappedUrl(url) === normalizeWrappedUrl(uri)) return true
 
       if (isUri(url)) {
@@ -254,24 +198,14 @@ export function useWrappedPage({
   )
 
   const handleFetch = useCallback(
-    async (targetUri: string, request: RequestState, requestId: number) => {
+    async (targetUri: string, requestId: number) => {
       try {
-        const rawHtml =
-          request.method === 'POST'
-            ? await fetchHTML({
-                url: targetUri,
-                method: 'POST',
-                data: request.data || {},
-                autoPrevent: false
-              })
-            : await fetchHTML({ url: targetUri, autoPrevent: false })
+        const rawHtml = await fetchHTML({ url: targetUri, autoPrevent: false })
         if (!aliveRef.current || requestIdRef.current !== requestId) return
 
         const transformed = transformWrappedHTML(rawHtml)
-        if (request.method === 'GET') {
-          HTML_CACHE[cacheKey] = transformed
-          ensureRecordLimit(HTML_CACHE, HTML_CACHE_LIMIT)
-        }
+        HTML_CACHE[cacheKey] = transformed
+        ensureRecordLimit(HTML_CACHE, HTML_CACHE_LIMIT)
 
         setHtml(transformed)
         setHtmlBaseUrl(targetUri)
@@ -284,39 +218,25 @@ export function useWrappedPage({
   )
 
   useEffect(() => {
-    const triggerKey = `${uri}|${requestSeq}`
-    const isNewRequest = triggerKeyRef.current !== triggerKey
-    triggerKeyRef.current = triggerKey
-
-    const request = requestRef.current
-    // 消费本次请求, 后续因代理缓存键变化触发的重跑不会重复提交表单
-    requestRef.current = { method: 'GET' }
-
-    // POST 结果展示期间仅因代理缓存键变化重跑时, 不用 GET 覆盖 POST 结果
-    if (!isNewRequest && activeMethodRef.current === 'POST') return
-
     const requestId = requestIdRef.current + 1
     requestIdRef.current = requestId
-    activeMethodRef.current = request.method
 
-    if (request.method === 'GET') {
-      const cache = HTML_CACHE[cacheKey]
-      if (cache) {
-        setHtml(cache)
-        setHtmlBaseUrl(uri)
-        handleLoad()
-        return
-      }
+    const cache = HTML_CACHE[cacheKey]
+    if (cache) {
+      setHtml(cache)
+      setHtmlBaseUrl(uri)
+      handleLoad()
+      return
     }
 
-    handleFetch(uri, request, requestId)
+    handleFetch(uri, requestId)
 
     const timer = setTimeout(() => {
       handleLoad()
     }, 3000)
 
     return () => clearTimeout(timer)
-  }, [uri, requestSeq, cacheKey, handleFetch, handleLoad])
+  }, [uri, cacheKey, handleFetch, handleLoad])
 
   return {
     /** 是否显示加载中 */
@@ -351,9 +271,6 @@ export function useWrappedPage({
 
     /** webview 消息 */
     handleMessage,
-
-    /** 表单提交 */
-    handleSubmit,
 
     /** webview 导航拦截 */
     handleShouldStartLoad

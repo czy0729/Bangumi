@@ -139,6 +139,45 @@ async function flush() {
   }
 }
 
+function toNumber(value: unknown) {
+  return typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.round(value)) : 0
+}
+
+/** 上报外部来源 (如 WebView 注入脚本) 采集的请求记录 */
+export function reportRequests(records: unknown) {
+  if (!DEV || !Array.isArray(records)) return
+
+  records.forEach(item => {
+    if (!item || typeof item !== 'object') return
+
+    const raw = item as Record<string, unknown>
+    if (typeof raw.url !== 'string' || !raw.url) return
+
+    const url = raw.url.slice(0, MAX_URL)
+    if (shouldSkip(url)) return
+
+    report({
+      time: toNumber(raw.time) || Date.now(),
+      method: typeof raw.method === 'string' ? raw.method.toUpperCase().slice(0, 10) : 'GET',
+      url,
+      status: toNumber(raw.status),
+      duration: toNumber(raw.duration),
+      type: typeof raw.type === 'string' ? raw.type.slice(0, 20) : 'other',
+      size: toNumber(raw.size),
+      decoded: toNumber(raw.decoded),
+      encoding: typeof raw.encoding === 'string' ? raw.encoding.slice(0, 20) : undefined,
+      body: typeof raw.body === 'string' ? raw.body.slice(0, MAX_BODY) : undefined,
+      payload:
+        typeof raw.payload === 'string' &&
+        raw.payload.length >= MIN_PAYLOAD &&
+        raw.payload.length <= MAX_PAYLOAD
+          ? raw.payload
+          : undefined,
+      error: typeof raw.error === 'string' ? raw.error.slice(0, 500) : undefined
+    })
+  })
+}
+
 function extractUrl(input: RequestInfo | URL): string {
   if (typeof input === 'string') return input
   if (input instanceof URL) return input.href
@@ -268,6 +307,7 @@ function patchXhr() {
   ) => void
   const originalSend = xhrProto.send as (this: XMLHttpRequest, body?: unknown) => void
   const metas = new WeakMap<XMLHttpRequest, { method: string; url: string; start: number }>()
+  const listening = new WeakSet<XMLHttpRequest>()
 
   xhrProto.open = function (
     this: XMLHttpRequest,
@@ -285,40 +325,47 @@ function patchXhr() {
     const meta = metas.get(this)
     if (meta && !shouldSkip(meta.url)) {
       meta.start = Date.now()
-      this.addEventListener('loadend', () => {
-        let size = 0
-        let decoded = 0
-        let encoding: string | undefined
-        let body: string | undefined
-        let payload: string | undefined
-        try {
-          const text = this.responseText || ''
-          // 优先取 content-length: 有 gzip 时它是压缩后的传输大小, 与浏览器 Network 一致
-          const headerLength = Number(this.getResponseHeader('content-length') || 0)
-          decoded = utf8Bytes(text)
-          size = headerLength || decoded
-          encoding = this.getResponseHeader('content-encoding') || undefined
-          if (isTextType(this.getResponseHeader('content-type'))) {
-            body = cutBody(text)
-            if (text.length >= MIN_PAYLOAD && text.length <= MAX_PAYLOAD) payload = text
-          }
-        } catch {}
+      if (!listening.has(this)) {
+        listening.add(this)
+        this.addEventListener('loadend', () => {
+          const current = metas.get(this)
+          if (!current || !current.start) return
+          const start = current.start
+          current.start = 0
+          let size = 0
+          let decoded = 0
+          let encoding: string | undefined
+          let bodyText: string | undefined
+          let payload: string | undefined
+          try {
+            const text = this.responseText || ''
+            // 优先取 content-length: 有 gzip 时它是压缩后的传输大小, 与浏览器 Network 一致
+            const headerLength = Number(this.getResponseHeader('content-length') || 0)
+            decoded = utf8Bytes(text)
+            size = headerLength || decoded
+            encoding = this.getResponseHeader('content-encoding') || undefined
+            if (isTextType(this.getResponseHeader('content-type'))) {
+              bodyText = cutBody(text)
+              if (text.length >= MIN_PAYLOAD && text.length <= MAX_PAYLOAD) payload = text
+            }
+          } catch {}
 
-        report({
-          time: meta.start,
-          method: meta.method,
-          url: meta.url,
-          status: this.status,
-          duration: meta.start ? Date.now() - meta.start : 0,
-          type: 'xhr',
-          size,
-          decoded,
-          encoding,
-          body,
-          payload,
-          error: this.status ? undefined : 'failed'
+          report({
+            time: start,
+            method: current.method,
+            url: current.url,
+            status: this.status,
+            duration: Date.now() - start,
+            type: 'xhr',
+            size,
+            decoded,
+            encoding,
+            body: bodyText,
+            payload,
+            error: this.status ? undefined : 'failed'
+          })
         })
-      })
+      }
     }
 
     return originalSend.call(this, body)

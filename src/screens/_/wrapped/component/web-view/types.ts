@@ -31,11 +31,4 @@ export type Props = Pick<WebViewProps, 'onShouldStartLoadWithRequest'> & {
 
   /** webview 消息 */
   onMessage: (event: WebViewMessageEvent) => void
-
-  /** 表单提交 (Web 端使用) */
-  onSubmit?: (
-    url: string,
-    method: string,
-    data: Record<string, string | number | boolean | string[]>
-  ) => void
 }

@@ -135,12 +135,12 @@ describe('HTML 转换', () => {
     )
 
     expect(html).toContain(
-      'src="https://proxy.example.test/wrapped/lain/r/200/pic/cover/l/1.jpg?v=0123456789abcdef"'
+      'data-wrapped-lazy="https://proxy.example.test/wrapped/lain/r/200/pic/cover/l/1.jpg?v=0123456789abcdef"'
     )
     expect(html).toContain(
-      'src="https://proxy.example.test/wrapped/bgm/img/smiles/tv/15.gif?v=0123456789abcdef"'
+      'data-wrapped-lazy="https://proxy.example.test/wrapped/bgm/img/smiles/tv/15.gif?v=0123456789abcdef"'
     )
-    expect(html).toContain('src="https://lsky.ry.mk/i/1.webp"')
+    expect(html).toContain('data-wrapped-lazy="https://lsky.ry.mk/i/1.webp"')
     expect(html).toContain('href="https://bgm.tv/subject/1"')
     expect(html).not.toContain('data-fallback="cover"')
     expect(html).toContain('<script>')
@@ -160,7 +160,7 @@ describe('HTML 转换', () => {
     const html = transformWrappedHTML(
       '<img src="https://lain.bgm.tv/icon/user/avatar/1.jpg" data-fallback="avatar">'
     )
-    expect(html).toContain('src="https://lain.bgm.tv/icon/user/avatar/1.jpg"')
+    expect(html).toContain('data-wrapped-lazy="https://lain.bgm.tv/icon/user/avatar/1.jpg"')
     expect(html).toContain('data-fallback="avatar"')
   })
 
@@ -187,20 +187,27 @@ describe('HTML 转换', () => {
     expect(html).toContain('/wrapped/bgm/img/smiles/tv/15.gif?v=0123456789abcdef')
   })
 
-  it('注入脚本包含点击与表单拦截及严格路径判断', () => {
+  it('不误匹配属性值中的 src= 且注入脚本语法有效', () => {
+    const html = transformWrappedHTML(
+      '<img alt="see src=x" src="https://lsky.ry.mk/i/1.webp">'
+    )
+    expect(html).toContain('alt="see src=x"')
+    expect(html).toContain('data-wrapped-lazy="https://lsky.ry.mk/i/1.webp"')
+    expect(html).not.toContain('data-wrapped-lazy="x"')
+    expect(() => new Function(getWrappedInjectedJavaScript())).not.toThrow()
+  })
+
+  it('注入脚本包含点击拦截、图片与主题逻辑及严格路径判断', () => {
     const script = getWrappedInjectedJavaScript()
     expect(script).toContain('addEventListener("click"')
-    expect(script).toContain('addEventListener("submit"')
     expect(script).toContain('post("onclick"')
     expect(script).toContain('post("navigate"')
-    expect(script).toContain('post("submit"')
-    expect(script).toContain('post("nativeForm"')
     expect(script).toContain('function anchorPayload(anchor, href)')
-    expect(script).toContain('HTMLFormElement.prototype.submit')
     expect(script).toContain('function isAllowedPicPath(path)')
     expect(script).toContain('function isAllowedBgmPath(path)')
     expect(script).toContain('post("theme"')
     expect(script).toContain('function checkTheme()')
+    expect(script).not.toContain('HTMLFormElement.prototype.submit')
   })
 
   it('不触碰普通脚本与文本中的 URL, 处理 srcset 逗号', () => {

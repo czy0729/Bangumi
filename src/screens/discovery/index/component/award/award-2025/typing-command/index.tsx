@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-11 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-11 00:00:00
+ * @Last Modified time: 2026-12-17 05:48:44
  *
  * 2025 奖项卡片的终端打字机
  * - 只让命令行参与高频渲染, 外层卡片/渐变/SVG 保持稳定
@@ -12,12 +12,13 @@ import { useEffect, useRef, useState } from 'react'
 import { Animated, View } from 'react-native'
 import { Flex, Text } from '@components'
 import { _ } from '@stores'
+import { stl } from '@utils'
 import { useActive } from '@utils/hooks'
-import { styles } from './styles'
 import { messages } from './ds'
+import { styles } from './styles'
 
-import type { TimerRef } from '@types'
 import type { ViewInstance } from 'react-native'
+import type { TimerRef } from '@types'
 import type { Props } from './types'
 
 /** 可见时每多少次 tick 校验一次位置, 不可见时每次都校验 */
@@ -27,12 +28,13 @@ function TypingCommand({ userName }: Props) {
   const active = useActive()
 
   const [displayText, setDisplayText] = useState('')
+  const [visible, setVisible] = useState(true)
   const textRef = useRef('')
   const idxRef = useRef(0)
   const holdRef = useRef(0)
   const lastTextRef = useRef('')
   const timerRef = useRef<TimerRef>(null)
-  const rootRef = useRef<ViewInstance>(null)
+  const commandRef = useRef<ViewInstance>(null)
   const visibleRef = useRef(true)
   const checkCountRef = useRef(0)
 
@@ -40,8 +42,9 @@ function TypingCommand({ userName }: Props) {
 
   // cursor blink
   useEffect(() => {
-    if (!active) return
+    if (!active || !visible) return
 
+    cursorOpacity.setValue(1)
     const animation = Animated.loop(
       Animated.sequence([
         Animated.timing(cursorOpacity, {
@@ -59,7 +62,7 @@ function TypingCommand({ userName }: Props) {
     animation.start()
 
     return () => animation.stop()
-  }, [active, cursorOpacity])
+  }, [active, visible, cursorOpacity])
 
   function nextText() {
     let candidate = messages[Math.floor(Math.random() * messages.length)]
@@ -71,10 +74,13 @@ function TypingCommand({ userName }: Props) {
     textRef.current = candidate
   }
 
-  /** 自身是否在屏幕可视范围内 */
+  /** 命令行区域是否在屏幕可视范围内 */
   function checkVisible() {
-    rootRef.current?.measureInWindow((_x, y, _width, height) => {
-      visibleRef.current = y + height > 0 && y < _.window.height
+    commandRef.current?.measureInWindow((x, y, width, height) => {
+      const nextVisible =
+        x + width > 0 && x < _.window.width && y + height > 0 && y < _.window.height
+      visibleRef.current = nextVisible
+      setVisible(prev => (prev === nextVisible ? prev : nextVisible))
     })
   }
 
@@ -132,14 +138,16 @@ function TypingCommand({ userName }: Props) {
   }, [active])
 
   return (
-    <View ref={rootRef} collapsable={false}>
+    <View>
       <Flex style={styles.commandRow}>
         <Text overrideStyle={styles.prompt} shrink numberOfLines={1} ellipsizeMode='middle'>
           {userName}@bgm2025
         </Text>
         <Text overrideStyle={styles.prompt}>:~$</Text>
-        <Text overrideStyle={styles.command}>{displayText}</Text>
-        <Animated.View style={[styles.cursor, { opacity: cursorOpacity }]} />
+        <View ref={commandRef} style={styles.typing} collapsable={false}>
+          <Text overrideStyle={styles.command}>{displayText}</Text>
+          <Animated.View style={stl(styles.cursor, { opacity: cursorOpacity })} />
+        </View>
       </Flex>
     </View>
   )

@@ -37,7 +37,6 @@ function WrappedPage({ navigation, route, edition }: Props) {
     handleLoad,
     handleError,
     handleMessage,
-    handleSubmit,
     handleShouldStartLoad
   } = useWrappedPage({ navigation, route, edition })
 
@@ -58,7 +57,6 @@ function WrappedPage({ navigation, route, edition }: Props) {
             onLoad={handleLoad}
             onError={handleError}
             onMessage={handleMessage}
-            onSubmit={(url, method, data) => handleSubmit({ url, method, data })}
             onShouldStartLoadWithRequest={handleShouldStartLoad}
           />
         )}
