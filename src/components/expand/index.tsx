@@ -43,6 +43,17 @@ export const Expand = observer(
     const [expand, setExpand] = useState(false)
     const [height, setHeight] = useState(0)
 
+    const linearGradientColorKey = linearGradientColor.join()
+    const gradientColors = useMemo(
+      () => [
+        `rgba(${linearGradientColorKey}, 0)`,
+        `rgba(${linearGradientColorKey}, 0.32)`,
+        `rgba(${linearGradientColorKey}, 0.8)`,
+        `rgba(${linearGradientColorKey}, 1)`
+      ],
+      [linearGradientColorKey]
+    )
+
     /** 防止重复自动展开 */
     const didAutoExpand = useRef(false)
 
@@ -140,15 +151,7 @@ export const Expand = observer(
           {!expand && (
             <>
               {linearGradient && (
-                <LinearGradient
-                  style={styles.linear}
-                  colors={[
-                    `rgba(${linearGradientColor.join()}, 0)`,
-                    `rgba(${linearGradientColor.join()}, 0.32)`,
-                    `rgba(${linearGradientColor.join()}, 0.8)`,
-                    `rgba(${linearGradientColor.join()}, 1)`
-                  ]}
-                />
+                <LinearGradient style={styles.linear} colors={gradientColors} />
               )}
 
               <View style={stl(styles.more, moreStyle)}>

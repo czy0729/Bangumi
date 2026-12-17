@@ -12,7 +12,7 @@ import { Switch, Text, Touchable } from '@components'
 import { IconTouchable, ItemSetting } from '@_'
 import { _, systemStore, userStore } from '@stores'
 import { useNavigation } from '@utils/hooks'
-import { errorHandler } from '@utils/hooks/useErrorHandlerAndroid.android'
+import { errorHandler } from '@utils/hooks/app-startup/useErrorHandlerAndroid.android'
 import { styles } from './styles'
 
 /** 原生重启模块 (仅 Android 有) */

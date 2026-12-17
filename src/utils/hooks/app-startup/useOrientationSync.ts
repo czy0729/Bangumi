@@ -6,7 +6,7 @@
  */
 import { useEffect } from 'react'
 import { _ } from '@stores'
-import useOrientation from './useOrientation'
+import useOrientation from '../useOrientation'
 
 /** 获取水平状态并同步到主题仓库, 只有平板允许横屏, 手机锁竖屏 */
 export default function useOrientationSync() {

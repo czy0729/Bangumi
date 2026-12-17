@@ -8,7 +8,7 @@ import { useEffect } from 'react'
 import { _ } from '@stores'
 import { postTask } from '@utils/scheduler'
 import { WSA } from '@constants'
-import useDimensions from './useDimensions'
+import useDimensions from '../useDimensions'
 
 /** WSA 子系统窗口是可以随意改变大小的, 每次变化后重新计算布局 */
 export default function useWSALayout() {

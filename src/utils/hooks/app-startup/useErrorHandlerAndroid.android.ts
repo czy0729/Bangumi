@@ -7,16 +7,16 @@
 import { useEffect } from 'react'
 import { Alert, BackHandler, NativeModules } from 'react-native'
 import { DEV } from '@src/config'
-import { err } from '../fetch'
-import { update } from '../kv'
-import { getTimestamp } from '../thirdParty/date'
+import { err } from '../../fetch'
+import { update } from '../../kv'
+import { getTimestamp } from '../../thirdParty/date'
 import {
   deleteAsync,
   documentDirectory,
   EncodingType,
   getInfoAsync,
   readAsStringAsync
-} from '../thirdParty/file-system'
+} from '../../thirdParty/file-system'
 
 /** 原生 RestartModule 崩溃时写入的堆栈文件 */
 const NATIVE_CRASH_FILE = `${documentDirectory}crash/native_crash.txt`

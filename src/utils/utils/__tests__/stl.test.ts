@@ -23,6 +23,14 @@ describe('stl', () => {
     expect(stl(null, undefined, false, style)).toBe(style)
   })
 
+  it('全为假值时复用同一个空数组', () => {
+    const empty = stl(undefined, false)
+    expect(empty).toEqual([])
+    expect(Object.isFrozen(empty)).toBe(true)
+    expect(stl(null)).toBe(empty)
+    expect(stl()).toBe(empty)
+  })
+
   it('同一组引用重复组合复用同一个数组', () => {
     const s1 = { color: 'red' }
     const s2 = { fontSize: 14 }

@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-09-16 00:46:05
  */
-import { useCallback, useMemo } from 'react'
+import { useCallback, useMemo, useRef } from 'react'
 import {
   Extrapolation,
   interpolate,
@@ -43,16 +43,25 @@ export function useMask(color: readonly [string, string, string]) {
     [scrollX]
   )
 
-  const leftMaskStyle = useAnimatedStyle(() => ({
+  const leftMaskStyleValue = useAnimatedStyle(() => ({
     opacity: interpolate(scrollX.value, [0, 20], [0, 1], Extrapolation.CLAMP)
   }))
 
-  const rightMaskStyle = useAnimatedStyle(() => {
+  const rightMaskStyleValue = useAnimatedStyle(() => {
     const maxScroll = contentWidth.value - containerWidth.value
     return {
       opacity: interpolate(scrollX.value, [maxScroll - 20, maxScroll], [1, 0], Extrapolation.CLAMP)
     }
   })
+
+  /**
+   * Reanimated 每次渲染都会返回新的 style 包装对象, 但内部引用的 viewDescriptors/initial/viewsRef 不变,
+   * 固定首次结果避免每次重渲染都向 Mask/MaskGradient 传递新引用
+   */
+  const leftMaskStyleRef = useRef(leftMaskStyleValue)
+  const rightMaskStyleRef = useRef(rightMaskStyleValue)
+  const leftMaskStyle = leftMaskStyleRef.current
+  const rightMaskStyle = rightMaskStyleRef.current
 
   /**
    * 遮罩颜色

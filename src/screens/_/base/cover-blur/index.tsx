@@ -2,20 +2,21 @@
  * @Author: czy0729
  * @Date: 2026-09-15 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-15 00:00:00
+ * @Last Modified time: 2026-12-18 03:05:00
  */
+import { useMemo } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import MaskedView from '@react-native-masked-view/masked-view'
 import { LinearGradient } from '@components'
 import { _ } from '@stores'
 import BlurImage from './blur-image'
+import { useCoverBlur } from './hooks'
 import {
   ambientColorDark,
   ambientColorLight,
   ambientLocations,
   BLUR_RADIUS,
-  
   getBlurSrc,
   linearColor,
   maskColor,
@@ -24,7 +25,6 @@ import {
   scrimColorLight,
   USE_MASK
 } from './ds'
-import { useCoverBlur } from './hooks'
 import { styles } from './styles'
 
 import type { Props } from './types'
@@ -48,15 +48,18 @@ export const CoverBlur = observer(
       scrimHeight
     })
 
+    // 高度随卡片尺寸变化, 按原始值记忆化, 避免每次重渲染给 memo 化的 LinearGradient 传新数组
+    const linearStyle = useMemo(() => [styles.linear, { height: layout.scrim }], [layout.scrim])
+    const blurStyle = useMemo(() => [styles.blur, { height: layout.blur }], [layout.blur])
+    const ambientStyle = useMemo(
+      () => [styles.ambient, { height: layout.ambient }],
+      [layout.ambient]
+    )
+    const scrimStyle = useMemo(() => [styles.scrim, { height: layout.scrim }], [layout.scrim])
+
     // 兜底: 无封面或色场图加载失败, 保持历史效果
     if (!blurUri) {
-      return (
-        <LinearGradient
-          style={[styles.linear, { height: layout.scrim }]}
-          colors={linearColor}
-          pointerEvents='none'
-        />
-      )
+      return <LinearGradient style={linearStyle} colors={linearColor} pointerEvents='none' />
     }
 
     const elBlur = (
@@ -72,7 +75,7 @@ export const CoverBlur = observer(
 
     return (
       <>
-        <View style={[styles.blur, { height: layout.blur }]} pointerEvents='none'>
+        <View style={blurStyle} pointerEvents='none'>
           {USE_MASK ? (
             <MaskedView
               style={styles.blurMask}
@@ -91,13 +94,13 @@ export const CoverBlur = observer(
           )}
         </View>
         <LinearGradient
-          style={[styles.ambient, { height: layout.ambient }]}
+          style={ambientStyle}
           colors={_.select(ambientColorLight, ambientColorDark)}
           locations={ambientLocations}
           pointerEvents='none'
         />
         <LinearGradient
-          style={[styles.scrim, { height: layout.scrim }]}
+          style={scrimStyle}
           colors={_.select(scrimColorLight, scrimColorDark)}
           pointerEvents='none'
         />

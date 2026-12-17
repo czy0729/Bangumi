@@ -17,6 +17,9 @@ type StlCacheNode = {
 const stlCacheRoot: StlCacheNode = { next: new WeakMap() }
 const STL_KEYED_LIMIT = 512
 
+/** 全为假值时返回的共享空数组, 避免每次新建引用触发重渲染; 冻结防止下游原地修改污染所有调用方 */
+const EMPTY_STYLES: readonly never[] = Object.freeze<never[]>([])
+
 /** 仅含原始值字段的纯对象按内容生成缓存键, 内联样式字面量也能复用组合 */
 function getSimpleStyleKey(style: object): string | undefined {
   const proto = Object.getPrototypeOf(style) as object | null
@@ -89,7 +92,7 @@ function getStlCombo(styles: unknown[], contentAware: boolean = true) {
 export function stl<T extends readonly unknown[]>(...styles: T): T[number] | T[number][] {
   const filteredStyles = styles.filter(Boolean) as T[number][]
   if (filteredStyles.length === 1) return filteredStyles[0]
-  if (!filteredStyles.length) return filteredStyles
+  if (!filteredStyles.length) return EMPTY_STYLES as unknown as T[number][]
 
   return getStlCombo(filteredStyles) as T[number][]
 }

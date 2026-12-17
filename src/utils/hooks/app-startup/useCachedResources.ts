@@ -15,8 +15,8 @@ import { restoreEchProxy, setupEchLifecycle } from '@utils/proxy/ech'
 import { postTask } from '@utils/scheduler'
 import { syncProcessTextEnabled } from '@utils/text-share'
 import { DEV } from '@src/config'
-import { bootApp } from '../app'
-import useMount from './useMount'
+import { bootApp } from '../../app'
+import useMount from '../useMount'
 
 async function loadBaseFonts(): Promise<boolean> {
   // Metro 资源 require 返回资源注册表 ID (number), 属 FontSource 的合法形态
