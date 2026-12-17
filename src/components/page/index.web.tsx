@@ -21,11 +21,15 @@ export const Page = observer(
     loaded,
     loadingColor,
     backgroundColor,
-    statusBarEvent,
+    statusBar,
     children,
     ...other
   }: PageProps) => {
-    const _style = stl(_.container.plain, style)
+    const _style = stl(
+      _.container.plain,
+      backgroundColor === undefined ? undefined : { backgroundColor },
+      style
+    )
 
     return (
       <ErrorBoundary style={_style}>
@@ -33,7 +37,7 @@ export const Page = observer(
           {loaded || loaded === undefined ? (
             children
           ) : (
-            <Loading style={_style} color={loadingColor} backgroundColor={backgroundColor} />
+            <Loading style={_style} color={loadingColor} />
           )}
         </Component>
       </ErrorBoundary>

@@ -23,7 +23,7 @@ function ScreenBlog(props: NavigationProps) {
   return (
     <Component id='screen-blog'>
       <StoreContext.Provider value={id}>
-        <Page statusBarEvent={false}>
+        <Page>
           <List />
         </Page>
         <Header />

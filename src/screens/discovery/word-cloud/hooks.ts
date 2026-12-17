@@ -6,8 +6,7 @@
  *
  * 词云页面逻辑
  */
-import { useCallback, useRef, useState } from 'react'
-import { StatusBar } from '@components'
+import { useCallback, useState } from 'react'
 import { systemStore, useInitStore } from '@stores'
 import { info } from '@utils'
 import { usePageLifecycle } from '@utils/hooks'
@@ -23,7 +22,6 @@ export function useWordCloudPage(props: NavigationProps) {
   const { id, $ } = context
 
   const [refreshing, setRefreshing] = useState(false)
-  const statusBarTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const handleRefresh = useCallback(async () => {
     setRefreshing(true)
@@ -54,21 +52,10 @@ export function useWordCloudPage(props: NavigationProps) {
       onEnter() {
         $.fetchTrend()
       },
-      onFocus() {
-        if (statusBarTimer.current) clearTimeout(statusBarTimer.current)
-        statusBarTimer.current = setTimeout(() => {
-          StatusBar.setBarStyle('light-content')
-        }, 40)
-      },
       onEnterComplete() {
         $.init()
       },
       onLeave() {
-        if (statusBarTimer.current) {
-          clearTimeout(statusBarTimer.current)
-          statusBarTimer.current = null
-        }
-
         if (!WEB) $.onClose()
       },
       onLeaveComplete() {

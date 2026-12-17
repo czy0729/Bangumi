@@ -4,8 +4,8 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-09-09 15:54:33
  */
-import { Suspense } from 'react'
-import { LogBox, StatusBar } from 'react-native'
+import { Suspense, useEffect } from 'react'
+import { AppState, LogBox } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { observer } from 'mobx-react'
@@ -21,6 +21,8 @@ import useCachedResources from '@utils/hooks/useCachedResources'
 import useErrorHandlerAndroid from '@utils/hooks/useErrorHandlerAndroid'
 import useOrientationSync from '@utils/hooks/useOrientationSync'
 import useWSALayout from '@utils/hooks/useWSALayout'
+import { initStatusBar } from '@utils/status-bar'
+import { refreshStatusBarStyle, setStatusBarTheme } from '@utils/status-bar/controller'
 import { ANDROID } from '@constants/env'
 import NativeStacks from '@src/navigations/native-stacks'
 
@@ -40,15 +42,7 @@ startLogCapture()
 // 开发环境捕获请求, 展示在客户端日志右侧
 startRequestCapture()
 
-if (ANDROID) {
-  StatusBar.setBarStyle('dark-content')
-
-  // 0.88 的类型/实现已移除该方法, 旧版 Android 运行时仍然支持; 取不到时跳过
-  const statusBar = StatusBar as unknown as {
-    setBackgroundColor?: (color: string) => void
-  }
-  statusBar.setBackgroundColor?.('transparent')
-}
+initStatusBar()
 
 function App() {
   // 加载图标等资源
@@ -62,6 +56,23 @@ function App() {
 
   // 监听 WSA 子系统窗口尺寸变化, 更新布局
   useWSALayout()
+
+  // 把主题状态推送给状态栏控制器, 状态栏样式统一由控制器计算
+  const isDark = _.isDark
+  useEffect(() => {
+    setStatusBarTheme(isDark)
+  }, [isDark])
+
+  // 从后台 / 原生弹窗返回后强制重设一次, 防止原生侧重置过状态栏样式
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', state => {
+      if (state === 'active') refreshStatusBarStyle()
+    })
+
+    return () => {
+      subscription?.remove?.()
+    }
+  }, [])
 
   if (!loadingResult) return null
 

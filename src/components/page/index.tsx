@@ -4,12 +4,18 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-07-25 06:26:47
  */
-import { useCallback } from 'react'
+import { useCallback, useLayoutEffect } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { useFocusEffect } from '@react-navigation/native'
 import { _, useStore } from '@stores'
 import { stl } from '@utils'
+import useRoute from '@utils/hooks/useRoute'
+import {
+  clearPageStatusBar,
+  declarePageStatusBar,
+  refreshStatusBarStyle
+} from '@utils/status-bar/controller'
 import { IOS } from '@constants'
 import { ErrorBoundary } from '../error-boundary'
 import { Loading } from '../loading'
@@ -30,15 +36,26 @@ export const Page = observer(
     loading,
     loadingText,
     children,
-    statusBarEvent = true,
+    statusBar = 'auto',
     ...other
   }: PageProps) => {
     const { $ } = useStore<Ctx>()
+    const route = useRoute()
+    const statusBarKey = route?.key
 
+    /** 把页面声明的状态栏语义登记到控制器, 业务层无需感知 */
+    useLayoutEffect(() => {
+      if (!statusBarKey) return
+
+      declarePageStatusBar(statusBarKey, statusBar)
+      return () => clearPageStatusBar(statusBarKey)
+    }, [statusBarKey, statusBar])
+
+    /** 页面重新聚焦时强制重设, 防止原生侧在转场期间重置样式 */
     useFocusEffect(
       useCallback(() => {
-        if (IOS && statusBarEvent) _.changeStatusBarStyle(false)
-      }, [statusBarEvent])
+        refreshStatusBarStyle()
+      }, [])
     )
 
     const mergeStyle = stl(styles.page, IOS ? _.container.plain : _.container.flex, style)
@@ -69,7 +86,12 @@ export const Page = observer(
       )
     }
 
-    return <Loading style={mergeStyle} color={loadingColor} backgroundColor={backgroundColor} />
+    return (
+      <Loading
+        style={backgroundColor === undefined ? mergeStyle : stl(mergeStyle, { backgroundColor })}
+        color={loadingColor}
+      />
+    )
   }
 )
 

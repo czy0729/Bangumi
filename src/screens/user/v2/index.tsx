@@ -47,7 +47,7 @@ function User(props: NavigationProps) {
   return (
     <Component id='screen-user'>
       <StoreContext.Provider value={id}>
-        <Page>{el}</Page>
+        <Page statusBar='light'>{el}</Page>
         <Extra />
       </StoreContext.Provider>
     </Component>

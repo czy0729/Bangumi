@@ -24,7 +24,6 @@ export * from './navigation/events'
 export * from './popover'
 export * from './portal'
 export * from './scroll-to-top'
-export * from './status-bar'
 export * from './text'
 export * from './tool-bar'
 

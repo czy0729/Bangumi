@@ -5,6 +5,7 @@
  * @Last Modified time: 2026-05-07 22:48:54
  */
 import type { PropsWithChildren } from 'react'
+import type { ScreenStatusBarIntent } from '@utils/status-bar'
 import type { ColorValue, DeepPartial, WithViewStyles } from '@types'
 
 export type Props = PropsWithChildren<
@@ -24,8 +25,13 @@ export type Props = PropsWithChildren<
     /** 页面内的加载指示器下方描述 */
     loadingText?: string
 
-    /** 是否自动触发默认 StatusBar 事件 */
-    statusBarEvent?: boolean
+    /**
+     * 状态栏文字语义
+     * - auto: 跟随主题 (默认)
+     * - light: 白色文字
+     * - dark: 黑色文字
+     */
+    statusBar?: ScreenStatusBarIntent
   }>
 >
 

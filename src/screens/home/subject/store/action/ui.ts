@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-26 23:54:05
  */
-import { StatusBar } from '@components'
 import { getCoverSrc } from '@components/cover/utils'
 import { getHeaderFixed } from '@components/header-v2/utils'
 import { _, otaStore, systemStore, uiStore } from '@stores'
@@ -33,18 +32,6 @@ import type { EpsItem } from '../../types'
 
 /** 条目交互与导航 */
 export default class Ui extends Fetch {
-  private _updateStatusBarTimeoutId: TimerRef = null
-
-  /** 更新状态栏主题色 */
-  updateStatusBar = (fixed?: boolean) => {
-    if (this._updateStatusBarTimeoutId) return
-
-    this._updateStatusBarTimeoutId = setTimeout(() => {
-      StatusBar.setBarStyle(_.isDark ? 'light-content' : fixed ? 'dark-content' : 'light-content')
-      this._updateStatusBarTimeoutId = null
-    }, 80)
-  }
-
   /** 显示收藏管理 */
   showManageModel = () => {
     this.setState({
@@ -293,7 +280,6 @@ export default class Ui extends Fetch {
     this.setState({
       fixed
     })
-    this.updateStatusBar(fixed)
   }
 
   /** 显示锐评框 */

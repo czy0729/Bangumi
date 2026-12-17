@@ -19,9 +19,10 @@ import {
   getWrappedYear,
   normalizeWrappedUrl
 } from './utils'
-import { DEFAULT_PAGE_BACKGROUND, DEFAULT_STATUS_BAR_STYLE, EVENT, HTML_CACHE_LIMIT } from './ds'
+import { DEFAULT_PAGE_BACKGROUND, DEFAULT_STATUS_BAR_INTENT, EVENT, HTML_CACHE_LIMIT } from './ds'
 
 import type { WebView, WebViewMessageEvent } from 'react-native-webview'
+import type { ScreenStatusBarIntent } from '@utils/status-bar'
 import type { NavigationProps } from '@types'
 import type { MessageData, Params, WrappedEdition } from './types'
 
@@ -48,8 +49,8 @@ export function useWrappedPage({
   const [html, setHtml] = useState('')
   const [htmlBaseUrl, setHtmlBaseUrl] = useState(route?.params?.uri || '')
   const [uri, setUri] = useState(route?.params?.uri || '')
-  const [statusBarStyle, setStatusBarStyle] = useState<'dark-content' | 'light-content'>(
-    DEFAULT_STATUS_BAR_STYLE
+  const [statusBarIntent, setStatusBarIntent] = useState<ScreenStatusBarIntent>(
+    DEFAULT_STATUS_BAR_INTENT
   )
   const [pageBackgroundColor, setPageBackgroundColor] = useState(DEFAULT_PAGE_BACKGROUND)
 
@@ -167,7 +168,7 @@ export function useWrappedPage({
         } else if (type === 'image') {
           handleImage(typeof data?.src === 'string' ? data.src : '')
         } else if (type === 'theme') {
-          setStatusBarStyle(data?.dark === true ? 'light-content' : 'dark-content')
+          setStatusBarIntent(data?.dark === true ? 'light' : 'dark')
           if (isValidThemeColor(data?.color)) setPageBackgroundColor(data.color)
         } else if (type === 'requests') {
           reportRequests(data?.requests)
@@ -254,8 +255,8 @@ export function useWrappedPage({
     /** webview 节点引用 */
     webViewRef,
 
-    /** 状态栏样式 */
-    statusBarStyle,
+    /** 状态栏语义 */
+    statusBarIntent,
 
     /** 状态栏背景色 */
     pageBackgroundColor,

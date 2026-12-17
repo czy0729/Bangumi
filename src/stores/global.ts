@@ -4,11 +4,10 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-07-20 01:55:52
  */
-import { StatusBar } from 'react-native'
 import { confirm, postTask, queue } from '@utils'
 import { getBucketId } from '@utils/bucket'
 import { clear } from '@utils/storage/utils'
-import { DEV, WEB } from '@constants'
+import { DEV } from '@constants'
 import i18n from '@constants/i18n'
 import calendarStore from './calendar'
 import collectionStore from './collection'
@@ -45,9 +44,6 @@ class GlobalStores {
       /** ========== systemStore, themeStore 核心数据，串行加载 ========== */
       await systemStore.init()
       await themeStore.init()
-
-      /** ========== 状态栏 ========== */
-      if (!WEB) StatusBar.setBarStyle(themeStore.select('dark-content', 'light-content'))
 
       /**
        * 其他 store 使用新的懒读取本地数据逻辑，以下数据在初始化前拿出来

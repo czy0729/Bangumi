@@ -15,8 +15,7 @@ export const withHeaderParams = () => ({
   headerTitleStyle: {
     color: _.colorTinygrailPlain
   },
-  iconBackColor: _.colorTinygrailPlain,
-  statusBarEvents: false
+  iconBackColor: _.colorTinygrailPlain
 })
 
 export const refreshControlProps = {

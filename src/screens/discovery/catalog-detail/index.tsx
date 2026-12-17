@@ -23,7 +23,7 @@ function CatalogDetail(props: NavigationProps) {
   return (
     <Component id='screen-catalog-detail'>
       <StoreContext.Provider value={id}>
-        <Page statusBarEvent={false}>
+        <Page>
           <List />
         </Page>
         <Header />

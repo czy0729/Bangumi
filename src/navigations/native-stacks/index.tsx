@@ -15,7 +15,12 @@ import * as Screens from '@screens'
 import navigationsParams, { ROUTE_HOME_TAB } from '@src/config'
 import BottomTabNavigator from '../bottom-tab-navigator'
 import NavigationContainer from '../navigation-container'
-import { getOptions, getScreenOptions, Placeholder, useAutoHideSplashScreen } from './utils'
+import {
+  getScreenOptions,
+  Placeholder,
+  useAutoHideSplashScreen,
+  useScreenStatusBarStyle
+} from './utils'
 
 import type { ComponentType } from 'react'
 
@@ -26,6 +31,7 @@ const SCREENS = Screens as unknown as Record<string, ComponentType>
 
 function NativeStacks({ isLoadingComplete }: { isLoadingComplete: boolean }) {
   const { isFullScreen, hideSplashScreen } = useAutoHideSplashScreen()
+  const statusBarStyle = useScreenStatusBarStyle()
   const { initialRouteName, initialRouteParams } = navigationsParams
   const isReady = isLoadingComplete && hideSplashScreen
 
@@ -57,7 +63,6 @@ function NativeStacks({ isLoadingComplete }: { isLoadingComplete: boolean }) {
         name={name}
         getComponent={() => (isLoadingComplete ? SCREENS[name] : Placeholder)}
         initialParams={initialRouteName === name ? initialRouteParams : undefined}
-        options={getOptions(name)}
         getId={handleGetId}
       />
     ))
@@ -66,7 +71,7 @@ function NativeStacks({ isLoadingComplete }: { isLoadingComplete: boolean }) {
   return (
     <NavigationContainer>
       <Stack.Navigator
-        screenOptions={getScreenOptions(isFullScreen)}
+        screenOptions={getScreenOptions(isFullScreen, statusBarStyle)}
         initialRouteName={initialRouteName}
       >
         {!skipHomeTab && <Stack.Screen name={ROUTE_HOME_TAB} getComponent={handleGetComponent} />}

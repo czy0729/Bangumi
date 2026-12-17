@@ -7,6 +7,7 @@
 import { IOS } from '@constants'
 
 export const DEFAULT_SCREEN_OPTIONS = {
+  /** Android: 每次聚焦时保持状态栏透明, 与 initStatusBar 的启动设置一致 */
   statusBarColor: 'transparent',
   headerShown: false,
   headerTransparent: false,

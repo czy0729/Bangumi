@@ -22,7 +22,7 @@ function Mono(props: NavigationProps) {
   return (
     <Component id='screen-mono'>
       <StoreContext.Provider value={id}>
-        <Page statusBarEvent={false}>
+        <Page>
           <List />
           <Heatmap id='人物' screen='Mono' />
         </Page>

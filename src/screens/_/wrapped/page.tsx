@@ -6,7 +6,6 @@
  *
  * wrapped 页面 (按年度配置接入)
  */
-import { StatusBar } from 'react-native'
 import { observer } from 'mobx-react'
 import { Component, Page } from '@components'
 import { stl } from '@utils'
@@ -31,7 +30,7 @@ function WrappedPage({ navigation, route, edition }: Props) {
     html,
     source,
     webViewRef,
-    statusBarStyle,
+    statusBarIntent,
     pageBackgroundColor,
     handleOpen,
     handleLoad,
@@ -43,12 +42,10 @@ function WrappedPage({ navigation, route, edition }: Props) {
   return (
     <Component id='screen-award'>
       <Page
-        statusBarEvent={false}
+        statusBar={statusBarIntent}
         style={stl(styles.container, { backgroundColor: pageBackgroundColor })}
       >
-        <StatusBar barStyle={statusBarStyle} />
         {loading && <Loading onOpen={handleOpen} />}
-
         {!!html && (
           <WebView
             source={source}
@@ -60,7 +57,6 @@ function WrappedPage({ navigation, route, edition }: Props) {
             onShouldStartLoadWithRequest={handleShouldStartLoad}
           />
         )}
-
         <Extra year={year} />
       </Page>
     </Component>

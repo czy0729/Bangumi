@@ -49,9 +49,6 @@ export function useSubjectPage(props: NavigationProps) {
 
   usePageLifecycle(
     {
-      onFocus() {
-        $.updateStatusBar()
-      },
       async onEnterComplete() {
         // 转场完成后才开始放行延迟区块, 逐帧递增见 HeaderComponent
         $.startDefer()

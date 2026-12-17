@@ -23,7 +23,7 @@ function Zone(props: NavigationProps) {
   return (
     <Component id='screen-zone'>
       <StoreContext.Provider value={id}>
-        <Page>
+        <Page statusBar='light'>
           {!!$.state._loaded && (
             <>
               {ANDROID ? <NestedScroll /> : <Scroll />}

@@ -4,10 +4,10 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-19 20:28:19
  */
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { observer } from 'mobx-react'
 import { Component } from '@components'
 import { stl } from '@utils'
+import { useInsets } from '@utils/hooks'
 import { WSA } from '@constants'
 
 import type { Props as StatusBarPlaceholderProps } from './types'
@@ -15,7 +15,7 @@ export type { StatusBarPlaceholderProps }
 
 /** 状态栏高度占位 */
 export const StatusBarPlaceholder = observer(({ style }: StatusBarPlaceholderProps) => {
-  const { top } = useSafeAreaInsets()
+  const { statusBarHeight } = useInsets()
 
   if (WSA) return null
 
@@ -24,7 +24,7 @@ export const StatusBarPlaceholder = observer(({ style }: StatusBarPlaceholderPro
       id='base-status-bar-placeholder'
       style={stl(
         {
-          height: top
+          height: statusBarHeight
         },
         style
       )}

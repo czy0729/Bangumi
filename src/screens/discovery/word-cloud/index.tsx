@@ -26,7 +26,7 @@ function WordCloud(props: NavigationProps) {
   return (
     <Component id='screen-word-cloud'>
       <StoreContext.Provider value={id}>
-        <Page>
+        <Page statusBar='light'>
           <Bg />
           <Media />
           {!!$.state._loaded && (

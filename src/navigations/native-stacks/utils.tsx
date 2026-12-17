@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import * as SplashScreen from 'expo-splash-screen'
 import { _, systemStore } from '@stores'
 import { useMount } from '@utils/hooks'
+import { getScreenStatusBarStyle, subscribeStatusBarStyle } from '@utils/status-bar/controller'
 import { IOS } from '@constants'
 import { ANIMATIONS, DEFAULT_SCREEN_OPTIONS } from './ds'
 
@@ -50,8 +51,27 @@ export function useAutoHideSplashScreen() {
   }
 }
 
+/** Android 跟随控制器同步原生栈的状态栏样式, 避免 react-native-screens 默认回落到 light (白字) */
+export function useScreenStatusBarStyle() {
+  const [statusBarStyle, setStatusBarStyle] = useState<'dark' | 'light'>(() =>
+    getScreenStatusBarStyle()
+  )
+
+  useEffect(() => {
+    const sync = () => setStatusBarStyle(getScreenStatusBarStyle())
+    sync()
+
+    return subscribeStatusBarStyle(sync)
+  }, [])
+
+  return statusBarStyle
+}
+
 /** 构建路由页面通用参数 */
-export function getScreenOptions(isFullScreen: boolean) {
+export function getScreenOptions(
+  isFullScreen: boolean,
+  statusBarStyle: 'dark' | 'light' = 'dark'
+) {
   let navigationBarColor: ColorValue = _.colorPlain
   if (
     IOS ||
@@ -77,31 +97,11 @@ export function getScreenOptions(isFullScreen: boolean) {
     navigationBarColor
   }
 
-  /**
-   * IOS 13 以上需要修改 plist 才能使用 react-navigation 的修改 statusbar 特性
-   * 所以使用 react-native 的方式
-   */
   if (!IOS) {
-    screenOptions.statusBarStyle = _.select('dark', 'light')
+    screenOptions.statusBarStyle = statusBarStyle
   }
 
   return screenOptions
-}
-
-/** 构建独立页面参数 */
-export function getOptions(name: string) {
-  if (IOS) return
-
-  let statusBarStyle: 'dark' | 'light' = _.select('dark', 'light')
-  if (!_.isDark) {
-    if (name === 'Subject' || name === 'User' || name === 'Zone') {
-      statusBarStyle = 'light'
-    }
-  }
-
-  return {
-    statusBarStyle
-  }
 }
 
 /** 空占位组件 */

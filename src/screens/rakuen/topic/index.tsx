@@ -34,7 +34,7 @@ function Topic(props: NavigationProps) {
   return (
     <Component id='screen-topic'>
       <StoreContext.Provider value={id}>
-        <Page statusBarEvent={false}>
+        <Page>
           <List
             forwardRef={scrollViewRef}
             onScrollTo={handleScrollTo}

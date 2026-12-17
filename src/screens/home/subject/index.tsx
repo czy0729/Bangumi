@@ -22,6 +22,7 @@ import type { NavigationProps } from '@types'
 function Subject(props: NavigationProps) {
   const {
     id,
+    $,
     handleForwardRef,
     handleBlockRef,
     handleScrollIntoViewIfNeeded,
@@ -32,7 +33,7 @@ function Subject(props: NavigationProps) {
   return (
     <Component id='screen-subject'>
       <StoreContext.Provider value={id}>
-        <Page statusBarEvent={false}>
+        <Page statusBar={$.state.fixed ? 'auto' : 'light'}>
           {IOS && <Bg />}
           <List
             forwardRef={handleForwardRef}

@@ -7,6 +7,7 @@
 import { observer } from 'mobx-react'
 import { NavigationContainer as NavigationNativeContainer } from '@react-navigation/native'
 import { navigationReference } from '@utils'
+import { syncNavigationState } from '@utils/status-bar/controller'
 import { getTheme, useNavigationRef } from './utils'
 
 import type { Props } from './types'
@@ -20,7 +21,13 @@ function NavigationContainer({ children }: Props) {
       ref={navigationRef}
       theme={getTheme()}
       onReady={() => {
-        if (navigationRef.current) navigationReference(navigationRef.current)
+        if (navigationRef.current) {
+          navigationReference(navigationRef.current)
+          syncNavigationState(navigationRef.current.getRootState())
+        }
+      }}
+      onStateChange={state => {
+        syncNavigationState(state)
       }}
     >
       {children}

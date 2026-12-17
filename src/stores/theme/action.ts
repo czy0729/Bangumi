@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-09-22 06:35:07
  */
-import { Appearance, StatusBar, StyleSheet } from 'react-native'
+import { Appearance, StyleSheet } from 'react-native'
 import { androidDayNightToggle, feedback, info } from '@utils/ui'
 import { runAfter } from '@utils/utils'
 import { WEB, WSA } from '@constants/device'
@@ -125,9 +125,6 @@ export default class Action extends Computed {
 
     this.save(key)
     this.changeNavigationBarColor()
-    setTimeout(() => {
-      this.changeStatusBarStyle()
-    }, 0)
     androidDayNightToggle(this.isDark)
 
     // 若用户启用了主题跟随系统, 而切换后与系统主题不一致, 需要提醒
@@ -209,15 +206,6 @@ export default class Action extends Computed {
         this.error('changeNavigationBarColor', error)
       }
     })
-  }
-
-  /** 更新状态栏样式 */
-  changeStatusBarStyle = (animated: boolean = true) => {
-    try {
-      StatusBar.setBarStyle(this.isDark ? 'light-content' : 'dark-content', animated)
-    } catch (error) {
-      this.error('changeStatusBarStyle', error)
-    }
   }
 
   /** 小圣杯模块, 安卓改变底部菜单颜色 */

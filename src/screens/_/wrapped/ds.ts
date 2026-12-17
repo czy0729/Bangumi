@@ -19,8 +19,8 @@ export const WRAPPED_PROXY_PREFIX = '/wrapped'
 /** 年鉴 html 缓存条数上限 */
 export const HTML_CACHE_LIMIT = 3
 
-/** 状态栏默认样式 */
-export const DEFAULT_STATUS_BAR_STYLE = 'dark-content' as const
+/** 状态栏默认语义 */
+export const DEFAULT_STATUS_BAR_INTENT = 'dark' as const
 
 /** 状态栏默认背景色 */
 export const DEFAULT_PAGE_BACKGROUND = '#0e0c17'

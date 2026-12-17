@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-04-23 22:30:30
  */
-import { StatusBar } from '@components'
 import { uiStore, useInitStore } from '@stores'
 import { usePageLifecycle } from '@utils/hooks'
 import { EVENT_APP_TAB_PRESS } from '@src/navigations/tab-bar'
@@ -26,11 +25,6 @@ export function useUserPage(props: NavigationProps) {
         navigation.addListener(`${EVENT_APP_TAB_PRESS}|User`, () => {
           $.onRefreshThenScrollTop()
         })
-      },
-      onFocus() {
-        setTimeout(() => {
-          StatusBar.setBarStyle('light-content')
-        }, 40)
       },
       onBlur() {
         uiStore.closeAll()

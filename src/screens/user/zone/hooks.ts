@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2024-11-18 07:56:35
  */
-import { StatusBar } from '@components'
 import { uiStore, useInitStore } from '@stores'
 import { usePageLifecycle } from '@utils/hooks'
 import store from './store'
@@ -19,11 +18,6 @@ export function useZonePage(props: NavigationProps) {
 
   usePageLifecycle(
     {
-      onFocus() {
-        setTimeout(() => {
-          StatusBar.setBarStyle('light-content')
-        }, 40)
-      },
       onEnterComplete() {
         $.init()
       },

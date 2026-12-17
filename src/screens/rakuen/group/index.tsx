@@ -24,7 +24,7 @@ function Group(props: NavigationProps) {
   return (
     <Component id='screen-rakuen-group'>
       <StoreContext.Provider value={id}>
-        <Page statusBarEvent={false}>
+        <Page>
           <List />
           <Pagination />
         </Page>

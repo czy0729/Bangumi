@@ -4,14 +4,14 @@
  * @Last Modified by:   czy0729
  * @Last Modified time: 2026-08-11 10:00:00
  */
-import type { WithViewStyles } from '@types'
+import type { ColorValue, WithViewStyles } from '@types'
 
 export type Props = WithViewStyles<{
   /** 是否显示, 默认 true */
   animating?: boolean
 
   /** 指示器颜色, 默认 gray */
-  color?: string
+  color?: ColorValue
 
   /** 尺寸, 默认 small */
   size?: 'small' | 'large'
