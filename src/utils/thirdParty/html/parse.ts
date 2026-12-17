@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-08-08 09:30:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-05 15:55:37
+ * @Last Modified time: 2026-12-18 05:30:00
  */
 import { DEV } from '@src/config'
 import { logger } from '../../dev'
@@ -21,11 +21,30 @@ export const DECODE_SPECIAL_CHARS: Record<string, string> = {
   '&quot;': '"'
 } as const
 
-/** HTML 反转义 */
+const DECODE_RE = /&amp;|&lt;|&gt;|&nbsp;|&quot;|&#(\d+);|&#[xX]([0-9a-fA-F]+);/g
+
+/** 数字实体: 0 / 越界 / 代理项保留原文 */
+function decodeNumericEntity(match: string, codePoint: number): string {
+  if (!Number.isFinite(codePoint)) return match
+  if (codePoint <= 0 || codePoint > 0x10ffff) return match
+  if (codePoint >= 0xd800 && codePoint <= 0xdfff) return match
+
+  try {
+    return String.fromCodePoint(codePoint)
+  } catch {
+    return match
+  }
+}
+
+/** HTML 反转义 (基础命名实体 + 十进制/十六进制数字实体) */
 export function HTMLDecode(str: string = ''): string {
   if (!str?.length) return ''
 
-  return str.replace(/(&amp;|&lt;|&gt;|&nbsp;|&#39;|&quot;)/g, match => DECODE_SPECIAL_CHARS[match])
+  return str.replace(DECODE_RE, (match, dec?: string, hex?: string) => {
+    if (dec) return decodeNumericEntity(match, parseInt(dec, 10))
+    if (hex) return decodeNumericEntity(match, parseInt(hex, 16))
+    return DECODE_SPECIAL_CHARS[match] ?? match
+  })
 }
 
 /** 去除 cloudfare 乱插的 dom */

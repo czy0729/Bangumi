@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-06-21 20:51:51
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-14 00:48:41
+ * @Last Modified time: 2026-12-18 05:10:00
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
@@ -23,7 +23,8 @@ function Video({ item, epsThumbsHeader, showTitle = true }: Props) {
 
   if (!$.showThumbs[0]) return null
 
-  const visualLength = getVisualLength(item.title)
+  const title = HTMLDecode(item.title)
+  const visualLength = getVisualLength(title)
   const size = visualLength >= 32 ? 9 : visualLength >= 24 ? 10 : 11
 
   return (
@@ -46,7 +47,7 @@ function Video({ item, epsThumbsHeader, showTitle = true }: Props) {
             </Flex>
           </View>
         </View>
-        {showTitle && !!item.title && (
+        {showTitle && !!title && (
           <Text
             style={styles.title}
             size={size}
@@ -56,7 +57,7 @@ function Video({ item, epsThumbsHeader, showTitle = true }: Props) {
             align='center'
             ellipsizeMode='middle'
           >
-            {HTMLDecode(item.title)}
+            {title}
           </Text>
         )}
       </Touchable>

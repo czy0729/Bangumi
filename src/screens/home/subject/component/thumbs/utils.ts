@@ -2,8 +2,10 @@
  * @Author: czy0729
  * @Date: 2025-10-06 19:24:20
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-10-06 19:37:13
+ * @Last Modified time: 2026-12-18 05:10:00
  */
+import { HTMLDecode } from '@utils'
+
 import type { VideoItem } from '../../types'
 
 export function prioritizeByKeywords(
@@ -19,8 +21,8 @@ export function prioritizeByKeywords(
   if (normalizedKeywords.length === 0) return items
 
   return [...items].sort((a, b) => {
-    const titleA = a.title.replace(/\s+/g, '').toLowerCase()
-    const titleB = b.title.replace(/\s+/g, '').toLowerCase()
+    const titleA = HTMLDecode(a.title).replace(/\s+/g, '').toLowerCase()
+    const titleB = HTMLDecode(b.title).replace(/\s+/g, '').toLowerCase()
 
     const aMatch = normalizedKeywords.some(k => titleA.includes(k))
     const bMatch = normalizedKeywords.some(k => titleB.includes(k))

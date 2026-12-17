@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-16 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-16 00:00:00
+ * @Last Modified time: 2026-12-18 04:15:00
  *
  * wrapped 模块通用类型
  */
@@ -25,6 +25,15 @@ export type MessageData = {
 
   /** 动态图片原地址 */
   src?: string
+
+  /** 待保存图片的 base64 Data URL */
+  dataUrl?: string
+
+  /** 待保存图片的文件名 */
+  name?: string
+
+  /** 待保存图片的标题 */
+  title?: string
 
   /** 当前页面是否深色背景 */
   dark?: boolean

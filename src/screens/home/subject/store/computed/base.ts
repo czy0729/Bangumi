@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-05-11 19:26:49
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-14 07:07:10
+ * @Last Modified time: 2026-12-18 04:20:00
  *
  * 条目基础派生数据 (条目信息 / 收藏 / 标签 / 名称 / 源头)
  */
@@ -192,6 +192,11 @@ export default class Base extends State {
     return MODEL_SUBJECT_TYPE.getTitle<SubjectTypeCn>(
       this.subject.type || this.state?.subject?.type
     )
+  }
+
+  /** 是否为动画条目 (布尔门控: 仅是否动画变化时向下游传播) */
+  @computed get isAnime() {
+    return this.type === '动画'
   }
 
   /** 条目类型 (数字) */

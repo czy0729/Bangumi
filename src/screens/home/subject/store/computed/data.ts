@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-05-11 19:26:49
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-14 02:10:47
+ * @Last Modified time: 2026-12-18 04:20:00
  */
 import { computed } from 'mobx'
 import { monoStore, systemStore } from '@stores'
@@ -91,7 +91,7 @@ export default class Derived extends Show {
     const data = [TEXT_VIB]
     if (this.hasVibAnidb) data.push(TEXT_ANI_DB)
     if (this.hasVibMal) data.push(TEXT_MAL)
-    if (this.type === '动画') data.push(TEXT_NETABA)
+    if (this.isAnime) data.push(TEXT_NETABA)
     return data
   }
 

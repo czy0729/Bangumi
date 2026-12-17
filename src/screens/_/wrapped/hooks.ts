@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-16 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-16 00:00:00
+ * @Last Modified time: 2026-12-18 06:17:00
  *
  * wrapped 页面逻辑 (按年度配置接入)
  */
@@ -11,6 +11,8 @@ import { systemStore } from '@stores'
 import { appNavigate, cheerio, ensureRecordLimit, feedback, fixedBgmUrl, info, open } from '@utils'
 import { reportRequests } from '@utils/dev/render-trace/requests'
 import { fetchHTML, t } from '@utils/fetch'
+import { useStableFn } from '@utils/hooks'
+import { SAVE_SUCCESS_TIP, saveBase64Image } from '@screens/web-view/share/utils'
 import { transformWrappedHTML } from './inject'
 import {
   getWrappedImageUrl,
@@ -49,9 +51,8 @@ export function useWrappedPage({
   const [html, setHtml] = useState('')
   const [htmlBaseUrl, setHtmlBaseUrl] = useState(route?.params?.uri || '')
   const [uri, setUri] = useState(route?.params?.uri || '')
-  const [statusBarIntent, setStatusBarIntent] = useState<ScreenStatusBarIntent>(
-    DEFAULT_STATUS_BAR_INTENT
-  )
+  const [statusBarIntent, setStatusBarIntent] =
+    useState<ScreenStatusBarIntent>(DEFAULT_STATUS_BAR_INTENT)
   const [pageBackgroundColor, setPageBackgroundColor] = useState(DEFAULT_PAGE_BACKGROUND)
 
   const webViewRef = useRef<WebView<{}>>(null)
@@ -88,11 +89,12 @@ export function useWrappedPage({
     t(EVENT.error, { uri })
   }, [navigation, uri])
 
-  const handleOpen = useCallback(() => {
+  // 引用恒定, 实时读取最新 uri, 避免 URL 变化时给 Loading 传新的 onOpen
+  const handleOpen = useStableFn(() => {
     open(uri)
 
     t(EVENT.browser, { uri })
-  }, [uri])
+  })
 
   const handleDirect = useCallback(
     (data: MessageData) => {
@@ -153,6 +155,21 @@ export function useWrappedPage({
     )
   }, [])
 
+  /** 保存页面回传的卡片图片 (iOS 走系统分享面板, Android 写入系统相册) */
+  const handleShare = useCallback((data: MessageData) => {
+    const dataUrl = data?.dataUrl
+    if (typeof dataUrl !== 'string' || !/^data:image\/[\w.+-]+;base64,/i.test(dataUrl)) return
+
+    saveBase64Image(
+      dataUrl,
+      () => {
+        feedback()
+        info(SAVE_SUCCESS_TIP)
+      },
+      message => info(message)
+    )
+  }, [])
+
   const handleMessage = useCallback(
     (event: WebViewMessageEvent) => {
       try {
@@ -167,6 +184,8 @@ export function useWrappedPage({
           handleNavigate(typeof data?.url === 'string' ? data.url : '')
         } else if (type === 'image') {
           handleImage(typeof data?.src === 'string' ? data.src : '')
+        } else if (type === 'share') {
+          handleShare(data || {})
         } else if (type === 'theme') {
           setStatusBarIntent(data?.dark === true ? 'light' : 'dark')
           if (isValidThemeColor(data?.color)) setPageBackgroundColor(data.color)
@@ -178,7 +197,7 @@ export function useWrappedPage({
         return
       }
     },
-    [handleDirect, handleImage, handleNavigate]
+    [handleDirect, handleImage, handleNavigate, handleShare]
   )
 
   const handleShouldStartLoad = useCallback(

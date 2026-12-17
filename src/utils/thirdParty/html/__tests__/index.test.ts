@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-09-05 16:19:12
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-21 00:07:58
+ * @Last Modified time: 2026-12-18 05:30:00
  */
 jest.mock('../../../utils', () => ({
   safeObject: (obj: any) => obj
@@ -84,6 +84,22 @@ describe('HTMLDecode', () => {
 
   it('解码 &#39; 为单引号', () => {
     expect(HTMLDecode('&#39;')).toBe("'")
+  })
+
+  it('解码 &#x27; 为单引号', () => {
+    expect(HTMLDecode('&#x27;')).toBe("'")
+  })
+
+  it('解码十六进制数字实体', () => {
+    expect(HTMLDecode('&#x1F600;')).toBe('😀')
+  })
+
+  it('解码十进制数字实体', () => {
+    expect(HTMLDecode('&#65;&#66;')).toBe('AB')
+  })
+
+  it('非法数字实体保留原文', () => {
+    expect(HTMLDecode('&#0;&#xD800;&#99999999;')).toBe('&#0;&#xD800;&#99999999;')
   })
 
   it('解码 &quot; 为双引号', () => {

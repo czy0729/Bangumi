@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-16 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-16 00:00:00
+ * @Last Modified time: 2026-12-18 04:15:00
  */
 import { getProxyStrategy } from '@utils/proxy'
 import { getSupporterConfig } from '@utils/kv/worker'
@@ -208,6 +208,15 @@ describe('HTML 转换', () => {
     expect(script).toContain('post("theme"')
     expect(script).toContain('function checkTheme()')
     expect(script).not.toContain('HTMLFormElement.prototype.submit')
+  })
+
+  it('注入脚本接管 Web Share 以回传图片保存', () => {
+    const script = getWrappedInjectedJavaScript()
+    expect(script).toContain('function installShareBridge()')
+    expect(script).toContain('Object.defineProperty(navigator, "canShare"')
+    expect(script).toContain('Object.defineProperty(navigator, "share"')
+    expect(script).toContain('post("share"')
+    expect(() => new Function(script)).not.toThrow()
   })
 
   it('不触碰普通脚本与文本中的 URL, 处理 srcset 逗号', () => {
