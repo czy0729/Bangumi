@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2021-01-17 01:32:52
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-25 05:12:14
+ * @Last Modified time: 2026-12-18 06:27:42
  */
 import { observer } from 'mobx-react'
 import { Flex, Heatmap, Iconfont, Text, Touchable } from '@components'
@@ -13,12 +13,7 @@ import type { Ctx } from '../../types'
 function IconPS() {
   const { $ } = useStore<Ctx>()
 
-  if (
-    !$.isPS ||
-    $.state.externalScreenshots.vndb.length ||
-    $.state.externalScreenshots.dlsite.length
-  )
-    return null
+  if (!$.isPS || $.hasExternalScreenshots) return null
 
   return (
     <Touchable onPress={$.toPSNINE}>

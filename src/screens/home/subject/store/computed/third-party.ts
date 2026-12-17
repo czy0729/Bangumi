@@ -2,13 +2,18 @@
  * @Author: czy0729
  * @Date: 2022-05-11 19:26:49
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-28 10:00:00
+ * @Last Modified time: 2026-12-18 06:00:00
  *
  * 第三方站点信息与标签 (动画 / 游戏 / 漫画 / 文库)
  */
 import { computed } from 'mobx'
 import { freeze } from '@utils'
-import { extractDlsiteId, extractVndbId } from '@utils/thirdParty/dlsite-vndb'
+import {
+  extractDlsiteId,
+  extractGetchuId,
+  extractSteamAppId,
+  extractVndbId
+} from '@utils/thirdParty/dlsite-vndb'
 import {
   getAnimeInfo,
   getAnimeTags,
@@ -61,11 +66,22 @@ export default class ThirdPartyInfo extends Base {
     return extractDlsiteId(this.rawInfo)
   }
 
-  /** ADV 类型游戏专用，是否有外部截图数据 */
+  /** 游戏: Getchu ID (从 infobox 链接提取) */
+  @computed get getchuId(): string | null {
+    if (this.type !== '游戏') return null
+    return extractGetchuId(this.rawInfo)
+  }
+
+  /** 游戏: Steam App ID (从 infobox 链接提取) */
+  @computed get steamAppId(): string | null {
+    if (this.type !== '游戏') return null
+    return extractSteamAppId(this.rawInfo)
+  }
+
+  /** 是否有外部截图数据 */
   @computed get hasExternalScreenshots(): boolean {
-    return !!(
-      this.state.externalScreenshots.vndb.length || this.state.externalScreenshots.dlsite.length
-    )
+    const { vndb = [], dlsite = [], getchu = [], steam = [] } = this.state.externalScreenshots
+    return !!(vndb.length || dlsite.length || getchu.length || steam.length)
   }
 
   /** 第三方漫画信息 */

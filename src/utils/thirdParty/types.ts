@@ -44,6 +44,9 @@ type AxiosFunction = <T = any>(config: {
     /** 来源地址 */
     Referer?: string
 
+    /** 跨域来源 (worker 校验用) */
+    Origin?: string
+
     /** 被节点改写的图片鉴权头 (见 utils/proxy/image-headers) */
     'x-upstream'?: string
 

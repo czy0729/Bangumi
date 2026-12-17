@@ -2,14 +2,20 @@
  * @Author: czy0729
  * @Date: 2026-05-24 12:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-25 22:08:56
+ * @Last Modified time: 2026-12-18 06:00:00
  */
 import { logger } from '../../dev'
 import { axios } from '../index'
-import { HOST_DLSITE, HOST_VNDB, MAX_SAMPLE_COUNT, PROBE_BATCH_SIZE } from './ds'
+import {
+  HOST_DLSITE,
+  HOST_GALLERY_WORKER,
+  HOST_VNDB,
+  MAX_SAMPLE_COUNT,
+  PROBE_BATCH_SIZE
+} from './ds'
 
-import type { DlsiteImage, VndbScreenshot, VndbVnResult } from './types'
-export type { DlsiteImage, VndbScreenshot }
+import type { DlsiteImage, SourceImage, VndbScreenshot, VndbVnResult } from './types'
+export type { DlsiteImage, SourceImage, VndbScreenshot }
 
 /** 日志标签 */
 const TAG = '@utils/thirdParty/dlsite-vndb'
@@ -23,6 +29,19 @@ export function extractVndbId(rawInfo: string): string | null {
 /** 从 infobox HTML 中提取 DLsite ID */
 export function extractDlsiteId(rawInfo: string): string | null {
   const m = (rawInfo || '').match(/product_id\/((?:RJ|VJ)\d+)/)
+  return m ? m[1] : null
+}
+
+/** 从 infobox HTML 中提取 Getchu ID */
+export function extractGetchuId(rawInfo: string): string | null {
+  const normalized = (rawInfo || '').replace(/&amp;/gi, '&')
+  const m = normalized.match(/getchu\.com\/(?:soft\.phtml\?(?:[^#]*&)?id=|item\/)(\d+)/i)
+  return m ? m[1] : null
+}
+
+/** 从 infobox HTML 中提取 Steam App ID */
+export function extractSteamAppId(rawInfo: string): string | null {
+  const m = (rawInfo || '').match(/store\.steampowered\.com\/(?:agecheck\/)?app\/(\d+)/i)
   return m ? m[1] : null
 }
 
@@ -77,6 +96,48 @@ export async function fetchVndbData(vndbId: string): Promise<{
 export async function fetchVndbScreenshots(vndbId: string): Promise<VndbScreenshot[]> {
   const result = await fetchVndbData(vndbId)
   return result?.screenshots || []
+}
+
+type WorkerImage = {
+  thumbnail?: unknown
+  full?: unknown
+}
+
+function isWorkerImage(item: WorkerImage): item is { thumbnail: string; full: string } {
+  return typeof item?.thumbnail === 'string' && typeof item?.full === 'string'
+}
+
+/** 请求 worker 的图片接口, 统一映射为缩略图 + 原图结构 */
+async function fetchWorkerImages(
+  path: string,
+  field: 'screenshots' | 'samples'
+): Promise<SourceImage[]> {
+  try {
+    const { data } = await axios<Record<string, WorkerImage[]>>({
+      url: `${HOST_GALLERY_WORKER}${path}`,
+      // worker 校验来源, 仅放行 bgm.tv / bangumi.tv
+      headers: { Origin: 'https://bgm.tv' }
+    })
+    const list = data && typeof data === 'object' ? data[field] : null
+    if (!Array.isArray(list)) return []
+
+    return list.filter(isWorkerImage).map(item => ({ thumbnail: item.thumbnail, url: item.full }))
+  } catch {
+    return []
+  }
+}
+
+/** 从 worker 获取 Steam 商店截图 */
+export function fetchSteamScreenshots(appId: string): Promise<SourceImage[]> {
+  return fetchWorkerImages(
+    `/v1/steam/apps/${encodeURIComponent(appId)}/screenshots`,
+    'screenshots'
+  )
+}
+
+/** 从 worker 获取 Getchu 商品预览图 */
+export function fetchGetchuSamples(getchuId: string): Promise<SourceImage[]> {
+  return fetchWorkerImages(`/v1/getchu/items/${encodeURIComponent(getchuId)}/samples`, 'samples')
 }
 
 /** 单组 sample 的成对探测结果 */

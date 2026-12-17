@@ -2,13 +2,14 @@
  * @Author: czy0729
  * @Date: 2026-08-25 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-25 00:00:00
+ * @Last Modified time: 2026-12-18 06:29:50
  */
 
 /** 固定 host 解密耦合; 批大小取 2 便于断言批次行为 */
 jest.mock('../ds', () => ({
   __esModule: true,
   HOST_DLSITE: 'https://dl.example',
+  HOST_GALLERY_WORKER: 'https://gallery.example',
   HOST_VNDB: 'https://vndb.example',
   MAX_SAMPLE_COUNT: 20,
   PROBE_BATCH_SIZE: 2
@@ -23,7 +24,11 @@ import { axios } from '../../index'
 import {
   buildDlsiteImageUrl,
   extractDlsiteId,
+  extractGetchuId,
+  extractSteamAppId,
   extractVndbId,
+  fetchGetchuSamples,
+  fetchSteamScreenshots,
   fetchVndbData,
   isNsfwScreenshot,
   probeDlsiteImages
@@ -82,6 +87,46 @@ describe('extractDlsiteId', () => {
   it('无匹配返回 null', () => {
     expect(extractDlsiteId('product_id/BJ999999.html')).toBeNull()
     expect(extractDlsiteId('')).toBeNull()
+  })
+})
+
+describe('extractGetchuId', () => {
+  it('soft.phtml 直接带 id', () => {
+    expect(extractGetchuId('<a href="https://www.getchu.com/soft.phtml?id=123456">')).toBe('123456')
+  })
+
+  it('soft.phtml 其他参数之后带 id', () => {
+    expect(extractGetchuId('getchu.com/soft.phtml?genre=pc_soft&id=654321&gc=gc')).toBe('654321')
+  })
+
+  it('soft.phtml 参数带 HTML 转义 &amp; 时仍能提取', () => {
+    expect(
+      extractGetchuId('<a href="https://www.getchu.com/soft.phtml?genre=pc_soft&amp;id=111222">')
+    ).toBe('111222')
+  })
+
+  it('item 路径', () => {
+    expect(extractGetchuId('https://www.getchu.com/item/789012/')).toBe('789012')
+  })
+
+  it('无匹配返回 null', () => {
+    expect(extractGetchuId('getchu.com/soft.phtml?genre=1')).toBeNull()
+    expect(extractGetchuId('')).toBeNull()
+  })
+})
+
+describe('extractSteamAppId', () => {
+  it('标准 app 链接', () => {
+    expect(extractSteamAppId('https://store.steampowered.com/app/123456/Game/')).toBe('123456')
+  })
+
+  it('agecheck 链接', () => {
+    expect(extractSteamAppId('https://store.steampowered.com/agecheck/app/654321/')).toBe('654321')
+  })
+
+  it('无匹配返回 null', () => {
+    expect(extractSteamAppId('https://store.steampowered.com/developer/foo')).toBeNull()
+    expect(extractSteamAppId('')).toBeNull()
   })
 })
 
@@ -177,6 +222,74 @@ describe('fetchVndbData', () => {
 
     // 缺失时旧实现返回 undefined, consumer 的 (x / 60).toFixed(1) 会产出 "NaNh" 并写入缓存
     expect(result?.lengthMinutes).toBe(0)
+  })
+})
+
+describe('fetchSteamScreenshots', () => {
+  it('映射 worker 的 screenshots 为 thumbnail + url', async () => {
+    mockedAxios.mockResolvedValue({
+      data: {
+        screenshots: [{ thumbnail: 'https://img.example/t.jpg', full: 'https://img.example/f.jpg' }]
+      }
+    })
+
+    const result = await fetchSteamScreenshots('123')
+
+    expect(mockedAxios).toHaveBeenCalledWith({
+      url: 'https://gallery.example/v1/steam/apps/123/screenshots',
+      headers: { Origin: 'https://bgm.tv' }
+    })
+    expect(result).toEqual([
+      { thumbnail: 'https://img.example/t.jpg', url: 'https://img.example/f.jpg' }
+    ])
+  })
+
+  it('过滤缺字段的脏数据, 非数组返回空数组', async () => {
+    mockedAxios.mockResolvedValue({
+      data: {
+        screenshots: [
+          { thumbnail: 'https://img.example/t.jpg', full: 'https://img.example/f.jpg' },
+          { thumbnail: 1, full: 'https://img.example/x.jpg' },
+          { thumbnail: 'https://img.example/y.jpg' }
+        ]
+      }
+    })
+    expect(await fetchSteamScreenshots('123')).toHaveLength(1)
+
+    mockedAxios.mockResolvedValue({ data: { screenshots: 'bad' } })
+    expect(await fetchSteamScreenshots('123')).toEqual([])
+  })
+
+  it('请求异常吞掉返回空数组', async () => {
+    mockedAxios.mockRejectedValue(new Error('network down'))
+
+    await expect(fetchSteamScreenshots('123')).resolves.toEqual([])
+  })
+})
+
+describe('fetchGetchuSamples', () => {
+  it('映射 worker 的 samples 为 thumbnail + url', async () => {
+    mockedAxios.mockResolvedValue({
+      data: {
+        samples: [{ thumbnail: 'https://img.example/t.jpg', full: 'https://img.example/f.jpg' }]
+      }
+    })
+
+    const result = await fetchGetchuSamples('789012')
+
+    expect(mockedAxios).toHaveBeenCalledWith({
+      url: 'https://gallery.example/v1/getchu/items/789012/samples',
+      headers: { Origin: 'https://bgm.tv' }
+    })
+    expect(result).toEqual([
+      { thumbnail: 'https://img.example/t.jpg', url: 'https://img.example/f.jpg' }
+    ])
+  })
+
+  it('请求异常吞掉返回空数组', async () => {
+    mockedAxios.mockRejectedValue(new Error('network down'))
+
+    await expect(fetchGetchuSamples('789012')).resolves.toEqual([])
   })
 })
 

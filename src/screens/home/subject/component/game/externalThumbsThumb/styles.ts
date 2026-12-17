@@ -1,25 +1,13 @@
 /*
  * @Author: czy0729
- * @Date: 2026-05-24 12:00:00
+ * @Date: 2026-12-18 07:30:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-16 20:56:01
+ * @Last Modified time: 2026-12-18 07:30:00
  */
 import { _ } from '@stores'
-import { THUMB_HEIGHT, THUMB_WIDTH } from './ds'
+import { THUMB_HEIGHT, THUMB_WIDTH } from '../externalThumbs/ds'
 
 export const memoStyles = _.memoStyles(() => ({
-  container: {
-    marginTop: _.sm
-  },
-  segment: {
-    position: 'absolute',
-    top: 0,
-    right: _.wind - 10,
-    marginTop: -36
-  },
-  segmentText: {
-    letterSpacing: -0.4
-  },
   image: {
     width: THUMB_WIDTH,
     height: THUMB_HEIGHT,

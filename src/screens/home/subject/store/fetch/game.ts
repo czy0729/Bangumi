@@ -2,35 +2,68 @@
  * @Author: czy0729
  * @Date: 2022-05-11 19:33:22
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-26 22:15:26
+ * @Last Modified time: 2026-12-18 06:28:04
  */
 import { getTimestamp, optimize, postTask } from '@utils'
 import { get, update } from '@utils/kv'
-import { fetchVndbData, probeDlsiteImages } from '@utils/thirdParty/dlsite-vndb'
+import {
+  fetchGetchuSamples,
+  fetchSteamScreenshots,
+  fetchVndbData,
+  probeDlsiteImages
+} from '@utils/thirdParty/dlsite-vndb'
 import { hltb } from '@utils/thirdParty/hltb'
 import { D1 } from '@constants'
 import ThirdParty from './third-party'
 
-import type { DlsiteImage, VndbScreenshot } from '@utils/thirdParty/dlsite-vndb'
+import type { DlsiteImage, SourceImage, VndbScreenshot } from '@utils/thirdParty/dlsite-vndb'
 import type { HltbCache } from '@utils/thirdParty/hltb/types'
 import type { DeepPartial } from '@types'
 
-/** 游戏扩展数据 (VNDB/DLsite 截图 / 通关时长) */
+/** 读 KV 缓存, 未命中时请求并回写 */
+async function fetchCachedImages(
+  cacheKey: string,
+  fetcher: () => Promise<SourceImage[]>
+): Promise<SourceImage[]> {
+  try {
+    const cache = await get<{ data?: SourceImage[] }>(cacheKey)
+    if (Array.isArray(cache?.data) && cache.data.length) return cache.data
+  } catch {}
+
+  try {
+    const images = await fetcher()
+    if (images.length) {
+      postTask(() => {
+        update(cacheKey, { data: images })
+      }, 0)
+    }
+    return images
+  } catch {
+    return []
+  }
+}
+
+/** 游戏扩展数据 (VNDB/DLsite/Getchu/Steam 截图 / 通关时长) */
 export default class Game extends ThirdParty {
-  /** 获取 VNDB/DLsite 外部截图 */
+  /** 获取外部来源 (VNDB / DLsite / Getchu / Steam) 截图 */
   fetchExternalScreenshots = async () => {
     if (this.type !== '游戏') return false
-    if (!this.vndbId && !this.dlsiteId) return false
+    if (!this.vndbId && !this.dlsiteId && !this.getchuId && !this.steamAppId) return false
 
-    if (this.hasExternalScreenshots && this.state.gameDuration.vndb) return true
-    if (optimize(this.state.externalScreenshots, D1)) return true
+    const screenshots = this.state.externalScreenshots
+    // 旧缓存没有 getchu/steam 字段, 跳过节流以便补抓新来源
+    const hasNewFields = Array.isArray(screenshots.getchu) && Array.isArray(screenshots.steam)
+    if (this.hasExternalScreenshots && this.state.gameDuration.vndb && hasNewFields) return true
+    if (hasNewFields && optimize(screenshots, D1)) return true
 
     const now = getTimestamp()
 
-    // 收集 VNDB 和 DLsite 的结果
+    // 收集各外部来源的结果
     const results: {
       vndb?: { screenshots: VndbScreenshot[]; duration?: string }
       dlsite?: { images: DlsiteImage[] }
+      getchu?: { images: SourceImage[] }
+      steam?: { images: SourceImage[] }
     } = {}
 
     const promises: Promise<void>[] = []
@@ -101,11 +134,42 @@ export default class Game extends ThirdParty {
       )
     }
 
+    const getchuId = this.getchuId
+    if (getchuId) {
+      promises.push(
+        (async () => {
+          results.getchu = {
+            images: await fetchCachedImages(`getchu_${this.subjectId}`, () =>
+              fetchGetchuSamples(getchuId)
+            )
+          }
+        })()
+      )
+    }
+
+    const steamAppId = this.steamAppId
+    if (steamAppId) {
+      promises.push(
+        (async () => {
+          results.steam = {
+            images: await fetchCachedImages(`steam_${this.subjectId}`, () =>
+              fetchSteamScreenshots(steamAppId)
+            )
+          }
+        })()
+      )
+    }
+
     await Promise.all(promises)
 
-    // 统一更新状态
+    // 统一更新状态, 并补全旧缓存缺失的新来源字段
+    const prev = this.state.externalScreenshots
     const updates: DeepPartial<typeof this.state> = {
       externalScreenshots: {
+        vndb: prev.vndb || [],
+        dlsite: prev.dlsite || [],
+        getchu: prev.getchu || [],
+        steam: prev.steam || [],
         _loaded: now
       }
     }
@@ -129,6 +193,20 @@ export default class Game extends ThirdParty {
       }
     }
 
+    if (results.getchu) {
+      updates.externalScreenshots = {
+        ...updates.externalScreenshots,
+        getchu: results.getchu.images
+      }
+    }
+
+    if (results.steam) {
+      updates.externalScreenshots = {
+        ...updates.externalScreenshots,
+        steam: results.steam.images
+      }
+    }
+
     this.setState(updates)
     this.save()
 
@@ -140,7 +218,8 @@ export default class Game extends ThirdParty {
     if (
       this.type !== '游戏' ||
       // 这个不是找 ADV 时长的
-      this.hasExternalScreenshots ||
+      (this.state.externalScreenshots.vndb || []).length ||
+      (this.state.externalScreenshots.dlsite || []).length ||
       this.state.gameDuration.mainStory ||
       this.state.gameDuration.vndb
     ) {

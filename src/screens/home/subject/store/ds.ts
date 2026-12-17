@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-05-11 19:30:15
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-26 20:52:51
+ * @Last Modified time: 2026-12-18 06:27:44
  *
  * 条目页面状态声明
  */
@@ -11,7 +11,7 @@ import { LIST_EMPTY } from '@constants'
 import { COMPONENT } from '../ds'
 
 import type { CompletionItem, Loaded, RatingStatus, Sites, TranslateResult } from '@types'
-import type { DlsiteImage, VndbScreenshot } from '@utils/thirdParty/dlsite-vndb'
+import type { DlsiteImage, SourceImage, VndbScreenshot } from '@utils/thirdParty/dlsite-vndb'
 import type {
   AnitabiData,
   EpsData,
@@ -150,6 +150,12 @@ export const STATE = {
 
     /** DLsite 图片 */
     dlsite: [] as DlsiteImage[],
+
+    /** Getchu 图片 */
+    getchu: [] as SourceImage[],
+
+    /** Steam 截图 */
+    steam: [] as SourceImage[],
 
     /** 加载状态 */
     _loaded: false as Loaded
