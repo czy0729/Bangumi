@@ -6,7 +6,6 @@
  *
  * 条目页面类型
  */
-import type { ViewInstance } from 'react-native'
 import type { ImageProps, ListViewScrollMethods } from '@components'
 import type {
   Crt as SourceCrt,
@@ -30,7 +29,8 @@ import type {
   Sites,
   SubjectId,
   SubjectTypeValue,
-  WithNavigation
+  WithNavigation,
+  ViewInstance
 } from '@types'
 import type Store from './store'
 

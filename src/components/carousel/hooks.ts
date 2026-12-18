@@ -10,8 +10,8 @@ import { runAfter } from '@utils'
 import { useStableFn } from '@utils/hooks'
 import { getInitialIndex, getNextOffset, getUpdatedIndex, getVisibleIndex } from './utils'
 
-import type { NativeSyntheticEvent, ScrollViewInstance } from 'react-native'
-import type { TimerRef } from '@types'
+import type { NativeSyntheticEvent } from 'react-native'
+import type { TimerRef, ScrollViewInstance } from '@types'
 import type { CarouselEvent, UseCarouselOptions } from './types'
 
 /** 轮播图滚动状态与自动播放逻辑 */

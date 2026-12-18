@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-18 06:28:04
  */
-import { getTimestamp, optimize, postTask } from '@utils'
+import { getTimestamp, postTask } from '@utils'
 import { get, update } from '@utils/kv'
 import {
   fetchGetchuSamples,
@@ -13,18 +13,17 @@ import {
   probeDlsiteImages
 } from '@utils/thirdParty/dlsite-vndb'
 import { hltb } from '@utils/thirdParty/hltb'
-import { D1 } from '@constants'
 import ThirdParty from './third-party'
 
 import type { DlsiteImage, SourceImage, VndbScreenshot } from '@utils/thirdParty/dlsite-vndb'
 import type { HltbCache } from '@utils/thirdParty/hltb/types'
 import type { DeepPartial } from '@types'
 
-/** 读 KV 缓存, 未命中时请求并回写 */
+/** 读 KV 缓存, 未命中时请求并回写; 请求失败返回 null */
 async function fetchCachedImages(
   cacheKey: string,
   fetcher: () => Promise<SourceImage[]>
-): Promise<SourceImage[]> {
+): Promise<SourceImage[] | null> {
   try {
     const cache = await get<{ data?: SourceImage[] }>(cacheKey)
     if (Array.isArray(cache?.data) && cache.data.length) return cache.data
@@ -39,7 +38,7 @@ async function fetchCachedImages(
     }
     return images
   } catch {
-    return []
+    return null
   }
 }
 
@@ -54,7 +53,7 @@ export default class Game extends ThirdParty {
     // 旧缓存没有 getchu/steam 字段, 跳过节流以便补抓新来源
     const hasNewFields = Array.isArray(screenshots.getchu) && Array.isArray(screenshots.steam)
     if (this.hasExternalScreenshots && this.state.gameDuration.vndb && hasNewFields) return true
-    if (hasNewFields && optimize(screenshots, D1)) return true
+    if (hasNewFields && (await this.throttle.cooling('screenshots', this.subjectId))) return true
 
     const now = getTimestamp()
 
@@ -138,11 +137,10 @@ export default class Game extends ThirdParty {
     if (getchuId) {
       promises.push(
         (async () => {
-          results.getchu = {
-            images: await fetchCachedImages(`getchu_${this.subjectId}`, () =>
-              fetchGetchuSamples(getchuId)
-            )
-          }
+          const images = await fetchCachedImages(`getchu_${this.subjectId}`, () =>
+            fetchGetchuSamples(getchuId)
+          )
+          if (images) results.getchu = { images }
         })()
       )
     }
@@ -151,16 +149,18 @@ export default class Game extends ThirdParty {
     if (steamAppId) {
       promises.push(
         (async () => {
-          results.steam = {
-            images: await fetchCachedImages(`steam_${this.subjectId}`, () =>
-              fetchSteamScreenshots(steamAppId)
-            )
-          }
+          const images = await fetchCachedImages(`steam_${this.subjectId}`, () =>
+            fetchSteamScreenshots(steamAppId)
+          )
+          if (images) results.steam = { images }
         })()
       )
     }
 
     await Promise.all(promises)
+
+    // 全部来源失败时不写冷却, 保留下一次自愈重试
+    if (!Object.keys(results).length) return false
 
     // 统一更新状态, 并补全旧缓存缺失的新来源字段
     const prev = this.state.externalScreenshots
@@ -207,6 +207,7 @@ export default class Game extends ThirdParty {
       }
     }
 
+    await this.throttle.mark('screenshots', this.subjectId)
     this.setState(updates)
     this.save()
 

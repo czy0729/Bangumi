@@ -8,7 +8,7 @@
  */
 import { scrollToX } from '../scroll-to-x'
 
-import type { ScrollViewInstance } from 'react-native'
+import type { ScrollViewInstance } from '@types'
 
 function setup() {
   const scrollTo = jest.fn()

@@ -13,7 +13,7 @@ import { memoStyles } from './styles'
 import './index.scss'
 
 import type { Ref } from 'react'
-import type { ScrollViewInstance } from 'react-native'
+import type { ScrollViewInstance } from '@types'
 import type { Props } from './types'
 
 const cls = 'scroll-view-horizontal'

@@ -10,7 +10,8 @@ import { _, collectionStore, rakuenStore, subjectStore, userStore } from '@store
 import { getTimestamp } from '@utils'
 import { getBucketId } from '@utils/bucket'
 import { queue } from '@utils/fetch'
-import { M15, SHARE_MODE, WEB } from '@constants'
+import { SHARE_MODE, WEB } from '@constants'
+import { THROTTLE } from '../throttle'
 import Action from './action'
 import { EXCLUDE_STATE, RESET_STATE } from './ds'
 
@@ -19,15 +20,13 @@ import type { STATE } from './ds'
 
 /** 条目页面状态机 */
 export default class ScreenSubject extends Action {
-  /** 是否完成过一次全部请求 */
-  private _initDoned = false
+  /** 等待滚动到阈值中的清理回调 (卸载时解除等待) */
+  private _waitScrollCleanups = new Set<() => void>()
 
   /** 初始化 */
   init = async (): Promise<boolean> => {
     const now = getTimestamp()
-    const { _loaded } = this.state
-    const needRefresh = !this._initDoned || !_loaded || now - Number(_loaded) > M15
-    const loadedTime = needRefresh ? now : _loaded
+    let loadedTime = now
 
     try {
       // 板块布局覆盖与页面缓存并行读回, 避免覆盖值晚于首帧到达造成闪跳
@@ -37,6 +36,13 @@ export default class ScreenSubject extends Action {
         subjectStore.init(`layout${getBucketId(this.subjectId)}`),
         subjectStore.init('layoutResetAt')
       ])
+      const currentLoaded = Number(
+        this.state._loaded || (storageData as { _loaded?: unknown })?._loaded || 0
+      )
+      const isLoadedFresh = !!currentLoaded && now - currentLoaded < THROTTLE.init.ttl
+      const needRefresh = !isLoadedFresh || !(await this.throttle.cooling('init'))
+      loadedTime = needRefresh ? now : currentLoaded
+      if (needRefresh) await this.throttle.mark('init')
       this.setState({
         ...storageData,
         ...EXCLUDE_STATE,
@@ -112,6 +118,7 @@ export default class ScreenSubject extends Action {
     }, 0)
 
     await this.waitUntilScrolled()
+    if (!this.state.focused) return true
 
     queue<unknown>(
       [
@@ -157,8 +164,7 @@ export default class ScreenSubject extends Action {
             () => rakuenStore.fetchBoard(this.subjectId),
             'rakuenStore.fetchBoard',
             !!data?.v0
-          ),
-        () => this.withFocus(() => (this._initDoned = true), 'this._initDoned = true')
+          )
       ],
       2
     )
@@ -168,6 +174,11 @@ export default class ScreenSubject extends Action {
 
   /** 销毁页面 */
   unmount = () => {
+    // 先解除等待滚动到阈值中的 Promise, 再清空定时器
+    this._waitScrollCleanups.forEach(done => done())
+    this._waitScrollCleanups.clear()
+    this._timers.clear()
+
     // deferredCount 不在 RESET_STATE 内, 以免 init 的 EXCLUDE_STATE 把它冲回 0
     this.setState({
       ...RESET_STATE,
@@ -199,17 +210,15 @@ export default class ScreenSubject extends Action {
 
       this.warn('waitUntilScrolled', '...')
 
-      const timer = setInterval(() => {
-        if (!this.state.focused) {
-          clearInterval(timer)
-          resolve()
-          return
-        }
-
-        if (this.onScrollY >= _.window.height / 2) {
-          clearInterval(timer)
-          resolve()
-        }
-      }, 800)
+      let cancel: () => void = () => {}
+      const done = () => {
+        this._waitScrollCleanups.delete(done)
+        cancel()
+        resolve()
+      }
+      this._waitScrollCleanups.add(done)
+      cancel = this._timers.every(800, () => {
+        if (!this.state.focused || this.onScrollY >= _.window.height / 2) done()
+      })
     })
 }

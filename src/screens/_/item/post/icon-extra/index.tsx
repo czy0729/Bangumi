@@ -38,8 +38,7 @@ import {
 } from './ds'
 import { styles } from './styles'
 
-import type { ViewInstance } from 'react-native'
-import type { TopicId } from '@types'
+import type { TopicId, ViewInstance } from '@types'
 import type { Ctx, Props } from './types'
 
 function IconExtra({

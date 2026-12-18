@@ -10,8 +10,7 @@ import { useMask } from './mask'
 import { getShowMaskValue, shouldLockScrolling } from './utils'
 import { SCROLL_IDLE_MS, SCROLL_RELEASE_MS } from './ds'
 
-import type { ScrollViewInstance } from 'react-native'
-import type { TimerRef } from '@types'
+import type { TimerRef, ScrollViewInstance } from '@types'
 import type {
   ScrollEvent,
   ScrollLockOptions,

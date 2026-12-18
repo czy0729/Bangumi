@@ -17,7 +17,7 @@ import {
   TAIL_KEEP_COUNT
 } from './ds'
 
-import type { ScrollViewInstance } from 'react-native'
+import type { ScrollViewInstance } from '@types'
 import type { NodeLayout, RelationEdge, RelationGraphProps } from './types'
 import type { NodeItem } from '../../types'
 

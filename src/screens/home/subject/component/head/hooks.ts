@@ -14,7 +14,7 @@ import { useInsets } from '@utils/hooks'
 import { TITLE_HEAD } from '../../ds'
 import { getTitleMetrics } from './utils'
 
-import type { ViewInstance } from 'react-native'
+import type { ViewInstance } from '@types'
 import type { Ctx, HandleBlockRef } from '../../types'
 
 /** 区块锚点 ref */

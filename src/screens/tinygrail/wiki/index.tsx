@@ -12,7 +12,7 @@ import Menu from './component/menu'
 import Scroll from './component/scroll'
 import Header from './header'
 
-import type { ScrollViewInstance, ViewInstance } from 'react-native'
+import type { ScrollViewInstance, ViewInstance } from '@types'
 
 /** 小圣杯游戏指南 */
 function TinygrailWiki() {

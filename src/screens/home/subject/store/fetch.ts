@@ -12,10 +12,10 @@ import {
   usersStore,
   userStore
 } from '@stores'
-import { getStorage, getTimestamp, optimize, postTask, queue, setStorage, titleCase } from '@utils'
+import { getTimestamp, postTask, queue, titleCase } from '@utils'
 import { logger } from '@utils/dev'
 import { xhrCustom } from '@utils/fetch'
-import { CDN_EPS, CDN_REC, D7, H1, M5, SITES } from '@constants'
+import { CDN_EPS, CDN_REC, H1, SITES } from '@constants'
 import Extend from './fetch/extend'
 
 import type { Sites, UserId } from '@types'
@@ -23,22 +23,35 @@ import type { EpsData, RecData, RecDataItem } from '../types'
 
 /** 条目核心数据请求 */
 export default class Fetch extends Extend {
-  /**
-   * 条目信息
-   * @optimize 60s
-   */
-  fetchSubject = () => {
-    if (this.subject._responseGroup !== 'large' && optimize(this.subject, M5)) {
+  /** 是否已更新过追踪用户的用户信息 */
+  private _fetchTrackUsersInfo = false
+
+  /** 条目信息 */
+  fetchSubject = async () => {
+    if (
+      this.subject._responseGroup !== 'large' &&
+      (await this.throttle.cooling('subject', this.subjectId))
+    ) {
       return this.subject
     }
-    return subjectStore.fetchSubject(this.subjectId)
+
+    const startedAt = getTimestamp()
+    const data = await subjectStore.fetchSubject(this.subjectId)
+    if (Number(this.subject._loaded || 0) >= startedAt) {
+      await this.throttle.mark('subject', this.subjectId)
+    }
+    return data
   }
 
   /** 网页的条目信息 (书籍只有网页端有数据源, 需要初始值) */
   fetchSubjectFromHTML = async (refresh: boolean = false, autoPrevent: boolean = true) => {
-    if (!refresh && optimize(this.subjectFormHTML, M5)) return false
+    if (!refresh && (await this.throttle.cooling('html', this.subjectId))) return false
 
+    const startedAt = getTimestamp()
     const data = await subjectStore.fetchSubjectFromHTML(this.subjectId, autoPrevent)
+    if (Number(data?._loaded || 0) >= startedAt) {
+      await this.throttle.mark('html', this.subjectId)
+    }
     const { watchedEps, book } = data
     this.setState({
       watchedEps: watchedEps || '0',
@@ -74,8 +87,6 @@ export default class Fetch extends Extend {
     return data
   }
 
-  private _fetchTrackUsersInfo = false
-
   /** 更新追踪特定用户的用户信息 */
   fetchTrackUsersInfo = async (userIds: UserId[]) => {
     if (this._fetchTrackUsersInfo || !userIds.length) return false
@@ -101,7 +112,7 @@ export default class Fetch extends Extend {
   }
 
   /** 追踪 */
-  fetchTrackComments = () => {
+  fetchTrackComments = async () => {
     if (!this.subjectTypeValue) return false
 
     const userIds = systemStore.setting[`comment${titleCase(this.subjectTypeValue)}`]
@@ -129,7 +140,7 @@ export default class Fetch extends Extend {
       !systemStore.setting.showLegalSource ||
       this.type !== '动画' ||
       this.nsfw ||
-      optimize(this.state.epsData, D7)
+      (await this.throttle.cooling('epsData', this.subjectId))
     ) {
       return false
     }
@@ -158,8 +169,14 @@ export default class Fetch extends Extend {
         })
       })
     } catch (error) {
-      logger.error(this.namespace, 'fetchEpsData', error)
+      // 404 表示条目无播放源, 按空结果落盘; 其余网络错误保留豁免以便自愈
+      if (!(error instanceof Error && error.message === '404')) {
+        logger.error(this.namespace, 'fetchEpsData', error)
+        return false
+      }
     }
+
+    await this.throttle.mark('epsData', this.subjectId)
 
     this.setState({
       epsData
@@ -169,13 +186,14 @@ export default class Fetch extends Extend {
 
   /** 获取推荐源 */
   fetchRec = async () => {
-    if ((this.nsfw && userStore.isExtremeLimit) || optimize(this.state.recData, D7)) return false
+    if (
+      (this.nsfw && userStore.isExtremeLimit) ||
+      (await this.throttle.cooling('rec', this.subjectId))
+    ) {
+      return false
+    }
 
     const now = getTimestamp()
-    const fetchId = `fetchRec|${this.subjectId}` as const
-    const fetchedAt = await getStorage(fetchId)
-    if (fetchedAt && now - Number(fetchedAt) < D7) return false
-
     const recData: RecData = {
       data: [],
       _loaded: now
@@ -196,7 +214,7 @@ export default class Fetch extends Extend {
       }
     }
 
-    setStorage(fetchId, now)
+    await this.throttle.mark('rec', this.subjectId)
 
     this.setState({
       recData

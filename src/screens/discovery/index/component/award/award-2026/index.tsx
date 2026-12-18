@@ -10,15 +10,11 @@ import Svg, { Path } from 'react-native-svg'
 import { observer } from 'mobx-react'
 import { LinearGradient, Text } from '@components'
 import { Popover } from '@_'
-import {
-  TEXT_MENU_DISCUSS,
-  TEXT_MENU_ENTER,
-  TEXT_MENU_EXTERNAL_BROWSER
-} from '@constants/text'
 import { getWrappedUri, WRAPPED_YEAR } from '@_/wrapped/wrapped-2026'
 import { _, userStore } from '@stores'
 import { open } from '@utils'
 import { useActive, useNavigation, useStableFn } from '@utils/hooks'
+import { TEXT_MENU_DISCUSS, TEXT_MENU_ENTER, TEXT_MENU_EXTERNAL_BROWSER } from '@constants/text'
 import WrappedLogo from './logo'
 import {
   LOGO_HEIGHT,
@@ -29,7 +25,7 @@ import {
   styles
 } from './styles'
 
-import type { ViewInstance } from 'react-native'
+import type { ViewInstance } from '@types'
 
 /** 网页 .landing-mark 信号弧线半径比例 */
 const SIGNAL_RATIOS = [0.1028, 0.1939, 0.2967, 0.4125, 0.539, 0.6785, 0.831]

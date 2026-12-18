@@ -11,6 +11,10 @@ State → Computed → Fetch → Action
 - **Fetch**（extends Computed）— API 请求 → setState() + save()
 - **Action**（extends Fetch）— 业务逻辑
 
+## 节流句柄
+
+页面请求冷却、配额与定时器规范见 [throttle.md](throttle.md)。页面 store 基类 `state.ts` 持有一个集中在 `throttle.ts` 工厂中创建的 `throttle` 实例，继承链上的 fetch/action 通过 `this.throttle` 访问，不在子类中分散声明冷却字段或新增继承层。
+
 ## Store 文件拆分
 
 每个 store 目录包含：`index.ts`、`state.ts`、`computed.ts`、`fetch.ts`、`action.ts`、`common.ts`（解析器）、`init.ts`（初始状态）、`types.ts`

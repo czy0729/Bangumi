@@ -6,6 +6,7 @@
  */
 import { observable } from 'mobx'
 import Store from '@utils/store'
+import { createSubjectThrottle } from '../throttle'
 import { STATE } from './ds'
 
 import type { Params } from '../types'
@@ -16,4 +17,7 @@ export default class State extends Store<typeof STATE> {
 
   /** 页面状态 */
   state = observable(STATE)
+
+  /** 条目页节流 (冷却与配额) */
+  protected throttle = createSubjectThrottle()
 }

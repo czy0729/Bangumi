@@ -13,7 +13,7 @@ import { IOS } from '@constants'
 import { Popover } from '../../../base'
 import { styles } from './styles'
 
-import type { ViewInstance } from 'react-native'
+import type { ViewInstance } from '@types'
 import type { Props } from './types'
 
 function Menu({ data, avatar, userId, userName, comment, relatedId, onSelect }: Props) {

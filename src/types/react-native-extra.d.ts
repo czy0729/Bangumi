@@ -2,13 +2,15 @@
  * @Author: czy0729
  * @Date: 2026-09-15 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-25 12:00:00
+ * @Last Modified time: 2026-12-18 22:50:00
  *
  * react-native 类型补充 (RN 自身类型未覆盖的原生 API, 以导出类型提供给调用处断言)
  */
 import type { ComponentProps, ComponentRef } from 'react'
 
 type RNTextInput = typeof import('react-native').TextInput
+type RNView = typeof import('react-native').View
+type RNScrollView = typeof import('react-native').ScrollView
 type RNTextInputProps = ComponentProps<RNTextInput>
 
 /**
@@ -19,6 +21,24 @@ type RNTextInputProps = ComponentProps<RNTextInput>
 export type TextInputInstance = RNTextInput extends new (...args: never[]) => infer T
   ? T
   : ComponentRef<RNTextInput>
+
+/**
+ * View 实例
+ *  - RN 0.72 的 View 声明为 class, RN 0.88 为函数组件, 截取实例类型的方式不同
+ *  - 两套依赖下都可用, 调用处不需要版本判断
+ */
+export type ViewInstance = RNView extends new (...args: never[]) => infer T
+  ? T
+  : ComponentRef<RNView>
+
+/**
+ * ScrollView 实例
+ *  - RN 0.72 的 ScrollView 声明为 class, RN 0.88 为函数组件, 截取实例类型的方式不同
+ *  - 两套依赖下都可用, 调用处不需要版本判断
+ */
+export type ScrollViewInstance = RNScrollView extends new (...args: never[]) => infer T
+  ? T
+  : ComponentRef<RNScrollView>
 
 /**
  * TextInput 事件

@@ -7,7 +7,7 @@
 import React, { forwardRef, memo, useCallback } from 'react'
 import { ScrollView } from '../../scroll-view'
 
-import type { ScrollViewInstance } from 'react-native'
+import type { ScrollViewInstance } from '@types'
 import type { ScrollTo } from '../../scroll-view'
 import type { Props } from './types'
 

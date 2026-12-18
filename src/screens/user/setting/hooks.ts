@@ -10,10 +10,9 @@ import { feedback, scrollToView } from '@utils'
 import { useMount, useRunAfter } from '@utils/hooks'
 import { OPEN_GROUP } from './ds'
 
-import type { ScrollViewInstance, ViewInstance } from 'react-native'
 import type { ScrollTo } from '@components'
 import type { Setting } from '@stores/system/types'
-import type { NavigationProps } from '@types'
+import type { NavigationProps, ScrollViewInstance, ViewInstance } from '@types'
 import type { Params, SetSettingKeys, SwitchSettingKeys } from './types'
 
 /** 设置页面逻辑 */

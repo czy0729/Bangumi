@@ -10,14 +10,10 @@ import { HTMLDecode, postTask, unzipBangumiData } from '@utils'
 import { MAX_RESULTS } from '@utils/bilibili'
 import { logger } from '@utils/dev'
 import { decode, get as protoGet } from '@utils/thirdParty/protobuf'
-import { DEV, WEB } from '@constants'
+import { WEB } from '@constants'
 import EpsThumbs from './eps-thumbs'
 
 import type { Sites } from '@types'
-
-/** 一次启动内第三方请求频率限制 */
-const GLOBAL_FETCH_LIMIT = DEV ? 4 : 8
-let globalFetchThirdPartyCount = 0
 
 /** 手动刷新的结果 (timeout 表示已放弃等待, 后台可能稍后才拿到数据) */
 export type ThumbsRefreshResult = 'updated' | 'empty' | 'timeout'
@@ -27,6 +23,9 @@ const REFRESH_THUMBS_TIMEOUT = 30000
 
 /** 第三方数据装载与刷新 */
 export default class ThirdParty extends EpsThumbs {
+  /** 手动刷新截图是否进行中 */
+  private _thumbsRefreshing = false
+
   /**
    * 匹配 bangumi-data 条目信息
    *  - 自动流程与手动刷新共用, 保证平台站点数据 (bangumiInfo) 就绪
@@ -73,12 +72,9 @@ export default class ThirdParty extends EpsThumbs {
       if (!needUpdate || WEB) return
 
       /** 手动刷新不占用自动流程的全局额度 */
-      if (!force) {
-        if (globalFetchThirdPartyCount >= GLOBAL_FETCH_LIMIT) {
-          logger.warn('fetchThirdParty', 'limit denied')
-          return false
-        }
-        globalFetchThirdPartyCount += 1
+      if (!force && !this.throttle.takeQuota('thirdParty')) {
+        logger.warn('fetchThirdParty', 'limit denied')
+        return false
       }
 
       if (unzipItem) {
@@ -121,7 +117,9 @@ export default class ThirdParty extends EpsThumbs {
    * @returns 截图或视频数据是否发生变化
    * */
   refreshThumbs = async (): Promise<ThumbsRefreshResult> => {
-    if (WEB || this.state.thumbsRefreshing) return 'empty'
+    if (WEB || this._thumbsRefreshing) return 'empty'
+
+    this._thumbsRefreshing = true
 
     /** 变更判定含内容: 只看条数会漏掉「内容变了但条数不变」 */
     const snapshot = () => {
@@ -155,6 +153,7 @@ export default class ThirdParty extends EpsThumbs {
       this.setState({
         thumbsRefreshing: false
       })
+      this._thumbsRefreshing = false
     }
 
     const changed = before !== snapshot()

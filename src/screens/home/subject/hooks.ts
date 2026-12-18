@@ -6,22 +6,22 @@
  *
  * 条目页面初始化与滚动定位逻辑
  */
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useRef } from 'react'
 import { findNodeHandle } from 'react-native'
 import { useInitStore } from '@stores'
 import { feedback, info } from '@utils'
 import { scrollToTop } from '@utils/dom'
 import { t } from '@utils/fetch'
-import { usePageLifecycle } from '@utils/hooks'
+import { usePageLifecycle, useTimerBag } from '@utils/hooks'
 import { IOS, WEB } from '@constants'
 import { HEADER_HEIGHT } from '@styles'
 import { BottomEls } from './component/header-component/ds'
-import { TITLE_HEAD } from './ds'
 import store from './store'
+import { TITLE_HEAD } from './ds'
 
 import type { RefObject } from 'react'
-import type { ViewInstance } from 'react-native'
-import type { NavigationProps, TimerRef } from '@types'
+import type { NavigationProps, ViewInstance } from '@types'
+import type { TimerBag } from '@utils/throttle'
 import type { ListViewScrollMethods } from '@components'
 import type {
   Ctx,
@@ -37,14 +37,13 @@ export function useSubjectPage(props: NavigationProps) {
   const context = useInitStore<Ctx['$']>(props, store)
   const { id, $ } = context
 
-  const { scrollViewRef, blockRefs, scrollTimers, handleForwardRef, handleBlockRef } =
-    useSubjectRefs()
+  const { scrollViewRef, blockRefs, timers, handleForwardRef, handleBlockRef } = useSubjectRefs()
 
   const { handleScrollIntoViewIfNeeded, handleScrollTo, handleScrollToTop } = useSubjectScroll(
     $,
     scrollViewRef,
     blockRefs,
-    scrollTimers
+    timers
   )
 
   usePageLifecycle(
@@ -95,16 +94,8 @@ function useSubjectRefs() {
   /** 子组件的 ref */
   const blockRefs = useRef<Record<string, ViewInstance>>({})
 
-  /** 延迟滚动的 timeout id，用于卸载时清理 */
-  const scrollTimers = useRef<TimerRef[]>([])
-
-  // 卸载时清理所有未执行的 timeout
-  useEffect(() => {
-    return () => {
-      scrollTimers.current.forEach(id => clearTimeout(id))
-      scrollTimers.current = []
-    }
-  }, [])
+  /** 延迟滚动定时器集合, 卸载时自动清理 */
+  const timers = useTimerBag()
 
   /** 收集长列表的 ref */
   const handleForwardRef = useCallback<HandleForwardRef>(ref => {
@@ -128,7 +119,7 @@ function useSubjectRefs() {
     blockRefs,
 
     /** 延迟滚动定时器集合 */
-    scrollTimers,
+    timers,
 
     /** 收集长列表 ref */
     handleForwardRef,
@@ -144,13 +135,13 @@ function useSubjectRefs() {
  * @param $ 条目页面 store
  * @param scrollViewRef 长列表 ref
  * @param blockRefs 区块锚点 ref 集合
- * @param scrollTimers 延迟滚动定时器集合
+ * @param timers 延迟滚动定时器包
  */
 function useSubjectScroll(
   $: Ctx['$'],
   scrollViewRef: RefObject<ListViewScrollMethods>,
   blockRefs: RefObject<Record<string, ViewInstance>>,
-  scrollTimers: RefObject<TimerRef[]>
+  timers: TimerBag
 ) {
   /** 子组件可以调用此方法定位到指定 y 轴坐标 */
   const handleScrollIntoViewIfNeeded = useCallback<HandleScrollIntoViewIfNeeded>(
@@ -243,13 +234,13 @@ function useSubjectScroll(
             doScrollTo(name, component)
           } else if (!retried) {
             retried = true
-            scrollTimers.current.push(setTimeout(tryScroll, 1500))
+            timers.after(1500, tryScroll)
           }
         }
-        scrollTimers.current.push(setTimeout(tryScroll, 800))
+        timers.after(800, tryScroll)
       } catch {}
     },
-    [$, doScrollTo, blockRefs, scrollTimers, scrollViewRef]
+    [$, doScrollTo, blockRefs, timers, scrollViewRef]
   )
 
   /** 滚动到顶 */

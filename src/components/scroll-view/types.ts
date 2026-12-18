@@ -7,10 +7,9 @@
 import type {
   NativeScrollEvent,
   NativeSyntheticEvent,
-  ScrollViewInstance,
   ScrollViewProps
 } from 'react-native'
-import type { Expand, ViewStyle } from '@types'
+import type { Expand, ViewStyle, ScrollViewInstance } from '@types'
 
 /** 滚动到指定坐标 */
 export type ScrollTo = (params: { x?: number; y?: number; animated?: boolean }) => void

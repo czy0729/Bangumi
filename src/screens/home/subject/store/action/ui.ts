@@ -20,18 +20,22 @@ import {
 } from '@utils'
 import { logger } from '@utils/dev'
 import { t } from '@utils/fetch'
+import { createTimerBag } from '@utils/throttle'
 import { s2t } from '@utils/thirdParty/open-cc'
 import { IMG_WIDTH, SITE_AGEFANS, SITES, TEXT_MENU_TOPIC, WEB } from '@constants'
 import { COMPONENT } from '../../ds'
 import { replaceOriginUrl } from '../../../../user/origin-setting/utils'
 import Fetch from '../fetch'
 
-import type { Id, Navigation, ScrollEvent, TimerRef } from '@types'
+import type { Id, Navigation, ScrollEvent } from '@types'
 import type { OriginItem } from '../../../../user/origin-setting/utils'
 import type { EpsItem } from '../../types'
 
 /** 条目交互与导航 */
 export default class Ui extends Fetch {
+  /** 页面定时器包, unmount 时统一清理 */
+  protected _timers = createTimerBag()
+
   /** 显示收藏管理 */
   showManageModel = () => {
     this.setState({
@@ -221,19 +225,13 @@ export default class Ui extends Fetch {
     }, 400)
   }
 
-  private _flipTimeoutId: TimerRef = null
-
   /** Eps 状态按钮做动画前, 需要先设置开启 */
   prepareEpsFlip = () => {
-    if (this._flipTimeoutId) clearTimeout(this._flipTimeoutId)
-
     this.setState({
       flipEps: true
     })
 
-    this._flipTimeoutId = setTimeout(() => {
-      this.afterEpsFlip()
-    }, 8000)
+    this._timers.after(8000, () => this.afterEpsFlip(), 'epsFlip')
   }
 
   /** Eps 状态按钮完全动画后, 需要设置关闭才能做下一次动画 */
@@ -257,8 +255,6 @@ export default class Ui extends Fetch {
 
   onScrollY = 0
 
-  private _closeLikesGridTimeoutId = null
-
   /** 滑动回调 */
   onScroll = (e: ScrollEvent) => {
     const { y } = e.nativeEvent.contentOffset
@@ -266,11 +262,8 @@ export default class Ui extends Fetch {
     this.updateVisibleBottom(e)
 
     // 关闭吐槽区可能展开的回复表情选择弹出层
-    if (!this._closeLikesGridTimeoutId && y >= _.window.height * 2) {
-      this._closeLikesGridTimeoutId = setTimeout(() => {
-        uiStore.closeLikesGrid()
-        this._closeLikesGridTimeoutId = null
-      }, 80)
+    if (y >= _.window.height * 2 && !this._timers.has('closeLikesGrid')) {
+      this._timers.after(80, () => uiStore.closeLikesGrid(), 'closeLikesGrid')
     }
 
     // 计算头部是否需要固定

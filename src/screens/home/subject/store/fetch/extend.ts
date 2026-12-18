@@ -5,23 +5,21 @@
  * @Last Modified time: 2026-09-17 07:24:36
  */
 import { monoStore, otaStore, subjectStore, systemStore, userStore } from '@stores'
-import { getStorage, getTimestamp, optimize, postTask, queue, setStorage } from '@utils'
+import { getTimestamp, postTask, queue } from '@utils'
 import { logger } from '@utils/dev'
 import { xhrCustom } from '@utils/fetch'
 import { get, update } from '@utils/kv'
-import { API_ANITABI, D1, D7, DEV, WEB } from '@constants'
+import { API_ANITABI, D1, D7, WEB } from '@constants'
 import Game from './game'
 
 import type { Vib } from '@stores/subject/types'
 import type { AnitabiData } from '../../types'
 
-/** 一次启动内第三方请求频率限制 */
-const GLOBAL_FETCH_LIMIT = DEV ? 4 : 8
-let globalFetchVIBCount = 0
-let globalFetchAnitabiCount = 0
-
 /** 其他扩展数据 (anitabi / VIB / 图集总数 / 好友动态) */
 export default class Extend extends Game {
+  /** 是否已获取过好友动态 */
+  private _fetchFriendsRating = false
+
   /** 获取圣地巡游信息 */
   fetchAnitabi = async () => {
     const showAnitabi = this.layoutValue('showAnitabi')
@@ -30,7 +28,7 @@ export default class Extend extends Game {
       this.nsfw ||
       showAnitabi === -1 ||
       !showAnitabi ||
-      optimize(this.state.anitabi, D7)
+      (await this.throttle.cooling('anitabi', this.subjectId))
     ) {
       return false
     }
@@ -39,48 +37,37 @@ export default class Extend extends Game {
     const snapshotId = `anitabi_${this.subjectId}` as const
     try {
       const snapshot = await get<AnitabiData>(snapshotId)
-      if (snapshot && optimize(snapshot, D7)) {
+      const loadedAt = Number(snapshot?._loaded || 0)
+      if (snapshot && loadedAt && getTimestamp() - loadedAt < D7) {
         this.setState({
           anitabi: {
             ...snapshot,
-            _loaded: now
+            _loaded: loadedAt
           }
         })
+        await this.throttle.mark('anitabi', this.subjectId, loadedAt)
         return true
       }
     } catch {}
 
-    const fetchId = `fetchAnitabi|${this.subjectId}` as const
     let anitabi: Partial<AnitabiData> = {
       _loaded: now
     }
-    const markFetched = () => {
-      setStorage(fetchId, now)
-      postTask(() => {
-        update(snapshotId, anitabi)
-      }, 0)
-    }
     try {
-      const fetchedAt = await getStorage(fetchId)
-      if (!fetchedAt || getTimestamp() - Number(fetchedAt) >= D7) {
-        if (globalFetchAnitabiCount >= GLOBAL_FETCH_LIMIT) {
-          logger.warn('fetchAnitabi', 'limit denied')
-          return false
-        }
-        globalFetchAnitabiCount += 1
+      if (!this.throttle.takeQuota('anitabi')) {
+        logger.warn('fetchAnitabi', 'limit denied')
+        return false
+      }
 
-        const { _response } = await xhrCustom({
-          url: API_ANITABI(this.subjectId)
-        })
-        const data = (_response.length ? JSON.parse(_response) : {}) as AnitabiData
-        if (data?.litePoints?.length) {
-          anitabi = {
-            ...data,
-            _loaded: now
-          }
+      const { _response } = await xhrCustom({
+        url: API_ANITABI(this.subjectId)
+      })
+      const data = (_response.length ? JSON.parse(_response) : {}) as AnitabiData
+      if (data?.litePoints?.length) {
+        anitabi = {
+          ...data,
+          _loaded: now
         }
-
-        markFetched()
       }
     } catch (error) {
       // 404 表示该条目无 anitabi 数据, 按空结果落盘; 其余网络错误保留豁免以便自愈
@@ -88,10 +75,12 @@ export default class Extend extends Game {
         logger.error(this.namespace, 'fetchAnitabi', error)
         return false
       }
-
-      markFetched()
     }
 
+    await this.throttle.mark('anitabi', this.subjectId)
+    postTask(() => {
+      update(snapshotId, anitabi)
+    }, 0)
     this.setState({
       anitabi
     })
@@ -108,7 +97,7 @@ export default class Extend extends Game {
     if (
       systemStore.setting.hideScore ||
       this.layoutValue('showRating') !== true ||
-      optimize(this.vib, D1)
+      (await this.throttle.cooling('vib', this.subjectId))
     ) {
       return false
     }
@@ -116,27 +105,31 @@ export default class Extend extends Game {
     const snapshotId = `vib_${this.subjectId}`
     try {
       const snapshot = await get<Vib>(snapshotId)
-      if (snapshot && getTimestamp() - Number(snapshot._loaded || 0) <= D1) {
+      const loadedAt = Number(snapshot?._loaded || 0)
+      if (snapshot && loadedAt && getTimestamp() - loadedAt < D1) {
         subjectStore.updateVIB(this.subjectId, snapshot)
         if (!snapshot.avg) {
-          postTask(() => {
-            subjectStore.fetchVIB(this.subjectId)
+          postTask(async () => {
+            if (await subjectStore.fetchVIB(this.subjectId)) {
+              await this.throttle.mark('vib', this.subjectId)
+            }
           }, 0)
         }
+        await this.throttle.mark('vib', this.subjectId, loadedAt)
         return true
       }
     } catch {}
 
     try {
-      await subjectStore.fetchVIB(this.subjectId)
+      const loaded = await subjectStore.fetchVIB(this.subjectId)
+      if (loaded) await this.throttle.mark('vib', this.subjectId)
       if (WEB) return true
 
       if (this.type === '动画') {
-        if (globalFetchVIBCount >= GLOBAL_FETCH_LIMIT) {
+        if (!this.throttle.takeQuota('vib')) {
           logger.warn('fetchVIB', 'limit denied')
           return false
         }
-        globalFetchVIBCount += 1
 
         await subjectStore.fetchMAL(this.subjectId, this.jp || this.cn)
         await subjectStore.fetchAniDB(this.subjectId, this.jp || this.cn)
@@ -150,24 +143,17 @@ export default class Extend extends Game {
 
   /** 获取图集关键字信息 */
   fetchPicTotal = async () => {
-    const { lastFetchPicTotalTS } = this.state
-    const now = getTimestamp()
-    if (lastFetchPicTotalTS && now - Number(lastFetchPicTotalTS || 0) <= D7) return false
+    if (await this.throttle.cooling('picTotal', this.subjectId)) return false
 
     await monoStore.fetchPicTotalBatch(
       [...new Set([...this.subjectKeywords, ...this.crtKeywords])]
         .filter(item => !/[ －]/.test(item))
         .slice(0, 6)
     )
-    this.setState({
-      lastFetchPicTotalTS: now
-    })
-    this.save()
+    await this.throttle.mark('picTotal', this.subjectId)
 
     return true
   }
-
-  private _fetchFriendsRating = false
 
   /** 获取好友动态 */
   fetchFriendsRating = () => {

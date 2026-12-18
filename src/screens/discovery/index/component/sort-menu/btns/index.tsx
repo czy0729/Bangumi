@@ -17,8 +17,7 @@ import { useInsets, useNavigation, useStableFn } from '@utils/hooks'
 import { ANDROID, WEB } from '@constants'
 import { memoStyles } from './styles'
 
-import type { ViewInstance } from 'react-native'
-import type { MenuItem } from '@types'
+import type { MenuItem, ViewInstance } from '@types'
 import type { Props } from './types'
 
 const Btns = ({ setMenu, onCancel, onSave }: Props) => {

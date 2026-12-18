@@ -5,8 +5,8 @@
  * @Last Modified time: 2026-11-13 07:18:25
  */
 import type { ReactElement, ReactNode, RefObject } from 'react'
-import type { Insets, TouchableWithoutFeedbackProps, ViewInstance } from 'react-native'
-import type { IconfontNames, ViewStyle, WithViewStyles } from '@types'
+import type { Insets, TouchableWithoutFeedbackProps } from 'react-native'
+import type { IconfontNames, ViewStyle, WithViewStyles, ViewInstance } from '@types'
 import type { TouchableHandlePress } from '../touchable'
 
 import type { TextType } from '@components/text/types'

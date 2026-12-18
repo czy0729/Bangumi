@@ -10,7 +10,7 @@ import { observable } from 'mobx'
 import Store from '@utils/store'
 import { STATE } from './ds'
 
-import type { ScrollViewInstance } from 'react-native'
+import type { ScrollViewInstance } from '@types'
 import type { Params } from '../types'
 
 export default class State extends Store<typeof STATE> {

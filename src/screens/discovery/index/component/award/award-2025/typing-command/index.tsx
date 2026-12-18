@@ -17,8 +17,7 @@ import { useActive } from '@utils/hooks'
 import { messages } from './ds'
 import { styles } from './styles'
 
-import type { ViewInstance } from 'react-native'
-import type { TimerRef } from '@types'
+import type { TimerRef, ViewInstance } from '@types'
 import type { Props } from './types'
 
 /** 可见时每多少次 tick 校验一次位置, 不可见时每次都校验 */

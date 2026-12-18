@@ -11,9 +11,9 @@ import { FROZEN_FN } from '@constants/init'
 import { syncS2T, syncSystemStore } from '../async'
 import { log } from './utils'
 
-import type { AlertButton, ViewInstance } from 'react-native'
+import type { AlertButton } from 'react-native'
 import type { ActionSheetConfig, ActionSheetConfigOptions } from '@components/action-sheet'
-import type { TimerRef } from '@types'
+import type { TimerRef, ViewInstance } from '@types'
 
 export { scrollToX } from './scroll-to-x'
 

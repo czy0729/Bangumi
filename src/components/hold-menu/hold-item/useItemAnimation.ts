@@ -25,8 +25,9 @@ import {
 import { useHoldMenu } from '../context'
 import { hapticFeedback } from '../utils'
 
+import type { ViewProps } from 'react-native'
 import type { TransformArrayItem } from 'react-native-reanimated'
-import type { ViewInstance, ViewProps } from 'react-native'
+import type { ViewInstance } from '@types'
 import type { ItemAnimationProps } from './types'
 
 /**

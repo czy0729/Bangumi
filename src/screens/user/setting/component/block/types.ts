@@ -5,8 +5,8 @@
  * @Last Modified time: 2026-09-13 21:30:00
  */
 import type { ReactNode } from 'react'
-import type { ViewInstance, ViewProps } from 'react-native'
-import type { Override } from '@types'
+import type { ViewProps } from 'react-native'
+import type { Override, ViewInstance } from '@types'
 
 export type Props = Override<
   ViewProps,

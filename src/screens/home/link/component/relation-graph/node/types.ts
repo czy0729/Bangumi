@@ -4,7 +4,7 @@
  * @Last Modified by:   czy0729
  * @Last Modified time: 2025-12-15 05:13:23
  */
-import type { ScrollViewInstance } from 'react-native'
+import type { ScrollViewInstance } from '@types'
 import type { NodeLayout, RelationEdge, RelationNode } from '../types'
 
 export type Props = {

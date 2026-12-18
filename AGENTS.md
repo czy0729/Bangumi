@@ -62,6 +62,7 @@ bgm.tv (Bangumi) 第三方客户端，React Native (Expo SDK 58) 项目。作者
 | 定义类型 / Props（含子组件、hook 参数）    | [.claude/docs/component.md](.claude/docs/component.md)       |
 | 新建/修改 Popover（长按菜单、系统菜单）    | [.claude/docs/popover.md](.claude/docs/popover.md)           |
 | 新建/修改 MobX Store；computed 依赖收窄、引用稳定与无关重渲染                       | [.claude/docs/store.md](.claude/docs/store.md)               |
+| 新增/调整请求冷却、配额、延迟定时器、页面 init 刷新判断 | [.claude/docs/throttle.md](.claude/docs/throttle.md)         |
 | API 请求相关                               | [.claude/docs/api.md](.claude/docs/api.md)                   |
 | 测试规范                                   | [.claude/docs/testing.md](.claude/docs/testing.md)           |
 | Render Trace 可避免更新诊断与处理          | [.claude/docs/render-trace.md](.claude/docs/render-trace.md) |
@@ -77,6 +78,7 @@ bgm.tv (Bangumi) 第三方客户端，React Native (Expo SDK 58) 项目。作者
 - 新增或重构了可复用组件模式 → 更新 `component.md`
 - Popover 渲染链路或能力变化 → 更新 `popover.md`
 - Store 继承链或文件结构变化 → 更新 `store.md`
+- 新增/调整节流、冷却、配额或定时器约定 → 更新 `throttle.md`
 - API 请求方式或常量位置变化 → 更新 `api.md`
 - 双端版本矩阵或兼容红线变化 → 更新 `compatibility.md`
 - 新增路径别名、导航结构变化、技术栈升级 → 更新 `architecture.md`

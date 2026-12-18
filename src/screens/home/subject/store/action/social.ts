@@ -244,82 +244,97 @@ export default class Social extends Actions {
   /** 后一个锐评 */
   nextChat = () => this.stepChat(1)
 
+  /** 锐评请求是否进行中 */
+  private _chatRunning = false
+
+  /** 锐评云端快照是否已更新 */
   private _doChatUpdate = false
 
   /** 锐评 */
   doChat = async (refresh = false) => {
-    if (this.state.chatLoading) return
+    if (this._chatRunning) return
 
-    t('条目.聊天', {
-      subjectId: this.subjectId
-    })
+    this._chatRunning = true
 
-    this.showChatModal()
+    try {
+      t('条目.聊天', {
+        subjectId: this.subjectId
+      })
 
-    const { musumePrompt } = systemStore.setting
-    let id = 'completions_subject'
-    if (musumePrompt !== 'bangumi') id += `_${musumePrompt}`
-    id += `_${this.subjectId}`
+      this.showChatModal()
 
-    const now = getTimestamp()
-    if (!this.currentChatValues.length) {
-      const data = await get<{ data: CompletionItem[] }>(id)
-      if (Array.isArray(data?.data) && data.data.length) {
-        this.setState({
-          chat: {
-            [musumePrompt]: data.data,
-            index: 0,
-            _loaded: now
-          }
-        })
+      const { musumePrompt } = systemStore.setting
+      let id = 'completions_subject'
+      if (musumePrompt !== 'bangumi') id += `_${musumePrompt}`
+      id += `_${this.subjectId}`
+
+      const now = getTimestamp()
+      if (!this.currentChatValues.length) {
+        const data = await get<{ data: CompletionItem[] }>(id)
+        if (Array.isArray(data?.data) && data.data.length) {
+          this.setState({
+            chat: {
+              [musumePrompt]: data.data,
+              index: 0,
+              _loaded: now
+            }
+          })
+          return
+        }
+      }
+
+      if (!refresh && this.currentChatValues.length) return
+
+      this.setState({
+        chatLoading: true
+      })
+      const prompt =
+        musumePrompt !== 'bangumi'
+          ? `${MUSUME_PROMPT[musumePrompt]}${MUSUME_SUBJECT_PROMPT}`
+          : undefined
+      const value = await generate('subject', this.subjectId, refresh, prompt)
+      this.setState({
+        chatLoading: false
+      })
+      feedback()
+
+      if (!value) {
+        info('请求超时，可以过一段时间再试')
         return
       }
-    }
 
-    if (!refresh && this.currentChatValues.length) return
-
-    this.setState({
-      chatLoading: true
-    })
-    const prompt =
-      musumePrompt !== 'bangumi'
-        ? `${MUSUME_PROMPT[musumePrompt]}${MUSUME_SUBJECT_PROMPT}`
-        : undefined
-    const value = await generate('subject', this.subjectId, refresh, prompt)
-    this.setState({
-      chatLoading: false
-    })
-    feedback()
-
-    if (!value) {
-      info('请求超时，可以过一段时间再试')
-      return
-    }
-
-    const newValues: CompletionItem[] = toJS(this.currentChatValues)
-    newValues.push({
-      text: value,
-      userId: this.userId || 0,
-      _loaded: now
-    })
-    ensureArrayLimit(newValues, CHAT_VALUES_MAX, true)
-
-    const { length } = newValues
-    this.setState({
-      chat: {
-        [musumePrompt]: newValues,
-        index: length - 1,
+      const newValues: CompletionItem[] = toJS(this.currentChatValues)
+      newValues.push({
+        text: value,
+        userId: this.userId || 0,
         _loaded: now
-      }
-    })
-    this.save()
-
-    // 长度1优先能让快照拥有数据; 长度5可以保证有比较多数据; 长度10为数据最大长度, 如果更新过就不再更新, 否则会一直更新
-    if (length === 1 || length === 5 || (length === 10 && !this._doChatUpdate)) {
-      update(id, {
-        data: newValues
       })
-      this._doChatUpdate = true
+      ensureArrayLimit(newValues, CHAT_VALUES_MAX, true)
+
+      const { length } = newValues
+      this.setState({
+        chat: {
+          [musumePrompt]: newValues,
+          index: length - 1,
+          _loaded: now
+        }
+      })
+      this.save()
+
+      // 长度1优先能让快照拥有数据; 长度5可以保证有比较多数据; 长度10为数据最大长度, 如果更新过就不再更新, 否则会一直更新
+      if (length === 1 || length === 5 || (length === 10 && !this._doChatUpdate)) {
+        update(id, {
+          data: newValues
+        })
+        this._doChatUpdate = true
+      }
+    } finally {
+      if (this.state.chatLoading) {
+        this.setState({
+          chatLoading: false
+        })
+      }
+      this._chatRunning = false
     }
   }
 

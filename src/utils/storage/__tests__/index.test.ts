@@ -10,6 +10,7 @@
  */
 jest.mock('../utils', () => ({
   getItem: jest.fn(),
+  removeItem: jest.fn(),
   setItem: jest.fn()
 }))
 
@@ -20,13 +21,14 @@ jest.mock('../ds', () => ({
 }))
 
 import { CACHE_MAP, PENDING_MAP, SIZE_MAP } from '../ds'
-import { flushPendingStorage, getStorage, setStorage } from '../index'
-import { getItem, setItem } from '../utils'
+import { flushPendingStorage, getStorage, removeStorage, setStorage } from '../index'
+import { getItem, removeItem, setItem } from '../utils'
 
 const LAZY_SET_STORAGE_SIZE = 1024 * 20
 
 const setItemMock = setItem as jest.Mock
 const getItemMock = getItem as jest.Mock
+const removeItemMock = removeItem as jest.Mock
 
 /** 大于 20KB 阈值的字符串数据 */
 const bigData = () => ({ v: 'x'.repeat(LAZY_SET_STORAGE_SIZE + 1024) })
@@ -37,6 +39,7 @@ const tick = () => new Promise(resolve => setTimeout(resolve, 5))
 beforeEach(() => {
   jest.clearAllMocks()
   setItemMock.mockResolvedValue(undefined)
+  removeItemMock.mockResolvedValue(undefined)
   CACHE_MAP.clear()
   PENDING_MAP.clear()
   SIZE_MAP.clear()
@@ -141,6 +144,59 @@ describe('大键', () => {
 
     expect(setItemMock).not.toHaveBeenCalled()
     expect(CACHE_MAP.has('key')).toBe(true)
+  })
+})
+
+describe('removeStorage', () => {
+  it('清理待写队列并删除底层数据', async () => {
+    setStorage('pending', { a: 1 })
+    expect(PENDING_MAP.has('pending')).toBe(true)
+
+    await removeStorage('pending')
+
+    expect(PENDING_MAP.has('pending')).toBe(false)
+    expect(removeItemMock).toHaveBeenCalledWith('pending')
+    await tick()
+    expect(setItemMock).not.toHaveBeenCalled()
+  })
+
+  it('清理已序列化的大键缓存', async () => {
+    setStorage('big', bigData())
+    await tick()
+    expect(CACHE_MAP.has('big')).toBe(true)
+    expect(SIZE_MAP.has('big')).toBe(true)
+
+    await removeStorage('big')
+
+    expect(CACHE_MAP.has('big')).toBe(false)
+    expect(SIZE_MAP.has('big')).toBe(false)
+    await flushPendingStorage()
+    expect(setItemMock).not.toHaveBeenCalled()
+  })
+
+  it('与后续 setStorage 按写队列顺序执行, 新值最终落盘', async () => {
+    let resolveRemove!: () => void
+    removeItemMock.mockImplementationOnce(
+      () =>
+        new Promise<void>(resolve => {
+          resolveRemove = resolve
+        })
+    )
+
+    setStorage('order', { v: 'old' })
+    const removing = removeStorage('order')
+    setStorage('order', { v: 'new' })
+    await tick()
+
+    // 删除仍在执行时, 后续写入在队列中等待
+    expect(setItemMock).not.toHaveBeenCalled()
+
+    resolveRemove()
+    await removing
+    await tick()
+
+    expect(removeItemMock).toHaveBeenCalledWith('order')
+    expect(setItemMock).toHaveBeenCalledWith('order', '{"v":"new"}')
   })
 })
 

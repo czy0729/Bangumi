@@ -15,7 +15,7 @@ import Subject from '../subject'
 import { SUB_ITEM_MAX } from './ds'
 import { styles } from './styles'
 
-import type { ViewInstance } from 'react-native'
+import type { ViewInstance } from '@types'
 import type { Ctx } from '../../types'
 import type { SubListProps } from './types'
 

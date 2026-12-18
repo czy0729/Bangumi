@@ -7,7 +7,7 @@
  * 列表与状态辅助（guessTotalCount、visibleBottom 节流、isArray/freeze、请求节流, 拆分自 data-source.ts）
  */
 import { isObservableArray } from 'mobx'
-import { DEV, FROZEN_ARRAY, FROZEN_OBJECT } from '@constants'
+import { FROZEN_ARRAY, FROZEN_OBJECT } from '@constants'
 import { logger } from '../dev'
 import { getTimestamp } from '../utils'
 import { HEIGHT } from './ds'
@@ -92,7 +92,7 @@ export function freeze<T>(arg: T) {
  * @param s 节流间隔（秒）
  */
 export function optimize(data: unknown, s: number = 60): boolean {
-  if (DEV || typeof data !== 'object' || data === null) return false
+  if (typeof data !== 'object' || data === null) return false
 
   const { _loaded } = data as { _loaded?: Loaded }
   if (!_loaded) return false

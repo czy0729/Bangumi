@@ -10,7 +10,8 @@ import { observer } from 'mobx-react'
 import { stl } from '@utils'
 import { styles } from './styles'
 
-import type { LayoutChangeEvent, ScrollViewInstance } from 'react-native'
+import type { LayoutChangeEvent } from 'react-native'
+import type { ScrollViewInstance } from '@types'
 import type { Layout, ScrollBarProps } from './types'
 
 function ScrollBar({ style, page, children, ...props }: ScrollBarProps) {

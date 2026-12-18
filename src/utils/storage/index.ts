@@ -14,7 +14,7 @@ import pLimit from '@utils/thirdParty/p-limit'
 import { createLogger } from '@utils/dev'
 import { WEB } from '@constants/device'
 import { isTestEnv } from '../dev/env'
-import { getItem, multiGet, setItem } from './utils'
+import { getItem, multiGet, removeItem, setItem } from './utils'
 import {
   CACHE_MAP,
   LAZY_SET_STORAGE_INTERVAL,
@@ -87,6 +87,16 @@ export async function setStorage(key: string, data: unknown) {
   if ((SIZE_MAP.get(key) ?? 0) >= LAZY_SET_STORAGE_SIZE) return
 
   scheduleFlush()
+}
+
+/** 删除数据, 与 setStorage 共用写队列并清理待写队列 */
+export async function removeStorage(key: string) {
+  if (!key) return
+
+  CACHE_MAP.delete(key)
+  PENDING_MAP.delete(key)
+  SIZE_MAP.delete(key)
+  await writeLimit(() => removeItem(key))
 }
 
 /** 尽快序列化小键并落盘 (脱离调用方关键路径); 大键转入延迟合并 */

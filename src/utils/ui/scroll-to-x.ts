@@ -6,7 +6,7 @@
  *
  * 横向滚动定位: 按选中项索引把 ScrollView 移到可视区域
  */
-import type { ScrollViewInstance } from 'react-native'
+import type { ScrollViewInstance } from '@types'
 
 type ScrollToXOptions<T> = {
   /** 单项宽度 */

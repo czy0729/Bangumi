@@ -19,8 +19,8 @@ import { FROZEN_FN } from '@constants'
 import { ANDROID_DELAY_PRESS_IN } from '../ds'
 import { toMenuEntries, toMenuLabel, toMenuLabels } from '../utils'
 
-import type { GestureResponderEvent, TextStyle as RNTextStyle, ViewInstance } from 'react-native'
-import type { UIManagerWithPopupMenu } from '@types'
+import type { GestureResponderEvent, TextStyle as RNTextStyle } from 'react-native'
+import type { UIManagerWithPopupMenu, ViewInstance } from '@types'
 import type { TextType } from '@components/text/types'
 import type { TouchablePressEvent } from '../../touchable'
 import type {

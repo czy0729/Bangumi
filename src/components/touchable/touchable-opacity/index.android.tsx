@@ -10,16 +10,12 @@ import {
   TouchableWithoutFeedback,
   View
 } from 'react-native'
-import { useStableFn } from '@utils/hooks'
 import { logger } from '@utils/dev'
+import { useStableFn } from '@utils/hooks'
 import { ACTIVE_OPACITY } from '../ds'
 
-import type {
-  GestureResponderEvent,
-  StyleProp,
-  ViewInstance,
-  ViewStyle
-} from 'react-native'
+import type { GestureResponderEvent, StyleProp, ViewStyle } from 'react-native'
+import type { ViewInstance } from '@types'
 import type { Props } from './types'
 
 /** View 实例的 Paper 命令式方法 (新架构类型未声明) */
