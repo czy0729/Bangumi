@@ -14,6 +14,15 @@ const SECRET_NAME = 'LAIN_SECRET'
 /** 2026 社区年鉴专用路径前缀 */
 const WRAPPED_PREFIX = '/wrapped/'
 
+/** Live2D 资源代理路径前缀 */
+const LIVE2D_PREFIX = '/wrapped/live2d/'
+
+/** Live2D 资源签名路径 */
+const LIVE2D_SIGN_PATH = '/wrapped/live2d'
+
+/** Live2D 资源上游 (bgm.tv 官方模型与语音) */
+const LIVE2D_UPSTREAM = 'https://bgm.tv'
+
 /** 2026 社区年鉴签名长度 */
 const WRAPPED_SIGN_LENGTH = 16
 
@@ -37,7 +46,12 @@ export default {
       return new Response('Method Not Allowed', { status: 405 })
     }
 
-    // 2026 社区年鉴专用图片代理 (独立路径、独立签名长度、上游路径白名单)
+    // Live2D 资源代理 (路径内携带作用域签名, 供 SDK 继承给相对资源)
+    if (url.pathname.startsWith(LIVE2D_PREFIX)) {
+      return handleLive2D(request, url, env, ctx)
+    }
+
+    // 2026 社区年鉴专用资源代理 (独立路径、独立签名长度、上游路径白名单)
     if (url.pathname.startsWith(WRAPPED_PREFIX)) {
       return handleWrapped(request, url, env, ctx)
     }
@@ -130,10 +144,68 @@ function corsHeaders(origin) {
 }
 
 /**
- * 2026 社区年鉴专用图片代理
- * - 仅允许 lain.bgm.tv 图片与 bgm.tv/img 图片, 路径白名单校验
+ * Live2D 资源代理
+ * - 路径形如 /wrapped/live2d/<token>/img/musume_2d/..., token 为 LIVE2D_SIGN_PATH 的 HMAC 签名
+ * - 仅允许 bgm.tv 官方模型目录与语音路径, 模型 JSON 内的相对地址继承同一代理路径
+ */
+async function handleLive2D(request, url, env, ctx) {
+  const secret = env[SECRET_NAME]
+  if (!secret) {
+    return new Response('Forbidden', { status: 403 })
+  }
+
+  const rest = url.pathname.slice(LIVE2D_PREFIX.length)
+  const slash = rest.indexOf('/')
+  const token = slash === -1 ? rest : rest.slice(0, slash)
+  const assetPath = slash === -1 ? '' : `/${rest.slice(slash + 1)}`
+  if (!token) {
+    return new Response('Forbidden', { status: 403 })
+  }
+
+  const expected = await hmacSign(secret, LIVE2D_SIGN_PATH, WRAPPED_SIGN_LENGTH)
+  if (!safeEqual(token, expected)) {
+    return new Response('Forbidden', { status: 403 })
+  }
+
+  if (!isAllowedLive2DPath(assetPath)) {
+    return new Response('Not Found', { status: 404 })
+  }
+
+  const cleanSearch = new URLSearchParams(url.search)
+  cleanSearch.delete('v')
+  const searchStr = cleanSearch.toString()
+  const upstreamUrl = `${LIVE2D_UPSTREAM}${assetPath}${searchStr ? `?${searchStr}` : ''}`
+  const cacheKey = new Request(
+    `${url.origin}/__wrapped_live2d_cache${url.pathname}${searchStr ? `?${searchStr}` : ''}`,
+    { method: 'GET' }
+  )
+
+  return proxyAsset(request, ctx, {
+    upstreamUrl,
+    cacheKey,
+    acceptDefault: '*/*',
+    isAllowedType: type =>
+      type.startsWith('image/') ||
+      type.startsWith('audio/') ||
+      type.startsWith('application/octet-stream') ||
+      type.includes('json')
+  })
+}
+
+/** 是否允许的 Live2D 资源路径 (bgm.tv 官方模型目录与语音) */
+function isAllowedLive2DPath(path) {
+  if (!path || path.includes('%') || path.includes('..') || path.includes('//')) return false
+  if (/^\/img\/ukagaka_voice\/wave\d+\.wav$/i.test(path)) return true
+  return /^\/img\/musume_2d(?:_2026|_black_2026)?\/[A-Za-z0-9._~/-]+\.(?:json|moc3|png)$/i.test(
+    path
+  )
+}
+
+/**
+ * 2026 社区年鉴专用资源代理
+ * - 允许 lain.bgm.tv 图片、bgm.tv/img 图片、Live2D SDK 脚本与 jQuery, 路径白名单校验
  * - 使用 LAIN_SECRET 对完整 pathname 做 HMAC-SHA256 签名 (16 位)
- * - 响应仅允许 image/*, 独立 Cache API 缓存
+ * - 响应仅允许 image/* 与 JavaScript, 独立 Cache API 缓存
  */
 async function handleWrapped(request, url, env, ctx) {
   const secret = env[SECRET_NAME]
@@ -161,27 +233,38 @@ async function handleWrapped(request, url, env, ctx) {
   const searchStr = cleanSearch.toString()
   const upstreamUrl = `${upstream.origin}${upstream.pathname}${searchStr ? `?${searchStr}` : ''}`
 
-  const method = request.method === 'HEAD' ? 'HEAD' : 'GET'
   const accept = (request.headers.get('Accept') || 'image/*').trim().toLowerCase()
   const acceptCategory = accept.includes('image/avif')
     ? 'avif'
     : accept.includes('image/webp')
     ? 'webp'
     : 'default'
-  const cache = caches.default
   const cacheKey = new Request(
     `${url.origin}/__wrapped_cache/${acceptCategory}${url.pathname}${
       searchStr ? `?${searchStr}` : ''
     }`,
     { method: 'GET' }
   )
+
+  return proxyAsset(request, ctx, {
+    upstreamUrl,
+    cacheKey,
+    acceptDefault: 'image/*',
+    isAllowedType: type => type.startsWith('image/') || type.includes('javascript')
+  })
+}
+
+/** 代理上游资源并写入 Cache API (上游地址需由调用方完成白名单解析) */
+async function proxyAsset(request, ctx, { upstreamUrl, cacheKey, acceptDefault, isAllowedType }) {
+  const method = request.method === 'HEAD' ? 'HEAD' : 'GET'
+  const cache = caches.default
   if (method === 'GET') {
     const cached = await cache.match(cacheKey)
     if (cached) return cached
   }
 
   const headers = new Headers()
-  headers.set('Accept', request.headers.get('Accept') || 'image/*')
+  headers.set('Accept', request.headers.get('Accept') || acceptDefault)
   headers.set('User-Agent', request.headers.get('User-Agent') || 'Bangumi32-Proxy')
 
   const response = await fetch(upstreamUrl, {
@@ -190,16 +273,12 @@ async function handleWrapped(request, url, env, ctx) {
   })
 
   if (response.status === 304) {
-    try {
-      await response.body?.cancel?.()
-    } catch {}
+    await cancelBody(response)
     return new Response(null, { status: 304 })
   }
 
   if (!response.ok) {
-    try {
-      await response.body?.cancel?.()
-    } catch {}
+    await cancelBody(response)
     return new Response(null, {
       status: response.status,
       statusText: response.statusText
@@ -207,10 +286,8 @@ async function handleWrapped(request, url, env, ctx) {
   }
 
   const contentType = response.headers.get('Content-Type') || ''
-  if (!contentType.toLowerCase().startsWith('image/')) {
-    try {
-      await response.body?.cancel?.()
-    } catch {}
+  if (!isAllowedType(contentType.toLowerCase())) {
+    await cancelBody(response)
     return new Response('Not Found', { status: 404 })
   }
 
@@ -221,9 +298,7 @@ async function handleWrapped(request, url, env, ctx) {
   respHeaders.set('X-Content-Type-Options', 'nosniff')
 
   if (method === 'HEAD') {
-    try {
-      await response.body?.cancel?.()
-    } catch {}
+    await cancelBody(response)
     return new Response(null, {
       status: response.status,
       statusText: response.statusText,
@@ -241,7 +316,14 @@ async function handleWrapped(request, url, env, ctx) {
   return cacheableResponse
 }
 
-/** 解析 2026 社区年鉴上游地址 (只允许图片路径) */
+/** 取消上游响应体 */
+async function cancelBody(response) {
+  try {
+    await response.body?.cancel?.()
+  } catch {}
+}
+
+/** 解析 2026 社区年鉴上游地址 (只允许图片、Live2D SDK 脚本与 jQuery) */
 function resolveWrappedUpstream(url) {
   const rest = url.pathname.slice(WRAPPED_PREFIX.length)
 
@@ -251,8 +333,13 @@ function resolveWrappedUpstream(url) {
     return { origin: 'https://lain.bgm.tv', pathname: path }
   }
 
+  if (rest === 'pkg/jquery@3.6.0/dist/jquery.min.js') {
+    return { origin: 'https://unpkg.com', pathname: '/jquery@3.6.0/dist/jquery.min.js' }
+  }
+
   if (rest.startsWith('bgm/')) {
     const path = `/${rest.slice(4)}`
+    if (path === '/js/oml-cubism4.min.js') return { origin: 'https://bgm.tv', pathname: path }
     if (!isAllowedBgmPath(path)) return null
     return { origin: 'https://bgm.tv', pathname: path }
   }

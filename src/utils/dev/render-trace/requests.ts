@@ -7,7 +7,14 @@
  * 开发环境请求捕获: 拦截 fetch / XMLHttpRequest, 汇总到调试面板
  */
 import { DEV } from '@src/config'
-import { DEBUG_HEADERS, getDeviceInfo, getRenderTraceEndpoint, getRenderTraceOrigin, getSession, withTimeout } from './ds'
+import {
+  DEBUG_HEADERS,
+  getDeviceInfo,
+  getRenderTraceEndpoint,
+  getRenderTraceOrigin,
+  getSession,
+  withTimeout
+} from './ds'
 
 interface RequestRecord {
   time: number
@@ -20,6 +27,7 @@ interface RequestRecord {
   decoded: number
   encoding?: string
   body?: string
+
   /** 完整文本, 只用于服务端计算压缩后体积, 不会存储 */
   payload?: string
   error?: string
@@ -37,6 +45,7 @@ const MAX_BATCH = 50
 const MAX_URL = 2000
 const MAX_BODY = 4000
 const MAX_BODY_BYTES = 2 * 1024 * 1024
+
 /** 计算压缩体积的文本下限/上限 */
 const MIN_PAYLOAD = 5 * 1024
 const MAX_PAYLOAD = 512 * 1024
@@ -55,6 +64,8 @@ function shouldSkip(url: string): boolean {
   if (!url || url.startsWith('data:') || url.startsWith('blob:')) return true
 
   if (url === getRenderTraceEndpoint()) return true
+
+  if (url.split('?')[0].split('#')[0].endsWith('/logs')) return true
 
   // 只跳过调试服务自身 origin 的接口; 相对路径不靠 URL 猜测
   const origin = getRenderTraceOrigin()

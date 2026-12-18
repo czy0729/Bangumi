@@ -249,10 +249,10 @@ export async function getTopic(args: MediaArgs, retry: number = 0): Promise<Reac
       return null
     }
 
-    const { userId, group, userName } = topic
+    const { userId, group, userName, title } = topic
     if (!(userId && group && userName)) return null
 
-    return <Topic topicId={topicId} text={text} onLinkPress={onLinkPress} />
+    return <Topic topicId={topicId} text={title || text} onLinkPress={onLinkPress} />
   } catch (error) {
     err('getTopic', error)
     return null

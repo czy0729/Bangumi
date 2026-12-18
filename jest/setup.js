@@ -443,6 +443,7 @@ jest.mock(
       getTitle: label => data.find(i => i.label == label || i.value == label)?.title || false
     })
     return {
+      HOST: 'https://bgm.tv',
       HOST_IMAGE: '//lain.bgm.tv',
       HOST_WRAPPED: 'https://wrapped.bgmstat.us',
       H: 60 * 60,
@@ -490,6 +491,7 @@ jest.mock(
       // user-setting/fixedRemote 等 UI 映射只做拼接, 依赖 mock 值自洽断言
       HOST_DOGE: 'https://doge.test',
       HOST_DOGE_CDN: 'https://doge-cdn.test',
+      URL_PKG_JQUERY: 'https://unpkg.com/jquery@3.6.0/dist/jquery.min.js',
 
       // 目录条目类型计数表 (item/catalog 的类型统计与埋点用)
       DATA_CATALOG_TYPE_MAP: {

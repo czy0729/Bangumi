@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-16 00:00:00
  *
- * wrapped 通用地址解析与图片代理改写
+ * wrapped 通用地址解析与代理资源改写
  */
 import { getSupporterConfig } from '@utils/kv/worker'
 import { getProxyStrategy } from '@utils/proxy'
@@ -109,8 +109,8 @@ export function getWrappedYear(uri: string, fallbackYear: string) {
   return match ? match[1] : fallbackYear
 }
 
-/** 计算代理路径签名 */
-function getSign(pathname: string, secret: string) {
+/** 计算 wrapped 代理路径签名 */
+export function getWrappedProxySign(pathname: string, secret: string) {
   const key = `${secret}|${pathname}`
   const cached = signCache.get(key)
   if (cached) return cached
@@ -125,7 +125,7 @@ function getSign(pathname: string, secret: string) {
 export function getWrappedProxyKey(context: WrappedProxyContext = getWrappedProxyContext()) {
   if (!context) return 'direct'
 
-  return `${context.base}|${getSign(context.base, context.secret)}`
+  return `${context.base}|${getWrappedProxySign(context.base, context.secret)}`
 }
 
 /**
@@ -141,7 +141,7 @@ export function getWrappedImageUrl(src: string, context?: WrappedProxyContext) {
   if (!parsed) return src
 
   const pathname = `${WRAPPED_PROXY_PREFIX}/${parsed.type}${parsed.pathname}`
-  const sign = getSign(pathname, proxy.secret)
+  const sign = getWrappedProxySign(pathname, proxy.secret)
   const search = parsed.search || ''
 
   return `${proxy.base}${pathname}${search}${search ? '&' : '?'}v=${sign}`

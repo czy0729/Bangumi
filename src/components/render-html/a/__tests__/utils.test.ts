@@ -504,12 +504,29 @@ describe('getTopic', () => {
       _loaded: true,
       userId: '1',
       group: '小组',
-      userName: '用户'
+      userName: '用户',
+      title: '帖子标题'
     }
 
     const el = await getTopic(args)
 
     expect(el?.type).toBe(Topic)
+    expect(el?.props).toMatchObject({
+      topicId: '1',
+      text: '帖子标题'
+    })
+  })
+
+  it('标题缺失时回退到链接文字', async () => {
+    mockStore.topic = {
+      _loaded: true,
+      userId: '1',
+      group: '小组',
+      userName: '用户'
+    }
+
+    const el = await getTopic(args)
+
     expect(el?.props).toMatchObject({
       topicId: '1',
       text: '链接文字'
