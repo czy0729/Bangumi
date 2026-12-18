@@ -11,7 +11,6 @@ import { get, gets } from '@utils/kv'
 import { axios } from '@utils/thirdParty'
 import {
   API_MK_STATUS_ONLINE,
-  HOST,
   HTML_BLOG_LIST,
   HTML_CATALOG,
   HTML_CATALOG_DETAIL,
@@ -407,15 +406,12 @@ export default class Fetch extends Computed {
 
   /** 在线人数 */
   fetchOnline = async () => {
-    const html = await fetchHTML({
-      url: HOST
-    })
-
-    const match = html.match(/<small class="grey rr">online: (\d+)<\/small>/)
-    if (match && match[1]) {
+    const list = await this.fetchOnlineHistory()
+    const latest = list[list.length - 1]
+    if (latest) {
       const key = 'online'
       this.setState({
-        [key]: parseInt(match[1])
+        [key]: latest.count
       })
       this.save(key)
     }

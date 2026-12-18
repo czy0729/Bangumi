@@ -12,7 +12,7 @@ import {
   usersStore,
   userStore
 } from '@stores'
-import { getTimestamp, optimize, postTask, queue, titleCase } from '@utils'
+import { getStorage, getTimestamp, optimize, postTask, queue, setStorage, titleCase } from '@utils'
 import { logger } from '@utils/dev'
 import { xhrCustom } from '@utils/fetch'
 import { CDN_EPS, CDN_REC, D7, H1, M5, SITES } from '@constants'
@@ -171,9 +171,14 @@ export default class Fetch extends Extend {
   fetchRec = async () => {
     if ((this.nsfw && userStore.isExtremeLimit) || optimize(this.state.recData, D7)) return false
 
+    const now = getTimestamp()
+    const fetchId = `fetchRec|${this.subjectId}` as const
+    const fetchedAt = await getStorage(fetchId)
+    if (fetchedAt && now - Number(fetchedAt) < D7) return false
+
     const recData: RecData = {
       data: [],
-      _loaded: getTimestamp()
+      _loaded: now
     }
 
     try {
@@ -184,8 +189,14 @@ export default class Fetch extends Extend {
       const data = JSON.parse(_response) as RecDataItem[]
       if (Array.isArray(data) && data.length) recData.data = data
     } catch (error) {
-      logger.error(this.namespace, 'fetchRec', error)
+      // 404 表示条目无推荐数据, 按空结果标记; 其余网络错误保留豁免以便自愈
+      if (!(error instanceof Error && error.message === '404')) {
+        logger.error(this.namespace, 'fetchRec', error)
+        return false
+      }
     }
+
+    setStorage(fetchId, now)
 
     this.setState({
       recData

@@ -20,6 +20,7 @@ export const styles = _.create({
     backgroundColor: 'transparent',
     borderWidth: 2,
     borderColor: '#743c45',
+    borderRadius: _.radiusMd,
     overflow: 'hidden',
     shadowColor: '#000',
     shadowOpacity: 0.4,
@@ -40,7 +41,8 @@ export const styles = _.create({
     width,
     height,
     borderWidth: 1,
-    borderColor: '#743c45'
+    borderColor: '#743c45',
+    borderRadius: _.radiusMd
   },
   titlebar: {
     justifyContent: 'center',

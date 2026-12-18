@@ -54,9 +54,15 @@ export default class Extend extends Game {
     let anitabi: Partial<AnitabiData> = {
       _loaded: now
     }
+    const markFetched = () => {
+      setStorage(fetchId, now)
+      postTask(() => {
+        update(snapshotId, anitabi)
+      }, 0)
+    }
     try {
-      const fetchedFlag = await getStorage(fetchId)
-      if (!fetchedFlag) {
+      const fetchedAt = await getStorage(fetchId)
+      if (!fetchedAt || getTimestamp() - Number(fetchedAt) >= D7) {
         if (globalFetchAnitabiCount >= GLOBAL_FETCH_LIMIT) {
           logger.warn('fetchAnitabi', 'limit denied')
           return false
@@ -74,17 +80,16 @@ export default class Extend extends Game {
           }
         }
 
-        // 无论有无数据都标记已请求, 避免无数据条目在快照过期前反复打接口
-        setStorage(fetchId, true)
-
-        postTask(() => {
-          update(snapshotId, anitabi)
-        }, 0)
+        markFetched()
       }
     } catch (error) {
-      // 瞬时网络错误不标记、不写空结果, 否则会被 D7 节流锁住一周无法自愈
-      logger.error(this.namespace, 'fetchAnitabi', error)
-      return false
+      // 404 表示该条目无 anitabi 数据, 按空结果落盘; 其余网络错误保留豁免以便自愈
+      if (!(error instanceof Error && error.message === '404')) {
+        logger.error(this.namespace, 'fetchAnitabi', error)
+        return false
+      }
+
+      markFetched()
     }
 
     this.setState({

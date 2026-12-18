@@ -102,6 +102,8 @@ export const memoStyles = _.memoStyles(() => ({
     marginTop: _.xs,
     marginRight: _.sm,
     backgroundColor: _.select(_.colorBg, _.colorDarkModeLevel1),
+    borderWidth: 1,
+    borderColor: _.colorBorder,
     borderRadius: _.radiusSm
   },
   dot: {

@@ -17,7 +17,9 @@ export const styles = _.create({
   item: {
     width: _.device(128, 164) * 2 + 16,
     height: _.device(128, 164),
-    backgroundColor: '#000'
+    backgroundColor: '#000',
+    borderRadius: _.radiusMd,
+    overflow: 'hidden'
   },
   body: {
     width,

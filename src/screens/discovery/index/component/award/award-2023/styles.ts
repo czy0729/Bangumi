@@ -19,12 +19,10 @@ export const memoStyles = _.memoStyles(() => {
     body: {
       width,
       height,
-      borderTopWidth: 2,
-      borderRightWidth: 4,
-      borderBottomWidth: 4,
-      borderLeftWidth: 2,
+      borderWidth: 2,
       borderColor: _.colorTitle,
       backgroundColor: _.colorPlain,
+      borderRadius: _.radiusMd,
       opacity: _.select(1, 0.88)
     },
     header: {
