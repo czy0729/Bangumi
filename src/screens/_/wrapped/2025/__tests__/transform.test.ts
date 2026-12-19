@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-19 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-19 07:00:00
+ * @Last Modified time: 2026-12-19 20:57:22
  *
  * 2025 年鉴资源改写与 HTML 转换测试
  */
@@ -86,6 +86,35 @@ describe('2025 年鉴资源改写', () => {
     expect(html).not.toContain('/r/400/pic/')
   })
 
+  it('TBA 获奖页的 CSS / JS 与 GLB 模型继续走年鉴代理', () => {
+    const html = rewriteAward2025Html(
+      [
+        '<link rel="stylesheet" href="/css/award_2025_nominate.css?r785">',
+        '<link rel="stylesheet" href="/css/award_2025_winner.css?r785">',
+        '<script src="/js/event/2025/common.js?r785"></script>',
+        '<script type="module">',
+        "import { createAwardHero } from '/js/event/2025/hero_particles.js?r785';",
+        "import { createAwardModel2024 } from '/js/event/2025/model_obj.js?r785';",
+        "const modelFx = createAwardModel2024({ modelUrl: '/img/event/2025/bgm_38_min.glb' });",
+        "const fallback = 'https://bgm.tv/img/event/2025/bgm_38_min.glb';",
+        '</script>',
+        '<img src="//lain.bgm.tv/r/400/pic/cover/l/1.jpg" loading="lazy">'
+      ].join(''),
+      PROXY_BASE
+    )
+
+    expect(html).toContain(`href="${PROXY_BASE}/bgm/css/award_2025_nominate.css?r785"`)
+    expect(html).toContain(`href="${PROXY_BASE}/bgm/css/award_2025_winner.css?r785"`)
+    expect(html).toContain(`src="${PROXY_BASE}/bgm/js/event/2025/common.js?r785"`)
+    expect(html).toContain(`'${PROXY_BASE}/bgm/js/event/2025/hero_particles.js?r785'`)
+    expect(html).toContain(`'${PROXY_BASE}/bgm/js/event/2025/model_obj.js?r785'`)
+    expect(html).toContain(`'${PROXY_BASE}/bgm/img/event/2025/bgm_38_min.glb'`)
+    expect(html).toContain(`'${PROXY_BASE}/bgm/img/event/2025/bgm_38_min.glb';`)
+    expect(html).toContain(`src="${WRAPPED_BASE}/lain/r/200/pic/cover/l/1.jpg?v=${SIGN}"`)
+    expect(html).not.toContain('/wrapped/bgm/img/event/2025/bgm_38_min.glb')
+    expect(html).not.toContain("'/img/event/2025/bgm_38_min.glb'")
+  })
+
   it('非直连模式注入代理脚本与暂停控制并延迟加载图片', () => {
     const html = transformAward2025HTML(
       [
@@ -130,6 +159,40 @@ describe('2025 年鉴资源改写', () => {
     expect(html).not.toContain(
       `data-wrapped-lazy="${WRAPPED_BASE}/lain/pic/cover/l/9.jpg?v=${SIGN}"`
     )
+  })
+
+  it('移除 Google Analytics / gtag 统计脚本', () => {
+    const html = transformAward2025HTML(
+      [
+        '<html><body>',
+        '<script src="/js/event/2025/common.js?r785"></script>',
+        '<script>window.keep = 1;</script>',
+        '<script>',
+        'window.dataLayer = window.dataLayer || [];',
+        'function gtag(){dataLayer.push(arguments);}',
+        "gtag('config', 'G-1109JLGMHN');",
+        "(function(){var ga=document.createElement('script');ga.src='https://www.googletagmanager.com/gtag/js?id=G-1109JLGMHN';document.body.appendChild(ga);})();",
+        '</script>',
+        '<script async src="https://www.googletagmanager.com/gtag/js?id=G-1109JLGMHN"></script>',
+        '</body></html>'
+      ].join('')
+    )
+
+    expect(html).not.toContain('googletagmanager')
+    expect(html).not.toContain('G-1109JLGMHN')
+    expect(html).not.toContain('google-analytics')
+    expect(html).toContain('<script>window.keep = 1;</script>')
+    expect(html).toContain('common.js')
+  })
+
+  it('隐藏站点头部导航与底部工具栏', () => {
+    const html = transformAward2025HTML(
+      '<html><head><title>t</title></head><body><div id="headerNeue2">header</div><div id="dock">dock</div><div id="main">ok</div></body></html>'
+    )
+    expect(html).toContain(
+      '<style id="wrapped-hide-chrome">#headerNeue2,#navNeue2,#dock{display:none!important}</style>'
+    )
+    expect(html).toContain('<div id="main">ok</div>')
   })
 
   it('直连模式不改写地址但保留懒加载与脚本注入', () => {

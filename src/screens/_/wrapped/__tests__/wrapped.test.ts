@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-16 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-19 05:14:02
+ * @Last Modified time: 2026-12-19 21:52:00
  */
 import { getSupporterConfig } from '@utils/kv/worker'
 import { getProxyStrategy } from '@utils/proxy'
@@ -256,5 +256,40 @@ describe('HTML 转换', () => {
       'url("https://proxy.example.test/wrapped/lain/pic/cover/l/2.jpg?v=0123456789abcdef")'
     )
     expect(html).toContain('<!-- <img src="https://lain.bgm.tv/pic/cover/l/3.jpg"> -->')
+  })
+})
+
+describe('Google 统计过滤', () => {
+  it('所有 wrapped 页面都移除 GA / gtag 脚本', () => {
+    const html = transformWrappedHTML(
+      [
+        '<html><body><p>ok</p>',
+        '<script>window.keep = 1;</script>',
+        '<script>',
+        'window.dataLayer = window.dataLayer || [];',
+        'function gtag(){dataLayer.push(arguments);}',
+        "gtag('config', 'G-1109JLGMHN');",
+        "(function(){var ga=document.createElement('script');ga.src='https://www.googletagmanager.com/gtag/js?id=G-1109JLGMHN';document.body.appendChild(ga);})();",
+        '</script>',
+        '<script async src="https://www.google-analytics.com/analytics.js"></script>',
+        '</body></html>'
+      ].join('')
+    )
+
+    expect(html).not.toContain('googletagmanager')
+    expect(html).not.toContain('google-analytics')
+    expect(html).not.toContain('G-1109JLGMHN')
+    expect(html).toContain('<script>window.keep = 1;</script>')
+    expect(html).toContain('<p>ok</p>')
+  })
+})
+
+describe('站点工具栏隐藏', () => {
+  it('通用 wrapped 页面隐藏 bgm 头部导航', () => {
+    const html = transformWrappedHTML(
+      '<html><head></head><body><div id="headerNeue2">header</div><div id="main">ok</div></body></html>'
+    )
+    expect(html).toContain('#headerNeue2,#navNeue2,#dock{display:none!important}')
+    expect(html).toContain('<div id="main">ok</div>')
   })
 })

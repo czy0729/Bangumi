@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-16 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-19 06:55:34
+ * @Last Modified time: 2026-12-19 22:05:00
  *
  * wrapped 通用 HTML 处理与注入脚本
  */
@@ -223,6 +223,23 @@ export function getWrappedInjectedJavaScript(
   })
 }
 
+/** 移除页面中的 Google Analytics / gtag 统计脚本 */
+export function stripGoogleAnalytics(html: string) {
+  return html.replace(
+    /<script\b([^>]*)>([\s\S]*?)<\/script>/gi,
+    (match: string, attrs: string, body: string) =>
+      /googletagmanager\.com|google-analytics\.com/i.test(`${attrs}${body}`) ? '' : match
+  )
+}
+
+/** 隐藏 bgm 页面头部导航与底部工具栏 */
+export function hideWrappedChrome(html: string) {
+  const style =
+    '<style id="wrapped-hide-chrome">#headerNeue2,#navNeue2,#dock{display:none!important}</style>'
+  if (/<\/head>/i.test(html)) return html.replace(/<\/head>/i, () => `${style}</head>`)
+  return `${style}${html}`
+}
+
 /** 在 HTML 末尾追加注入脚本 */
 export function appendWrappedScript(html: string, script: string) {
   const tag = `<script>${script}</script>`
@@ -233,7 +250,9 @@ export function appendWrappedScript(html: string, script: string) {
 /** 处理 wrapped HTML */
 export function transformWrappedHTML(rawHtml: string, options: WrappedTransformOptions = {}) {
   const context = getWrappedProxyContext()
-  let html = context ? rewriteWrappedImages(rawHtml, context) : rawHtml
+  let html = stripGoogleAnalytics(rawHtml)
+  html = hideWrappedChrome(html)
+  html = context ? rewriteWrappedImages(html, context) : html
   html = lazyLoadImageTags(html)
   if (context) {
     html = html.replace(/<img\b[^>]*>/gi, tag =>

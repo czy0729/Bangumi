@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-16 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-19 06:57:08
+ * @Last Modified time: 2026-12-19 20:42:00
  *
  * wrapped 页面逻辑 (按年度配置接入)
  */
@@ -123,6 +123,18 @@ export function useWrappedPage({
     t(EVENT.browser, { uri })
   })
 
+  const handleNavigate = useCallback(
+    (url?: string) => {
+      if (!url || !isUri(url)) return
+      if (normalizeWrappedUrl(url) === normalizeWrappedUrl(uri)) return
+
+      requestIdRef.current += 1
+      setLoading(true)
+      setUri(url)
+    },
+    [uri, isUri]
+  )
+
   const handleDirect = useCallback(
     (data: MessageData) => {
       const href = data?.href
@@ -130,6 +142,12 @@ export function useWrappedPage({
 
       if (!/^https?:\/\//i.test(href)) {
         if (/^(?:mailto:|tel:)/i.test(href)) open(href)
+        return
+      }
+
+      // 年鉴同系列页面 (如 2025 年鉴首页与 TBA 获奖页) 留在 wrapped 内切换
+      if (isUri(href)) {
+        handleNavigate(href)
         return
       }
 
@@ -165,19 +183,7 @@ export function useWrappedPage({
         if (!navigated) resumeWebView()
       })
     },
-    [navigation, year, pauseThenRun, resumeWebView]
-  )
-
-  const handleNavigate = useCallback(
-    (url?: string) => {
-      if (!url || !isUri(url)) return
-      if (normalizeWrappedUrl(url) === normalizeWrappedUrl(uri)) return
-
-      requestIdRef.current += 1
-      setLoading(true)
-      setUri(url)
-    },
-    [uri, isUri]
+    [navigation, year, handleNavigate, pauseThenRun, resumeWebView, isUri]
   )
 
   const handleImage = useCallback((src?: string) => {

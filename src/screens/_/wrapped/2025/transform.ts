@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-19 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-19 06:56:52
+ * @Last Modified time: 2026-12-19 22:05:00
  *
  * 2025 年鉴 HTML 处理 (接管静态资源, 图片统一走 wrapped 图片代理并懒加载)
  */
@@ -10,8 +10,10 @@ import {
   appendWrappedScript,
   escapeLazyAttr,
   getWrappedInjectedJavaScript,
+  hideWrappedChrome,
   lazyLoadImageTags,
-  mapHtmlBlocks
+  mapHtmlBlocks,
+  stripGoogleAnalytics
 } from '../inject'
 import {
   getWrappedImageUrl,
@@ -33,11 +35,11 @@ const ESCAPED_LAIN_IMAGE_RE =
 
 /** bgm.tv 完整图片与模型资源地址 */
 const BGM_IMAGE_URL_RE =
-  /(?:https?:)?\/\/(?:bgm\.tv|www\.bgm\.tv|bangumi\.tv|chii\.in)\/img\/[A-Za-z0-9._~/-]+\.(?:gif|png|jpe?g|webp|svg|ico|obj)(?:\?[^\s"'<>)]*)?/gi
+  /(?:https?:)?\/\/(?:bgm\.tv|www\.bgm\.tv|bangumi\.tv|chii\.in)\/img\/[A-Za-z0-9._~/-]+\.(?:gif|png|jpe?g|webp|svg|ico|obj|glb)(?:\?[^\s"'<>)]*)?/gi
 
 /** HTML 属性与内联样式中的根相对图片与模型资源地址 */
 const ROOT_IMAGE_RE =
-  /(["'(])(\/img\/[A-Za-z0-9._~/-]+\.(?:gif|png|jpe?g|webp|svg|ico|obj)(?:\?[^\s"'<>)]*)?)/gi
+  /(["'(])(\/img\/[A-Za-z0-9._~/-]+\.(?:gif|png|jpe?g|webp|svg|ico|obj|glb)(?:\?[^\s"'<>)]*)?)/gi
 
 /** 内联 JSON 中转义的根相对图片地址 */
 const ESCAPED_ROOT_IMAGE_RE = /\\\/img\\\/((?:[^"'\\\s]|\\\/)+)/gi
@@ -69,9 +71,9 @@ function rewriteAward2025ImageUrl(url: string, context: WrappedProxyContext, ass
   const proxied = getWrappedImageUrl(normalized, context)
   if (proxied !== normalized) return proxied
 
-  // ico / obj 不在通用 wrapped 白名单内, 继续走年鉴自身代理
+  // ico / obj / glb 不在通用 wrapped 白名单内, 继续走年鉴自身代理
   const path = stripWrappedBgmHost(normalized)
-  if (path !== normalized && /^\/img\/[^?#]+\.(?:ico|obj)(?:[?#]|$)/i.test(path)) {
+  if (path !== normalized && /^\/img\/[^?#]+\.(?:ico|obj|glb)(?:[?#]|$)/i.test(path)) {
     return `${assetBase}/bgm${path.startsWith('/') ? path : `/${path}`}`
   }
 
@@ -144,6 +146,8 @@ export function transformAward2025HTML(rawHtml: string, options: WrappedTransfor
   const context = getWrappedProxyContext()
   const proxyBase = getAward2025ProxyBaseUrl(context)
   let html = rewriteAward2025Html(rawHtml, proxyBase, context)
+  html = stripGoogleAnalytics(html)
+  html = hideWrappedChrome(html)
   html = lazyLoadImageTags(html)
   html = markDataSrcLazyImages(html)
   return appendWrappedScript(
