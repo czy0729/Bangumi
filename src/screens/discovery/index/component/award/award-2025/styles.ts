@@ -88,19 +88,18 @@ export const styles = _.create({
 
   fixed: {
     position: 'absolute',
-    zIndex: 1,
-    top: 0,
-    right: 0
+    zIndex: 2,
+    top: 8,
+    right: 8,
+    elevation: 2
   },
   tba: {
     paddingVertical: 4,
     paddingHorizontal: 10,
-    marginTop: 8,
-    marginRight: 8,
-    marginBottom: 16,
-    marginLeft: 16,
-    color: 'rgba(255, 255, 255, 0.4)',
     backgroundColor: 'rgba(255, 255, 255, 0.08)',
     borderRadius: _.radiusXs
+  },
+  tbaText: {
+    color: 'rgba(255, 255, 255, 0.4)'
   }
 })

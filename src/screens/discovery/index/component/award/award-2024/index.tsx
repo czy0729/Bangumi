@@ -20,13 +20,11 @@ import {
 import { URI } from './ds'
 import { styles } from './styles'
 
-/** 菜单项 */
-const DATA = [
-  TEXT_MENU_ENTER,
-  TEXT_MENU_EXTERNAL_BROWSER,
-  TEXT_MENU_ENTER_TBA,
-  TEXT_MENU_EXTERNAL_BROWSER_TBA
-] as const
+/** 卡片菜单项 */
+const DATA = [TEXT_MENU_ENTER, TEXT_MENU_EXTERNAL_BROWSER] as const
+
+/** TBA 菜单项 */
+const DATA_TBA = [TEXT_MENU_ENTER_TBA, TEXT_MENU_EXTERNAL_BROWSER_TBA] as const
 
 /** TBA 地址 */
 const WINNER_URI = `${HOST}/award/2024/winner`
@@ -41,8 +39,10 @@ function Award2024() {
     }
     if (title === TEXT_MENU_EXTERNAL_BROWSER) {
       open(URI)
-      return
     }
+  })
+
+  const handleSelectTba = useStableFn((title?: string) => {
     if (title === TEXT_MENU_ENTER_TBA) {
       navigation.push('Award', { uri: WINNER_URI })
       return
@@ -55,25 +55,28 @@ function Award2024() {
   return (
     <View style={styles.container}>
       <Popover data={DATA} onSelect={handleSelect}>
-        <View>
-          <View style={styles.item}>
-            {!TEXT_ONLY && (
-              <Image
-                src={ASSETS_AWARDS[2024]}
-                size={styles.body.width}
-                height={styles.body.height}
-                placeholder={false}
-              />
-            )}
-          </View>
+        <View style={styles.item}>
+          {!TEXT_ONLY && (
+            <Image
+              src={ASSETS_AWARDS[2024]}
+              size={styles.body.width}
+              height={styles.body.height}
+              placeholder={false}
+            />
+          )}
+        </View>
+      </Popover>
 
-          <View style={styles.fixed}>
-            <Text style={styles.tba} type='__plain__' size={11} bold>
+      {/* TBA 入口: 与卡片 Popover 同级, 绝对定位在右上角 */}
+      <View style={styles.fixed} pointerEvents='box-none'>
+        <Popover data={DATA_TBA} onSelect={handleSelectTba}>
+          <View style={styles.tba}>
+            <Text style={styles.tbaText} type='__plain__' size={11} bold>
               TBA
             </Text>
           </View>
-        </View>
-      </Popover>
+        </Popover>
+      </View>
     </View>
   )
 }

@@ -2,31 +2,41 @@
  * @Author: czy0729
  * @Date: 2026-12-16 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-18 06:17:00
+ * @Last Modified time: 2026-12-19 06:57:08
  *
  * wrapped 页面逻辑 (按年度配置接入)
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { systemStore } from '@stores'
-import { appNavigate, cheerio, ensureRecordLimit, feedback, fixedBgmUrl, info, open } from '@utils'
+import {
+  appNavigate,
+  canAppNavigate,
+  cheerio,
+  ensureRecordLimit,
+  feedback,
+  fixedBgmUrl,
+  info,
+  open
+} from '@utils'
 import { reportRequests } from '@utils/dev/render-trace/requests'
 import { fetchHTML, t } from '@utils/fetch'
 import { useStableFn } from '@utils/hooks'
 import { SAVE_SUCCESS_TIP, saveBase64Image } from '@screens/web-view/share/utils'
-import { transformWrappedHTML } from './inject'
+import { DEFAULT_PAGE_BACKGROUND, DEFAULT_STATUS_BAR_INTENT, EVENT, HTML_CACHE_LIMIT } from '../ds'
+import { transformWrappedHTML } from '../inject'
 import {
   getWrappedImageUrl,
   getWrappedProxyContext,
   getWrappedProxyKey,
   getWrappedYear,
   normalizeWrappedUrl
-} from './utils'
-import { DEFAULT_PAGE_BACKGROUND, DEFAULT_STATUS_BAR_INTENT, EVENT, HTML_CACHE_LIMIT } from './ds'
+} from '../utils'
+import { useWrappedPause } from './useWrappedPause'
 
 import type { WebView, WebViewMessageEvent } from 'react-native-webview'
 import type { ScreenStatusBarIntent } from '@utils/status-bar'
 import type { NavigationProps } from '@types'
-import type { MessageData, Params, WrappedEdition } from './types'
+import type { MessageData, Params, WrappedEdition } from '../types'
 
 const HTML_CACHE: Record<string, string> = {}
 
@@ -46,18 +56,34 @@ export function useWrappedPage({
   route,
   edition
 }: Pick<NavigationProps<Params>, 'navigation' | 'route'> & { edition: WrappedEdition }) {
-  const { year: fallbackYear, isUri } = edition
+  const { year: fallbackYear, isUri, transformHtml = transformWrappedHTML } = edition
+  const fixedStatusBarIntent = edition.statusBarIntent
+  const lockPageBackground = !!edition.safeAreaBackground
+  const pauseOnBlur = !!edition.pauseOnBlur
   const [loading, setLoading] = useState(true)
   const [html, setHtml] = useState('')
   const [htmlBaseUrl, setHtmlBaseUrl] = useState(route?.params?.uri || '')
   const [uri, setUri] = useState(route?.params?.uri || '')
-  const [statusBarIntent, setStatusBarIntent] =
-    useState<ScreenStatusBarIntent>(DEFAULT_STATUS_BAR_INTENT)
-  const [pageBackgroundColor, setPageBackgroundColor] = useState(DEFAULT_PAGE_BACKGROUND)
+  const [statusBarIntent, setStatusBarIntent] = useState<ScreenStatusBarIntent>(
+    fixedStatusBarIntent || DEFAULT_STATUS_BAR_INTENT
+  )
+  const [pageBackgroundColor, setPageBackgroundColor] = useState(
+    edition.safeAreaBackground || DEFAULT_PAGE_BACKGROUND
+  )
 
   const webViewRef = useRef<WebView<{}>>(null)
   const requestIdRef = useRef(0)
   const aliveRef = useRef(true)
+  const {
+    resume: resumeWebView,
+    pauseThenRun,
+    handlePausedMessage,
+    pauseIfInactive
+  } = useWrappedPause({
+    enabled: pauseOnBlur,
+    navigation,
+    webViewRef
+  })
 
   useEffect(() => {
     aliveRef.current = true
@@ -78,7 +104,8 @@ export function useWrappedPage({
 
   const handleLoad = useCallback(() => {
     setLoading(false)
-  }, [])
+    pauseIfInactive()
+  }, [pauseIfInactive])
 
   const handleError = useCallback(() => {
     if (!aliveRef.current) return
@@ -126,10 +153,19 @@ export function useWrappedPage({
         data: { year }
       } as const
 
-      feedback(true)
-      appNavigate(href, navigation, params, event)
+      if (!canAppNavigate(href)) {
+        feedback(true)
+        appNavigate(href, navigation, params, event)
+        return
+      }
+
+      pauseThenRun(() => {
+        feedback(true)
+        const navigated = appNavigate(href, navigation, params, event)
+        if (!navigated) resumeWebView()
+      })
     },
-    [navigation, year]
+    [navigation, year, pauseThenRun, resumeWebView]
   )
 
   const handleNavigate = useCallback(
@@ -187,17 +223,31 @@ export function useWrappedPage({
         } else if (type === 'share') {
           handleShare(data || {})
         } else if (type === 'theme') {
-          setStatusBarIntent(data?.dark === true ? 'light' : 'dark')
-          if (isValidThemeColor(data?.color)) setPageBackgroundColor(data.color)
+          if (!fixedStatusBarIntent) {
+            setStatusBarIntent(data?.dark === true ? 'light' : 'dark')
+          }
+          if (!lockPageBackground && isValidThemeColor(data?.color)) {
+            setPageBackgroundColor(data.color)
+          }
         } else if (type === 'requests') {
           reportRequests(data?.requests)
+        } else if (type === 'paused') {
+          handlePausedMessage(data?.paused)
         }
       } catch {
         // 忽略非注入脚本的消息与解析失败
         return
       }
     },
-    [handleDirect, handleImage, handleNavigate, handleShare]
+    [
+      fixedStatusBarIntent,
+      handleDirect,
+      handleImage,
+      handleNavigate,
+      handlePausedMessage,
+      handleShare,
+      lockPageBackground
+    ]
   )
 
   const handleShouldStartLoad = useCallback(
@@ -223,7 +273,7 @@ export function useWrappedPage({
         const rawHtml = await fetchHTML({ url: targetUri, autoPrevent: false })
         if (!aliveRef.current || requestIdRef.current !== requestId) return
 
-        const transformed = transformWrappedHTML(rawHtml)
+        const transformed = transformHtml(rawHtml, { pause: pauseOnBlur })
         HTML_CACHE[cacheKey] = transformed
         ensureRecordLimit(HTML_CACHE, HTML_CACHE_LIMIT)
 
@@ -234,7 +284,7 @@ export function useWrappedPage({
         handleError()
       }
     },
-    [cacheKey, handleError]
+    [cacheKey, handleError, pauseOnBlur, transformHtml]
   )
 
   useEffect(() => {

@@ -2,17 +2,17 @@
  * @Author: czy0729
  * @Date: 2026-12-16 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-18 04:15:00
+ * @Last Modified time: 2026-12-19 05:14:02
  */
-import { getProxyStrategy } from '@utils/proxy'
 import { getSupporterConfig } from '@utils/kv/worker'
+import { getProxyStrategy } from '@utils/proxy'
 import {
   getWrappedImageUrl,
   getWrappedInjectedJavaScript,
   getWrappedYear,
   normalizeWrappedUrl,
   transformWrappedHTML
-} from '..'
+} from '../'
 
 jest.mock('@utils/proxy', () => ({
   getProxyStrategy: jest.fn()
@@ -48,9 +48,7 @@ describe('wrapped 通用地址处理', () => {
     expect(normalizeWrappedUrl('HTTPS://Wrapped.BGMStat.us/2026/u/1/#x')).toBe(
       'https://wrapped.bgmstat.us/2026/u/1'
     )
-    expect(normalizeWrappedUrl('https://wrapped.bgmstat.us/')).toBe(
-      'https://wrapped.bgmstat.us/'
-    )
+    expect(normalizeWrappedUrl('https://wrapped.bgmstat.us/')).toBe('https://wrapped.bgmstat.us/')
     expect(normalizeWrappedUrl('https://wrapped.bgmstat.us/2026/?user=1')).toBe(
       'https://wrapped.bgmstat.us/2026?user=1'
     )
@@ -77,9 +75,7 @@ describe('图片代理改写', () => {
     expect(getWrappedImageUrl('https://www.bgm.tv/img/smiles/tv/15.gif')).toBe(
       'https://proxy.example.test/wrapped/bgm/img/smiles/tv/15.gif?v=0123456789abcdef'
     )
-    expect(getWrappedImageUrl('https://lsky.ry.mk/i/1.webp')).toBe(
-      'https://lsky.ry.mk/i/1.webp'
-    )
+    expect(getWrappedImageUrl('https://lsky.ry.mk/i/1.webp')).toBe('https://lsky.ry.mk/i/1.webp')
     expect(getWrappedImageUrl('https://lain.bgm.tv/icon/user/avatar/1.jpg')).toBe(
       'https://lain.bgm.tv/icon/user/avatar/1.jpg'
     )
@@ -188,9 +184,7 @@ describe('HTML 转换', () => {
   })
 
   it('不误匹配属性值中的 src= 且注入脚本语法有效', () => {
-    const html = transformWrappedHTML(
-      '<img alt="see src=x" src="https://lsky.ry.mk/i/1.webp">'
-    )
+    const html = transformWrappedHTML('<img alt="see src=x" src="https://lsky.ry.mk/i/1.webp">')
     expect(html).toContain('alt="see src=x"')
     expect(html).toContain('data-wrapped-lazy="https://lsky.ry.mk/i/1.webp"')
     expect(html).not.toContain('data-wrapped-lazy="x"')
@@ -208,6 +202,22 @@ describe('HTML 转换', () => {
     expect(script).toContain('post("theme"')
     expect(script).toContain('function checkTheme()')
     expect(script).not.toContain('HTMLFormElement.prototype.submit')
+  })
+
+  it('默认注入脚本不包含暂停控制, 显式开启后包含', () => {
+    expect(getWrappedInjectedJavaScript()).not.toContain('window.__wrappedSetPaused')
+
+    const paused = getWrappedInjectedJavaScript(undefined, { pause: true })
+    expect(paused).toContain('window.__wrappedSetPaused')
+    expect(paused).toContain('wrappedRafPending')
+    expect(paused).toContain('post("paused"')
+    expect(() => new Function(paused)).not.toThrow()
+  })
+
+  it('通用 HTML 转换按 options.pause 决定是否注入暂停脚本', () => {
+    const raw = '<html><body><img src="https://lain.bgm.tv/pic/cover/l/1.jpg"></body></html>'
+    expect(transformWrappedHTML(raw)).not.toContain('window.__wrappedSetPaused')
+    expect(transformWrappedHTML(raw, { pause: true })).toContain('window.__wrappedSetPaused')
   })
 
   it('注入脚本接管 Web Share 以回传图片保存', () => {

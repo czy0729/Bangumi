@@ -140,6 +140,9 @@ export function getImagesScript() {
   function fixImage(img) {
     if (!img || !img.getAttribute) return;
     if (img.getAttribute("data-wrapped-lazy")) {
+      if (enabled && img.getAttribute("src") !== TRANSPARENT) {
+        img.setAttribute("src", TRANSPARENT);
+      }
       observeImage(img);
       return;
     }

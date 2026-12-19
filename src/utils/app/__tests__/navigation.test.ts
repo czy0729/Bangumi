@@ -28,7 +28,7 @@ import { syncSystemStore, syncUIStore } from '../../async'
 import { t } from '../../fetch'
 import { open } from '../../utils'
 import { matchBgmLink } from '../data-source'
-import { appNavigate } from '../navigation'
+import { appNavigate, canAppNavigate } from '../navigation'
 
 import type { Navigation } from '@types'
 
@@ -55,6 +55,28 @@ beforeEach(() => {
   setScrolling(false)
   setWorkerProxy('')
   mockMatchBgmLink.mockReturnValue(undefined)
+})
+
+describe('canAppNavigate', () => {
+  it('站内可路由链接返回 true 且不依赖 navigation 对象', () => {
+    mockMatchBgmLink.mockReturnValue({ route: 'Subject', params: {} })
+
+    expect(canAppNavigate('https://bgm.tv/subject/1')).toBe(true)
+  })
+
+  it('站外链接、未匹配路由与空地址返回 false', () => {
+    expect(canAppNavigate('https://example.com/subject/1')).toBe(false)
+    expect(canAppNavigate('https://bgm.tv/unknown')).toBe(false)
+    expect(canAppNavigate('')).toBe(false)
+  })
+
+  it('代理域名先还原再匹配站内路由', () => {
+    setWorkerProxy('https://proxy.test')
+    mockMatchBgmLink.mockReturnValue({ route: 'Subject', params: {} })
+
+    expect(canAppNavigate('https://proxy.test/subject/1')).toBe(true)
+    expect(mockMatchBgmLink).toHaveBeenCalledWith('https://bgm.tv/subject/1')
+  })
 })
 
 describe('appNavigate', () => {

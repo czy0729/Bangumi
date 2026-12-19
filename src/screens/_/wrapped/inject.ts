@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-16 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-17 06:23:37
+ * @Last Modified time: 2026-12-19 06:55:34
  *
  * wrapped 通用 HTML 处理与注入脚本
  */
@@ -11,7 +11,12 @@ import { getInjectedScript } from './injected'
 import { getWrappedImageUrl, getWrappedProxyContext } from './utils'
 import { WRAPPED_PROXY_PREFIX } from './ds'
 
-import type { WrappedProxyContext } from './types'
+import type { WrappedProxyContext, WrappedTransformOptions } from './types'
+
+type InjectedScriptOptions = {
+  /** 是否注入 rAF 暂停控制 */
+  pause?: boolean
+}
 
 /** 图片地址正则 (与 parseImageUrl 域名及路径白名单保持一致) */
 const WRAPPED_IMAGE_RE =
@@ -86,7 +91,7 @@ function parseHtmlAttrs(attrs: string): ParsedHtmlAttr[] {
 const HTML_BLOCK_RE = /<(script|style)\b([^>]*)>([\s\S]*?)<\/\1>|<!--[\s\S]*?-->/gi
 
 /** 按块切分 HTML, 块外与块内分别映射 */
-function mapHtmlBlocks(
+export function mapHtmlBlocks(
   html: string,
   mapChunk: (chunk: string) => string,
   mapBlock?: (match: RegExpExecArray) => string
@@ -117,12 +122,12 @@ function rewriteImageTags(html: string, context: WrappedProxyContext) {
 }
 
 /** 转义懒加载 data 属性中的 URL (保持已有 HTML 实体不变) */
-function escapeLazyAttr(value: string) {
+export function escapeLazyAttr(value: string) {
   return value.replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }
 
 /** 将静态 img 的 src 换成透明占位并暂存到 data-wrapped-lazy */
-function lazyLoadImageTags(html: string) {
+export function lazyLoadImageTags(html: string) {
   const transformChunk = (chunk: string) =>
     chunk.replace(HTML_TAG_RE, (tag: string, tagName: string, attrs: string) => {
       if (!/^img$/i.test(tagName)) return tag
@@ -204,18 +209,29 @@ function rewriteWrappedImages(html: string, context: WrappedProxyContext) {
 }
 
 /** 生成 wrapped 注入脚本 */
-export function getWrappedInjectedJavaScript(context?: WrappedProxyContext) {
+export function getWrappedInjectedJavaScript(
+  context?: WrappedProxyContext,
+  options: InjectedScriptOptions = {}
+) {
   const proxy = context === undefined ? getWrappedProxyContext() : context
 
   return getInjectedScript({
     enabled: !!proxy,
     monitor: DEV,
-    proxyBase: proxy?.base || ''
+    proxyBase: proxy?.base || '',
+    pause: !!options.pause
   })
 }
 
+/** 在 HTML 末尾追加注入脚本 */
+export function appendWrappedScript(html: string, script: string) {
+  const tag = `<script>${script}</script>`
+  if (/<\/body>/i.test(html)) return html.replace(/<\/body>/i, () => `${tag}</body>`)
+  return `${html}${tag}`
+}
+
 /** 处理 wrapped HTML */
-export function transformWrappedHTML(rawHtml: string) {
+export function transformWrappedHTML(rawHtml: string, options: WrappedTransformOptions = {}) {
   const context = getWrappedProxyContext()
   let html = context ? rewriteWrappedImages(rawHtml, context) : rawHtml
   html = lazyLoadImageTags(html)
@@ -226,7 +242,8 @@ export function transformWrappedHTML(rawHtml: string) {
         : tag
     )
   }
-  const script = `<script>${getWrappedInjectedJavaScript(context)}</script>`
-  if (/<\/body>/i.test(html)) return html.replace(/<\/body>/i, () => `${script}</body>`)
-  return `${html}${script}`
+  return appendWrappedScript(
+    html,
+    getWrappedInjectedJavaScript(context, { pause: !!options.pause })
+  )
 }

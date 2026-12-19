@@ -36,6 +36,32 @@ export function navigationReference(navigation?: Navigation | undefined) {
   return __navigationReference
 }
 
+/** 解析站内路由跳转目标 (还原代理域名并匹配路由) */
+function resolveAppNavigateTarget(url: string = '') {
+  // 代理模式下需要把代理域名替换回 bgm.tv, 否则 matchBgmLink 无法匹配路由
+  let value = fixedBgmUrl(url)
+  const { workerProxy } = syncSystemStore().setting
+  if (workerProxy && value.includes(workerProxy)) {
+    value = value.replace(workerProxy, HOST)
+  }
+  return {
+    value,
+    result: value.includes(HOST) ? matchBgmLink(value) : null
+  }
+}
+
+/** 是否可作为站内路由打开 */
+export function canAppNavigate(url: string = '') {
+  if (!url) return false
+
+  try {
+    const { value, result } = resolveAppNavigateTarget(url)
+    return value.includes(HOST) && !!result
+  } catch {
+    return false
+  }
+}
+
 /**
  * 根据 Bangumi 的 url 判断路由跳转方式
  * @param url            链接
@@ -56,14 +82,7 @@ export function appNavigate(
 
     const { id, data = {} } = event
 
-    // 代理模式下需要把代理域名替换回 bgm.tv, 否则 matchBgmLink 无法匹配路由
-    let value = fixedBgmUrl(url)
-    const { workerProxy } = syncSystemStore().setting
-    if (workerProxy && value.includes(workerProxy)) {
-      value = value.replace(workerProxy, HOST)
-    }
-
-    const result = matchBgmLink(value)
+    const { value, result } = resolveAppNavigateTarget(url)
 
     // 没路由对象或者非本站
     if (!navigation || !value.includes(HOST) || !result) {

@@ -23,25 +23,36 @@ const FORCE_INSET = {
   bottom: 'never'
 } as const
 
-function WebView({ source, webViewRef, statusBarColor, ...other }: Props) {
+const FORCE_INSET_SAFE_AREA_BACKGROUND = {
+  top: 'always',
+  bottom: 'always',
+  left: 'never',
+  right: 'never'
+} as const
+
+function WebView({ source, webViewRef, statusBarColor, safeAreaBackground, ...other }: Props) {
   const { statusBarHeight } = useInsets()
 
-  // 安卓 WebView 的 paddingTop 不会下移网页内容, 只能靠 margin 让出状态栏
-  const safeAreaStyle = useMemo(
-    () => (IOS ? undefined : { marginTop: statusBarHeight }),
-    [statusBarHeight]
-  )
+  // 安卓 WebView 的 paddingTop 不会下移网页内容, 只能靠 margin 让出状态栏;
+  // 指定 safeAreaBackground 时用 SafeAreaView 的上下安全区留出黑色(或其他纯色)区域
+  const safeAreaStyle = useMemo(() => {
+    if (safeAreaBackground) return { backgroundColor: safeAreaBackground }
+    return IOS ? undefined : { marginTop: statusBarHeight }
+  }, [safeAreaBackground, statusBarHeight])
   const webViewStyle = useMemo(
     () =>
       stl(styles.webView, {
-        paddingTop: IOS ? statusBarHeight : undefined,
-        backgroundColor: statusBarColor || DEFAULT_PAGE_BACKGROUND
+        paddingTop: !safeAreaBackground && IOS ? statusBarHeight : undefined,
+        backgroundColor: statusBarColor || safeAreaBackground || DEFAULT_PAGE_BACKGROUND
       }),
-    [statusBarHeight, statusBarColor]
+    [safeAreaBackground, statusBarHeight, statusBarColor]
   )
 
   return (
-    <SafeAreaView style={safeAreaStyle} forceInset={FORCE_INSET}>
+    <SafeAreaView
+      style={safeAreaStyle}
+      forceInset={safeAreaBackground ? FORCE_INSET_SAFE_AREA_BACKGROUND : FORCE_INSET}
+    >
       <WebViewComp
         ref={webViewRef}
         style={webViewStyle}

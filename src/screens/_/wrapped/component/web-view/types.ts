@@ -23,6 +23,9 @@ export type Props = Pick<WebViewProps, 'onShouldStartLoadWithRequest'> & {
   /** 状态栏背景色 */
   statusBarColor?: string
 
+  /** 上下安全区背景色; 设置后 WebView 避开顶部/底部安全区, 安全区填充该颜色 */
+  safeAreaBackground?: string
+
   /** 加载完成 */
   onLoad: () => void
 

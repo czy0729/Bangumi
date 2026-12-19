@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-05-30 08:02:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-17 01:50:48
+ * @Last Modified time: 2026-12-19 06:57:59
  */
 
 /** 允许的上游域名白名单 */
@@ -13,6 +13,16 @@ const SECRET_NAME = 'LAIN_SECRET'
 
 /** 2026 社区年鉴专用路径前缀 */
 const WRAPPED_PREFIX = '/wrapped/'
+
+/** 2025 年鉴专用资源代理路径前缀 */
+const AWARD_2025_PREFIX = '/award/2025/'
+
+/** 2025 年鉴资源签名路径 */
+const AWARD_2025_SIGN_PATH = '/award/2025'
+
+/** 2025 年鉴根相对资源路径的文件名校验 (避免改写普通字符串) */
+const AWARD_2025_RESOURCE_FILE_LOOKAHEAD =
+  '(?=[A-Za-z0-9._~@+-]+(?:\\/[A-Za-z0-9._~@+-]+)*\\.(?:js|mjs|css|png|jpe?g|gif|webp|svg|ico|obj)(?:[?#"\'`\\s)]|$))'
 
 /** Live2D 资源代理路径前缀 */
 const LIVE2D_PREFIX = '/wrapped/live2d/'
@@ -44,6 +54,11 @@ export default {
     // 只允许 GET/HEAD
     if (!['GET', 'HEAD'].includes(request.method)) {
       return new Response('Method Not Allowed', { status: 405 })
+    }
+
+    // 2025 年鉴专用资源代理 (路径内携带作用域签名, 供 CSS / 模块脚本继承)
+    if (url.pathname.startsWith(AWARD_2025_PREFIX)) {
+      return handleAward2025(request, url, env, ctx)
     }
 
     // Live2D 资源代理 (路径内携带作用域签名, 供 SDK 继承给相对资源)
@@ -202,6 +217,142 @@ function isAllowedLive2DPath(path) {
 }
 
 /**
+ * 2025 年鉴专用资源代理
+ * - 路径形如 /award/2025/<token>/<scope>/<asset>, token 为 AWARD_2025_SIGN_PATH 的 HMAC 签名
+ * - scope 为 lain 时仅允许 lain.bgm.tv 图片; scope 为 bgm 时仅允许年鉴所需的 CSS / JS / 图片 / 模型资源
+ * - CSS / JS 响应会把根相对资源地址改写为当前代理前缀, 以便 CSS url() 与动态加载继续走代理
+ */
+async function handleAward2025(request, url, env, ctx) {
+  const secret = env[SECRET_NAME]
+  if (!secret) {
+    return new Response('Forbidden', { status: 403 })
+  }
+
+  const rest = url.pathname.slice(AWARD_2025_PREFIX.length)
+  const slash = rest.indexOf('/')
+  const token = slash === -1 ? rest : rest.slice(0, slash)
+  const scopedRest = slash === -1 ? '' : rest.slice(slash + 1)
+  if (!token) {
+    return new Response('Forbidden', { status: 403 })
+  }
+
+  const expected = await hmacSign(secret, AWARD_2025_SIGN_PATH, WRAPPED_SIGN_LENGTH)
+  if (!safeEqual(token, expected)) {
+    return new Response('Forbidden', { status: 403 })
+  }
+
+  const scopeSlash = scopedRest.indexOf('/')
+  const scope = scopeSlash === -1 ? scopedRest : scopedRest.slice(0, scopeSlash)
+  const assetPath = scopeSlash === -1 ? '' : `/${scopedRest.slice(scopeSlash + 1)}`
+  const upstream = resolveAward2025Upstream(scope, assetPath)
+  if (!upstream) {
+    return new Response('Not Found', { status: 404 })
+  }
+
+  const searchStr = url.search ? url.search.slice(1) : ''
+  const upstreamUrl = `${upstream.origin}${assetPath}${searchStr ? `?${searchStr}` : ''}`
+  const accept = (request.headers.get('Accept') || '').trim().toLowerCase()
+  const acceptCategory = accept.includes('image/avif')
+    ? 'avif'
+    : accept.includes('image/webp')
+    ? 'webp'
+    : 'default'
+  const cacheKey = new Request(
+    `${url.origin}/__award_2025_cache/${acceptCategory}/${url.pathname}${
+      searchStr ? `?${searchStr}` : ''
+    }`,
+    { method: 'GET' }
+  )
+
+  const assetBase = `${url.origin}${AWARD_2025_PREFIX}${token}`
+  const isCss = assetPath.endsWith('.css')
+  const isJs = assetPath.startsWith('/js/') || assetPath === '/min/g=js'
+  const transformBody = isCss
+    ? text => rewriteAward2025Css(text, assetBase)
+    : isJs
+    ? text => rewriteAward2025Js(text, assetBase)
+    : undefined
+
+  return proxyAsset(request, ctx, {
+    upstreamUrl,
+    cacheKey,
+    acceptDefault: '*/*',
+    isAllowedType: type => isAllowedAward2025Type(type, assetPath),
+    transformBody
+  })
+}
+
+/** 解析 2025 年鉴上游地址 (仅允许白名单路径) */
+function resolveAward2025Upstream(scope, assetPath) {
+  if (
+    !assetPath ||
+    assetPath.includes('%') ||
+    assetPath.includes('..') ||
+    assetPath.includes('//')
+  ) {
+    return null
+  }
+  if (scope === 'lain') {
+    if (!isAllowedLainPath(assetPath)) return null
+    return { origin: 'https://lain.bgm.tv' }
+  }
+  if (scope === 'bgm') {
+    if (!isAllowedAward2025BgmPath(assetPath)) return null
+    return { origin: 'https://bgm.tv' }
+  }
+  return null
+}
+
+/** 是否允许的 2025 年鉴 bgm.tv 资源路径 */
+function isAllowedAward2025BgmPath(path) {
+  if (path === '/css/dist/bangumi.min.css' || path === '/css/award_2025_pre.css') return true
+  if (path === '/js/pngfixed.js' || path === '/min/g=js') return true
+  if (/^\/js\/event\/2025\/(?:three|poly_game|app|console)\.js$/.test(path)) return true
+  if (path === '/js/three/three.module.min.js' || path === '/js/three/three.core.min.js')
+    return true
+  if (/^\/js\/three\/jsm\/[A-Za-z0-9._~/-]+\.js$/.test(path)) return true
+  if (path === '/js/vendor/html-to-image.min.js') return true
+  if (path === '/img/event/2025/bgm_low_poly.obj') return true
+  return isAllowedBgmPath(path) || /^\/img\/[A-Za-z0-9._~/-]+\.ico$/i.test(path)
+}
+
+/** 是否允许的 2025 年鉴响应类型 */
+function isAllowedAward2025Type(type, assetPath) {
+  return (
+    type.startsWith('image/') ||
+    type.includes('javascript') ||
+    type.includes('css') ||
+    type.startsWith('application/json') ||
+    type.startsWith('application/octet-stream') ||
+    (assetPath === '/img/event/2025/bgm_low_poly.obj' && type.startsWith('text/plain'))
+  )
+}
+
+/** 改写 2025 年鉴 CSS 中的根相对资源地址 */
+function rewriteAward2025Css(css, base) {
+  return css
+    .replace(
+      new RegExp(`url\\(\\s*(["']?)\\/(img|css|js)\\/${AWARD_2025_RESOURCE_FILE_LOOKAHEAD}`, 'gi'),
+      (match, quote, dir) => `url(${quote}${base}/bgm/${dir}/`
+    )
+    .replace(
+      new RegExp(
+        `(@import\\s+)(["'])\\/(img|css|js)\\/${AWARD_2025_RESOURCE_FILE_LOOKAHEAD}`,
+        'gi'
+      ),
+      (match, prefix, quote, dir) => `${prefix}${quote}${base}/bgm/${dir}/`
+    )
+}
+
+/** 改写 2025 年鉴 JS 中动态加载的根相对资源地址 */
+function rewriteAward2025Js(js, base) {
+  return js.replace(
+    new RegExp(`(["'\`])\\/(js|img|css)\\/${AWARD_2025_RESOURCE_FILE_LOOKAHEAD}`, 'g'),
+    (match, quote, dir) => `${quote}${base}/bgm/${dir}/`
+  )
+}
+
+/**
  * 2026 社区年鉴专用资源代理
  * - 允许 lain.bgm.tv 图片、bgm.tv/img 图片、Live2D SDK 脚本与 jQuery, 路径白名单校验
  * - 使用 LAIN_SECRET 对完整 pathname 做 HMAC-SHA256 签名 (16 位)
@@ -255,7 +406,11 @@ async function handleWrapped(request, url, env, ctx) {
 }
 
 /** 代理上游资源并写入 Cache API (上游地址需由调用方完成白名单解析) */
-async function proxyAsset(request, ctx, { upstreamUrl, cacheKey, acceptDefault, isAllowedType }) {
+async function proxyAsset(
+  request,
+  ctx,
+  { upstreamUrl, cacheKey, acceptDefault, isAllowedType, transformBody }
+) {
   const method = request.method === 'HEAD' ? 'HEAD' : 'GET'
   const cache = caches.default
   if (method === 'GET') {
@@ -306,7 +461,12 @@ async function proxyAsset(request, ctx, { upstreamUrl, cacheKey, acceptDefault, 
     })
   }
 
-  const cacheableResponse = new Response(response.body, {
+  let body = response.body
+  if (transformBody) {
+    body = transformBody(await response.text())
+  }
+
+  const cacheableResponse = new Response(body, {
     status: response.status,
     statusText: response.statusText,
     headers: respHeaders

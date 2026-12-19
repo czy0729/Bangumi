@@ -2,18 +2,24 @@
  * @Author: czy0729
  * @Date: 2026-12-16 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-16 00:00:00
+ * @Last Modified time: 2026-12-19 06:56:19
  *
  * wrapped 通用地址解析与代理资源改写
  */
+import { ensureCacheLimit } from '@utils/cache'
 import { getSupporterConfig } from '@utils/kv/worker'
 import { getProxyStrategy } from '@utils/proxy'
 import { getDomain, getPathname } from '@utils/proxy/url-utils'
-import { ensureCacheLimit } from '@utils/cache'
 import { hmacSHA256 } from '@utils/thirdParty/crypto'
 import { SIGN_CACHE_MAX, SIGN_LENGTH, WRAPPED_PROXY_PREFIX } from './ds'
 
 import type { WrappedProxyContext } from './types'
+
+/** bgm 站域名 */
+export const WRAPPED_BGM_HOSTS = ['bgm.tv', 'www.bgm.tv', 'bangumi.tv', 'chii.in']
+
+/** lain 图片域名 */
+export const WRAPPED_LAIN_HOSTS = ['lain.bgm.tv', 'lain.bangumi.tv']
 
 /** 代理签名缓存 */
 const signCache = new Map<string, string>()
@@ -58,7 +64,9 @@ function isAllowedBgmPath(pathname: string) {
 }
 
 /** 解析图片地址 */
-function parseImageUrl(src: string): { type: 'lain' | 'bgm'; pathname: string; search: string } | null {
+function parseImageUrl(
+  src: string
+): { type: 'lain' | 'bgm'; pathname: string; search: string } | null {
   const match = String(src || '')
     .trim()
     .match(/^(?:https?:)?\/\/([^/?#]+)([^?#]*)(\?[^#]*)?/i)
@@ -69,17 +77,27 @@ function parseImageUrl(src: string): { type: 'lain' | 'bgm'; pathname: string; s
   if (!pathname.startsWith('/')) pathname = `/${pathname}`
   const search = match[3] || ''
 
-  if (host === 'lain.bgm.tv' || host === 'lain.bangumi.tv') {
+  if (WRAPPED_LAIN_HOSTS.includes(host)) {
     if (!isAllowedLainPath(pathname)) return null
     return { type: 'lain', pathname, search }
   }
-  if (
-    (host === 'bgm.tv' || host === 'www.bgm.tv' || host === 'bangumi.tv' || host === 'chii.in') &&
-    isAllowedBgmPath(pathname)
-  ) {
+  if (WRAPPED_BGM_HOSTS.includes(host) && isAllowedBgmPath(pathname)) {
     return { type: 'bgm', pathname, search }
   }
   return null
+}
+
+/** 去掉 bgm 站域名前缀, 返回路径与查询串 */
+export function stripWrappedBgmHost(url: string) {
+  const match = String(url || '')
+    .trim()
+    .match(/^(?:https?:)?\/\/([^/?#]+)([^?#]*)(\?[^#]*)?/i)
+  if (!match) return url
+
+  const host = match[1].toLowerCase().split(':')[0]
+  if (!WRAPPED_BGM_HOSTS.includes(host)) return url
+
+  return `${match[2] || '/'}${match[3] || ''}`
 }
 
 /**

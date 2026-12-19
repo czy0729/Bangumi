@@ -6,6 +6,7 @@
  *
  * wrapped 页面 (按年度配置接入)
  */
+import { useEffect } from 'react'
 import { observer } from 'mobx-react'
 import { Component, Page } from '@components'
 import { stl } from '@utils'
@@ -24,6 +25,11 @@ type Props = NavigationProps<Params> & {
 }
 
 function WrappedPage({ navigation, route, edition }: Props) {
+  // 按年度配置覆盖全局 freezeOnBlur, 未配置时恢复默认 true
+  useEffect(() => {
+    navigation.setOptions({ freezeOnBlur: edition.freezeOnBlur ?? true })
+  }, [edition.freezeOnBlur, navigation])
+
   const {
     loading,
     year,
@@ -51,6 +57,7 @@ function WrappedPage({ navigation, route, edition }: Props) {
             source={source}
             webViewRef={webViewRef}
             statusBarColor={pageBackgroundColor}
+            safeAreaBackground={edition.safeAreaBackground}
             onLoad={handleLoad}
             onError={handleError}
             onMessage={handleMessage}
