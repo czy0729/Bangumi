@@ -28,6 +28,9 @@ export type RenderTraceConfig = {
 
   /** 记录父链 (组件返回值多包一层 Provider) */
   chain: boolean
+
+  /** 节流观测观察目标 (scope / 策略名), 跟随 enabled; 为空不采集, 缺省 ['*'] */
+  throttle: string[]
 }
 
 /** 规则匹配上下文 */
@@ -47,7 +50,8 @@ const DEFAULT_CONFIG: RenderTraceConfig = {
   exclude: [],
   onlyChanged: false,
   tree: true,
-  chain: true
+  chain: true,
+  throttle: ['*']
 }
 
 /** 出现即视为显式配置, enabled 未声明时默认开启 */
@@ -62,6 +66,18 @@ function toRules(value: unknown): string[] {
   return []
 }
 
+/** throttle 规则: false 关闭, true / 缺省观察全部, 支持 string / string[] */
+function toThrottleRules(value: unknown): string[] | undefined {
+  if (value === false) return []
+  if (value === true) return ['*']
+  if (typeof value === 'string') return value.trim() ? [value] : []
+  if (Array.isArray(value)) {
+    return value.filter(item => typeof item === 'string' && item.trim()) as string[]
+  }
+
+  return undefined
+}
+
 function normalize(local: Record<string, unknown>): Partial<RenderTraceConfig> {
   const result: Partial<RenderTraceConfig> = {
     include: toRules(local.include),
@@ -73,6 +89,8 @@ function normalize(local: Record<string, unknown>): Partial<RenderTraceConfig> {
   if (typeof local.onlyChanged === 'boolean') result.onlyChanged = local.onlyChanged
   if (typeof local.tree === 'boolean') result.tree = local.tree
   if (typeof local.chain === 'boolean') result.chain = local.chain
+  const throttle = toThrottleRules(local.throttle)
+  if (throttle) result.throttle = throttle
 
   return result
 }

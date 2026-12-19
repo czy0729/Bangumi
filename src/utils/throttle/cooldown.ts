@@ -2,12 +2,13 @@
  * @Author: czy0729
  * @Date: 2026-12-18 21:40:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-19 00:00:00
+ * @Last Modified time: 2026-12-19 22:20:11
  *
  * 时间窗冷却: 按 key 记录最近一次打点时间, 支持内存 / 本地存储两种载体
  */
 import { getStorage, removeStorage, setStorage } from '../storage'
 import { getTimestamp } from '../thirdParty/date'
+import { emitThrottle } from './events'
 
 /** 冷却窗策略 */
 export type CooldownPolicy = {
@@ -30,6 +31,11 @@ export type Cooldown = {
   mark(key?: string | number, timestamp?: number): Promise<void>
 }
 
+type ReadResult = {
+  timestamp: number
+  source: 'memory' | 'storage' | 'none'
+}
+
 function normalizeKey(key?: string | number) {
   return key === undefined ? '' : String(key)
 }
@@ -47,25 +53,30 @@ function buildStorageKey(name: string, key: string) {
 export function createCooldown(name: string, policy: CooldownPolicy): Cooldown {
   const { ttl, persist = false } = policy
   const memory = new Map<string, number>()
-  const loading = new Map<string, Promise<number>>()
+  const loading = new Map<string, Promise<ReadResult>>()
 
-  const read = async (key: string) => {
-    if (memory.has(key)) return memory.get(key) as number
-    if (!persist) return 0
+  const read = async (key: string): Promise<ReadResult> => {
+    if (memory.has(key)) return { timestamp: memory.get(key) as number, source: 'memory' }
+    if (!persist) return { timestamp: 0, source: 'none' }
 
     const pending = loading.get(key)
     if (pending) return pending
 
     const task = getStorage<number>(buildStorageKey(name, key))
-      .then(value => {
+      .then((value): ReadResult => {
         // 读取期间可能已经 mark, 内存中的新值优先
-        if (memory.has(key)) return memory.get(key) as number
+        if (memory.has(key)) return { timestamp: memory.get(key) as number, source: 'memory' }
 
         const timestamp = Number(value) || 0
         memory.set(key, timestamp)
-        return timestamp
+        return { timestamp, source: timestamp ? 'storage' : 'none' }
       })
-      .catch(() => memory.get(key) || 0)
+      .catch(
+        (): ReadResult => ({
+          timestamp: memory.get(key) || 0,
+          source: memory.has(key) ? 'memory' : 'none'
+        })
+      )
       .finally(() => {
         loading.delete(key)
       })
@@ -75,35 +86,122 @@ export function createCooldown(name: string, policy: CooldownPolicy): Cooldown {
   }
 
   const cooling = async (key?: string | number) => {
-    if (ttl <= 0) return false
-
     const target = normalizeKey(key)
-    const timestamp = await read(target)
-    if (!timestamp) return false
+    const base = {
+      kind: 'cooldown' as const,
+      name,
+      key: target,
+      time: Date.now(),
+      ttl,
+      persist
+    }
 
-    const expired = getTimestamp() - timestamp >= ttl
-    if (expired) {
-      const current = memory.get(target)
-      if (current !== timestamp) {
-        return !!current && getTimestamp() - current < ttl
-      }
-
-      memory.set(target, 0)
-      if (persist) {
-        try {
-          await removeStorage(buildStorageKey(name, target))
-        } catch {}
-      }
+    if (ttl <= 0) {
+      emitThrottle({
+        ...base,
+        verdict: 'allow',
+        reason: 'disabled',
+        markedAt: 0,
+        remain: 0,
+        expiredAgo: 0,
+        source: 'none'
+      })
       return false
     }
 
-    return true
+    const { timestamp, source } = await read(target)
+    // 读取期间可能发生 mark 或长时间等待, 判定时间以读出后为准
+    const now = getTimestamp()
+    if (!timestamp) {
+      emitThrottle({
+        ...base,
+        verdict: 'allow',
+        reason: 'empty',
+        markedAt: 0,
+        remain: 0,
+        expiredAgo: 0,
+        source
+      })
+      return false
+    }
+
+    const elapsed = now - timestamp
+    if (elapsed < ttl) {
+      emitThrottle({
+        ...base,
+        verdict: 'block',
+        reason: 'cooling',
+        markedAt: timestamp,
+        remain: ttl - elapsed,
+        expiredAgo: 0,
+        source
+      })
+      return true
+    }
+
+    const current = memory.get(target)
+    if (current !== timestamp) {
+      const currentTimestamp = current || 0
+      const currentElapsed = now - currentTimestamp
+      if (currentTimestamp && currentElapsed < ttl) {
+        emitThrottle({
+          ...base,
+          verdict: 'block',
+          reason: 'cooling',
+          markedAt: currentTimestamp,
+          remain: ttl - currentElapsed,
+          expiredAgo: 0,
+          source: 'memory'
+        })
+        return true
+      }
+
+      emitThrottle({
+        ...base,
+        verdict: 'allow',
+        reason: currentTimestamp ? 'expired' : 'empty',
+        markedAt: currentTimestamp || timestamp,
+        remain: 0,
+        expiredAgo: currentTimestamp ? Math.max(0, currentElapsed - ttl) : 0,
+        source: 'memory'
+      })
+      return false
+    }
+
+    memory.set(target, 0)
+    if (persist) {
+      try {
+        await removeStorage(buildStorageKey(name, target))
+      } catch {}
+    }
+
+    emitThrottle({
+      ...base,
+      verdict: 'allow',
+      reason: 'expired',
+      markedAt: timestamp,
+      remain: 0,
+      expiredAgo: elapsed - ttl,
+      source
+    })
+    return false
   }
 
   const mark = async (key?: string | number, timestamp: number = getTimestamp()) => {
     const target = normalizeKey(key)
+    const previous = memory.get(target) || 0
     memory.set(target, timestamp)
     if (persist) await setStorage(buildStorageKey(name, target), timestamp)
+    emitThrottle({
+      kind: 'mark',
+      name,
+      key: target,
+      time: Date.now(),
+      timestamp,
+      previous,
+      ttl,
+      persist
+    })
   }
 
   return {

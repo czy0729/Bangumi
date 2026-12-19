@@ -6,6 +6,8 @@
  *
  * 一次启动内配额: 按策略标识全局共享计数, 跨页面实例生效
  */
+import { emitThrottle } from './events'
+
 /** 已用额度, 进程生命周期内按策略标识共享 */
 const USED = new Map<string, number>()
 
@@ -18,8 +20,30 @@ const USED = new Map<string, number>()
  */
 export function takeQuota(name: string, limit: number): boolean {
   const used = USED.get(name) || 0
-  if (used >= limit) return false
+  if (used >= limit) {
+    emitThrottle({
+      kind: 'quota',
+      name,
+      time: Date.now(),
+      verdict: 'block',
+      reason: 'quota-full',
+      usedBefore: used,
+      usedAfter: used,
+      limit
+    })
+    return false
+  }
 
   USED.set(name, used + 1)
+  emitThrottle({
+    kind: 'quota',
+    name,
+    time: Date.now(),
+    verdict: 'allow',
+    reason: 'quota-ok',
+    usedBefore: used,
+    usedAfter: used + 1,
+    limit
+  })
   return true
 }

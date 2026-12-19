@@ -80,3 +80,12 @@
   - 引擎：`src/utils/throttle/__tests__/{cooldown,quota,timer}.test.ts`
   - 底层存储删除与写队列：`src/utils/storage/__tests__/index.test.ts`
 - 新增或修改冷却策略时，同步补充对应边界用例：过期判断、失败不写冷却、指定时间戳、空值缓存、过期清理、TimerBag 同 key 互斥
+
+## 开发观测
+
+节流判定观测在 DEV 下由 `src/utils/dev/throttle-trace/` 自行订阅，业务层不埋点：
+
+- 引擎出口：`@utils/throttle` 的 `subscribeThrottle(listener)`，`cooling()` / `mark()` / `takeQuota()` 派发原始判定数据（verdict、reason、ttl、markedAt、remain、expiredAgo、source、used/limit 等），不监听时零开销
+- 采集层：`startThrottleTrace()` 在 `src/utils/app/startup.ts` 启动，配置合并在 `renderTrace` 本地配置中：总开关跟随 `renderTrace.enabled`，规则取 `renderTrace.throttle`（缺省 `['*']`，写 scope / 策略名前缀，`false` 关闭）；事件附当前路由快照（`navigationReference().getCurrentRoute()`）与业务调用点栈帧
+- 上报：批量 POST `${renderTrace origin}/api/throttle`，带 `DEBUG_HEADERS` / `session` / `device`；umami 服务端 `/api/throttle` 存入并 WS 广播，面板「节流调试」（`#/throttle`）展示放行/拦截原因、页面参数与调用点
+- 运行时控制：`__RT.throttle.enable(...rules)` / `__RT.throttle.off()` / `__RT.throttle.config`

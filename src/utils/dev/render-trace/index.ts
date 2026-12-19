@@ -12,6 +12,7 @@ import { invalidateTrace, RENDER_TRACE } from './config'
 import { reportDump, reportTop } from './report'
 import { rt, rtMute, rtProvide, useRenderTrace } from './trace'
 import { setRenderTraceEndpoint } from './ds'
+import { throttleApi } from '../throttle-trace'
 
 export { RENDER_TRACE, rt, rtMute, rtProvide, setRenderTraceEndpoint, useRenderTrace }
 export { reportSettings } from './settings'
@@ -96,6 +97,11 @@ export const rtApi = {
   /** 渲染过的组件 key 清单 */
   dump(): void {
     reportDump()
+  },
+
+  /** 节流调试开关与规则 */
+  get throttle() {
+    return throttleApi
   },
 
   config: RENDER_TRACE

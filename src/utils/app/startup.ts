@@ -9,6 +9,7 @@
 import { LogBox } from 'react-native'
 import { startLogCapture } from '@utils/dev/render-trace/logs'
 import { startRequestCapture } from '@utils/dev/render-trace/requests'
+import { startThrottleTrace } from '@utils/dev/throttle-trace'
 import { initStatusBar } from '@utils/status-bar'
 
 /**
@@ -28,6 +29,9 @@ export function startupApp() {
 
   // 开发环境捕获请求, 展示在客户端日志右侧
   startRequestCapture()
+
+  // 开发环境采集节流判定事件, 展示在节流调试面板
+  startThrottleTrace()
 
   initStatusBar()
 }

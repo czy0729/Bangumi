@@ -9,5 +9,17 @@
 export { createCooldown } from './cooldown'
 export { takeQuota } from './quota'
 export { createTimerBag } from './timer'
+export { subscribeThrottle } from './events'
 export type { Cooldown, CooldownPolicy } from './cooldown'
 export type { CancelTimer, TimerBag } from './timer'
+export type {
+  CooldownThrottleEvent,
+  MarkThrottleEvent,
+  QuotaThrottleEvent,
+  ThrottleCooldownReason,
+  ThrottleEvent,
+  ThrottleListener,
+  ThrottleQuotaReason,
+  ThrottleSource,
+  ThrottleVerdict
+} from './events'
