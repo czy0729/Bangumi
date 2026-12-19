@@ -14,8 +14,10 @@ Bangumi 的反向代理 Worker，推荐部署到 **Deno Deploy**（国内可访�
 | --------------- | ------------------------------------------------ |
 | `deno/index.ts` | **通用代理** — 转发 API、网页等请求，解决跨域    |
 | `deno/lain.ts`  | **图片代理** — 缓存 `lain.bgm.tv` 图片，节省流量 |
-| `cf/index.js`   | Cloudflare 版通用代理（需自定义域名）            |
-| `cf/lain.js`    | Cloudflare 版图片代理（需自定义域名）            |
+| `cf/index.js` + `cf/src/proxy/` | Cloudflare 版通用代理入口与模块（需自定义域名） |
+| `cf/lain.js` + `cf/src/lain/`   | Cloudflare 版图片代理入口与模块（需自定义域名） |
+
+Cloudflare 版采用模块化源码，目录结构与本地检查命令见 [`cf/README.MD`](cf/README.MD)。
 
 ---
 
@@ -42,10 +44,10 @@ Bangumi 的反向代理 Worker，推荐部署到 **Deno Deploy**（国内可访�
 如果你有备案域名，也可以用 Cloudflare：
 
 1. 打开 [Cloudflare Dashboard](https://dash.cloudflare.com) → **Workers & Pages**
-2. 点击 **Create Worker**
-3. 删除默认代码，复制粘贴 [`cf/index.js`](cf/index.js)（通用代理）或 [`cf/lain.js`](cf/lain.js)（图片代理）
-4. 点击 **Deploy**
-5. 在 Worker 详情页 → **Triggers** → **Custom Domains** 绑定你的域名
+2. 进入 `workers/cf`，编辑 `wrangler.toml`（通用代理）或复制 `lain.wrangler.example.toml` 为 `lain.wrangler.toml`（图片代理），填写自己的 Worker 名称与 Custom Domain 路由
+3. 在 `workers/cf` 目录执行 `npx wrangler deploy --config wrangler.toml` 或 `npx wrangler deploy --config lain.wrangler.toml`
+
+`wrangler.toml` / `lain.wrangler.toml` 中的示例域名需替换为自己的已备案域名。
 
 ---
 
