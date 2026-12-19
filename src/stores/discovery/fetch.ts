@@ -35,7 +35,13 @@ import { filterOnlinePoints, getDollarsKey } from './utils'
 
 import type { CheerioNode } from '@utils/thirdParty/html/types'
 import type { Id, SubjectType } from '@types'
-import type { CatalogDetailFromOSS, CatalogType, DollarsItem, FetchBlogArgs, OnlinePoint } from './types'
+import type {
+  CatalogDetailFromOSS,
+  CatalogType,
+  DollarsItem,
+  FetchBlogArgs,
+  OnlinePoint
+} from './types'
 import type { ResultData } from '@utils/kv/type'
 
 export default class Fetch extends Computed {
@@ -406,16 +412,7 @@ export default class Fetch extends Computed {
 
   /** 在线人数 */
   fetchOnline = async () => {
-    const list = await this.fetchOnlineHistory()
-    const latest = list[list.length - 1]
-    if (latest) {
-      const key = 'online'
-      this.setState({
-        [key]: latest.count
-      })
-      this.save(key)
-    }
-
+    await this.fetchOnlineHistory()
     return this.online
   }
 
@@ -458,10 +455,17 @@ export default class Fetch extends Computed {
       if (list.length) {
         list.sort((a, b) => a.ts - b.ts)
         const cleaned = filterOnlinePoints(list)
+        const latest = cleaned[cleaned.length - 1]
         const key = 'onlineHistory'
         this.setState({
-          [key]: cleaned
+          [key]: cleaned,
+          ...(latest
+            ? {
+                online: latest.count
+              }
+            : {})
         })
+        if (latest) this.save('online')
         this._onlineHistoryAt = Date.now()
         return cleaned
       }

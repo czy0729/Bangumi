@@ -2,13 +2,13 @@
  * @Author: czy0729
  * @Date: 2026-11-27 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-27 00:00:00
+ * @Last Modified time: 2026-12-19 23:50:45
  *
  * Expo Go 没有原生能力, 登录期间临时借用支持者节点 (只改内存, 不落盘)
  */
-import { systemStore } from '@stores'
-import { getSupporterConfig } from '@utils/kv/worker'
-import { getProxyStrategy } from '@utils/proxy'
+import { syncSystemStore } from '../async'
+import { getSupporterConfig } from '../kv/worker'
+import { getProxyStrategy } from './strategy'
 
 export type SupporterSwitch = {
   /** 切换到内置节点, false 表示当前路径仍不可用 */
@@ -34,7 +34,8 @@ export function createSupporterSwitch(): SupporterSwitch {
     const builtin = getSupporterConfig()
     if (!builtin.host) return false
 
-    const { setting } = systemStore
+    const store = syncSystemStore()
+    const { setting } = store
     const snapshot = {
       preset: setting.workerPreset,
       disabled: setting.workerProxyDisabled,
@@ -43,7 +44,7 @@ export function createSupporterSwitch(): SupporterSwitch {
       direct: setting.workerProxyDirect
     }
 
-    systemStore.setState({
+    store.setState({
       setting: {
         workerProxyDisabled: false,
         workerPreset: '',
@@ -54,7 +55,7 @@ export function createSupporterSwitch(): SupporterSwitch {
     })
 
     restoreValue = () => {
-      systemStore.setState({
+      store.setState({
         setting: {
           workerPreset: snapshot.preset,
           workerProxyDisabled: snapshot.disabled,

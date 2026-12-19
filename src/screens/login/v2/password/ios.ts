@@ -2,20 +2,24 @@
  * @Author: czy0729
  * @Date: 2026-11-27 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-27 00:00:00
+ * @Last Modified time: 2026-12-19 23:49:54
  *
  * iOS 密码登录: 只实现「请求怎么发」
  * - IPA: 原生不跟随跳转 (./ios/native)
- * - Expo Go: 临时借用支持者节点 (./ios/supporter)
+ * - Expo Go: 临时借用支持者节点 (createSupporterSwitch)
  * - 旧登录态清理: 系统 cookie 探测 (./ios/probe)
  */
-import { axiosWithProxy, axiosWithProxyRedirect, getProxyStrategy } from '@utils/proxy'
+import {
+  axiosWithProxy,
+  axiosWithProxyRedirect,
+  createSupporterSwitch,
+  getProxyStrategy
+} from '@utils/proxy'
 import { axios } from '@utils/thirdParty'
 import { readRedirectTarget } from '../shared/redirect'
 import { getAuthorizeUrl, PasswordLoginServiceBase } from './base'
 import { hasNativeNoRedirect, nativeRequest } from './ios/native'
 import { probeSystemSession } from './ios/probe'
-import { createSupporterSwitch } from './ios/supporter'
 
 import type { LoginResponse } from '../types'
 

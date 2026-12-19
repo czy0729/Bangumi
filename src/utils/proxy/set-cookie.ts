@@ -55,7 +55,7 @@ export function parseSetCookieItems(headers?: Record<string, unknown>): SetCooki
   if (!raw) return []
 
   const items: SetCookieItem[] = []
-  raw.split(/,\s*(?=[A-Za-z_][\w-]*=)/).forEach(part => {
+  raw.split(/,\s*(?=[A-Za-z_.][\w.-]*=)/).forEach(part => {
     const pair = part.split(';')[0].trim()
     const index = pair.indexOf('=')
     if (index <= 0) return

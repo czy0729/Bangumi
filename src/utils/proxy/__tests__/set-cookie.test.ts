@@ -61,6 +61,15 @@ describe('parseSetCookieItems', () => {
     expect(items[1].value).toBe('ccc')
   })
 
+  it('合并串支持以点开头的 cookie 键', () => {
+    const items = parseSetCookieItems({
+      'x-set-cookie': 'other=1; path=/, .AspNetCore.Identity.Application=token; path=/; secure'
+    })
+
+    expect(items.map(item => item.key)).toEqual(['other', '.AspNetCore.Identity.Application'])
+    expect(items[1].value).toBe('token')
+  })
+
   it('url 编码的值保持原样', () => {
     const items = parseSetCookieItems({
       'set-cookie': ['chii_sec_id=Prd%2BvKjbWWeEsA4U6JVJYUDkIgarFBzc3']

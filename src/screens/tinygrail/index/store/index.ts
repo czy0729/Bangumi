@@ -19,13 +19,12 @@ export default class ScreenTinygrail extends Action {
       _loaded: getTimestamp()
     })
 
-    // 没有资产就自动授权
+    // 没有资产就自动授权，授权成功后由 doAuth 加载账号数据
     const { _loaded } = await tinygrailStore.fetchAssets()
-    if (!_loaded && !DEV) await this.doAuth()
+    const authorized = !_loaded && !DEV ? await this.doAuth() : false
+    if (!authorized) await this.loadAccount()
 
-    // 获取资产和用户唯一标识
-    await queue([tinygrailStore.fetchAssets, tinygrailStore.fetchHash, this.fetchCharaAssets])
-    queue([systemStore.fetchAdvance, this.calculateChange, this.fetchCount, this.checkCount])
+    await queue([systemStore.fetchAdvance, this.calculateChange, this.fetchCount, this.checkCount])
 
     return true
   }

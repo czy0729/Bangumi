@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-09
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-11 23:23:33
+ * @Last Modified time: 2026-12-19 22:51:11
  *
  * 冷启动设置快照上报, 并按面板命令修改当前设置
  */
@@ -45,7 +45,48 @@ function readSettings(): Record<string, unknown> {
       fontSizeAdjust: themeStore.fontSizeAdjust,
       letterSpacing: themeStore.letterSpacing,
       tinygrailMode: themeStore.tinygrailMode
-    }
+    },
+    auth: readAuth()
+  }
+}
+
+/** 登录授权信息: 直接读取全局 store 中的已登录凭证 */
+function readAuth(): Record<string, unknown> {
+  const { tinygrailStore, userStore } = require('@stores') as typeof import('@stores')
+  const userCookie = (userStore.userCookie || {}) as {
+    userAgent?: string
+    cookie?: string
+    tourist?: number | boolean
+  }
+  const accessToken = (userStore.accessToken || {}) as {
+    access_token?: string
+    token_type?: string
+    refresh_token?: string
+    expires_in?: number
+    scope?: string | null
+    user_id?: number
+  }
+  const userInfo = (userStore.userInfo || {}) as { id?: number; username?: string }
+  const tinygrail = tinygrailStore as unknown as { cookie?: string; hash?: string }
+
+  return {
+    userAgent: userCookie.userAgent || '',
+    cookie: userCookie.cookie || '',
+    setCookie: userStore.setCookie || '',
+    formhash: userStore.formhash || '',
+    tourist: !!userCookie.tourist,
+    isLogin: !!userStore.isLogin,
+    isWebLogin: !!userStore.isWebLogin,
+    accessToken: accessToken.access_token || '',
+    tokenType: accessToken.token_type || '',
+    refreshToken: accessToken.refresh_token || '',
+    expiresIn: accessToken.expires_in || 0,
+    scope: accessToken.scope == null ? '' : String(accessToken.scope),
+    userId: accessToken.user_id || 0,
+    userInfoId: userInfo.id || 0,
+    username: userInfo.username || '',
+    tinygrailCookie: tinygrail.cookie || '',
+    tinygrailHash: tinygrail.hash || ''
   }
 }
 
