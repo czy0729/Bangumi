@@ -51,7 +51,13 @@ function CoverSm({ title, src, cn, data }: Props) {
   return (
     <TouchableScale style={styles.item} onPress={handlePress}>
       <Squircle width={width} height={height} radius={systemStore.coverRadius}>
-        <Cover src={coverSrc} size={width} height={height} cdn={isUseCDN} />
+        <Cover
+          src={coverSrc}
+          size={width}
+          height={height}
+          cdn={isUseCDN}
+          hiRes={systemStore.setting.discoveryHiRes}
+        />
         <CoverBlur
           src={src}
           cdn={isUseCDN}

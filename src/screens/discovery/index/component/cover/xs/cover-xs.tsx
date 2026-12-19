@@ -23,6 +23,7 @@ const CoverXs = memo(
     navigation,
     imageWidth = 0,
     avatarRound = false,
+    hiRes = false,
     title = '' as SubjectTypeCn,
     avatar = '',
     subjectId = 0,
@@ -59,7 +60,7 @@ const CoverXs = memo(
       <View>
         <TouchableScale style={styles.item} onPress={handlePress}>
           <Squircle width={width} height={height} radius={_.radiusSm}>
-            <Cover src={coverSrc} width={width} height={height} cdn={isUseCDN} />
+            <Cover src={coverSrc} width={width} height={height} cdn={isUseCDN} hiRes={hiRes} />
             <CoverBlur
               src={cover}
               cdn={isUseCDN}

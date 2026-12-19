@@ -26,6 +26,7 @@ function CoverXsWrap({ title, avatar, data }: Props) {
       navigation={navigation}
       imageWidth={Math.floor(_.windowSm.contentWidth * 0.2)}
       avatarRound={systemStore.setting.avatarRound}
+      hiRes={systemStore.setting.discoveryHiRes}
       title={title}
       avatar={avatar}
       subjectId={subjectId}

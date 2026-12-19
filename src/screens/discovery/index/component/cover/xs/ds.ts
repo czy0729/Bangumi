@@ -20,6 +20,7 @@ export const DEFAULT_PROPS = {
   navigation: {} as Navigation,
   imageWidth: 0 as number,
   avatarRound: false as boolean,
+  hiRes: false as boolean,
   title: '' as SubjectTypeCn,
   avatar: '' as string,
   subjectId: 0 as SubjectId,

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2019-07-13 14:00:59
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-28 01:11:07
+ * @Last Modified time: 2026-12-19 08:50:18
  */
 import {
   IOS,
@@ -315,6 +315,9 @@ export const INIT_SETTING = {
 
   /** 发现页今日放送 */
   discoveryTodayOnair: true,
+
+  /** 发现页封面高清 (档位升一级) */
+  discoveryHiRes: true,
 
   /** 发现菜单一列个数 */
   discoveryMenuNum: 5 as 4 | 5,

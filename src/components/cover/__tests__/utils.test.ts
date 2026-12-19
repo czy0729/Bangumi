@@ -64,6 +64,20 @@ describe('getCoverSrc', () => {
       'https://lain.bgm.tv/r/200/pic/cover/l/x.jpg'
     )
   })
+
+  it('hiRes 在原档位上升一级', () => {
+    const src = 'https://lain.bgm.tv/pic/cover/g/x.jpg'
+
+    expect(getCoverSrc(src, 60, undefined, undefined, true)).toBe(
+      'https://lain.bgm.tv/r/200/pic/cover/l/x.jpg'
+    )
+    expect(getCoverSrc(src, 100, undefined, undefined, true)).toBe(
+      'https://lain.bgm.tv/r/400/pic/cover/l/x.jpg'
+    )
+    expect(getCoverSrc(src, 200, undefined, undefined, true)).toBe(
+      'https://lain.bgm.tv/r/600/pic/cover/l/x.jpg'
+    )
+  })
 })
 
 describe('getImageViewerSrc', () => {

@@ -37,6 +37,7 @@ export const Cover = observer(
     type,
     useType = false,
     cdn,
+    hiRes,
     textOnly,
     fallback,
     ...other
@@ -57,7 +58,7 @@ export const Cover = observer(
       )
     }
 
-    const coverSrcRaw = getCoverSrc(fixedSrc, coverWidth, cdn, noDefault)
+    const coverSrcRaw = getCoverSrc(fixedSrc, coverWidth, cdn, noDefault, hiRes)
 
     // 能使已确定不能成功加载的图片, 使用回滚路径尽早渲染
     const coverSrc = checkLocalError(coverSrcRaw)

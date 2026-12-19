@@ -38,4 +38,10 @@ describe('getCoverSrc (WEB)', () => {
       'https://lain.bgm.tv/r/400/pic/cover/l/x.jpg'
     )
   })
+
+  it('hiRes 在钳制后的 400 档位上升至 600', () => {
+    expect(getCoverSrc('https://lain.bgm.tv/pic/cover/g/x.jpg', 500, undefined, undefined, true)).toBe(
+      'https://lain.bgm.tv/r/600/pic/cover/l/x.jpg'
+    )
+  })
 })

@@ -15,12 +15,13 @@ export function getCoverSrc(
   src: Props['src'],
   width: number,
   cdn?: boolean,
-  noDefault?: boolean
+  noDefault?: boolean,
+  hiRes?: boolean
 ): string | ImageSource {
   if (src && typeof src !== 'string') return src
   if (typeof src !== 'string') return IMG_DEFAULT
 
-  const { prefix, size } = getCoverPramas(width)
+  const { prefix, size } = getCoverPramas(width, hiRes)
   const matched = cdn !== false ? matchCoverUrl(src, noDefault, prefix) : src
 
   // matchCoverUrl 的返回类型含 number, 这里只接受字符串结果
@@ -40,8 +41,16 @@ export function getImageViewerSrc(imageViewerSrc: Props['imageViewerSrc'], src: 
   return imageViewerSrc
 }
 
+/** 高清档位, 在原档位上升一级 */
+const HI_RES_SIZE: Record<CoverSize, CoverSize> = {
+  100: 200,
+  200: 400,
+  400: 600,
+  600: 600
+}
+
 /** 对部分尺寸过少的图片, 强制使用缩略图 */
-function getCoverPramas(width: number) {
+function getCoverPramas(width: number, hiRes?: boolean) {
   let prefix: CoverPrefix = 'bgm_poster_100'
   let size: CoverSize = 100
 
@@ -60,6 +69,11 @@ function getCoverPramas(width: number) {
   if (size > 400) {
     prefix = 'bgm_poster'
     size = 400
+  }
+
+  if (hiRes) {
+    size = HI_RES_SIZE[size]
+    prefix = size === 200 ? 'bgm_poster_200' : 'bgm_poster'
   }
 
   return { prefix, size }

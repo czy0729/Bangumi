@@ -39,6 +39,9 @@ export type Props = Override<
     /** 是否匹配 CDN 地址 */
     cdn?: boolean
 
+    /** 封面档位升一级 (100→200→400→600) */
+    hiRes?: boolean
+
     /** 是否 text-only 模式, 仅显示占位背景 */
     textOnly?: boolean
 

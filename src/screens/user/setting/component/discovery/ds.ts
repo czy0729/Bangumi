@@ -13,6 +13,10 @@ export const TEXTS = {
   discoveryTodayOnair: {
     hd: '今日放送'
   },
+  discoveryHiRes: {
+    hd: '封面高清',
+    information: '提高发现页封面清晰度，加载可能变慢'
+  },
   live2DV2: {
     hd: '看板娘 Live2D'
   },

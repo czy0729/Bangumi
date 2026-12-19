@@ -12,6 +12,7 @@ import { useBoolean } from '@utils/hooks'
 import { WEB } from '@constants'
 import { getShows } from '../../utils'
 import { IconHome } from '../icons'
+import DiscoveryHiRes from './discovery-hi-res'
 import DiscoveryMenuNum from './discovery-menu-num'
 import DiscoveryTodayOnair from './discovery-today-onair'
 import Live2D from './live-2d'
@@ -52,6 +53,7 @@ function Discovery({ filter, open = false }: Props) {
           <Live2DVoice filter={filter} />
         )}
         {shows.discoveryTodayOnair && <DiscoveryTodayOnair filter={filter} />}
+        {shows.discoveryHiRes && <DiscoveryHiRes filter={filter} />}
       </ActionSheet>
     </>
   )
