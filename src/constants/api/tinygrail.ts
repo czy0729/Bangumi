@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-05-22 14:04:11
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-03 23:06:11
+ * @Last Modified time: 2026-12-20 16:15:43
  *
  * 小圣杯
  *  - https://bgm.tv/dev/app/1143
@@ -332,14 +332,34 @@ export const API_TINYGRAIL_BONUS_DAILY = () => `${API_HOST_TINYGRAIL}/api/event/
 /** 节日奖励 */
 export const API_TINYGRAIL_BONUS_HOLIDAY = () => `${API_HOST_TINYGRAIL}/api/event/holiday/bonus`
 
-/** 环保刮刮乐 */
-export const API_TINYGRAIL_SCRATCH = () => `${API_HOST_TINYGRAIL}/api/event/scratch/bonus2`
+/** 圣殿对战大厅 */
+export const API_TINYGRAIL_DUEL_LOBBY = () => `${API_HOST_TINYGRAIL}/api/duel/lobby`
 
-/** 幻想乡刮刮乐 */
-export const API_TINYGRAIL_SCRATCH2 = () => `${API_HOST_TINYGRAIL}/api/event/scratch/bonus2/true`
+/** 圣殿对战开始 */
+export const API_TINYGRAIL_DUEL_START = () => `${API_HOST_TINYGRAIL}/api/duel/start`
 
-/** 查询今天刮刮乐刮了多少次 */
-export const API_TINYGRAIL_DAILY_COUNT = () => `${API_HOST_TINYGRAIL}/api/event/daily/count/10`
+/** 圣殿对战出牌 */
+export const API_TINYGRAIL_DUEL_ACTION = () => `${API_HOST_TINYGRAIL}/api/duel/action`
+
+/** 圣殿对战领奖预览 */
+export const API_TINYGRAIL_DUEL_PREVIEW = () => `${API_HOST_TINYGRAIL}/api/duel/preview`
+
+/** 圣殿对战领奖 */
+export const API_TINYGRAIL_DUEL_CLAIM = () => `${API_HOST_TINYGRAIL}/api/duel/claim`
+
+/** 圣殿对战全服胜率榜 */
+export const API_TINYGRAIL_DUEL_RANKING = (
+  days: number = 7,
+  players: boolean = false,
+  page: number = 0,
+  mode: string = ''
+) =>
+  `${API_HOST_TINYGRAIL}/api/duel/ranking?days=${days}&players=${players}&page=${page}&mode=${encodeURIComponent(
+    mode
+  )}`
+
+/** 圣殿对战账号对局记录 */
+export const API_TINYGRAIL_DUEL_HISTORY = () => `${API_HOST_TINYGRAIL}/api/duel/history`
 
 /* -------------------------------------------------------------------------- */
 /* 搜索 / 统计                                                                 */

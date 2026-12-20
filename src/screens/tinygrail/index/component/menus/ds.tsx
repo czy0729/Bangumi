@@ -51,9 +51,9 @@ export const MENU_ITEMS: MenuItems = [
     icon: 'md-change-history'
   },
   {
-    title: '圣杯广场',
-    pathname: 'TinygrailTransaction',
-    icon: 'md-data-usage',
+    title: '圣殿对战',
+    pathname: 'TinygrailDuel',
+    icon: 'md-videogame-asset',
     style: () => ({
       backgroundColor: _.colorTinygrailActive
     })

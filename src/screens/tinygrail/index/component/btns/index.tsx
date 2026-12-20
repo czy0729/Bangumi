@@ -16,25 +16,12 @@ import { memoStyles } from './styles'
 import type { Ctx } from '../../types'
 
 function Btns() {
-  const { $ } = useStore<Ctx>()
+  const { $, navigation } = useStore<Ctx>()
 
   const styles = memoStyles()
 
-  const price = 2000 * 2 ** ($.state.count || 0)
   const memoMenu = useMemo(
     () => [
-      {
-        title: '刮刮乐',
-        action: () => {
-          if (tinygrailStore.checkAuth()) $.doLottery()
-        }
-      },
-      {
-        title: `幻想乡刮刮乐(${price})`,
-        action: () => {
-          if (tinygrailStore.checkAuth()) $.doLottery(true)
-        }
-      },
       {
         title: '每周分红',
         action: () => {
@@ -44,9 +31,10 @@ function Btns() {
       },
       { title: '每日签到', action: () => $.doGetBonusDaily() },
       { title: '节日福利', action: () => $.doGetBonusHoliday() },
+      { title: '圣杯广场', action: () => navigation.push('TinygrailTransaction') },
       { title: '重新授权', action: () => $.doAuth() }
     ],
-    [$, price]
+    [$, navigation]
   )
   const memoData = useMemo(() => memoMenu.map(item => item.title), [memoMenu])
 

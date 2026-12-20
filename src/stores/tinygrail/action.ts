@@ -29,15 +29,19 @@ import {
   API_TINYGRAIL_CANCEL_ASK,
   API_TINYGRAIL_CANCEL_BID,
   API_TINYGRAIL_CHARA_STAR,
-  API_TINYGRAIL_DAILY_COUNT,
+  API_TINYGRAIL_DUEL_ACTION,
+  API_TINYGRAIL_DUEL_CLAIM,
+  API_TINYGRAIL_DUEL_HISTORY,
+  API_TINYGRAIL_DUEL_LOBBY,
+  API_TINYGRAIL_DUEL_PREVIEW,
+  API_TINYGRAIL_DUEL_RANKING,
+  API_TINYGRAIL_DUEL_START,
   API_TINYGRAIL_INIT,
   API_TINYGRAIL_JOIN,
   API_TINYGRAIL_LINK,
   API_TINYGRAIL_MAGIC,
   API_TINYGRAIL_OSS_SIGNATURE,
   API_TINYGRAIL_SACRIFICE,
-  API_TINYGRAIL_SCRATCH,
-  API_TINYGRAIL_SCRATCH2,
   API_TINYGRAIL_SEARCH,
   API_TINYGRAIL_SEND_RED_PACKET,
   SDK
@@ -48,6 +52,9 @@ import { TEXT_TINYGRAIL_WARNING } from './ds'
 
 import type { ApiTinygrailMagic } from '@constants/api/types'
 import type { Id, MonoId, UserId } from '@types'
+
+const DUEL_READ_TIMEOUT = 15000
+const DUEL_WRITE_TIMEOUT = 40000
 
 export default class Action extends Fetch {
   updateCookie = (cookie: string) => {
@@ -328,19 +335,155 @@ export default class Action extends Fetch {
     return data
   }
 
-  /** 刮刮乐 */
-  doLottery = async (isBonus2 = false) => {
-    const { data } = await this.fetch(
-      isBonus2 ? API_TINYGRAIL_SCRATCH2() : API_TINYGRAIL_SCRATCH(),
-      true
+  /** 圣殿对战大厅 */
+  fetchDuelLobby = async () => {
+    const res = await this.fetch(
+      API_TINYGRAIL_DUEL_LOBBY(),
+      false,
+      undefined,
+      false,
+      {},
+      DUEL_READ_TIMEOUT
     )
-    return data
+    return res?.data
   }
 
-  /** 检测今天刮刮乐刮了多少次 */
-  doCheckDaily = async () => {
-    const { data } = await this.fetch(API_TINYGRAIL_DAILY_COUNT())
-    return data
+  /** 圣殿对战开始 */
+  doDuelStart = async ({
+    hero,
+    auto,
+    units,
+    revision,
+    requestId,
+    owner
+  }: {
+    hero: number
+    auto: boolean
+    units: number
+    revision: number
+    requestId: string
+    owner: number
+  }) => {
+    const res = await this.fetch(
+      API_TINYGRAIL_DUEL_START(),
+      true,
+      { hero, auto, units, revision, requestId, owner },
+      false,
+      {},
+      DUEL_WRITE_TIMEOUT
+    )
+    return res?.data
+  }
+
+  /** 圣殿对战出牌 */
+  doDuelAction = async ({
+    auto,
+    boost,
+    change,
+    revision,
+    requestId,
+    owner
+  }: {
+    auto: boolean
+    boost: boolean
+    change: boolean
+    revision: number
+    requestId: string
+    owner: number
+  }) => {
+    const res = await this.fetch(
+      API_TINYGRAIL_DUEL_ACTION(),
+      true,
+      { auto, boost, change, revision, requestId, owner },
+      false,
+      {},
+      DUEL_WRITE_TIMEOUT
+    )
+    return res?.data
+  }
+
+  /** 圣殿对战领奖预览 */
+  doDuelPreview = async ({
+    keep,
+    revision,
+    requestId,
+    owner
+  }: {
+    keep: number[]
+    revision: number
+    requestId: string
+    owner: number
+  }) => {
+    const res = await this.fetch(
+      API_TINYGRAIL_DUEL_PREVIEW(),
+      true,
+      { keep, revision, requestId, owner },
+      false,
+      {},
+      DUEL_WRITE_TIMEOUT
+    )
+    return res?.data
+  }
+
+  /** 圣殿对战领奖 */
+  doDuelClaim = async ({
+    keep,
+    quote,
+    revision,
+    requestId,
+    owner
+  }: {
+    keep: number[]
+    quote: string
+    revision: number
+    requestId: string
+    owner: number
+  }) => {
+    const res = await this.fetch(
+      API_TINYGRAIL_DUEL_CLAIM(),
+      true,
+      { keep, quote, revision, requestId, owner },
+      false,
+      {},
+      DUEL_WRITE_TIMEOUT
+    )
+    return res?.data
+  }
+
+  /** 圣殿对战全服胜率榜 */
+  fetchDuelRanking = async ({
+    days = 7,
+    players = false,
+    page = 0,
+    mode = ''
+  }: {
+    days?: number
+    players?: boolean
+    page?: number
+    mode?: string
+  } = {}) => {
+    const res = await this.fetch(
+      API_TINYGRAIL_DUEL_RANKING(days, players, page, mode),
+      false,
+      undefined,
+      false,
+      {},
+      DUEL_READ_TIMEOUT
+    )
+    return res?.data
+  }
+
+  /** 圣殿对战账号对局记录 */
+  fetchDuelHistory = async () => {
+    const res = await this.fetch(
+      API_TINYGRAIL_DUEL_HISTORY(),
+      false,
+      undefined,
+      false,
+      {},
+      DUEL_READ_TIMEOUT
+    )
+    return res?.data
   }
 
   /** 每周分红 */

@@ -8,7 +8,6 @@ import { systemStore, tinygrailStore } from '@stores'
 import {
   alert,
   confirm,
-  date,
   feedback,
   formatNumber,
   getFormhash,
@@ -18,7 +17,6 @@ import {
   urlStringify
 } from '@utils'
 import { queue, t } from '@utils/fetch'
-import { collect, update } from '@utils/kv'
 import {
   addWorkerLog,
   axiosWithProxy,
@@ -182,54 +180,6 @@ export default class Action extends Fetch {
       alert(message, '股息预测')
     } catch (error) {
       info('获取股息预测失败')
-    }
-  }
-
-  /** 刮刮乐 */
-  doLottery = async (
-    /** 是否幻想乡 */
-    isBonus2: boolean = false
-  ) => {
-    if (!tinygrailStore.cookie) {
-      info('请先授权')
-      return
-    }
-
-    try {
-      this.setState({
-        loadingBonus: true
-      })
-
-      const { State, Value, Message } = await tinygrailStore.doLottery(isBonus2)
-      this.setState({
-        loadingBonus: false
-      })
-      feedback()
-
-      if (State === 0) {
-        if (isBonus2) {
-          t('小圣杯.幻想乡刮刮乐', {
-            nextPrice: this.nextPrice
-          })
-        } else {
-          t('小圣杯.刮刮乐')
-        }
-
-        this.setState({
-          bonus: Value,
-          isBonus2
-        })
-        this.onShowModal()
-        await this.checkCount()
-        this.pushLotteryLog()
-      } else {
-        info(Message)
-      }
-    } catch (error) {
-      this.setState({
-        loadingBonus: false
-      })
-      info('操作失败，或授权状态已过期')
     }
   }
 
@@ -545,74 +495,6 @@ export default class Action extends Fetch {
     t('小圣杯.缩略资金', {
       short: this.short
     })
-  }
-
-  /** 显示刮奖弹窗 */
-  onShowModal = () => {
-    this.setState({
-      visible: true
-    })
-  }
-
-  /** 收起刮奖弹窗 */
-  onCloseModal = () => {
-    this.setState({
-      visible: false
-    })
-
-    setTimeout(() => {
-      this.setState({
-        bonus: []
-      })
-    }, 400)
-  }
-
-  /** 检测今天刮刮乐刮了多少次 */
-  checkCount = async () => {
-    if (!tinygrailStore.cookie) return
-
-    const { State, Value } = await tinygrailStore.doCheckDaily()
-    if (State === 0) {
-      this.setState({
-        count: Value
-      })
-    }
-  }
-
-  /** 参加每日刮刮乐排行榜 */
-  pushLotteryLog = async () => {
-    if (!tinygrailStore.cookie) return false
-
-    try {
-      const { bonus } = this.state
-      const { username, nickname, avatar } = this.userInfo
-
-      const now = getTimestamp()
-      const userId = `tinygrail_lottery_${date('ymd', now)}`
-      const detailId = `${userId}_${username}_${date('His', now)}`
-      await update(detailId, {
-        price: this.currentPrice,
-        total: bonus.reduce((total, item) => total + item.Amount * item.CurrentPrice, 0),
-        list: bonus.map(item => [
-          item.Id,
-          item.Cover,
-          item.Name,
-          item.Level,
-          item.CurrentPrice,
-          item.Amount
-        ]),
-        user: {
-          username,
-          nickname,
-          avatar: avatar?.large || ''
-        }
-      })
-      await collect(userId, detailId, true)
-
-      return true
-    } catch {}
-
-    return false
   }
 
   /** 显示 / 收起星之力侧窗 */

@@ -7,7 +7,6 @@
 import { COMPONENT, STAR_INDEX_WEIGHT } from '../ds'
 
 import type { Loaded } from '@types'
-import type { Bonus } from '../types'
 
 export const NAMESPACE = `Screen${COMPONENT}` as const
 
@@ -18,10 +17,6 @@ export const TINYGRAIL_SESSION_COOKIE = '.AspNetCore.Identity.Application'
 
 export const EXCLUDE_STATE = {
   loading: false,
-  visible: false,
-  count: 0,
-  bonus: [] as Bonus,
-  isBonus2: false,
   show: false
 }
 

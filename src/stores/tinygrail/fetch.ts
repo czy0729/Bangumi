@@ -118,7 +118,8 @@ export default class Fetch extends Computed {
     isPost?: boolean,
     data?: any,
     showError?: boolean,
-    headers: Record<string, string> = {}
+    headers: Record<string, string> = {},
+    timeout?: number
   ): any => {
     const config: any = {
       method: isPost ? 'POST' : 'GET',
@@ -130,6 +131,7 @@ export default class Fetch extends Computed {
       }
     }
     if (data) config.data = data
+    if (timeout) config.timeout = timeout
 
     return axios(config).catch(() => {
       if (showError) info('接口出错')

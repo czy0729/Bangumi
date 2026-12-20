@@ -24,7 +24,7 @@ export default class ScreenTinygrail extends Action {
     const authorized = !_loaded && !DEV ? await this.doAuth() : false
     if (!authorized) await this.loadAccount()
 
-    await queue([systemStore.fetchAdvance, this.calculateChange, this.fetchCount, this.checkCount])
+    await queue([systemStore.fetchAdvance, this.calculateChange, this.fetchCount])
 
     return true
   }

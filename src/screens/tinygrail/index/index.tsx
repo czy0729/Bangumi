@@ -11,7 +11,6 @@ import { StoreContext } from '@stores'
 import TinygrailPage from '@tinygrail/_/page'
 import TinygrailStarsLogs from '@tinygrail/_/stars-logs'
 import Auth from './component/auth'
-import BonusModal from './component/bonus-modal'
 import Footer from './component/footer'
 import Menus from './component/menus'
 import Scroll from './component/scroll'
@@ -33,7 +32,6 @@ function Tinygrail(props: NavigationProps) {
             <Menus />
             <Footer />
           </Scroll>
-          <BonusModal />
           <TinygrailStarsLogs
             navigation={navigation}
             show={$.state.show}
