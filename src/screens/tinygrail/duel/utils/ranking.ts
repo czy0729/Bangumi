@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-20 01:40:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 16:20:00
+ * @Last Modified time: 2026-12-20 16:30:00
  *
  * 圣殿对战胜率榜统计
  */
@@ -34,8 +34,8 @@ export function rankDuelRows<T extends DuelRankingRow>(rows: T[]) {
         b.rate - a.rate ||
         b.games - a.games ||
         b.draws - a.draws ||
-        (a.player?.Nickname ?? a.hero?.Name ?? '').localeCompare(
-          b.player?.Nickname ?? b.hero?.Name ?? '',
+        (a.player?.Nickname || a.hero?.Name || '').localeCompare(
+          b.player?.Nickname || b.hero?.Name || '',
           'zh-CN'
         )
     )

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-20 12:40:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 16:20:00
+ * @Last Modified time: 2026-12-20 16:30:00
  *
  * 账号对局记录行
  */
@@ -75,7 +75,7 @@ function RecordRow({ item }: RecordRowProps) {
       <View style={styles.versus}>
         <RecordSide hero={mine} />
         <View style={styles.score}>
-          <Text style={{ color }} size={13} bold>
+          <Text style={stl({ color })} size={13} bold>
             {RESULTS[result]}
           </Text>
           <Text type='tinygrailPlain' size={16} bold>

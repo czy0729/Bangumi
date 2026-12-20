@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-20 01:40:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 16:20:42
+ * @Last Modified time: 2026-12-20 16:30:00
  *
  * 单回合出牌与结算
  */
@@ -35,7 +35,7 @@ function ActionItem({ action, enemy }: ActionItemProps) {
       <View style={_.container.flex}>
         <View style={stl(styles.move, enemy && styles.reverse)}>
           <MoveIcon move={action.move} size={14} color={color} />
-          <Text style={{ color }} size={13} bold>
+          <Text style={stl({ color })} size={13} bold>
             {MOVE_INFO[action.move]?.label || '—'}
           </Text>
           <Text type='tinygrailPlain' size={14} bold>
@@ -62,7 +62,7 @@ function Stats({ player, history }: StatsProps) {
   const { attack, heal, shield, damage } = getPlayerSummary(player)
   return (
     <View style={styles.stats}>
-      <Text style={{ color: damage > 0 ? _.colorAsk : _.colorTinygrailPlain }} size={21} bold>
+      <Text style={stl({ color: damage > 0 ? _.colorAsk : _.colorTinygrailPlain })} size={21} bold>
         {damage ? `−${damage}` : '0'}
       </Text>
       <Text type='tinygrailText' size={11}>
@@ -141,7 +141,7 @@ function Round({ data, progress, lanes, revealing, showTitle }: Props) {
                   ＝
                 </Text>
               ) : null}
-              <Text style={{ color }} size={11} bold align='center' numberOfLines={2}>
+              <Text style={stl({ color })} size={11} bold align='center' numberOfLines={2}>
                 {lane.title}
               </Text>
             </View>

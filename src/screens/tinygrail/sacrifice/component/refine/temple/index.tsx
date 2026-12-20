@@ -52,7 +52,7 @@ function Temple() {
         <Flex style={_.mt._md}>
           <Rank value={$.rank} />
           <Text style={_.ml.xs} type='tinygrailPlain' size={13}>
-            精炼后:
+            股息预估 · 成功 / 崩坏
           </Text>
         </Flex>
         <Text style={_.mt.sm} type='tinygrailText' size={11}>

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-20 01:40:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 16:20:00
+ * @Last Modified time: 2026-12-20 16:30:00
  *
  * 领奖奖励明细
  */
@@ -31,13 +31,13 @@ function Receipt({ bonus, fee, held, net }: Props) {
       <Text type='tinygrailPlain' size={12} bold>
         奖励明细（全部保留）
       </Text>
-      {list.map(item => {
+      {list.map((item, index) => {
         const amount = Number(item.Amount) || 0
         const price = Number(item.CurrentPrice) || 0
         const name = item.Name || `#${item.Id}`
         const nameSize = getDuelNameSize(name, 12, 10)
         return (
-          <View key={String(item.Id)} style={styles.row}>
+          <View key={`${item.Id ?? 'item'}-${index}`} style={styles.row}>
             <View style={styles.icon}>
               {!!item.Cover && (
                 <Image

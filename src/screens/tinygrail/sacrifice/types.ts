@@ -6,6 +6,7 @@
  */
 import type { Characters } from '@stores/tinygrail/types'
 import type { MonoId, WithNavigation } from '@types'
+import type { TABS } from './refine'
 import type Store from './store'
 import type { AUCTIONS_SORT_DS, TEMPLES_SORT_DS, USERS_SORT_DS } from './ds'
 
@@ -18,6 +19,8 @@ export type Params = {
   form?: string
   _props: Partial<Characters>
 }
+
+export type RefineTab = (typeof TABS)[number]
 
 export type AuctionsSort = (typeof AUCTIONS_SORT_DS)[number]
 

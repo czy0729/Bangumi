@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-20 01:40:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 16:20:56
+ * @Last Modified time: 2026-12-20 16:30:00
  *
  * 对战规则说明
  */
@@ -10,6 +10,7 @@ import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Iconfont, Text } from '@components'
 import { _ } from '@stores'
+import { stl } from '@utils'
 import TinygrailScrollView from '@tinygrail/_/scroll-view'
 import { getMoveColor, MOVE_LABELS } from '../../utils'
 import MoveIcon from '../move-icon'
@@ -29,12 +30,12 @@ function Rules() {
           return (
             <View key={effect} style={styles.effect}>
               <MoveIcon move={from} />
-              <Text style={{ color: getMoveColor(from) }} size={12} bold>
+              <Text style={stl({ color: getMoveColor(from) })} size={12} bold>
                 {MOVE_LABELS[from]}
               </Text>
               <Iconfont name='md-navigate-next' size={14} color={_.colorTinygrailText} />
               <MoveIcon move={to} />
-              <Text style={{ color: getMoveColor(to) }} size={12} bold>
+              <Text style={stl({ color: getMoveColor(to) })} size={12} bold>
                 {MOVE_LABELS[to]}
               </Text>
               <Text style={styles.effectText} type='tinygrailPlain' size={12} align='right'>

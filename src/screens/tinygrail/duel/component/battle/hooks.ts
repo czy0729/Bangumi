@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-20 15:30:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 16:20:00
+ * @Last Modified time: 2026-12-20 16:30:00
  *
  * 实时对战与逐回合回放
  */
@@ -10,21 +10,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { Animated, Easing } from 'react-native'
 import { feedback } from '@utils'
 import { useActive, useStableFn } from '@utils/hooks'
+import { ACTION_LABELS } from './ds'
 
-import type { DuelPageStatus, BattleProps, DuelRoundData } from '../../types'
-
-/** 各阶段主按钮文案 */
-const ACTION_LABELS: Partial<Record<DuelPageStatus, string>> = {
-  loading: '正在加载',
-  choose: '选择玩法',
-  starting: '正在匹配',
-  acting: '正在出牌',
-  claiming: '正在领奖',
-  retry: '原票再战',
-  pending: '领取奖励 · 全部保留',
-  done: '返回大厅',
-  error: '刷新状态'
-}
+import type { BattleProps, DuelRoundData } from '../../types'
 
 export function useBattle({ duel, record, onClose }: BattleProps) {
   const [position, setPosition] = useState(0)

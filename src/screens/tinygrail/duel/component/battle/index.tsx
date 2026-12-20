@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-20 15:30:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 16:20:00
+ * @Last Modified time: 2026-12-20 16:30:00
  *
  * 实时对战与回放的对阵栏、战报和操作区
  */
@@ -83,7 +83,7 @@ function Battle(props: BattleProps) {
         contentContainerStyle={styles.content}
       >
         <View style={stl(styles.title, !round && !bonus.length && styles.center)}>
-          <Text style={{ color }} size={25} bold align='center'>
+          <Text style={stl({ color })} size={25} bold align='center'>
             {title}
           </Text>
           <Text style={styles.caption} type='tinygrailText' size={13} align='center'>
@@ -99,7 +99,7 @@ function Battle(props: BattleProps) {
                     )}
                     <View style={styles.move}>
                       <MoveIcon move={move} size={26} />
-                      <Text style={{ color: getMoveColor(move) }} size={13} bold>
+                      <Text style={stl({ color: getMoveColor(move) })} size={13} bold>
                         {MOVE_LABELS[move]}
                       </Text>
                     </View>

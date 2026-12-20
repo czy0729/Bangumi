@@ -117,6 +117,56 @@ export default class Fetch extends Computed {
       !monoStore.picTotal(this.name)
     )
 
+  protected refineReadId = 0
+
+  fetchRefine = () => this.readRefine(false)
+
+  fetchEarlierRefine = () => this.readRefine(true)
+
+  private readRefine = async (more: boolean) => {
+    const { refinePanel, refineBusy, refineVisible, refineError } = this.state
+    if (!refineVisible || refineBusy) return
+    const rows = refinePanel?.History || []
+    if (more && (!rows.length || rows.length >= refinePanel.Attempts || refineError)) return
+
+    const id = ++this.refineReadId
+    this.setState({
+      refineBusy: more ? 'more' : 'read',
+      refineConfirming: false,
+      refineMoreError: ''
+    })
+    try {
+      const panel = await tinygrailStore.fetchRefineV2(
+        this.monoId,
+        more ? rows[rows.length - 1].Id : 0
+      )
+      if (id !== this.refineReadId) return
+      if (more) {
+        const seen = new Set(rows.map(row => String(row.Id)))
+        const earlier = panel.History.filter(row => !seen.has(String(row.Id)))
+        if (!earlier.length) throw new Error('未读取到更早记录')
+        if (panel.Attempts !== refinePanel.Attempts) {
+          this.setState({ refineError: '精炼记录已变化，请刷新后核对。' })
+          return
+        }
+        this.setState({ refinePanel: { ...panel, History: rows.concat(earlier) } })
+      } else {
+        this.setState({ refinePanel: panel, refineError: '', refined: false })
+        if (refineError && refinePanel) this.syncRefineAssets()
+      }
+    } catch (error) {
+      if (id !== this.refineReadId) return
+      const message = error instanceof Error ? error.message : '无法读取精炼记录'
+      this.setState(more ? { refineMoreError: message } : { refineError: message })
+    } finally {
+      if (id === this.refineReadId) this.setState({ refineBusy: '' })
+    }
+  }
+
+  protected syncRefineAssets = () => {
+    void Promise.allSettled([this.fetchMyTemple(), this.fetchCharaTemple(), this.fetchAssets()])
+  }
+
   /** 更新我的资产 */
   updateMyCharaAssets = () =>
     this.withFocus(() => {

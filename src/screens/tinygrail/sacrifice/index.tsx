@@ -14,6 +14,7 @@ import AuctionList from './component/auction-list'
 import Info from './component/info'
 import Items from './component/items'
 import Refine from './component/refine'
+import RefineModal from './component/refine-modal'
 import Sacrifice from './component/sacrifice'
 import Starforces from './component/starforces'
 import Temples from './component/temples'
@@ -46,6 +47,7 @@ function TinygrailSacrifice(props: NavigationProps) {
           </TinygrailScrollView>
         </TinygrailPage>
         <Header />
+        <RefineModal />
       </StoreContext.Provider>
     </Component>
   )

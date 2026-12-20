@@ -2,13 +2,15 @@
  * @Author: czy0729
  * @Date: 2021-03-06 16:26:10
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-08 00:30:00
+ * @Last Modified time: 2026-12-20 20:00:00
  */
 import { ToastAndroid } from 'react-native'
 import { getTimestamp, throttle, titleCase, toFixed } from '@utils'
 import { info } from '@utils/ui'
 import { IOS } from '@constants'
 import { INIT_CHARACTERS_ITEM } from './init'
+
+import type { RefinePanel } from './types'
 
 /**
  * 计算角色当前股息
@@ -108,4 +110,126 @@ export function toCharacter(item: any, keys = TO_CHARACTER_KEYS) {
   })
 
   return data
+}
+
+const REFINE_OPTION_MODES = [0, 1, 2] as const
+const INTEGER_TOKEN_RE = /^-?(0|[1-9]\d*)$/
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === 'object' && !Array.isArray(value)
+}
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value)
+}
+
+function isRefineOdds(value: unknown): value is number[] {
+  return Array.isArray(value) && value.length === 5 && value.every(isFiniteNumber)
+}
+
+/**
+ * 解析精炼接口的原始 JSON，保留超出安全范围的整数
+ *
+ * @param raw 原始响应文本
+ */
+export function parseRefineJSON(raw: string): unknown {
+  let output = ''
+  let inString = false
+  for (let i = 0; i < raw.length; i += 1) {
+    const char = raw[i]
+    if (inString) {
+      output += char
+      if (char === '\\') {
+        i += 1
+        output += raw[i] || ''
+      } else if (char === '"') {
+        inString = false
+      }
+      continue
+    }
+
+    if (char === '"') {
+      inString = true
+      output += char
+      continue
+    }
+
+    if (char === '-' || (char >= '0' && char <= '9')) {
+      let end = i + 1
+      while (end < raw.length && /[0-9eE+.-]/.test(raw[end])) end += 1
+      const token = raw.slice(i, end)
+      output +=
+        INTEGER_TOKEN_RE.test(token) && !Number.isSafeInteger(Number(token)) ? `"${token}"` : token
+      i = end - 1
+      continue
+    }
+
+    output += char
+  }
+  return JSON.parse(output) as unknown
+}
+
+/** 校验精炼面板响应字段完整性 */
+export function isRefinePanel(value: unknown): value is RefinePanel {
+  if (!isRecord(value)) return false
+  if (
+    ![value.Refine, value.Peak, value.Assets, value.Sacrifices, value.Balance].every(
+      isFiniteNumber
+    ) ||
+    !Number.isInteger(value.Attempts) ||
+    (value.Attempts as number) < 0 ||
+    !(isFiniteNumber(value.TotalCost)
+      ? value.TotalCost >= 0
+      : typeof value.TotalCost === 'string' && /^\d+$/.test(value.TotalCost)) ||
+    typeof value.Legacy !== 'boolean' ||
+    !(
+      value.Previous == null ||
+      (Number.isInteger(value.Previous) &&
+        (value.Previous as number) >= -1 &&
+        (value.Previous as number) <= 4)
+    ) ||
+    !(typeof value.Quote === 'string' || isFiniteNumber(value.Quote)) ||
+    !Array.isArray(value.Options) ||
+    !Array.isArray(value.History)
+  )
+    return false
+
+  const options = value.Options as unknown[]
+  const history = value.History as unknown[]
+  if (
+    !history.every(row => {
+      if (!isRecord(row)) return false
+      const validId =
+        (typeof row.Id === 'string' && !!row.Id) ||
+        (isFiniteNumber(row.Id) && Number.isInteger(row.Id))
+      return (
+        validId &&
+        typeof row.LogTime === 'string' &&
+        !!row.LogTime &&
+        REFINE_OPTION_MODES.includes(row.Mode as 0 | 1 | 2) &&
+        isFiniteNumber(row.Cost) &&
+        row.Cost >= 0 &&
+        Number.isInteger(row.Outcome) &&
+        (row.Outcome as number) >= 0 &&
+        (row.Outcome as number) <= 4 &&
+        isFiniteNumber(row.PreviousLevel) &&
+        row.PreviousLevel >= 0 &&
+        isFiniteNumber(row.FinalLevel) &&
+        row.FinalLevel >= 0 &&
+        typeof row.Odds === 'string'
+      )
+    })
+  )
+    return false
+
+  return REFINE_OPTION_MODES.every(mode => {
+    const option = options.find(item => isRecord(item) && item.Mode === mode)
+    return (
+      isRecord(option) &&
+      isFiniteNumber(option.Cost) &&
+      option.Cost >= 0 &&
+      isRefineOdds(option.Odds) &&
+      isRefineOdds(option.BaseOdds)
+    )
+  })
 }

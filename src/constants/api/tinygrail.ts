@@ -293,6 +293,12 @@ export const API_TINYGRAIL_MY_AUCTION_LIST = () =>
 /** 我的道具 */
 export const API_TINYGRAIL_ITEMS = () => `${API_HOST_TINYGRAIL}/api/chara/user/item/0/1/50`
 
+/** 圣殿精炼，读取时携带记录游标 */
+export const API_TINYGRAIL_REFINE_V2 = (monoId: Id, before?: number | string) =>
+  `${API_HOST_TINYGRAIL}/api/magic/refine/v2/${monoId}${
+    before == null ? '' : `?before=${encodeURIComponent(before)}`
+  }`
+
 /** 使用道具 */
 export const API_TINYGRAIL_MAGIC = (
   monoId: Id,

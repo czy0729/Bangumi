@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-10-28 21:44:50
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-08-21 16:06:19
+ * @Last Modified time: 2026-12-20 20:00:00
  */
 import type { Loaded, Override, UserId } from '@types'
 import type { INIT_CHARACTERS_ITEM, INIT_RICH } from './init'
@@ -43,6 +43,65 @@ export type MyTemple = {
   lastActive: string
   _loaded: Loaded
 }
+
+export type RefineMode = 0 | 1 | 2
+
+export type RefineOutcome = 0 | 1 | 2 | 3 | 4
+
+export type RefineOption = {
+  Mode: RefineMode
+  Cost: number
+  Odds: number[]
+  BaseOdds: number[]
+}
+
+export type RefineHistoryRow = Pick<RefineOption, 'Mode' | 'Cost'> & {
+  Id: number | string
+  LogTime: string
+  Outcome: RefineOutcome
+  PreviousLevel: number
+  FinalLevel: number
+  Odds: string
+}
+
+export type RefinePanel = {
+  Refine: number
+  Peak: number
+  Assets: number
+  Sacrifices: number
+  Balance: number
+  Legacy: boolean
+  Previous?: RefineOutcome | -1 | null
+  Attempts: number
+  TotalCost: number | string
+  Quote: string | number
+  Options: RefineOption[]
+  History: RefineHistoryRow[]
+}
+
+export type RefinePayload = {
+  State: number
+  Message?: string
+  Value?: unknown
+}
+
+export type RefineResponse = {
+  data: RefinePayload | string
+  request?: {
+    _response?: string
+    responseText?: string
+  }
+}
+
+export type RefineRequestError = Error & {
+  /** 失败后是否需要刷新面板核对服务端状态 */
+  needsRefresh?: boolean
+}
+
+export type RefineRequest = Pick<RefineOption, 'Mode'> &
+  Pick<RefinePanel, 'Quote'> & {
+    AcceptLegacyRisk: boolean
+  }
 
 export type TinygrailItemsItem = {
   id: number

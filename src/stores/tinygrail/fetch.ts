@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2023-04-26 14:38:09
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-05-29 07:26:09
+ * @Last Modified time: 2026-12-20 20:00:00
  */
 import { toJS } from 'mobx'
 import { getTimestamp, HTMLDecode, info, lastDate, toFixed } from '@utils'
@@ -119,12 +119,13 @@ export default class Fetch extends Computed {
     data?: any,
     showError?: boolean,
     headers: Record<string, string> = {},
-    timeout?: number
+    timeout?: number,
+    responseType: 'json' | 'text' = 'json'
   ): any => {
     const config: any = {
       method: isPost ? 'POST' : 'GET',
       url,
-      responseType: 'json',
+      responseType,
       headers: {
         Cookie: this.cookie,
         ...headers

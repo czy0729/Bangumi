@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-20 01:40:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 16:20:00
+ * @Last Modified time: 2026-12-20 16:30:00
  *
  * 近期回放列表
  */
@@ -11,6 +11,7 @@ import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Iconfont, Text, Touchable } from '@components'
 import { _ } from '@stores'
+import { stl } from '@utils'
 import { getDuelLinkColor } from '../../ds'
 import { formatDuelRecordTime } from '../../utils'
 import { OUTCOME } from './ds'
@@ -44,14 +45,14 @@ function Replays({ history, onOpen }: Props) {
       {(expanded ? history : history.slice(0, 3)).map(record => (
         <Touchable key={record.id} style={styles.record} onPress={() => onOpen(record)}>
           <Text
-            style={{
+            style={stl({
               color:
                 record.result === 'win'
                   ? _.colorBid
                   : record.result === 'lose'
                   ? _.colorAsk
                   : _.colorTinygrailText
-            }}
+            })}
             size={16}
             bold
           >

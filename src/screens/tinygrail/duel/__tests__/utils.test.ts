@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-20 02:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 16:16:53
+ * @Last Modified time: 2026-12-20 16:30:00
  *
  * 圣殿对战工具函数测试
  */
@@ -408,6 +408,28 @@ describe('胜率榜统计', () => {
     expect(rows.map(row => row.hero?.Name)).toEqual(['C', 'B', 'A'])
     expect(rows.map(row => row.qualified)).toEqual([true, true, false])
     expect(rows[1]).toMatchObject({ games: 5, rate: 0.6 })
+  })
+
+  it('玩家昵称为空时回退主将名称参与排序', () => {
+    const makeRow = (name: string) => ({
+      player: { Id: 1, Nickname: '', Avatar: '' },
+      hero: {
+        Id: 1,
+        Name: name,
+        Level: 1,
+        Tier: 1,
+        Refine: 0,
+        Icon: '',
+        Player: { Id: 1, Nickname: '', Avatar: '' }
+      },
+      wins: 3,
+      draws: 0,
+      losses: 0,
+      rate: 1,
+      qualified: false
+    })
+    const rows = rankDuelRows([makeRow('B'), makeRow('A')])
+    expect(rows.map(row => row.hero?.Name)).toEqual(['A', 'B'])
   })
 
   it('从对局记录统计主将胜率', () => {

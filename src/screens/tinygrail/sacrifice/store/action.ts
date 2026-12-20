@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-05-19 08:33:10
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-06 12:00:00
+ * @Last Modified time: 2026-12-20 20:00:00
  */
 import { tinygrailStore } from '@stores'
 import {
@@ -17,9 +17,11 @@ import {
 } from '@utils'
 import { t } from '@utils/fetch'
 import { ITEMS_TYPE } from '@tinygrail/_/characters-modal'
+import { getRefineAction } from '../refine'
 import Fetch from './fetch'
 
-import type { AuctionsSort, TemplesSort, UsersSort } from '../types'
+import type { RefineMode, RefineRequestError } from '@stores/tinygrail/types'
+import type { AuctionsSort, RefineTab, TemplesSort, UsersSort } from '../types'
 
 export default class Action extends Fetch {
   refresh = () => {
@@ -336,41 +338,122 @@ export default class Action extends Fetch {
     }
   }
 
-  /** 精炼 */
-  doRefine = async () => {
-    if (this.state.loadingRefine) return
-
+  openRefine = () => {
+    if (this.state.refineVisible || !tinygrailStore.checkAuth()) return
     this.setState({
-      loadingRefine: true
+      refineVisible: true,
+      refineTab: '精炼',
+      refineMode: 0,
+      refineConfirming: false,
+      refineResult: false,
+      refineError: '',
+      refineMoreError: '',
+      refined: false
     })
+    return this.fetchRefine()
+  }
 
-    const result = await tinygrailStore
-      .doMagic({
-        monoId: this.monoId,
-        type: 'refine'
-      })
-      .catch(() => null)
+  closeRefine = () => {
+    if (this.state.refineBusy === 'submit') return
+    ++this.refineReadId
+    this.setState({
+      refineVisible: false,
+      refinePanel: null,
+      refineBusy: '',
+      refineConfirming: false,
+      refineResult: false,
+      refineError: '',
+      refineMoreError: ''
+    })
+  }
 
-    if (!result) {
-      info('操作失败，或授权状态已过期')
-      this.setState({
-        loadingRefine: false
-      })
+  backRefine = () => {
+    if (this.state.refineBusy === 'submit') return
+    if (this.state.refineConfirming) {
+      this.cancelRefineConfirm()
       return
     }
+    this.closeRefine()
+  }
 
-    const { Value, Message } = result
+  returnRefine = () => {
+    if (this.state.refineBusy === 'submit') return
+    this.setState({ refineResult: false })
+  }
+
+  cancelRefineConfirm = () => {
+    if (this.state.refineBusy === 'submit') return
+    this.setState({ refineConfirming: false })
+  }
+
+  selectRefineTab = (refineTab: RefineTab) => {
+    if (this.state.refineBusy === 'submit') return
+    this.setState({ refineTab, refineConfirming: false, refineResult: false })
+  }
+
+  selectRefineMode = (refineMode: RefineMode) => {
+    if (this.state.refineBusy) return
+    this.setState({ refineMode, refineConfirming: false })
+  }
+
+  toggleRefineAnimation = () => {
+    this.setState({ refineAnimated: !this.state.refineAnimated })
+  }
+
+  doRefine = async () => {
+    const {
+      refinePanel,
+      refineMode,
+      refineConfirming,
+      refineVisible,
+      refineTab,
+      refineBusy,
+      refineError,
+      refineResult
+    } = this.state
+    if (
+      !refineVisible ||
+      !refinePanel ||
+      refineTab !== '精炼' ||
+      refineBusy ||
+      refineError ||
+      refineResult
+    )
+      return
+    const { blocked, review, request } = getRefineAction(refinePanel, refineMode, refineConfirming)
+    if (blocked || !tinygrailStore.checkAuth()) return
+    if (review) {
+      this.setState({ refineConfirming: true })
+      return
+    }
+    if (!request) return
+
+    this.setState({ refineBusy: 'submit', refineConfirming: false })
+    try {
+      const panel = await tinygrailStore.doRefineV2(this.monoId, request)
+      const result = panel.History[0]
+      if (!result) throw new Error('未收到本次精炼记录')
+      this.setState({
+        refinePanel: panel,
+        refineMode: result.Outcome === 4 ? 0 : refineMode,
+        refineMoreError: '',
+        refineResult: true,
+        refined: true
+      })
+    } catch (error) {
+      const message = error instanceof Error ? error.message : '未能确认结算结果'
+      const needsRefresh =
+        !(error instanceof Error) || (error as RefineRequestError).needsRefresh !== false
+      this.setState({
+        refineError: needsRefresh ? `${message}。请刷新后核对精炼记录。` : message
+      })
+      return
+    } finally {
+      this.setState({ refineBusy: '' })
+    }
+    this.syncRefineAssets()
     feedback()
-    t('资产重组.使用道具', {
-      type: '精炼',
-      monoId: this.monoId
-    })
-
-    info(Message || Value)
-    this.setState({
-      loadingRefine: false
-    })
-    tinygrailStore.fetchCharaTemple(this.monoId)
+    t('资产重组.使用道具', { type: '精炼', monoId: this.monoId })
   }
 
   // -------------------- page --------------------
@@ -532,14 +615,6 @@ export default class Action extends Fetch {
     this.setState({
       isSale: !this.state.isSale
     })
-  }
-
-  /** 切换是否二次确认精炼 */
-  switchConfirmRefine = () => {
-    this.setState({
-      confirmRefine: !this.state.confirmRefine
-    })
-    this.save()
   }
 
   /** 展开收起封面 */

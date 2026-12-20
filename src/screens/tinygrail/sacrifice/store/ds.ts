@@ -6,8 +6,9 @@
  */
 import { AUCTIONS_SORT_DS, COMPONENT, TEMPLES_SORT_DS, USERS_SORT_DS } from '../ds'
 
+import type { RefineMode, RefinePanel } from '@stores/tinygrail/types'
 import type { Loaded } from '@types'
-import type { AuctionsSort, TemplesSort, UsersSort } from '../types'
+import type { AuctionsSort, RefineTab, TemplesSort, UsersSort } from '../types'
 
 export const NAMESPACE = `Screen${COMPONENT}`
 
@@ -40,7 +41,17 @@ export const EXCLUDE_STATE = {
   auctionPrice: 0 as string | number,
   starForcesValue: 0,
   loading: false,
-  loadingRefine: false,
+  refineVisible: false,
+  refinePanel: null as RefinePanel | null,
+  refineTab: '精炼' as RefineTab,
+  refineMode: 0 as RefineMode,
+  refineBusy: '' as '' | 'read' | 'more' | 'submit',
+  refineError: '',
+  refineMoreError: '',
+  refineConfirming: false,
+  refineResult: false,
+  refined: false,
+  refineAnimated: true,
 
   /** 当前页面实例是否在路由栈中 */
   focused: true
@@ -95,9 +106,6 @@ export const STATE = {
 
   /** 角色独立 */
   lastSacrifice: INIT_LAST_SACRIFICE,
-
-  /** 精炼二次确认 */
-  confirmRefine: true,
 
   /** 竞拍记录排序 */
   auctionsSort: AUCTIONS_SORT_DS[0] as AuctionsSort,

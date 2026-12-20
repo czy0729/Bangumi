@@ -10,12 +10,9 @@ export const styles = _.create({
   touch: {
     paddingVertical: 12
   },
-  switch: {
-    marginRight: -8,
-    transform: [
-      {
-        scale: 0.64
-      }
-    ]
+  expanded: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between'
   }
 })
