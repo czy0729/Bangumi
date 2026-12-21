@@ -2,58 +2,32 @@
  * @Author: czy0729
  * @Date: 2021-03-08 21:36:12
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-01-14 08:11:58
+ * @Last Modified time: 2026-12-20 21:00:00
+ *
+ * 道具与角色选择
  */
-import { useCallback, useState } from 'react'
-import { View } from 'react-native'
+import { useState } from 'react'
 import { observer } from 'mobx-react'
-import { Flex } from '@components'
-import { _, useStore } from '@stores'
-import Head from './head'
+import { useStableFn } from '@utils/hooks'
 import List from './list'
 import Modal from './modal'
-import { memoStyles } from './styles'
-
-import type { Ctx } from '../../types'
 
 function Items() {
-  const { $ } = useStore<Ctx>()
-
   const [title, setTitle] = useState('')
   const [visible, setVisible] = useState(false)
-
-  const handleOpen = useCallback((title: string) => {
+  const handleOpen = useStableFn((title: string) => {
     setTitle(title)
     setVisible(true)
-  }, [])
-  const handleClose = useCallback(() => {
+  })
+  const handleClose = useStableFn(() => {
     setTitle('')
     setVisible(false)
-  }, [])
-
-  const styles = memoStyles()
-
-  if ($.state.showItems) {
-    return (
-      <View
-        style={[
-          styles.container,
-          {
-            width: _.window.width
-          }
-        ]}
-      >
-        <Head />
-        <List onOpen={handleOpen} />
-        <Modal title={title} visible={visible} onClose={handleClose} />
-      </View>
-    )
-  }
-
+  })
   return (
-    <Flex.Item style={styles.container}>
-      <Head />
-    </Flex.Item>
+    <>
+      <List onOpen={handleOpen} />
+      <Modal title={title} visible={visible} onClose={handleClose} />
+    </>
   )
 }
 

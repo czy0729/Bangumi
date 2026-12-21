@@ -2,23 +2,44 @@
  * @Author: czy0729
  * @Date: 2022-11-11 06:16:01
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-01-14 08:19:35
+ * @Last Modified time: 2026-12-21 00:00:00
+ *
+ * 圣殿三列网格样式
  */
 import { _ } from '@stores'
+import { flexStyle } from '@components'
+import { COLOR_SECONDARY, CONTROL, SPACE } from '@tinygrail/ui'
 
-export const memoStyles = _.memoStyles(() => {
-  const { width } = _.grid(3)
-  const imageHeight = Math.floor(width * 1.28)
-
-  return {
-    temples: {
-      paddingTop: _.md,
-      paddingHorizontal: _.wind - _._wind
-    },
-    placeholder: {
-      width,
-      height: imageHeight,
-      marginLeft: _.md - 4
-    }
-  }
-})
+export const memoStyles = _.memoStyles(() => ({
+  temples: {
+    ...flexStyle({ wrap: 'wrap', align: 'stretch' }),
+    columnGap: SPACE.row,
+    rowGap: SPACE.block,
+    paddingTop: SPACE.block
+  },
+  portrait: { width: '100%', aspectRatio: 3 / 4 },
+  image: { position: 'absolute', top: 0, left: 0 },
+  shade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 48 },
+  owner: {
+    ...flexStyle(),
+    position: 'absolute',
+    left: SPACE.row,
+    right: SPACE.row,
+    bottom: SPACE.row,
+    gap: SPACE.inline
+  },
+  name: { color: '#ffffff', flex: 1 },
+  progress: { marginTop: SPACE.inline, marginHorizontal: SPACE.micro },
+  extra: {
+    marginTop: SPACE.micro,
+    color: _.select(...COLOR_SECONDARY),
+    fontVariant: ['tabular-nums']
+  },
+  link: {
+    ...flexStyle({ justify: 'center' }),
+    minHeight: CONTROL.touch,
+    minWidth: CONTROL.touch,
+    gap: SPACE.inline
+  },
+  secondary: { color: _.select(...COLOR_SECONDARY) }
+}))

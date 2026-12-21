@@ -1,0 +1,28 @@
+/*
+ * @Author: czy0729
+ * @Date: 2026-12-20 21:00:00
+ * @Last Modified by: czy0729
+ * @Last Modified time: 2026-12-22 00:00:00
+ *
+ * 提交按钮样式
+ */
+import { _ } from '@stores'
+import { flexStyle } from '@components'
+import { CONTROL, RADIUS, SEAL_COLOR, SPACE } from '../theme'
+
+export const memoStyles = _.memoStyles(() => ({
+  submit: {
+    ...flexStyle({ justify: 'center' }),
+    minHeight: CONTROL.field,
+    minWidth: 88,
+    paddingHorizontal: SPACE.block,
+    paddingVertical: SPACE.row,
+    borderRadius: RADIUS.md,
+    overflow: 'hidden',
+    gap: SPACE.inline,
+    backgroundColor: _.isDark ? '#efbc82' : '#f5c16e'
+  },
+  enamel: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
+  ink: { color: SEAL_COLOR.ink },
+  trade: { height: CONTROL.field, borderRadius: RADIUS.md }
+}))

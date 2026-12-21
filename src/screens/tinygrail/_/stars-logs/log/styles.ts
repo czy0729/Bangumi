@@ -15,7 +15,7 @@ export const memoStyles = _.memoStyles(() => ({
     paddingHorizontal: _.xs,
     marginTop: -1,
     marginRight: 4,
-    color: _.__colorPlain__,
+    color: _.colorTinygrailTradeInk,
     borderRadius: 2,
     overflow: 'hidden'
   }

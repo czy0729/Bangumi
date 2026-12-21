@@ -5,6 +5,10 @@
  * @Last Modified time: 2024-03-06 02:09:02
  */
 
+export const BOARD_INITIAL_SIZE = 3
+
+export const BOARD_PAGE_SIZE = 10
+
 export const EVENT = {
   id: '资产重组.跳转',
   data: {

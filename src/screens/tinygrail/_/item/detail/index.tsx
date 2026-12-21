@@ -186,8 +186,8 @@ function Detail(props) {
             当前 {icoUser} 人
           </Text>
         )}{' '}
-        {!stockPreview && <Stars value={stars} />}
       </Text>
+      {!stockPreview && <Stars value={Number(stars)} />}
       {!!extra2.length && (
         <Text {...textBaseProps}>
           {TEXT_SPLIT}
@@ -195,12 +195,14 @@ function Detail(props) {
         </Text>
       )}
       {!!extra3.length && (
-        <Text {...textBaseProps}>
-          {TEXT_SPLIT}
-          {extra3.join(TEXT_SPLIT)}
-          {!!stars && TEXT_SPLIT}
-          <Stars value={stars} />
-        </Text>
+        <>
+          <Text {...textBaseProps}>
+            {TEXT_SPLIT}
+            {extra3.join(TEXT_SPLIT)}
+            {!!stars && TEXT_SPLIT}
+          </Text>
+          <Stars value={Number(stars)} />
+        </>
       )}
       {!!extra4.length && (
         <Text {...textBaseProps}>

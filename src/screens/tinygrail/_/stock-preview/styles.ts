@@ -5,6 +5,7 @@
  * @Last Modified time: 2025-05-14 17:16:55
  */
 import { _ } from '@stores'
+import { quoteStyles } from '@tinygrail/ui'
 
 export const memoStyles = _.memoStyles(() => ({
   container: {
@@ -23,15 +24,7 @@ export const memoStyles = _.memoStyles(() => ({
     borderRadius: 2,
     overflow: 'hidden'
   },
-  danger: {
-    backgroundColor: _.colorAsk
-  },
-  success: {
-    backgroundColor: _.colorBid
-  },
-  plain: {
-    backgroundColor: _.colorTinygrailIcon
-  },
+  ...quoteStyles(),
   floor: {
     width: _.r(64)
   },

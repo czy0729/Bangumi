@@ -255,22 +255,22 @@ export const colorTinygrailText = 'rgb(128, 128, 128)'
 export const colorTinygrailActive = 'rgb(247, 242, 232)'
 
 /** 买入 (dark) */
-export const _colorBid = 'rgb(0, 173, 146)'
+export const _colorBid = 'rgb(127, 204, 183)'
 
 /** 买入深度 (dark) */
-export const _colorDepthBid = 'rgb(15, 61, 67)'
+export const _colorDepthBid = 'rgb(29, 55, 61)'
 
 /** 卖出 (dark) */
-export const _colorAsk = 'rgb(209, 77, 100)'
+export const _colorAsk = 'rgb(255, 158, 155)'
 
 /** 卖出深度 (dark) */
-export const _colorDepthAsk = 'rgb(39, 36, 52)'
+export const _colorDepthAsk = 'rgb(64, 43, 53)'
 
 /** 白 (dark) */
 export const _colorTinygrailPlain = 'rgba(255, 255, 255, 0.8)'
 
 /** 蓝 (dark) */
-export const _colorTinygrailPrimary = 'rgb(9, 153, 223)'
+export const _colorTinygrailPrimary = 'rgb(100, 190, 245)'
 
 /** 背景 (dark) */
 export const _colorTinygrailBg = 'rgb(14, 25, 36)'
@@ -285,10 +285,10 @@ export const _colorTinygrailContainerHex = '#141e32'
 export const _colorTinygrailBorder = 'rgb(29, 42, 61)'
 
 /** 图标 (dark) */
-export const _colorTinygrailIcon = 'rgb(62, 84, 108)'
+export const _colorTinygrailIcon = 'rgb(126, 145, 164)'
 
 /** 文字 (dark) */
-export const _colorTinygrailText = 'rgb(99, 117, 144)'
+export const _colorTinygrailText = 'rgb(170, 184, 198)'
 
 /** 激活 (dark) */
 export const _colorTinygrailActive = 'rgb(39, 40, 46)'

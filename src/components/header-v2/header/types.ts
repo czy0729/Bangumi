@@ -17,6 +17,7 @@ export type Props = Override<
     | 'headerTitleAlign'
     | 'headerTitleStyle'
     | 'headerTitleSize'
+    | 'headerTitlePrepend'
     | 'headerTitleAppend'
     | 'headerTitleTextStyle'
     | 'headerRight'

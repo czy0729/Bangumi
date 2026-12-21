@@ -2,47 +2,49 @@
  * @Author: czy0729
  * @Date: 2021-03-07 20:26:34
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-04-09 08:10:34
+ * @Last Modified time: 2026-12-22 00:00:00
  */
+import Svg, { G, Path } from 'react-native-svg'
 import { observer } from 'mobx-react'
-import { Iconfont } from '@components'
 import { _ } from '@stores'
+import { SYMBOLS } from './ds'
 
-function Stars({ value = 0, size = 11 }) {
-  if (!value || value <= 0) return null
+import type { Props } from './types'
 
-  const passProps = {
-    style: {
-      color: '#ffc107',
-      lineHeight: _.fontSize11.lineHeight
-    },
-    size
-  } as const
+function Stars({ style, value = 0, size = 11, maxWidth }: Props) {
+  let remaining = Math.floor(Number(value))
+  if (!Number.isFinite(remaining) || remaining < 1) return null
 
-  const crown = Math.floor(value / 125)
-  const sun = Math.floor((value - crown * 125) / 25)
-  const moon = Math.floor((value - crown * 125 - sun * 25) / 5)
-  const star = value % 5 // 余数即为星星数
+  const symbols: (typeof SYMBOLS)[number][] = []
+  for (const symbol of SYMBOLS) {
+    const count = Math.floor(remaining / symbol.unit)
+    remaining %= symbol.unit
+    for (let i = 0; i < count; i++) symbols.push(symbol)
+  }
 
+  const edge = _.isDark ? '#ffcf7e' : '#aa6823'
   return (
-    <>
-      {!!crown &&
-        new Array(crown)
-          .fill('')
-          .map((_, index) => <Iconfont key={`crown-${index}`} {...passProps} name='crown' />)}
-      {!!sun &&
-        new Array(sun)
-          .fill('')
-          .map((_, index) => <Iconfont key={`sun-${index}`} {...passProps} name='sunny' />)}
-      {!!moon &&
-        new Array(moon)
-          .fill('')
-          .map((_, index) => <Iconfont key={`moon-${index}`} {...passProps} name='moon' />)}
-      {!!star &&
-        new Array(star)
-          .fill('')
-          .map((_, index) => <Iconfont key={`star-${index}`} {...passProps} name='star' />)}
-    </>
+    <Svg
+      style={style}
+      width={Math.min(size * symbols.length, maxWidth ?? Infinity)}
+      height={size}
+      viewBox={`0 0 ${24 * symbols.length} 24`}
+      accessibilityLabel={`${value} 星`}
+    >
+      {symbols.map(({ unit, outline, light, jewel, color }, index) => (
+        <G key={`${unit}-${index}`} transform={`translate(${index * 24} 0)`}>
+          <Path
+            d={outline}
+            fill='#f9bc4a'
+            stroke={edge}
+            strokeWidth={1.35}
+            strokeLinejoin='round'
+          />
+          <Path d={light} fill='#fff4bd' />
+          <Path d={jewel} fill={color} />
+        </G>
+      ))}
+    </Svg>
   )
 }
 

@@ -1,6 +1,8 @@
 # 页面（Screen）规范
 
 > 全局风格规则（observer 包裹、`import type`、样式数组 `stl()` 等）见 [code-style.md](./code-style.md)，本文不重复。
+>
+> 新建或重构 `src/screens/tinygrail/` 页面时，参照 [小圣杯 UI Spec](./tinygrail-ui.md) 选择页面骨架、配色和公共组件，并按文末清单验收。多功能资产页采用紧凑总览 → 独立全屏 → 顶部文字切换（第 4 节 `GrailNavigation`），仅渲染当前功能，不使用 TabView。请求、草稿和确认流程留在业务层。
 
 ## 目录结构
 

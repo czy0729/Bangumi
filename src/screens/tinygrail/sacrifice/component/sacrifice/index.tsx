@@ -2,49 +2,33 @@
  * @Author: czy0729
  * @Date: 2019-09-20 22:05:50
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-01-14 08:15:18
+ * @Last Modified time: 2026-12-20 23:00:00
+ *
+ * 献祭和出售
  */
-import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Flex } from '@components'
-import { _, useStore } from '@stores'
+import { useStore } from '@stores'
+import { Details } from '@tinygrail/ui'
 import Amount from './amount'
 import Check from './check'
 import Head from './head'
 import Slider from './slider'
-import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Sacrifice() {
   const { $ } = useStore<Ctx>()
-
-  const styles = memoStyles()
-
-  if ($.state.showSacrifice) {
-    return (
-      <View
-        style={[
-          styles.container,
-          {
-            width: _.window.width
-          }
-        ]}
-      >
-        <Head />
-        <View style={_.mb.sm}>
-          <Amount />
-          <Check />
-          <Slider />
-        </View>
-      </View>
-    )
-  }
-
   return (
-    <Flex.Item style={styles.container}>
+    <>
       <Head />
-    </Flex.Item>
+      <Amount />
+      <Slider />
+      {!$.state.isSale && (
+        <Details title='献祭记录与效率测试'>
+          <Check />
+        </Details>
+      )}
+    </>
   )
 }
 

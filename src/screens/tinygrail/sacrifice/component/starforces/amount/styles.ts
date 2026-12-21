@@ -1,34 +1,35 @@
 /*
  * @Author: czy0729
- * @Date: 2022-11-11 06:35:54
+ * @Date: 2026-12-20 21:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-03-07 18:50:42
+ * @Last Modified time: 2026-12-21 00:00:00
+ *
+ * 星之力灌注数量表单样式
  */
 import { _ } from '@stores'
+import { flexStyle } from '@components'
+import { COLOR_SECONDARY, COLOR_WASH, CONTROL, RADIUS, SPACE } from '@tinygrail/ui'
 
-export const memoStyles = _.memoStyles(() => ({
-  inputWrap: {
-    borderColor: _.select(_.colorTinygrailBorder, _.colorTinygrailIcon),
-    borderWidth: 1
-  },
-  input: {
-    height: 34,
-    color: _.colorTinygrailPlain,
-    backgroundColor: 'transparent',
-    borderWidth: 0,
-    borderRadius: 0
-  },
-  starforce: {
-    position: 'absolute',
-    zIndex: 1,
-    top: 9,
-    right: 12
-  },
-  btnSubmit: {
-    width: 72,
-    marginLeft: _.md
-  },
-  btnAsk: {
-    height: 35
+export const memoStyles = _.memoStyles(() => {
+  const wash = _.select(...COLOR_WASH)
+  return {
+    label: {
+      ...flexStyle({ justify: 'between', wrap: 'wrap' }),
+      gap: SPACE.inline,
+      marginTop: SPACE.block,
+      marginBottom: SPACE.row
+    },
+    field: {
+      height: CONTROL.field,
+      borderRadius: RADIUS.md,
+      paddingHorizontal: SPACE.block,
+      backgroundColor: wash,
+      color: _.colorTinygrailPlain,
+      fontVariant: ['tabular-nums'],
+      fontSize: 16
+    },
+    secondary: { color: _.select(...COLOR_SECONDARY) },
+    row: { ...flexStyle(), gap: SPACE.row },
+    fill: { flex: 1 }
   }
-}))
+})

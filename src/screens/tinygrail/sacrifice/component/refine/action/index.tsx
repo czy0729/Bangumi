@@ -2,10 +2,11 @@
  * @Author: czy0729
  * @Date: 2024-03-11 18:21:07
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 20:00:00
+ * @Last Modified time: 2026-12-21 00:00:00
  *
  * 圣殿精炼入口
  */
+import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Iconfont, Text, Touchable } from '@components'
 import { useStore } from '@stores'
@@ -24,7 +25,9 @@ function Action() {
       <Text style={styles.label} size={15} bold>
         圣殿精炼
       </Text>
-      <Iconfont name='md-navigate-next' color={styles.label.color} size={18} />
+      <View style={styles.arrow} pointerEvents='none'>
+        <Iconfont name='md-navigate-next' color={styles.label.color} size={18} />
+      </View>
     </Touchable>
   )
 }

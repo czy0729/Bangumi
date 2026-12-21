@@ -5,39 +5,22 @@
  * @Last Modified time: 2026-01-15 12:41:43
  */
 import { _ } from '@stores'
-
-const PADDING = 4
+import { flexStyle } from '@components'
+import { _colorAsk, _colorBid } from '@styles/colors'
+import { COLOR_ACCENT, COLOR_LINE } from '@tinygrail/ui'
 
 export const memoStyles = _.memoStyles(() => ({
-  progress: {
-    padding: PADDING,
-    borderWidth: 1,
-    borderColor: _.select('rgba(0, 0, 0, 0.16)', 'rgba(255, 255, 255, 0.24)'),
-    borderRadius: 8,
-    overflow: 'hidden'
-  },
-  progressXs: {
-    padding: PADDING - 2,
-    borderRadius: 6
-  },
-  bar: {
-    height: 12,
-    borderRadius: 4,
-    overflow: 'hidden'
-  },
-  barXs: {
-    height: 8,
-    borderRadius: 3
-  },
-  textWrap: {
-    position: 'absolute',
-    zIndex: 2,
-    top: 0.5,
-    right: 0,
-    bottom: 0,
-    left: 0
-  },
-  text: {
-    letterSpacing: -0.2 + _.letterSpacing
-  }
+  progress: { gap: 2 },
+  progressXs: { gap: 1 },
+  track: { ...flexStyle(), minHeight: 9, gap: 3 },
+  trackXs: { minHeight: 0 },
+  rail: { flex: 1, backgroundColor: _.select(...COLOR_LINE), borderRadius: 3, overflow: 'hidden' },
+  fill: { height: '100%', borderRadius: 3 },
+  healthy: { backgroundColor: _.select('#29836f', _colorBid) },
+  danger: { backgroundColor: _.select('#c45255', _colorAsk) },
+  inactive: { backgroundColor: _.colorTinygrailIcon },
+  bonus: { backgroundColor: _.isDark ? '#a9caff' : _.colorTinygrailPrimary },
+  warning: { backgroundColor: _.select(...COLOR_ACCENT) },
+  heroText: { color: '#ffffff' },
+  text: { fontVariant: ['tabular-nums'] }
 }))

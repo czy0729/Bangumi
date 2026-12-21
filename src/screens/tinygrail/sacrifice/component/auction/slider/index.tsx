@@ -2,21 +2,27 @@
  * @Author: czy0729
  * @Date: 2024-03-07 21:24:49
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-11-19 16:13:56
+ * @Last Modified time: 2026-12-20 23:00:00
+ *
+ * 竞拍上限、资金核对与提交
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Flex, Slider as SliderComp, Text } from '@components'
-import { _, useStore } from '@stores'
-import { debounce, formatNumber } from '@utils'
-import { styles } from './styles'
+import { Text } from '@components'
+import { _, tinygrailStore, useStore } from '@stores'
+import { formatNumber, stl } from '@utils'
+import { useStableFn } from '@utils/hooks'
+import GrailSlider from '@tinygrail/ui/slider'
+import { GrailSubmit } from '@tinygrail/ui'
+import { toolPalette } from '../../../ds'
+import { memoStyles } from './styles'
 
 import type { Ctx } from '../../../types'
 
 function Slider() {
   const { $ } = useStore<Ctx>()
-
-  const { auctionAmount, auctionPrice } = $.state
+  const styles = memoStyles()
+  const { auctionAmount, auctionPrice, auctionLoading } = $.state
   const { price = 0, amount } = $.valhallChara
   const { balance } = $.assets
   const { state, type } = $.auctionStatus
@@ -25,49 +31,56 @@ function Slider() {
     Math.floor(balance / Math.max(Number(auctionPrice), price || 1))
   )
   const { rank } = $.topWeek
-
+  const handleSubmit = useStableFn(() => {
+    if (tinygrailStore.checkAuth()) $.doAuction()
+  })
   return (
     <>
-      <Flex style={_.mt.md}>
-        <Flex.Item>
-          <Text type='tinygrailPlain' size={12}>
-            合计{' '}
-            <Text type='ask' size={12}>
-              -{formatNumber(auctionAmount * Number(auctionPrice), 2, true)}
-            </Text>
-          </Text>
-        </Flex.Item>
-        <Text style={_.ml.sm} type='tinygrailText' size={12}>
-          当前竞拍 {state} 人 / {formatNumber(type, 0)} 股 {!!rank && ' / '}
-          {!!rank && (
-            <Text type='warning' size={12}>
-              {' '}
-              本周 #{rank}
-            </Text>
-          )}
-        </Text>
-      </Flex>
       <View style={styles.slider}>
-        <SliderComp
+        <GrailSlider
+          label='竞拍数量'
           value={auctionAmount}
-          min={0}
           max={max}
-          disabled={!max}
-          minimumTrackTintColor={_.colorAsk}
-          maximumTrackTintColor={_.select(_.colorTinygrailIcon, _.colorTinygrailPlain)}
-          onChange={debounce($.changeAuctionAmount)}
+          color={toolPalette('竞拍')[1]}
+          onChange={$.changeAuctionAmount}
         />
       </View>
-      <Flex>
-        <Flex.Item>
-          <Text type='tinygrailText' size={12}>
-            可用余额 {formatNumber(balance, 2, $.short)}
-          </Text>
-        </Flex.Item>
-        <Text type='tinygrailText' size={12}>
+      <View style={styles.between}>
+        <Text style={styles.secondary} size={12}>
+          最多可拍 {formatNumber(max || 0, 0)} 股
+        </Text>
+        <Text style={styles.secondary} size={12}>
           满拍 {formatNumber(Number(auctionPrice || 0) * (max || 0), 2, $.short)}
         </Text>
-      </Flex>
+      </View>
+      <View style={stl(styles.between, _.mt.sm)}>
+        <Text type='tinygrailPlain' size={13}>
+          当前竞拍 {state} 人 / {formatNumber(type, 0)} 股
+        </Text>
+        {!!rank && (
+          <Text style={styles.accent} size={13} bold>
+            本周 #{rank}
+          </Text>
+        )}
+      </View>
+      <View style={stl(styles.row, _.mt.md)}>
+        <View style={styles.fill}>
+          <Text style={styles.secondary} size={12}>
+            合计（₵）
+          </Text>
+          <Text type='ask' size={19} bold>
+            -{formatNumber(auctionAmount * Number(auctionPrice), 2, true)}
+          </Text>
+        </View>
+        <View style={styles.submitWidth}>
+          <GrailSubmit
+            title='竞拍'
+            direction='bid'
+            loading={auctionLoading}
+            onPress={handleSubmit}
+          />
+        </View>
+      </View>
     </>
   )
 }

@@ -31,10 +31,8 @@ export const memoStyles = _.memoStyles(() => ({
     marginTop: 16
   },
   slider: {
-    height: 40,
-    marginTop: _.sm,
-    marginLeft: _.ios(0, -10),
-    opacity: 0.8
+    minHeight: 44,
+    marginTop: _.sm
   },
   sliderWrap: {
     width: '100%'

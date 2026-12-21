@@ -27,6 +27,7 @@ function Header({
   headerTitleAlign,
   headerTitleStyle,
   headerTitleSize = 16,
+  headerTitlePrepend,
   headerTitleAppend,
   headerTitleTextStyle,
   headerRight
@@ -49,6 +50,7 @@ function Header({
       <Background style={stl(style, transparent && styles.transparent)} />
       {!transparent && (
         <Flex style={titleStyle} justify={headerTitleAlign === 'left' ? 'start' : 'center'}>
+          {!!headerTitlePrepend && headerTitlePrepend}
           <Text
             style={stl(headerTitleTextStyle)}
             size={headerTitleSize}

@@ -12,7 +12,7 @@ export const memoStyles = _.memoStyles(() => ({
     marginVertical: 8
   },
   text: {
-    color: _.__colorPlain__
+    color: _.colorTinygrailTradeInk
   },
   btnBid: {
     backgroundColor: _.colorBid

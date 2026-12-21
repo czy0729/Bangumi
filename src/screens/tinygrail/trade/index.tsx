@@ -48,12 +48,12 @@ function TinygrailTrade(props: NavigationProps) {
             </ScrollView>
             <Flex style={styles.fixed}>
               <Flex.Item>
-                <Button style={styles.btnBid} type='main' onPress={() => handleNavigate('bid')}>
+                <Button style={styles.btnBid} type='bid' onPress={() => handleNavigate('bid')}>
                   买入
                 </Button>
               </Flex.Item>
               <Flex.Item style={_.ml.sm}>
-                <Button style={styles.btnAsk} type='main' onPress={() => handleNavigate('ask')}>
+                <Button style={styles.btnAsk} type='ask' onPress={() => handleNavigate('ask')}>
                   卖出
                 </Button>
               </Flex.Item>

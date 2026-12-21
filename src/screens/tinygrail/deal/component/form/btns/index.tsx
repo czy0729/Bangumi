@@ -29,7 +29,7 @@ function Btns() {
         >
           <Text
             style={{
-              color: isBid ? _.__colorPlain__ : _.colorTinygrailText
+              color: isBid ? _.colorTinygrailTradeInk : _.colorTinygrailText
             }}
             align='center'
           >
@@ -44,7 +44,7 @@ function Btns() {
         >
           <Text
             style={{
-              color: !isBid ? _.__colorPlain__ : _.colorTinygrailText
+              color: !isBid ? _.colorTinygrailTradeInk : _.colorTinygrailText
             }}
             align='center'
           >

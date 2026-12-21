@@ -7,8 +7,8 @@
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Text } from '@components'
-import { _, useStore } from '@stores'
-import { calculateFutureLevel, formatNumber } from '@utils'
+import { useStore } from '@stores'
+import { calculateFutureLevel, formatNumber, stl } from '@utils'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../../types'
@@ -18,30 +18,23 @@ function Progress() {
 
   const styles = memoStyles()
 
-  const prev = calculateFutureLevel(($.level || 1) - 1)
-  const next = calculateFutureLevel($.level || 1)
+  const level = Number($.level || 1)
+  const prev = calculateFutureLevel(level - 1)
+  const next = calculateFutureLevel(level)
 
   const total = ($.chara.total || 0) + ($.valhallChara?.amount || 0)
   const currentDistance = next - total
   const percent = (total - prev) / (next - prev)
 
   return (
-    <View style={[_.container.wind, _.mt.md]}>
+    <View style={styles.row}>
       <View style={styles.progress}>
         <View
-          style={[
-            styles.progressBar,
-            {
-              width: `${Math.max(0.02, percent) * 100}%`
-            }
-          ]}
+          style={stl(styles.progressBar, { width: `${Math.max(0.02, percent) * 100}%` as const })}
         />
       </View>
-      <Text style={_.mt.xs} type='tinygrailText' size={11} align='center'>
-        升级还需{' '}
-        <Text size={11} type='bid'>
-          {formatNumber(currentDistance, 0)}
-        </Text>
+      <Text style={styles.caption} size={11}>
+        升级还需 {formatNumber(currentDistance, 0)}
       </Text>
     </View>
   )

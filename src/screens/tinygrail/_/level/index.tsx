@@ -32,7 +32,7 @@ function Level({ style, size = 10, lineHeight = 10, st = 0, value }: Props) {
   }
 
   return (
-    <Text style={style} type='ask' size={size} lineHeight={lineHeight || size} bold>
+    <Text style={stl(memoStyles().level, style)} size={size} lineHeight={lineHeight || size} bold>
       lv{value}{' '}
     </Text>
   )

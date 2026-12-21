@@ -115,7 +115,6 @@ function Log({
               lineHeight={1}
               bold
               align='center'
-              shadow
             >
               {rankChange > 0 ? '↑' : '↓'}
               {Math.abs(rankChange)}

@@ -90,12 +90,7 @@ function Header() {
                   lv{level}
                 </Text>
                 <Text
-                  style={[
-                    {
-                      color: _.__colorPlain__
-                    },
-                    fluctuationStyle
-                  ]}
+                  style={fluctuationStyle}
                   size={10}
                   lineHeight={14}
                   align='center'

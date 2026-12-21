@@ -24,6 +24,8 @@ component-name/
 - 组件包裹 `<Component id='...'>` 调试壳
 - 渐变统一使用 `@components` 的 `LinearGradient`，不直接引用 `expo-linear-gradient`：内部自动细分色标，色相差较大时沿色相短路线插值，`hue={false}` 可退回线性插值（实现见 `components/linear-gradient`）；颜色仅支持 hex / rgb / rgba / transparent / black / white，其他写法（如 `hsl()`、其他具名色）原样透传不插值
 
+小圣杯跨页面的主题、排序、文字导航 `GrailSectionNav` / `GrailNavigation`、提交按钮 `GrailSubmit`、宝石滑条 `GrailSlider` 和折叠区 `Details` 放 `@tinygrail/ui`，组件各自一个目录，页面负责当前视图、返回、请求和提交；组合方式见 [小圣杯 UI 规范](tinygrail-ui.md#4-常见组件怎么选)。
+
 ## observer 与 memo 的选择
 
 组件级包裹方式取决于组件是否**直接读取可观察值**（store / 主题）：

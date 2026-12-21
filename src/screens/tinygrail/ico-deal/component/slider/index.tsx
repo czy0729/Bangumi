@@ -6,9 +6,10 @@
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Button, Flex, Input, Slider as SliderComp, Text } from '@components'
+import { Button, Flex, Input, Text } from '@components'
 import { _, tinygrailStore, useStore } from '@stores'
-import { confirm, debounce, formatNumber } from '@utils'
+import { confirm, formatNumber } from '@utils'
+import GrailSlider from '@tinygrail/ui/slider'
 import { decimal } from '@tinygrail/_/utils'
 import { memoStyles } from './styles'
 
@@ -57,14 +58,14 @@ function Slider() {
       </Flex>
       <Flex style={styles.slider}>
         <View style={_.container.block}>
-          <SliderComp
+          <GrailSlider
+            label='注资金额'
             value={amount}
             min={5000}
             max={balance < 5000 ? 5000 : Number(balance)}
             step={1000}
-            minimumTrackTintColor={_.colorBid}
-            maximumTrackTintColor={_.select(_.colorTinygrailIcon, _.colorTinygrailPlain)}
-            onChange={debounce(value => $.changeAmount(value < 5000 ? 5000 : value))}
+            color={_.colorBid}
+            onChange={value => $.changeAmount(Math.max(5000, value))}
           />
         </View>
       </Flex>

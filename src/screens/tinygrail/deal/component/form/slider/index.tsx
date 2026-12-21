@@ -6,15 +6,17 @@
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Flex, Input, Slider as SliderComp, Text, Touchable } from '@components'
+import { Flex, Input, Text, Touchable } from '@components'
 import { _, useStore } from '@stores'
 import { formatNumber } from '@utils'
+import GrailSlider from '@tinygrail/ui/slider'
 import { memoStyles } from './styles'
 
+import type { WithViewStyles } from '@types'
 import type { Ctx } from '../../../types'
 
 /** 数量滑块 */
-function Slider({ style }) {
+function Slider({ style }: WithViewStyles) {
   const { $ } = useStore<Ctx>()
 
   const styles = memoStyles()
@@ -49,12 +51,12 @@ function Slider({ style }) {
       <Flex style={styles.slider}>
         <Flex.Item>
           <View style={styles.sliderWrap}>
-            <SliderComp
+            <GrailSlider
+              label={$.isBid ? '买入数量' : '卖出数量'}
               value={amount}
               min={min}
               max={$.max}
-              minimumTrackTintColor={$.isBid ? _.colorBid : _.colorAsk}
-              maximumTrackTintColor={_.select(_.colorTinygrailIcon, _.colorTinygrailPlain)}
+              color={$.isBid ? _.colorBid : _.colorAsk}
               onChange={value => $.changeAmount(value)}
             />
           </View>

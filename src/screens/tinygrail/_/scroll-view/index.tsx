@@ -19,7 +19,7 @@ const wait = (timeout: number) => {
   })
 }
 
-function ScrollView({ forwardRef, style, contentContainerStyle, onRefresh, children }: Props) {
+function ScrollView({ onRefresh, children, ...scrollProps }: Props) {
   const [refreshing, setRefreshing] = useState(false)
 
   const handleRefreshCallback = useCallback(async () => {
@@ -38,9 +38,7 @@ function ScrollView({ forwardRef, style, contentContainerStyle, onRefresh, child
 
   return (
     <ScrollViewComp
-      forwardRef={forwardRef}
-      style={style}
-      contentContainerStyle={contentContainerStyle}
+      {...scrollProps}
       refreshControl={
         onRefresh ? (
           <RefreshControl

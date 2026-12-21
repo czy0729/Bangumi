@@ -26,9 +26,8 @@ export const memoStyles = _.memoStyles(() => ({
     borderRadius: 0
   },
   slider: {
-    height: 40,
-    marginTop: _.sm,
-    opacity: 0.8
+    minHeight: 44,
+    marginTop: _.sm
   },
   btnSubmit: {
     width: 96

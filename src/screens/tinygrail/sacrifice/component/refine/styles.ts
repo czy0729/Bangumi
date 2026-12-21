@@ -1,16 +1,23 @@
 /*
  * @Author: czy0729
- * @Date: 2024-03-11 18:03:32
+ * @Date: 2026-12-20 23:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-03-12 07:40:18
+ * @Last Modified time: 2026-12-21 00:00:00
+ *
+ * 圣殿精炼分区布局
  */
 import { _ } from '@stores'
+import { flexStyle } from '@components'
+import { COLOR_WASH, SPACE } from '@tinygrail/ui'
 
 export const memoStyles = _.memoStyles(() => ({
-  container: {
-    paddingVertical: _.sm,
-    paddingHorizontal: _.wind,
-    marginTop: _.sm,
-    backgroundColor: _.colorTinygrailBg
+  details: { marginTop: SPACE.block },
+  preview: {
+    ...flexStyle({ justify: 'between', wrap: 'wrap' }),
+    gap: SPACE.inline,
+    paddingHorizontal: SPACE.block,
+    paddingVertical: SPACE.row,
+    marginBottom: SPACE.block,
+    backgroundColor: _.select(...COLOR_WASH)
   }
 }))

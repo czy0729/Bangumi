@@ -2,28 +2,36 @@
  * @Author: czy0729
  * @Date: 2024-03-08 02:49:52
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-11-19 16:21:40
+ * @Last Modified time: 2026-12-20 23:30:00
+ *
+ * 竞拍结果与参考价格位置
  */
-import { View } from 'react-native'
+import { FlatList, View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Flex, Text, Touchable } from '@components'
-import { _, useStore } from '@stores'
-import { decimal, formatNumber, info } from '@utils'
+import { Text, Touchable } from '@components'
+import { useStore } from '@stores'
+import { decimal, formatNumber, info, stl } from '@utils'
 import { useMount } from '@utils/hooks'
+import { useAssetRefresh } from './hooks'
+import LastWeek from '../last-week'
 import { memoStyles } from './styles'
 
-import type { Ctx } from '../../../types'
+import type { ReactNode } from 'react'
+import type { AuctionSummary, Ctx } from '../../../types'
 
-function List({ list, amount, avg, median, current }) {
+type Props = AuctionSummary &
+  Pick<Ctx['$']['auctionList'], 'list'> & {
+    header?: ReactNode
+  }
+
+function List({ header, list, total, count, amount, avg, median, current }: Props) {
   const { $ } = useStore<Ctx>()
-
   useMount(() => {
-    $.fetchQueueUnique([$.fetchAuctionList, $.fetchTopWeek])
+    $.fetchAuctionList()
+    $.fetchTopWeek()
   })
-
   const styles = memoStyles()
   const { auctionsSort } = $.state
-
   let avgIndex = -1
   let medianIndex = -1
   let currentIndex = -1
@@ -32,68 +40,91 @@ function List({ list, amount, avg, median, current }) {
     if (median) medianIndex = list.findIndex(item => item.price <= median)
     if (current) currentIndex = list.findIndex(item => item.price <= current)
   }
-
+  const refresh = useAssetRefresh(() =>
+    Promise.allSettled([$.fetchAuctionList(), $.fetchTopWeek()])
+  )
   return (
-    <>
-      {list.map((item, index) => {
+    <FlatList
+      {...refresh}
+      data={list}
+      initialNumToRender={14}
+      maxToRenderPerBatch={8}
+      windowSize={5}
+      contentContainerStyle={stl(styles.column, styles.content)}
+      ListHeaderComponent={
+        <>
+          {header}
+          <LastWeek
+            total={total}
+            count={count}
+            amount={amount}
+            avg={avg}
+            median={median}
+            current={current}
+          />
+        </>
+      }
+      keyExtractor={(item, index) => `${item.name}|${item.time}|${index}`}
+      renderItem={({ item, index }) => {
         const isSuccess = item.state === 1
         return (
-          <Flex key={`${item.time}|${item.price}|${item.amount}`} style={styles.item}>
-            <Text style={styles.time} type='tinygrailText' size={12}>
-              {item.time}
-            </Text>
-            <Flex.Item style={_.ml.sm} flex={0.64}>
-              <Text type='tinygrailPlain' size={12}>
-                {item.nickname}
-              </Text>
-            </Flex.Item>
-            <Flex.Item style={_.ml.sm}>
+          <View style={styles.item}>
+            <View style={styles.row}>
+              <View style={styles.fill}>
+                <Text type='tinygrailPlain' size={14} bold numberOfLines={1}>
+                  {item.nickname}
+                </Text>
+                <Text style={styles.secondary} size={12}>
+                  {item.time}
+                </Text>
+              </View>
               <Touchable
-                onPress={() => {
-                  info(`₵${decimal(item.price * item.amount)}`, 1.5)
-                }}
+                style={styles.price}
+                onPress={() => info(`₵${decimal(item.price * item.amount)}`, 1.5)}
               >
-                <Text type='tinygrailText' size={12}>
-                  ₵{formatNumber(item.price)} / {formatNumber(item.amount, 0)}
+                <Text type='tinygrailPlain' size={14} align='right' bold>
+                  ₵{formatNumber(item.price)}
+                </Text>
+                <Text style={styles.secondary} size={12} align='right'>
+                  {formatNumber(item.amount, 0)} 股
                 </Text>
               </Touchable>
-              {isSuccess && $.state.auctionsSort === '出价' && (
-                <View style={styles.progress}>
-                  <View
-                    style={[
-                      styles.progressBar,
-                      {
-                        width: `${Math.max(0.03, item.amount / (amount || 10000)) * 100}%`
-                      }
-                    ]}
-                  />
-                </View>
-              )}
-              <Flex style={styles.badge}>
-                {avgIndex !== -1 && avgIndex === index && (
-                  <Text style={_.mr.sm} type='warning' size={9} bold>
+              <Text type={isSuccess ? 'bid' : 'ask'} size={13} bold>
+                {isSuccess ? '成功' : '失败'}
+              </Text>
+            </View>
+            {isSuccess && auctionsSort === '出价' && (
+              <View style={styles.progress}>
+                <View
+                  style={stl(styles.progressBar, {
+                    width: `${Math.max(0.03, item.amount / (amount || 10000)) * 100}%` as const
+                  })}
+                />
+              </View>
+            )}
+            {(avgIndex === index || medianIndex === index || currentIndex === index) && (
+              <View style={styles.badge}>
+                {avgIndex === index && (
+                  <Text style={styles.accent} size={12} bold>
                     均价
                   </Text>
                 )}
-                {medianIndex !== -1 && medianIndex === index && (
-                  <Text style={_.mr.sm} type='warning' size={9} bold>
+                {medianIndex === index && (
+                  <Text style={styles.accent} size={12} bold>
                     中位价
                   </Text>
                 )}
-                {currentIndex !== -1 && currentIndex === index && (
-                  <Text type='warning' size={9} bold>
+                {currentIndex === index && (
+                  <Text style={styles.accent} size={12} bold>
                     本周均价
                   </Text>
                 )}
-              </Flex>
-            </Flex.Item>
-            <Text style={_.ml.sm} type={isSuccess ? 'bid' : 'ask'} size={12}>
-              {isSuccess ? '成功' : '失败'}
-            </Text>
-          </Flex>
+              </View>
+            )}
+          </View>
         )
-      })}
-    </>
+      }}
+    />
   )
 }
 

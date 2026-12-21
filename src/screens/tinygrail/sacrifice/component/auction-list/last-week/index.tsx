@@ -2,72 +2,59 @@
  * @Author: czy0729
  * @Date: 2024-03-08 02:06:02
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-11-19 16:14:11
+ * @Last Modified time: 2026-12-20 23:00:00
+ *
+ * 上周竞拍公示与参考价格
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Flex, Iconfont, Text } from '@components'
-import { Popover } from '@_'
-import { _, useStore } from '@stores'
-import { formatNumber, toFixed } from '@utils'
+import { Text } from '@components'
+import { useStore } from '@stores'
+import { formatNumber, stl, toFixed } from '@utils'
+import { GrailSort } from '@tinygrail/ui'
 import { AUCTIONS_SORT_DS } from '../../../ds'
-import { styles } from './styles'
+import { memoStyles } from './styles'
 
-import type { Ctx } from '../../../types'
+import type { AuctionSummary, Ctx } from '../../../types'
 
-function LastWeek({ total, count, amount, avg, median, current }) {
+function LastWeek({ total, count, amount, avg, median, current }: AuctionSummary) {
   const { $ } = useStore<Ctx>()
-
+  const styles = memoStyles()
   const { auctionsSort } = $.state
-  const textProps = {
-    type: 'tinygrailPlain',
-    size: current ? 11 : 12,
-    lineHeight: 15
-  } as const
-
+  if (!total) {
+    return (
+      <View style={styles.empty}>
+        <Text style={styles.hint} size={13} align='center'>
+          {$.auctionList._loaded ? '上周没有竞拍记录' : '正在读取公示…'}
+        </Text>
+      </View>
+    )
+  }
   return (
-    <View style={styles.lastWeek}>
-      {total ? (
-        <Flex style={_.mt._sm} align='start'>
-          <Flex.Item style={_.mr.sm}>
-            <Text {...textProps}>
-              上周公示：共 {total || '-'} 人拍卖，成功 {count || '-'} 人 /{' '}
-              {amount ? formatNumber(amount, 0) : '-'} 股，均价{' '}
-              <Text {...textProps} underline>
-                ₵{toFixed(avg, 2)}
+    <View style={styles.head}>
+      <View style={styles.between}>
+        <Text type='tinygrailPlain' size={16} bold>
+          上周公示
+        </Text>
+        <GrailSort data={AUCTIONS_SORT_DS} value={auctionsSort} onSelect={$.selectAuctionsSort} />
+      </View>
+      <Text style={styles.secondary} size={12}>
+        {total} 人竞拍 · {count} 人成交 · {formatNumber(amount, 0)} 股
+      </Text>
+      <View style={styles.metrics}>
+        {Object.entries({ 均价: avg, 中位价: median, 本周均价: current }).map(([label, value]) =>
+          label === '本周均价' && !current ? null : (
+            <View style={stl(styles.field, styles.metric)} key={label}>
+              <Text style={styles.secondary} size={11}>
+                {label}
               </Text>
-              ，中位价{' '}
-              <Text {...textProps} underline>
-                ₵{toFixed(median, 2)}
+              <Text type='tinygrailPlain' size={14} bold>
+                ₵{toFixed(value, 2)}
               </Text>
-              {current ? `，本周均价 ` : ''}
-              {current ? (
-                <Text {...textProps} underline>
-                  ₵{toFixed(current, 2)}
-                </Text>
-              ) : (
-                ''
-              )}
-            </Text>
-          </Flex.Item>
-          <Popover data={AUCTIONS_SORT_DS} onSelect={$.selectAuctionsSort}>
-            <Flex style={styles.touch}>
-              <Iconfont name='md-sort' size={19} color={_.colorTinygrailText} />
-              {auctionsSort !== '默认' && (
-                <Text style={_.ml.xs} type='tinygrailText' size={11} bold>
-                  {auctionsSort}
-                </Text>
-              )}
-            </Flex>
-          </Popover>
-        </Flex>
-      ) : (
-        <Flex direction='column'>
-          <Text style={_.mb.sm} type='tinygrailPlain' size={12}>
-            上周没有拍卖纪录
-          </Text>
-        </Flex>
-      )}
+            </View>
+          )
+        )}
+      </View>
     </View>
   )
 }

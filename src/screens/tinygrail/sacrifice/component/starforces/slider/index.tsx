@@ -2,41 +2,42 @@
  * @Author: czy0729
  * @Date: 2024-03-07 18:35:30
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-01-14 08:17:00
+ * @Last Modified time: 2026-12-20 23:00:00
+ *
+ * 通天塔灌注滑块
  */
+import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Flex, Slider as SliderComp, Text } from '@components'
-import { _, useStore } from '@stores'
-import { debounce, formatNumber } from '@utils'
+import { Text } from '@components'
+import { useStore } from '@stores'
+import { formatNumber } from '@utils'
+import GrailSlider from '@tinygrail/ui/slider'
+import { toolPalette } from '../../../ds'
+import { memoStyles } from './styles'
 
 import type { Ctx } from '../../../types'
 
 function Slider() {
   const { $ } = useStore<Ctx>()
-
   const max = Number($.myTemple.assets || $.userLogs.sacrifices || 0)
-
+  const styles = memoStyles()
   return (
     <>
-      <SliderComp
+      <GrailSlider
+        label='灌注数量'
         value={$.state.starForcesValue}
-        min={0}
         max={max}
-        disabled={!max}
-        minimumTrackTintColor={_.colorAsk}
-        maximumTrackTintColor={_.select(_.colorTinygrailIcon, _.colorTinygrailPlain)}
-        onChange={debounce($.changeStarForces)}
+        color={toolPalette('通天塔')[1]}
+        onChange={$.changeStarForces}
       />
-      <Flex style={_.mt.sm}>
-        <Flex.Item>
-          <Text type='tinygrailText' size={12}>
-            可用 0
-          </Text>
-        </Flex.Item>
-        <Text type='tinygrailText' size={12}>
+      <View style={styles.between}>
+        <Text style={styles.secondary} size={12}>
+          可用固定资产
+        </Text>
+        <Text type='tinygrailPlain' style={styles.number} size={12} bold>
           {formatNumber(max, 0)} 塔
         </Text>
-      </Flex>
+      </View>
     </>
   )
 }

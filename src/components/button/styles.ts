@@ -106,10 +106,10 @@ export const memoStyles = _.memoStyles(() => ({
     color: _.colorSub
   },
   textBid: {
-    color: _.__colorPlain__
+    color: _.colorTinygrailTradeInk
   },
   textAsk: {
-    color: _.__colorPlain__
+    color: _.colorTinygrailTradeInk
   },
   textGhostPlain: {
     color: _.colorSub

@@ -30,6 +30,7 @@ function StaticView({
   headerTitleAlign,
   headerTitleStyle,
   headerTitleSize,
+  headerTitlePrepend,
   headerTitleAppend,
   headerTitleTextStyle,
   headerRight
@@ -51,6 +52,7 @@ function StaticView({
         headerTitleAlign={headerTitleAlignValue}
         headerTitleStyle={headerTitleStyleValue}
         headerTitleSize={headerTitleSize}
+        headerTitlePrepend={headerTitlePrepend}
         headerTitleAppend={headerTitleAppend}
         headerTitleTextStyle={headerTitleTextStyle}
         headerRight={headerRight}

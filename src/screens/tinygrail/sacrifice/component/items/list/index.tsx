@@ -2,194 +2,101 @@
  * @Author: czy0729
  * @Date: 2024-03-08 05:25:14
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-01-14 07:03:15
+ * @Last Modified time: 2026-12-20 23:00:00
+ *
+ * 圣殿道具及可用条件
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Flex, Image, Text, Touchable } from '@components'
-import { _, tinygrailStore, useStore } from '@stores'
-import { confirm, info, tinygrailOSS } from '@utils'
-import { useMount } from '@utils/hooks'
+import { Image, Text, Touchable } from '@components'
+import { tinygrailStore, useStore } from '@stores'
+import { confirm, info, stl, tinygrailOSS } from '@utils'
+import { useMount, useStableFn } from '@utils/hooks'
 import { ITEMS_DESC } from '@tinygrail/_/ds'
+import { Details } from '@tinygrail/ui'
 import { OSS } from '../ds'
-import { styles } from './styles'
+import { memoStyles } from './styles'
 
 import type { Ctx } from '../../../types'
 import type { Props } from './types'
 
+const TOOLS = [
+  ['混沌魔方', 'cube'],
+  ['虚空道标', 'sign'],
+  ['星光碎片', 'star'],
+  ['闪光结晶', 'fire'],
+  ['鲤鱼之眼', 'eye2']
+] as const
+
 function List({ onOpen }: Props) {
   const { $ } = useStore<Ctx>()
-
   useMount(() => {
     $.fetchQueueUnique([$.fetchUserLogs, $.fetchMyTemple])
   })
-
+  const handlePress = useStableFn((title: typeof TOOLS[number][0]) => {
+    if (!tinygrailStore.checkAuth()) return
+    if (title === '混沌魔方') {
+      if (($.userLogs.sacrifices || 0) < 500) {
+        info('需要已献祭大于500才能使用')
+        return
+      }
+      confirm(
+        '确定消耗10点固定资产使用混沌魔方？',
+        () => {
+          $.doUse({ title })
+        },
+        '小圣杯助手'
+      )
+      return
+    }
+    if (title === '星光碎片') {
+      if (($.userLogs.sacrifices || 0) === ($.myTemple.assets || 0)) {
+        info('当前固定资产没有损耗')
+        return
+      }
+    } else if (($.myTemple.assets || 0) < 100) {
+      info('当前固定资产不够100点')
+      return
+    }
+    onOpen(title)
+  })
+  const styles = memoStyles()
   return (
-    <Flex wrap='wrap' align='start'>
-      <View style={styles.item}>
-        <Touchable
-          onPress={() => {
-            if (tinygrailStore.checkAuth()) {
-              if (($.userLogs.sacrifices || 0) < 500) {
-                info('需要已献祭大于500才能使用')
-                return
-              }
-
-              confirm(
-                '确定消耗10点固定资产使用混沌魔方？',
-                () => {
-                  $.doUse({
-                    title: '混沌魔方'
-                  })
-                },
-                '小圣杯助手'
-              )
-            }
-          }}
-        >
-          <Flex style={_.mr.sm} align='start'>
+    <>
+      <View style={styles.grid}>
+        {TOOLS.map(([title, icon]) => (
+          <Touchable
+            key={title}
+            style={styles.item}
+            accessibilityRole='button'
+            accessibilityHint={ITEMS_DESC[title]}
+            onPress={() => handlePress(title)}
+          >
             <Image
-              size={28}
-              radius={_.radiusXs}
-              src={tinygrailOSS(`${OSS}/cube.png`)}
+              size={36}
+              radius={9}
+              src={tinygrailOSS(`${OSS}/${icon}.png`)}
               skeletonType='tinygrail'
             />
-            <Flex.Item style={_.ml.sm}>
-              <Text type='tinygrailPlain' size={12} bold>
-                混沌魔方
-              </Text>
-              <Text style={_.mt.xs} type='tinygrailText' size={9}>
-                {ITEMS_DESC['混沌魔方']}
-              </Text>
-            </Flex.Item>
-          </Flex>
-        </Touchable>
+            <Text type='tinygrailPlain' size={12} bold numberOfLines={1} adjustsFontSizeToFit>
+              {title}
+            </Text>
+          </Touchable>
+        ))}
       </View>
-      <View style={styles.item}>
-        <Touchable
-          onPress={() => {
-            if (tinygrailStore.checkAuth()) {
-              if (($.myTemple.assets || 0) < 100) {
-                info('当前固定资产不够100点')
-                return
-              }
-
-              onOpen('虚空道标')
-            }
-          }}
-        >
-          <Flex align='start'>
-            <Image
-              size={28}
-              radius={_.radiusXs}
-              src={tinygrailOSS(`${OSS}/sign.png`)}
-              skeletonType='tinygrail'
-            />
-            <Flex.Item style={_.ml.sm}>
-              <Text type='tinygrailPlain' size={12} bold>
-                虚空道标
-              </Text>
-              <Text style={_.mt.xs} type='tinygrailText' size={9}>
-                {ITEMS_DESC['虚空道标']}
-              </Text>
-            </Flex.Item>
-          </Flex>
-        </Touchable>
-      </View>
-      <View style={styles.item}>
-        <Touchable
-          onPress={() => {
-            if (tinygrailStore.checkAuth()) {
-              if (($.userLogs.sacrifices || 0) === ($.myTemple.assets || 0)) {
-                info('当前固定资产没有损耗')
-                return
-              }
-
-              onOpen('星光碎片')
-            }
-          }}
-        >
-          <Flex style={_.mr.sm} align='start'>
-            <Image
-              size={28}
-              radius={_.radiusXs}
-              src={tinygrailOSS(`${OSS}/star.png`)}
-              skeletonType='tinygrail'
-            />
-            <Flex.Item style={_.ml.sm}>
-              <Text type='tinygrailPlain' size={12} bold>
-                星光碎片
-              </Text>
-              <Text style={_.mt.xs} type='tinygrailText' size={9}>
-                {ITEMS_DESC['星光碎片']}
-              </Text>
-            </Flex.Item>
-          </Flex>
-        </Touchable>
-      </View>
-      <View style={styles.item}>
-        <Touchable
-          onPress={() => {
-            if (tinygrailStore.checkAuth()) {
-              if (($.myTemple.assets || 0) < 100) {
-                info('当前固定资产不够100点')
-                return
-              }
-
-              onOpen('闪光结晶')
-            }
-          }}
-        >
-          <Flex align='start'>
-            <Image
-              size={28}
-              radius={_.radiusXs}
-              src={tinygrailOSS(`${OSS}/fire.png`)}
-              skeletonType='tinygrail'
-            />
-            <Flex.Item style={_.ml.sm}>
-              <Text type='tinygrailPlain' size={12} bold>
-                闪光结晶
-              </Text>
-              <Text style={_.mt.xs} type='tinygrailText' size={9}>
-                {ITEMS_DESC['闪光结晶']}
-              </Text>
-            </Flex.Item>
-          </Flex>
-        </Touchable>
-      </View>
-      <View style={styles.item}>
-        <Touchable
-          onPress={() => {
-            if (tinygrailStore.checkAuth()) {
-              if (($.myTemple.assets || 0) < 100) {
-                info('当前固定资产不够100点')
-                return
-              }
-
-              onOpen('鲤鱼之眼')
-            }
-          }}
-        >
-          <Flex align='start'>
-            <Image
-              size={28}
-              radius={_.radiusXs}
-              src={tinygrailOSS(`${OSS}/eye2.png`)}
-              skeletonType='tinygrail'
-            />
-            <Flex.Item style={_.ml.sm}>
-              <Text type='tinygrailPlain' size={12} bold>
-                鲤鱼之眼
-              </Text>
-              <Text style={_.mt.xs} type='tinygrailText' size={9}>
-                {ITEMS_DESC['鲤鱼之眼']}
-              </Text>
-            </Flex.Item>
-          </Flex>
-        </Touchable>
-      </View>
-    </Flex>
+      <Details title='道具效果'>
+        {TOOLS.map(([title]) => (
+          <View key={title} style={styles.effect}>
+            <Text type='tinygrailPlain' size={12} lineHeight={18} bold>
+              {title}
+            </Text>
+            <Text style={stl(styles.fill, styles.secondary)} size={12} lineHeight={18}>
+              {ITEMS_DESC[title]}
+            </Text>
+          </View>
+        ))}
+      </Details>
+    </>
   )
 }
 

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-19 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-19 00:00:00
+ * @Last Modified time: 2026-12-21 00:00:00
  *
  * 节流调试入口与运行时控制
  */
@@ -17,10 +17,9 @@ export { getThrottleConfig, isWatched, scopeOf } from './config'
 
 const holder = globalThis as {
   __THROTTLE_TRACE__?: boolean
-  __RT?: Record<string, unknown>
 }
 
-/** 控制台调试句柄 (__RT.throttle) */
+/** 控制台调试句柄 (__RT.throttle, 由 render-trace 的 rtApi 暴露) */
 export const throttleApi = {
   /** 开启采集; 不传规则时已配置则原样启用, 未配置则观察全部 */
   enable(...rules: string[]) {
@@ -56,5 +55,4 @@ export function startThrottleTrace() {
 
   holder.__THROTTLE_TRACE__ = true
   subscribeThrottle(handleEvent)
-  if (holder.__RT) holder.__RT.throttle = throttleApi
 }

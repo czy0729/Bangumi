@@ -25,7 +25,7 @@ function Title({ style, id, name, rank, cLevel, type }) {
 
   return (
     <Flex style={style}>
-      <Rank value={rank} />
+      <Rank value={rank} size={8} />
       <Level value={cLevel} />
       <Flex.Item>
         <Text

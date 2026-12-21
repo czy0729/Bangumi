@@ -23,6 +23,7 @@ import { defaultKey, defaultSort, paginationOnePage } from './ds'
 import type { Id, ListEmpty, MonoId, StoreConstructor, UserId } from '@types'
 import type { STATE } from './init'
 import type {
+  BoardMember,
   Characters,
   ListKey,
   MyTemple,
@@ -54,7 +55,7 @@ export default class Computed extends State implements StoreConstructor<typeof S
 
   /** 董事会 */
   users = computedFn((monoId: MonoId) => {
-    return (this.state.users[monoId] || LIST_EMPTY) as ListEmpty & {
+    return (this.state.users[monoId] || LIST_EMPTY) as ListEmpty<BoardMember> & {
       total?: number
     }
   })

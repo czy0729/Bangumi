@@ -7,7 +7,7 @@
 import { observer } from 'mobx-react'
 import { Text } from '@components'
 import { stl } from '@utils'
-import { styles } from './styles'
+import { memoStyles } from './styles'
 
 import type { TextStyle } from '@types'
 
@@ -22,8 +22,9 @@ function Refine({
 }) {
   if (!value) return null
 
+  const styles = memoStyles()
   return (
-    <Text style={stl(styles.refine, style)} size={size} bold>
+    <Text style={stl(styles.refine, Number(value) >= 25 && styles.rainbow, style)} size={size} bold>
       +{value}{' '}
     </Text>
   )

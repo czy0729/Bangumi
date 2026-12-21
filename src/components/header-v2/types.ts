@@ -54,6 +54,9 @@ export type StaticProps = CommonProps & {
   /** 标题对齐方式, 默认居中 */
   headerTitleAlign?: 'center' | 'left'
 
+  /** 渲染在标题文字之前的节点 */
+  headerTitlePrepend?: ReactNode
+
   /** 追加在标题文字之后的节点 */
   headerTitleAppend?: ReactNode
 

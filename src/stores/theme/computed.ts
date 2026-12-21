@@ -543,6 +543,11 @@ export default class Computed extends State implements StoreConstructor<typeof S
     return this.isDark ? _._colorDepthBid : _.colorDepthBid
   }
 
+  /** 实心买卖色上的文字和图标 */
+  @computed get colorTinygrailTradeInk() {
+    return this.isDark && !this.isWeb ? _.colorTinygrailPlain : this.__colorPlain__
+  }
+
   /** 白 (小圣杯) */
   @computed get colorTinygrailPlain() {
     return this.isDark ? _._colorTinygrailPlain : _.colorTinygrailPlain

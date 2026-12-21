@@ -43,7 +43,7 @@ function ItemRefine({
     <Flex style={styles.container} align='start'>
       <Touchable onPress={onPress}>
         <Image
-          src={tinygrailOSS(cover)}
+          src={tinygrailOSS(cover, 480)}
           width={IMG_WIDTH_SM}
           height={IMG_HEIGHT_SM}
           radius

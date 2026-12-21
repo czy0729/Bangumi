@@ -2,53 +2,43 @@
  * @Author: czy0729
  * @Date: 2024-03-07 06:57:59
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-01-14 08:14:53
+ * @Last Modified time: 2026-12-20 23:00:00
+ *
+ * 献祭与出售滑块
  */
+import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Flex, Slider as SliderComp, Text, Touchable } from '@components'
-import { _, useStore } from '@stores'
-import { debounce, formatNumber } from '@utils'
-import { styles } from './styles'
+import { Text, Touchable } from '@components'
+import { useStore } from '@stores'
+import { formatNumber } from '@utils'
+import GrailSlider from '@tinygrail/ui/slider'
+import { toolPalette } from '../../../ds'
+import { memoStyles } from './styles'
 
 import type { Ctx } from '../../../types'
 
 function Slider() {
   const { $ } = useStore<Ctx>()
-
   const { amount } = $.userLogs
-  const max = Math.floor(amount)
-
+  const max = Math.floor(amount || 0)
+  const styles = memoStyles()
   return (
-    <>
-      <Flex style={styles.slider}>
-        <Flex.Item>
-          <SliderComp
-            value={$.state.amount}
-            min={0}
-            max={max}
-            disabled={!max}
-            minimumTrackTintColor={_.colorAsk}
-            maximumTrackTintColor={_.select(_.colorTinygrailIcon, _.colorTinygrailPlain)}
-            onChange={debounce($.changeAmount)}
-          />
-        </Flex.Item>
-        <Touchable style={_.ml.sm} onPress={() => $.changeAmount(amount)}>
-          <Text style={styles.max} type='tinygrailText' size={13}>
-            [最大]
-          </Text>
-        </Touchable>
-      </Flex>
-      <Flex>
-        <Flex.Item>
-          <Text type='tinygrailText' size={12}>
-            可用 0
-          </Text>
-        </Flex.Item>
-        <Text type='tinygrailText' size={12}>
-          {formatNumber(amount, 0)} 股
+    <View style={styles.slider}>
+      <View style={styles.fill}>
+        <GrailSlider
+          label={$.state.isSale ? '出售数量' : '献祭数量'}
+          value={$.state.amount}
+          max={max}
+          color={toolPalette('献祭')[1]}
+          onChange={$.changeAmount}
+        />
+      </View>
+      <Touchable style={styles.link} disabled={!max} onPress={() => $.changeAmount(amount)}>
+        <Text style={styles.accent} size={12} bold>
+          最大 {formatNumber(max, 0)} 股
         </Text>
-      </Flex>
-    </>
+      </Touchable>
+    </View>
   )
 }
 

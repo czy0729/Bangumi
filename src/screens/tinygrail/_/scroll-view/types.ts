@@ -9,9 +9,10 @@ import type { ScrollViewProps } from '@components'
 import type { ViewStyle, WithViewStyles } from '@types'
 
 export type Props = PropsWithChildren<
-  WithViewStyles<{
-    forwardRef?: ScrollViewProps['forwardRef']
-    contentContainerStyle?: ViewStyle
-    onRefresh?: () => void
-  }>
+  WithViewStyles<
+    Pick<ScrollViewProps, 'forwardRef' | 'onScroll' | 'onScrollBeginDrag' | 'onMomentumScrollEnd'> & {
+      contentContainerStyle?: ViewStyle
+      onRefresh?: () => void
+    }
+  >
 >

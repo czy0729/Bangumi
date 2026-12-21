@@ -1472,25 +1472,30 @@ export default class Fetch extends Computed {
 
   /** 上周拍卖记录 */
   fetchAuctionList = async (id: Id = 0) => {
-    const result = await this.fetch(API_TINYGRAIL_AUCTION_LIST(id))
-
     let data = {
-      ...LIST_EMPTY
+      ...LIST_EMPTY,
+      _loaded: getTimestamp()
     }
-    if (result.data.State === 0) {
-      data = {
-        ...LIST_EMPTY,
-        list: result.data.Value.map(item => ({
-          id: item.CharacterId,
-          name: item.Username,
-          nickname: item.Nickname,
-          time: (item.Bid || '').replace('T', ' ').substring(2, 16),
-          price: item.Price,
-          amount: item.Amount,
-          state: item.State
-        })),
-        _loaded: getTimestamp()
+    try {
+      const result = await this.fetch(API_TINYGRAIL_AUCTION_LIST(id))
+      if (result?.data?.State === 0) {
+        const value = Array.isArray(result.data.Value) ? result.data.Value : []
+        data = {
+          ...LIST_EMPTY,
+          list: value.map(item => ({
+            id: item.CharacterId,
+            name: item.Username,
+            nickname: item.Nickname,
+            time: (item.Bid || '').replace('T', ' ').substring(2, 16),
+            price: item.Price,
+            amount: item.Amount,
+            state: item.State
+          })),
+          _loaded: getTimestamp()
+        }
       }
+    } catch (error) {
+      this.error('fetchAuctionList', error)
     }
 
     const key = 'auctionList'

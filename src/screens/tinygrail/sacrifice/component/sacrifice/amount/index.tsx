@@ -2,65 +2,70 @@
  * @Author: czy0729
  * @Date: 2024-03-07 16:57:16
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-01-14 08:13:50
+ * @Last Modified time: 2026-12-20 23:00:00
+ *
+ * 献祭与出售数量
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Button, Flex, Input, Text } from '@components'
-import { _, tinygrailStore, useStore } from '@stores'
+import { Input, Text } from '@components'
+import { tinygrailStore, useStore } from '@stores'
 import { confirm, formatNumber } from '@utils'
-import { useMount } from '@utils/hooks'
+import { useMount, useStableFn } from '@utils/hooks'
+import { GrailSubmit } from '@tinygrail/ui'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../../types'
 
 function Amount() {
   const { $ } = useStore<Ctx>()
-
   useMount(() => {
     $.fetchQueueUnique([$.fetchUserLogs])
   })
-
+  const handleSubmit = useStableFn(() => {
+    if (!tinygrailStore.checkAuth() || $.state.loading) return
+    const { isSale, amount } = $.state
+    confirm(
+      `确定${isSale ? '出售给英灵殿' : '献祭'} ${amount} 股？`,
+      () => $.doSacrifice(),
+      '小圣杯助手'
+    )
+  })
   const styles = memoStyles()
-  const { loading, amount } = $.state
+  const { loading, amount, isSale } = $.state
   const { sacrifices = 0 } = $.userLogs
-
   return (
-    <Flex style={_.mt.sm}>
-      <Flex.Item>
-        <View style={styles.inputWrap}>
+    <>
+      <View style={styles.label}>
+        <Text type='tinygrailPlain' size={13} lineHeight={18} bold>
+          {isSale ? '出售' : '献祭'}数量（股）
+        </Text>
+        {!!sacrifices && !isSale && (
+          <Text style={styles.secondary} size={12}>
+            已献祭 {formatNumber(sacrifices, 0)} 股
+          </Text>
+        )}
+      </View>
+      <View style={styles.row}>
+        <View style={styles.fill}>
           <Input
-            style={styles.input}
+            style={styles.field}
             keyboardType='numeric'
             value={String(Math.floor(amount))}
             clearButtonMode='never'
             onChangeText={$.changeAmount}
           />
-          {!!sacrifices && (
-            <Text style={styles.sacrifices} type='ask' size={12} pointerEvents='none'>
-              已献祭 {formatNumber(sacrifices, 0)} 股
-            </Text>
-          )}
         </View>
-      </Flex.Item>
-      <View style={styles.btnSubmit}>
-        <Button
-          style={styles.btnAsk}
-          type='ask'
-          radius={false}
-          loading={loading}
-          onPress={() => {
-            if (tinygrailStore.checkAuth()) {
-              if (loading) return
-
-              confirm(`确定献祭 ${amount}股？`, () => $.doSacrifice(), '小圣杯助手')
-            }
-          }}
-        >
-          确定
-        </Button>
+        <View style={styles.submitWidth}>
+          <GrailSubmit
+            title={isSale ? '出售' : '献祭'}
+            direction={isSale ? 'ask' : undefined}
+            loading={loading}
+            onPress={handleSubmit}
+          />
+        </View>
       </View>
-    </Flex>
+    </>
   )
 }
 

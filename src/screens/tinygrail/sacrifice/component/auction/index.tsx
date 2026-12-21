@@ -2,47 +2,22 @@
  * @Author: czy0729
  * @Date: 2019-11-17 15:33:52
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-01-14 08:25:46
+ * @Last Modified time: 2026-12-22 00:00:00
+ *
+ * 竞拍委托
  */
-import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Flex } from '@components'
-import { _, useStore } from '@stores'
 import Amount from './amount'
 import Head from './head'
 import Slider from './slider'
-import { memoStyles } from './styles'
-
-import type { Ctx } from '../../types'
 
 function Auction() {
-  const { $ } = useStore<Ctx>()
-
-  const styles = memoStyles()
-
-  if ($.state.showAuction) {
-    return (
-      <View
-        style={[
-          styles.container,
-          {
-            width: _.window.width
-          }
-        ]}
-      >
-        <Head />
-        <View style={_.mb.sm}>
-          <Amount />
-          <Slider />
-        </View>
-      </View>
-    )
-  }
-
   return (
-    <Flex.Item style={styles.container}>
+    <>
       <Head />
-    </Flex.Item>
+      <Amount />
+      <Slider />
+    </>
   )
 }
 

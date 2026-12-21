@@ -204,6 +204,16 @@ export type TinygrailItem = {
   _loaded?: Loaded
 }
 
+/** 董事会成员，来自 fetchUsers */
+export type BoardMember = {
+  name: string
+  nickName: string
+  avatar: string
+  balance: number
+  lastIndex: number
+  lastActiveDate: string
+}
+
 /** 番市首富用户项 (fetchRich 生成, assets / total / share 为 toFixed 结果) */
 export type TinygrailRichItem = {
   avatar: string

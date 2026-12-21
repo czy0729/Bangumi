@@ -2,14 +2,16 @@
  * @Author: czy0729
  * @Date: 2024-03-07 21:08:30
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-11-19 16:21:33
+ * @Last Modified time: 2026-12-20 21:00:00
+ *
+ * 竞拍单价、数量与最近委托
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Button, Flex, Iconfont, Input, Text } from '@components'
+import { Iconfont, Input, Text } from '@components'
 import { Popover } from '@_'
-import { _, tinygrailStore, useStore } from '@stores'
-import { formatNumber, lastDate } from '@utils'
+import { tinygrailStore, useStore } from '@stores'
+import { formatNumber, lastDate, stl } from '@utils'
 import { useMount } from '@utils/hooks'
 import { COUNT_DS } from '../ds'
 import Stepper from '../../stepper'
@@ -19,63 +21,51 @@ import type { Ctx } from '../../../types'
 
 function Amount() {
   const { $ } = useStore<Ctx>()
-
   useMount(() => {
-    $.fetchQueueUnique([$.fetchAssets, $.fetchValhallChara, $.fetchAuctionStatus])
+    $.fetchQueueUnique([$.fetchAssets, $.fetchValhallChara, $.fetchAuctionStatus, $.fetchTopWeek])
   })
-
   const styles = memoStyles()
-  const { auctionLoading, auctionAmount, lastAuction } = $.state
-
+  const { auctionAmount, lastAuction } = $.state
   return (
     <>
-      <Flex style={_.mt.xs}>
-        <Flex.Item flex={1.5}>
-          <View style={styles.inputWrap}>
-            <Stepper />
-          </View>
-        </Flex.Item>
-        <Flex.Item style={_.ml.md}>
-          <Flex style={styles.inputWrap}>
-            <Input
-              style={styles.input}
-              keyboardType='numeric'
-              value={String(auctionAmount)}
-              clearButtonMode='never'
-              returnKeyType='done'
-              returnKeyLabel='竞拍'
-              onChangeText={$.changeAuctionAmount}
-              onSubmitEditing={() => {
-                if (tinygrailStore.checkAuth()) $.doAuction()
-              }}
-            />
-            <View style={styles.popover}>
-              <Popover data={COUNT_DS} onSelect={$.changeAuctionAmountByMenu}>
-                <Flex style={styles.count} justify='center'>
-                  <Iconfont name='md-keyboard-arrow-down' color={_.colorTinygrailText} />
-                </Flex>
-              </Popover>
-            </View>
-          </Flex>
-        </Flex.Item>
-        <View style={styles.btnSubmit}>
-          <Button
-            style={styles.btnAuction}
-            type='bid'
-            radius={false}
-            loading={auctionLoading}
-            onPress={() => {
-              if (tinygrailStore.checkAuth()) $.doAuction()
-            }}
-          >
-            竞拍
-          </Button>
+      <View style={styles.fields}>
+        <View style={styles.price}>
+          <Text type='tinygrailPlain' size={13} bold>
+            出价（₵）
+          </Text>
+          <Stepper style={styles.inputWrap} />
         </View>
-      </Flex>
+        <View style={styles.quantity}>
+          <Text type='tinygrailPlain' size={13} bold>
+            数量（股）
+          </Text>
+          <View style={styles.inputWrap}>
+            <View style={styles.fill}>
+              <Input
+                style={stl(styles.input, styles.input)}
+                keyboardType='numeric'
+                value={String(auctionAmount)}
+                clearButtonMode='never'
+                returnKeyType='done'
+                returnKeyLabel='竞拍'
+                onChangeText={$.changeAuctionAmount}
+                onSubmitEditing={() => {
+                  if (tinygrailStore.checkAuth()) $.doAuction()
+                }}
+              />
+            </View>
+            <Popover data={COUNT_DS} onSelect={$.changeAuctionAmountByMenu}>
+              <View style={styles.link}>
+                <Iconfont name='md-keyboard-arrow-down' size={18} color={styles.secondary.color} />
+              </View>
+            </Popover>
+          </View>
+        </View>
+      </View>
       {!!lastAuction.time && (
-        <Text style={_.mt.md} type='warning' size={12}>
-          最近 ({lastAuction.price} / {formatNumber(lastAuction.amount, 0)} 股 /{' '}
-          {lastDate(lastAuction.time)})
+        <Text style={styles.hint} size={12} lineHeight={18}>
+          最近竞拍 ₵{lastAuction.price} · {formatNumber(lastAuction.amount, 0)} 股 ·{' '}
+          {lastDate(lastAuction.time)}
         </Text>
       )}
     </>

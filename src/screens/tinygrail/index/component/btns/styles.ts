@@ -13,7 +13,7 @@ export const memoStyles = _.memoStyles(() => ({
   btn: {
     width: 56,
     height: 36,
-    backgroundColor: _.select(_.colorTinygrailBg, _.colorTinygrailIcon),
+    backgroundColor: _.select(_.colorTinygrailBg, _.colorTinygrailBorder),
     border: 0,
     borderRadius: _.radiusXs,
     overflow: 'hidden'

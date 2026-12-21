@@ -6,8 +6,7 @@
  */
 import { _ } from '@stores'
 
-export const styles = _.create({
-  refine: {
-    color: '#d965ff'
-  }
-})
+export const memoStyles = _.memoStyles(() => ({
+  refine: { color: _.isDark ? '#c3deef' : '#7651a0', fontVariant: ['tabular-nums'] },
+  rainbow: { color: _.isDark ? '#ffb5d5' : '#a3326b' }
+}))

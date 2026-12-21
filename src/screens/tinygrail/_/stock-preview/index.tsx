@@ -149,12 +149,7 @@ class StockPreview extends React.Component<typeof DEFAULT_PROPS> {
           </Text>
           {!hasNoChanged && (
             <Text
-              style={[
-                {
-                  color: _.__colorPlain__
-                },
-                fluctuationStyle
-              ]}
+              style={fluctuationStyle}
               size={fluctuationSize}
               lineHeight={14}
               align='center'

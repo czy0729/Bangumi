@@ -29,7 +29,7 @@ function Submit({ style }) {
       }}
     >
       <Flex justify='center'>
-        {loading && <ActivityIndicator style={_.mr.sm} color='white' size='small' />}
+        {loading && <ActivityIndicator style={_.mr.sm} color={styles.text.color} size='small' />}
         <Text style={styles.text} align='center'>
           {isIce && '冰山'}
           {$.isBid ? '买入' : '卖出'}

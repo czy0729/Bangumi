@@ -9,14 +9,14 @@
 import { Modal, ScrollView, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { observer } from 'mobx-react'
-import { Iconfont, Image, LinearGradient, Loading, Text, Touchable } from '@components'
+import { Image, LinearGradient, Loading, Text, Touchable } from '@components'
 import { _, useStore } from '@stores'
 import { isAnimationDisabled, stl, tinygrailOSS } from '@utils'
+import { GrailNavigation, HERO_GRADIENT } from '@tinygrail/ui'
 import { amount, TABS } from '../../refine'
 import History from './history'
 import Refining from './refining'
 import Rules from './rules'
-import { TEMPLE_GRADIENT } from './ds'
 import { isWide, memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
@@ -30,9 +30,9 @@ const Temple = observer(function Temple() {
   return (
     <LinearGradient
       style={styles.hero}
-      colors={TEMPLE_GRADIENT.colors}
-      start={TEMPLE_GRADIENT.start}
-      end={TEMPLE_GRADIENT.end}
+      colors={HERO_GRADIENT.colors}
+      start={HERO_GRADIENT.start}
+      end={HERO_GRADIENT.end}
       hue={false}
     >
       <View style={styles.portrait}>
@@ -101,44 +101,21 @@ function RefineModal() {
       onRequestClose={$.backRefine}
     >
       <SafeAreaView style={styles.screen}>
-        <View style={styles.nav}>
-          <Touchable
-            style={styles.close}
-            accessibilityLabel='返回'
-            disabled={refineBusy === 'submit'}
-            onPress={$.backRefine}
-          >
-            <Iconfont name='md-arrow-back' size={22} color={_.colorTinygrailPlain} />
-          </Touchable>
-          {TABS.map(tab => {
-            const current = refineTab === tab
-            return (
-              <Touchable
-                key={tab}
-                style={styles.tab}
-                disabled={refineBusy === 'submit'}
-                accessibilityRole='tab'
-                accessibilityState={{ selected: current }}
-                onPress={() => $.selectRefineTab(tab)}
-              >
-                <Text
-                  style={!current && styles.secondary}
-                  type='tinygrailPlain'
-                  size={15}
-                  bold={current}
-                >
-                  {tab === '精炼' && _.window.width >= 360 ? '圣殿精炼' : tab}
-                </Text>
-                {current && <View style={styles.indicator} />}
-              </Touchable>
-            )
-          })}
-          <View style={styles.fill} />
+        <GrailNavigation
+          sections={TABS}
+          firstTitle={_.window.width >= 360 ? '圣殿精炼' : undefined}
+          maxWidth={styles.body.maxWidth}
+          current={refineTab}
+          disabled={refineBusy === 'submit'}
+          onBack={$.backRefine}
+          onSelect={$.selectRefineTab}
+        >
           {animated && (
             <Touchable
               style={styles.toggle}
               accessibilityRole='switch'
               accessibilityLabel='结算动画'
+              disabled={refineBusy === 'submit'}
               accessibilityState={{ checked: refineAnimated }}
               onPress={$.toggleRefineAnimation}
             >
@@ -150,7 +127,7 @@ function RefineModal() {
               </View>
             </Touchable>
           )}
-        </View>
+        </GrailNavigation>
         <View style={stl(styles.body, wide && styles.wide)}>
           <Temple />
           <View style={styles.fill}>
