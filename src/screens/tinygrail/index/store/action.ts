@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-12-29 11:16:17
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-19 23:49:59
+ * @Last Modified time: 2026-12-22 07:47:51
  */
 import { systemStore, tinygrailStore } from '@stores'
 import {
@@ -53,6 +53,9 @@ export default class Action extends Fetch {
 
   /** 已授权时从授权页 302 直接拿到的回调地址 */
   private _oauthRedirect = ''
+
+  /** 自动跟随已访问 callback 时的响应, 同一 code 仅请求回调一次 */
+  private _callbackResponse?: ProxyAxiosResponse
 
   /** 小圣杯服务器异常次数 */
   private _errorCount = 0
@@ -369,6 +372,7 @@ export default class Action extends Fetch {
   /** 获取授权表单码 (已授权时直接拿到带 code 的回调地址) */
   oauth = async () => {
     this._oauthRedirect = ''
+    this._callbackResponse = undefined
 
     const response = await this.sendOauthRequest({
       method: 'get',
@@ -376,9 +380,17 @@ export default class Action extends Fetch {
       headers: this.getOauthHeaders()
     })
 
-    const redirect = getRedirectFromBody(response.data) || getRedirectFromHeaders(response.headers)
+    const redirect =
+      getRedirectFromBody(response.data) ||
+      getRedirectFromHeaders(response.headers) ||
+      response?.request?.responseURL ||
+      ''
     if (parseOAuthCode(redirect)) {
-      this._oauthRedirect = redirect
+      if (isCallbackVisited(response)) {
+        this._callbackResponse = response
+      } else {
+        this._oauthRedirect = redirect
+      }
       return response
     }
 
@@ -392,8 +404,9 @@ export default class Action extends Fetch {
     const { userAgent } = this.userCookie
     let response: ProxyAxiosResponse<string> | undefined
     let redirectUrl = this._oauthRedirect
+    let callbackResponse: ProxyAxiosResponse | undefined = this._callbackResponse
 
-    if (!redirectUrl) {
+    if (!redirectUrl && !callbackResponse) {
       response = await this.sendOauthRequest({
         method: 'post',
         url: TINYGRAIL_OAUTH_URL,
@@ -412,10 +425,11 @@ export default class Action extends Fetch {
         getRedirectFromHeaders(response.headers) ||
         response?.request?.responseURL ||
         ''
+      if (isCallbackVisited(response)) callbackResponse = response
     }
 
     // tinygrail 服务器那边获取 access_token 也会失败, 需要重试
-    if (!redirectUrl?.includes('code=')) {
+    if (!callbackResponse && !redirectUrl?.includes('code=')) {
       this._errorCount += 1
 
       if (this._errorCount < MAX_ERROR_COUNT) {
@@ -424,13 +438,12 @@ export default class Action extends Fetch {
       return false
     }
 
-    let callbackResponse: ProxyAxiosResponse | undefined = response
-    let sessionCookies = isCallbackVisited(response) ? getSessionCookies(response) : []
-    if (!sessionCookies.length) {
+    // 自动跟随已消费过 code 时不能再请求一次 callback, 只读取已拿到的响应
+    if (!callbackResponse) {
       callbackResponse = await this.requestCallback(redirectUrl, userAgent)
-      sessionCookies = getSessionCookies(callbackResponse)
     }
 
+    const sessionCookies = getSessionCookies(callbackResponse)
     if (!sessionCookies.length) {
       if (!this._callbackCookieLogged) {
         this._callbackCookieLogged = true
@@ -446,6 +459,7 @@ export default class Action extends Fetch {
     }
 
     this._oauthRedirect = ''
+    this._callbackResponse = undefined
     tinygrailStore.updateCookie(
       sessionCookies.map(({ key, value }) => `${key}=${value}`).join('; ')
     )
@@ -453,7 +467,7 @@ export default class Action extends Fetch {
     return true
   }
 
-  /** 请求小圣杯 callback (tinygrail 直连, 原生端同步回收 Set-Cookie) */
+  /** 请求小圣杯 callback (原生 / Worker 拦截, 其余直连跟随) */
   private requestCallback = async (url: string, userAgent: string): Promise<ProxyAxiosResponse> => {
     const headers: Record<string, string> = {
       'User-Agent': userAgent
@@ -463,16 +477,27 @@ export default class Action extends Fetch {
       return nativeNoRedirectRequest({ url, method: 'get', headers })
     }
 
-    // 安卓 OkHttp 拦截 x-no-redirect: native, 将 Set-Cookie 汇总到 x-set-cookie
-    if (ANDROID) headers['x-no-redirect'] = 'native'
+    if (ANDROID) {
+      // 安卓 OkHttp 拦截 x-no-redirect: native, 将 Set-Cookie 汇总到 x-set-cookie
+      headers['x-no-redirect'] = 'native'
+    } else {
+      const strategy = getProxyStrategy()
+      if (strategy.enabled && strategy.rewriteHeaders && strategy.host) {
+        headers['x-no-redirect'] = 'true'
+      }
+    }
 
-    return axios({
-      method: 'get',
-      url,
-      responseType: 'text',
-      validateStatus: () => true,
-      headers
-    } as never)
+    return axiosWithProxy<ProxyAxiosResponse>(
+      axios,
+      {
+        method: 'get',
+        url,
+        responseType: 'text',
+        validateStatus: () => true,
+        headers
+      },
+      false
+    )
   }
 
   /** 资产金额 UI 变动 */

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-03-07 21:24:49
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 23:00:00
+ * @Last Modified time: 2026-12-22 07:47:51
  *
  * 竞拍上限、资金核对与提交
  */
@@ -12,8 +12,8 @@ import { Text } from '@components'
 import { _, tinygrailStore, useStore } from '@stores'
 import { formatNumber, stl } from '@utils'
 import { useStableFn } from '@utils/hooks'
-import GrailSlider from '@tinygrail/ui/slider'
-import { GrailSubmit } from '@tinygrail/ui'
+import GrailSlider, { SliderValue } from '@tinygrail/ui/slider'
+import { GrailSubmit, SLIDER_CAPTION } from '@tinygrail/ui'
 import { toolPalette } from '../../../ds'
 import { memoStyles } from './styles'
 
@@ -46,12 +46,12 @@ function Slider() {
         />
       </View>
       <View style={styles.between}>
-        <Text style={styles.secondary} size={12}>
-          最多可拍 {formatNumber(max || 0, 0)} 股
+        <Text style={styles.secondary} {...SLIDER_CAPTION}>
+          满拍金额{max < (amount || 0) ? `（余额可拍 ${formatNumber(max, 0)} 股）` : ''}
         </Text>
-        <Text style={styles.secondary} size={12}>
-          满拍 {formatNumber(Number(auctionPrice || 0) * (max || 0), 2, $.short)}
-        </Text>
+        <SliderValue max={max}>
+          ₵{formatNumber(Number(auctionPrice || 0) * (max || 0), 2, $.short)}
+        </SliderValue>
       </View>
       <View style={stl(styles.between, _.mt.sm)}>
         <Text type='tinygrailPlain' size={13}>

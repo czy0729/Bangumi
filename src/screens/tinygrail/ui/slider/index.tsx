@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-20 21:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-22 00:00:00
+ * @Last Modified time: 2026-12-22 07:53:19
  *
  * 宝石滑条
  */
@@ -10,18 +10,37 @@ import { useState } from 'react'
 import { View } from 'react-native'
 import Svg, { Circle, G, Path, Rect } from 'react-native-svg'
 import { observer } from 'mobx-react'
-import { Slider } from '@components'
+import { Slider, Text } from '@components'
+import { SLIDER_CAPTION } from '../theme'
 import { INSET, MARKS } from './ds'
 import { memoStyles } from './styles'
 
-import type { Props } from './types'
+import type { Props, SliderValueProps } from './types'
+
+export function canSlide(max: number, min: number = 0) {
+  return Number.isFinite(max) && max > min
+}
+
+export const SliderValue = observer(function SliderValue({ max, min, children }: SliderValueProps) {
+  const styles = memoStyles()
+  return (
+    <Text
+      type='tinygrailPlain'
+      style={canSlide(max, min) ? styles.activeValue : styles.value}
+      {...SLIDER_CAPTION}
+      bold
+    >
+      {children}
+    </Text>
+  )
+})
 
 /** 原生滑条负责触摸与辅助功能，宝石和刻度按同一数值绘制。 */
 function GrailSlider({ label, value, min = 0, max, step = 1, color, onChange }: Props) {
   const styles = memoStyles()
   const [width, setWidth] = useState(0)
   const [active, setActive] = useState(false)
-  const disabled = !Number.isFinite(max) || max <= min
+  const disabled = !canSlide(max, min)
   const limit = disabled ? min : max
   const current = Math.min(limit, Math.max(min, Number(value) || 0))
   const ratio = disabled ? 0 : (current - min) / (limit - min)

@@ -24,7 +24,7 @@ component-name/
 - 组件包裹 `<Component id='...'>` 调试壳
 - 渐变统一使用 `@components` 的 `LinearGradient`，不直接引用 `expo-linear-gradient`：内部自动细分色标，色相差较大时沿色相短路线插值，`hue={false}` 可退回线性插值（实现见 `components/linear-gradient`）；颜色仅支持 hex / rgb / rgba / transparent / black / white，其他写法（如 `hsl()`、其他具名色）原样透传不插值
 
-小圣杯跨页面的主题、排序、文字导航 `GrailSectionNav` / `GrailNavigation`、提交按钮 `GrailSubmit`、宝石滑条 `GrailSlider` 和折叠区 `Details` 放 `@tinygrail/ui`，组件各自一个目录，页面负责当前视图、返回、请求和提交；组合方式见 [小圣杯 UI 规范](tinygrail-ui.md#4-常见组件怎么选)。
+小圣杯跨页面的主题、排序、文字导航 `GrailSectionNav` / `GrailNavigation`、分页分类 `GrailTabs`、工具栏 `GrailToolBar`、操作标签 `GrailChip`、提交按钮 `GrailSubmit`、宝石滑条 `GrailSlider` 和折叠区 `Details` 放 `@tinygrail/ui`，组件各自一个目录，页面负责当前视图、返回、请求和提交；组合方式见 [小圣杯 UI 规范](tinygrail-ui.md#4-常见组件怎么选)。
 
 ## observer 与 memo 的选择
 
@@ -142,7 +142,7 @@ hold-menu/
 ## hooks 规范
 
 - 逻辑优先抽到 `hooks.ts` 自定义 hooks，组件体只做「hook 返回值组合 + 渲染」
-- 含 JSX 的 hook 文件用 `.tsx` 扩展名（如 `tabs-v2/hooks.tsx` 的 `useRenderTabBar`），纯逻辑 hooks 用 `.ts`
+- 含 JSX 的 hook 文件用 `.tsx` 扩展名（如 `ui/tabs/hooks.tsx` 的 `useRenderTabBar`），纯逻辑 hooks 用 `.ts`
 - 一类状态机 / 一组回调封装一个 hook（如 `useScrollLock`），参数与返回值类型放 `./types.ts`（`useXxxOptions`）
 - 组件目录下有 2 个及以上 hook 时收进 `hooks/` 文件夹并建 `hooks/index.ts` 统一导出；`yarn lint:structure` 检查此约定（`hold-menu` 等复合组件的子目录平铺专属 hook 为例外）
 - 回调按「是否被当作 hook 依赖 / 是否需要延后执行的快照」二选一：事件回调往下传用 `useStableFn`，需要 deps 语义用 `useCallback`，判定见下节「useCallback 与 useStableFn 的选择」

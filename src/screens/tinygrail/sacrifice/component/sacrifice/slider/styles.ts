@@ -2,22 +2,20 @@
  * @Author: czy0729
  * @Date: 2024-03-07 06:59:16
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-21 00:00:00
+ * @Last Modified time: 2026-12-22 07:47:51
  *
  * 献祭滑块布局
  */
 import { _ } from '@stores'
 import { flexStyle } from '@components'
-import { COLOR_ACCENT, CONTROL, SPACE } from '@tinygrail/ui'
+import { COLOR_SECONDARY, CONTROL, SPACE } from '@tinygrail/ui'
 
 export const memoStyles = _.memoStyles(() => ({
-  slider: { ...flexStyle(), gap: SPACE.inline },
-  fill: { flex: 1 },
+  between: { ...flexStyle({ justify: 'between', align: 'start', wrap: 'wrap' }), gap: SPACE.inline },
+  secondary: { color: _.select(...COLOR_SECONDARY) },
   link: {
-    ...flexStyle({ justify: 'center' }),
+    ...flexStyle({ justify: 'end', align: 'start' }),
     minHeight: CONTROL.touch,
-    minWidth: CONTROL.touch,
-    gap: SPACE.inline
-  },
-  accent: { color: _.select(...COLOR_ACCENT) }
+    minWidth: CONTROL.touch
+  }
 }))

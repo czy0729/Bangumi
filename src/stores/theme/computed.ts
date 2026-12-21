@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2023-04-23 14:20:08
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-04-24 00:23:14
+ * @Last Modified time: 2026-12-22 07:47:51
  */
 import { StyleSheet } from 'react-native'
 import { computed } from 'mobx'
@@ -571,6 +571,11 @@ export default class Computed extends State implements StoreConstructor<typeof S
   /** 容器 Hex (小圣杯) */
   @computed get colorTinygrailContainerHex() {
     return this.isDark ? _._colorTinygrailContainerHex : _.colorTinygrailContainerHex
+  }
+
+  /** 容器 (小圣杯, RGB) */
+  @computed get colorTinygrailContainerRaw() {
+    return this.isDark ? _._colorTinygrailContainerRaw : _.colorTinygrailContainerRaw
   }
 
   /** 边框 (小圣杯) */

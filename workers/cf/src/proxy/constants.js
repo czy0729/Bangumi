@@ -11,7 +11,12 @@
 export const WORKER_SECRET_NAME = 'WORKER_SECRET'
 
 /** 允许的上游域名白名单 */
-export const ALLOWED_UPSTREAMS = ['api.bgm.tv', 'bgm.tv', 'next.bgm.tv']
+export const ALLOWED_UPSTREAMS = ['api.bgm.tv', 'bgm.tv', 'next.bgm.tv', 'tinygrail.com']
+
+/** 需要限制路径与方法的上游 */
+export const RESTRICTED_UPSTREAMS = new Map([
+  ['tinygrail.com', { method: 'GET', path: '/api/account/callback' }]
+])
 
 /** 被屏蔽的 IP */
 export const BLOCKED_IP = ['0.0.0.0', '127.0.0.1']

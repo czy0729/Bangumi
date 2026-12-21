@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-03-07 16:28:01
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 23:00:00
+ * @Last Modified time: 2026-12-22 07:47:51
  *
  * 效率测试与最近一次献祭
  */
@@ -23,7 +23,7 @@ function Check() {
   const handleTest = useStableFn(() => {
     if (!tinygrailStore.checkAuth() || $.state.loading) return
     confirm(
-      `当前角色测试献祭效率至少需要先献祭 (${$.testAmount}) 股，确定？`,
+      `本次测试将实际献祭 ${$.testAmount} 股，确认继续？`,
       () => $.doTestSacrifice(),
       '小圣杯助手'
     )

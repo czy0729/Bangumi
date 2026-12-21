@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-03-23 00:51:52
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-21 03:45:03
+ * @Last Modified time: 2026-12-22 07:47:51
  */
 import { useMemo } from 'react'
 import { observer } from 'mobx-react'
@@ -22,6 +22,7 @@ function Header({
   style,
   transparent,
   title,
+  headerTitleText,
   color,
   onBackPress,
   headerTitleAlign,
@@ -43,7 +44,8 @@ function Header({
     [headerTitleStyle, statusBarHeight]
   )
 
-  const titleText = systemStore.setting.s2t && title ? s2t(title) : title
+  const rawTitle = headerTitleText ?? title
+  const titleText = systemStore.setting.s2t && rawTitle ? s2t(rawTitle) : rawTitle
 
   return (
     <Flex style={headerStyle}>

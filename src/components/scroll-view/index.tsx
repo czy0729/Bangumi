@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2020-12-10 20:03:24
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-14 21:23:07
+ * @Last Modified time: 2026-12-22 07:47:51
  */
 import { useCallback, useMemo } from 'react'
 import { Animated, ScrollView as RNScrollView } from 'react-native'
@@ -14,6 +14,7 @@ import Mask from './mask'
 
 import type { Props as ScrollViewProps, ScrollEvent, ScrollTo } from './types'
 export type { ScrollViewProps, ScrollTo }
+export { default as MaskGradient } from './mask/gradient'
 
 /** iOS 首次渲染滚动条位置依赖该默认值 */
 const DEFAULT_SCROLL_INDICATOR_INSETS = { right: 1 }

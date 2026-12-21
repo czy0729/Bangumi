@@ -1,0 +1,143 @@
+/*
+ * @Author: czy0729
+ * @Date: 2019-10-03 21:22:29
+ * @Last Modified by: czy0729
+ * @Last Modified time: 2026-12-22 07:47:51
+ *
+ * 小圣杯工具栏: 等级筛选与排序选项
+ */
+import { useMemo } from 'react'
+import { ScrollView, View } from 'react-native'
+import { observer } from 'mobx-react'
+import { Flex, Iconfont, Text, Touchable } from '@components'
+import { Popover } from '@_'
+import { _ } from '@stores'
+import { scrollToX, stl } from '@utils'
+import { useStableFn } from '@utils/hooks'
+import { FROZEN_FN, SCROLL_VIEW_RESET_PROPS } from '@constants'
+import GrailChip from '../chip'
+import SortStrip from './sort-strip'
+import { memoStyles } from './styles'
+
+import type { Props } from './types'
+
+function GrailToolBar({
+  style,
+  variant,
+  data = [],
+  sort,
+  level,
+  levelMap = {},
+  direction,
+  renderLeft,
+  onSortPress = FROZEN_FN,
+  onSortLongPress = FROZEN_FN,
+  onLevelSelect = FROZEN_FN
+}: Props) {
+  const sum = Object.keys(levelMap).reduce((total, level) => total + levelMap[level], 0)
+
+  const memoDS = useMemo(
+    () => [
+      `全部 (${sum})`,
+      ...Object.keys(levelMap)
+        .reverse()
+        .map(level => `lv${level} (${levelMap[level]})`)
+    ],
+    [levelMap, sum]
+  )
+
+  const handleSelect = useStableFn((title: string) => {
+    const lv = title.split(' ')[0]
+    onLevelSelect(lv === '全部' ? '' : lv.replace('lv', ''))
+  })
+
+  const styles = memoStyles()
+  const accent = variant === 'accent'
+  const label = level ? `lv${level}` : '全部'
+  const count = levelMap[level]
+
+  return (
+    <Flex style={stl(styles.container, style)}>
+      {renderLeft}
+      <Popover data={memoDS} onSelect={handleSelect}>
+        {accent ? (
+          <View style={styles.filterTouch}>
+            <GrailChip
+              style={styles.filterChip}
+              title={label}
+              active={!!level}
+              count={!!level && !!count ? count : undefined}
+              suffixIcon='md-keyboard-arrow-down'
+            />
+          </View>
+        ) : (
+          <Flex style={styles.item} justify='center'>
+            <Iconfont
+              name='md-filter-list'
+              size={16}
+              color={level ? _.colorAsk : _.colorTinygrailText}
+            />
+            <Text style={_.ml.xs} size={13} type={level ? 'ask' : 'tinygrailText'}>
+              {label}
+              {count ? ` (${count})` : ''}
+            </Text>
+          </Flex>
+        )}
+      </Popover>
+      {!!data.length && accent && (
+        <>
+          <View style={styles.divider} />
+          <SortStrip
+            data={data}
+            sort={sort}
+            direction={direction}
+            onSortPress={onSortPress}
+            onSortLongPress={onSortLongPress}
+          />
+        </>
+      )}
+      {!!data.length && !accent && (
+        <ScrollView
+          ref={scrollView => {
+            scrollToX(scrollView, data, sort, {
+              width: 52,
+              minIndex: 5,
+              getter: item => item.value
+            })
+          }}
+          contentContainerStyle={styles.contentContainerStyle}
+          horizontal
+          {...SCROLL_VIEW_RESET_PROPS}
+        >
+          {data.map(item => {
+            const isActive = sort === item.value
+
+            return (
+              <Touchable
+                key={item.label}
+                withoutFeedback
+                onPress={() => onSortPress(item.value)}
+                onLongPress={onSortLongPress}
+              >
+                <Flex style={styles.item} justify='center'>
+                  <Text type={isActive ? 'warning' : 'tinygrailText'} size={13} bold={isActive}>
+                    {item.label}
+                  </Text>
+                  {isActive && !!direction && (
+                    <Iconfont
+                      style={_.mr._xs}
+                      name={`md-arrow-drop-${direction}`}
+                      color={_.colorWarning}
+                    />
+                  )}
+                </Flex>
+              </Touchable>
+            )
+          })}
+        </ScrollView>
+      )}
+    </Flex>
+  )
+}
+
+export default observer(GrailToolBar)

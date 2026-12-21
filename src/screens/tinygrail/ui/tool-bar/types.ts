@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-11-07 15:32:21
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-06 12:00:00
+ * @Last Modified time: 2026-12-22 07:47:51
  *
  * 小圣杯工具栏: 排序选项与分组选项 Props
  */
@@ -19,6 +19,9 @@ export type Item = {
 }
 
 export type Props = WithViewStyles<{
+  /** 排序栏样式 */
+  variant?: 'default' | 'accent'
+
   /** 排序选项 */
   data?: readonly Item[]
 

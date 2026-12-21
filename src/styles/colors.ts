@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-05-24 16:25:34
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-03-09 23:30:33
+ * @Last Modified time: 2026-12-22 07:47:51
  */
 import type { ColorRaw } from './types'
 
@@ -242,6 +242,11 @@ export const colorTinygrailContainer = 'rgb(255, 255, 255)'
 /** 容器 Hex (小圣杯) */
 export const colorTinygrailContainerHex = '#ffffff'
 
+/** 容器 (小圣杯, RGB) */
+export const colorTinygrailContainerRaw = colorTinygrailContainer.match(
+  regColor
+) as ColorRaw<typeof colorTinygrailContainer>
+
 /** 边框 (小圣杯) */
 export const colorTinygrailBorder = colorBorder
 
@@ -261,10 +266,10 @@ export const _colorBid = 'rgb(127, 204, 183)'
 export const _colorDepthBid = 'rgb(29, 55, 61)'
 
 /** 卖出 (dark) */
-export const _colorAsk = 'rgb(255, 158, 155)'
+export const _colorAsk = colorAsk
 
-/** 卖出深度 (dark) */
-export const _colorDepthAsk = 'rgb(64, 43, 53)'
+/** 卖出深度 (dark)：10% 卖出色预混夜间容器底，盘口重叠处不累积透明度 */
+export const _colorDepthAsk = 'rgb(39, 37, 57)'
 
 /** 白 (dark) */
 export const _colorTinygrailPlain = 'rgba(255, 255, 255, 0.8)'
@@ -280,6 +285,11 @@ export const _colorTinygrailContainer = 'rgb(20, 30, 50)'
 
 /** 容器 Hex (dark) */
 export const _colorTinygrailContainerHex = '#141e32'
+
+/** 容器 (小圣杯, RGB, dark) */
+export const _colorTinygrailContainerRaw = _colorTinygrailContainer.match(
+  regColor
+) as ColorRaw<typeof _colorTinygrailContainer>
 
 /** 边框 (dark) */
 export const _colorTinygrailBorder = 'rgb(29, 42, 61)'

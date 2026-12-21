@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-11-22 07:43:51
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-09 01:30:00
+ * @Last Modified time: 2026-12-22 07:47:51
  */
 import { observer } from 'mobx-react'
 import { Component } from '../component'
@@ -22,6 +22,7 @@ function StaticView({
   transparent,
   backgroundStyle,
   title,
+  headerTitleText,
   domTitle,
   hm,
   alias,
@@ -47,6 +48,7 @@ function StaticView({
         style={backgroundStyle}
         transparent={transparent}
         title={title}
+        headerTitleText={headerTitleText}
         color={color}
         onBackPress={onBackPress}
         headerTitleAlign={headerTitleAlignValue}

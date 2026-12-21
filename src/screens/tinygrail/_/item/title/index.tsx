@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2021-03-03 22:55:44
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-08-29 07:06:12
+ * @Last Modified time: 2026-12-22 07:47:51
  */
 import { observer } from 'mobx-react'
 import { Flex, Text } from '@components'
@@ -12,8 +12,9 @@ import Level from '../../level'
 import Rank from '../../rank'
 import { styles } from './styles'
 
-function Title({ rank, topWeekRank, name = '', level, cLevel, crown }) {
+function Title({ rank, topWeekRank, name, level, cLevel, crown }) {
   const lv = cLevel || level
+  const text = name || ''
 
   return (
     <Flex style={styles.item}>
@@ -22,12 +23,12 @@ function Title({ rank, topWeekRank, name = '', level, cLevel, crown }) {
         <Flex>
           <Text
             type='tinygrailPlain'
-            size={name.length > 12 ? 10 : name.length > 8 ? 12 : 14}
+            size={text.length > 12 ? 10 : text.length > 8 ? 12 : 14}
             lineHeight={14}
             bold
             numberOfLines={1}
           >
-            {HTMLDecode(name)}
+            {HTMLDecode(text)}
           </Text>
           <Level style={_.ml.xs} size={11} lineHeight={14} value={Number(lv)} />
           {!!crown && (

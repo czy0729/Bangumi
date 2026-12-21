@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-21 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-22 00:00:00
+ * @Last Modified time: 2026-12-22 07:47:51
  *
  * 分区布局与页内定位
  */
@@ -102,7 +102,9 @@ export function useSummary() {
   const { $ } = useStore<Ctx>()
   const summaries: Record<ToolTitle, string> = {
     /** 献祭 */
-    献祭: $.userLogs.amount
+    献祭: $.state.showSacrifice
+      ? ''
+      : $.userLogs.amount
       ? `持有 ${formatNumber(Number($.userLogs.amount), 0)} 股`
       : '献祭或出售活股',
 
@@ -110,21 +112,35 @@ export function useSummary() {
     通天塔: $.rank ? `第 ${formatNumber($.rank, 0)} 名` : '灌注星之力',
 
     /** 精炼 */
-    精炼: $.myTemple.assets ? `当前 +${$.myTemple.refine || 0}` : '圣殿股息试算',
+    精炼: $.state.showRefine
+      ? ''
+      : $.myTemple.assets
+      ? `当前 +${$.myTemple.refine || 0}`
+      : '圣殿股息试算',
 
     /** 道具 */
     道具: '修复与改造圣殿',
 
     /** 竞拍 */
-    竞拍: $.valhallChara?.amount
+    竞拍: $.state.showAuction
+      ? ''
+      : $.valhallChara?.amount
       ? `可拍 ${formatNumber($.valhallChara.amount, 0)} 股`
       : '委托与上周公示',
 
     /** 固定资产 */
-    固定资产: $.charaTemple._loaded ? `${$.charaTemple.list.length} 座圣殿` : '圣殿列表',
+    固定资产: $.state.showTemples && !$.charaTemple.list.length
+      ? ''
+      : $.charaTemple._loaded
+      ? `${$.charaTemple.list.length} 座圣殿`
+      : '圣殿列表',
 
     /** 董事会 */
-    董事会: $.users._loaded ? `${$.users.total || $.users.list.length} 人` : '董事会成员'
+    董事会: $.state.showUsers && !$.users.list.length
+      ? ''
+      : $.users._loaded
+      ? `${$.users.total || $.users.list.length} 人`
+      : '董事会成员'
   }
   return {
     /** 各板块摘要 */

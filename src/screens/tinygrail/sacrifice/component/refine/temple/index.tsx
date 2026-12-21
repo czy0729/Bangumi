@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-03-11 06:08:20
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-21 00:00:00
+ * @Last Modified time: 2026-12-22 07:47:51
  *
  * 圣殿当前股息与精炼预估
  */
@@ -127,13 +127,8 @@ export const Estimate = observer(function Estimate({ refine }: { refine: number 
   const templeRateFail = calculateTempleRate($.rate, $.rank, $.stars, level, 0)
   const totalTempleRateFail = templeRateFail * assets
   const rows = [
-    ['圣殿股息', toFixed(templeRate, 1), toFixed(templeRateNext, 1), toFixed(templeRateFail, 1)],
-    [
-      '圣殿总息',
-      decimal(totalTempleRate),
-      decimal(totalTempleRateNext),
-      decimal(totalTempleRateFail)
-    ],
+    ['每股股息', toFixed(templeRate, 1), toFixed(templeRateNext, 1), toFixed(templeRateFail, 1)],
+    ['股息合计', decimal(totalTempleRate), decimal(totalTempleRateNext), decimal(totalTempleRateFail)],
     [
       '税后变化',
       '—',
@@ -145,9 +140,9 @@ export const Estimate = observer(function Estimate({ refine }: { refine: number 
     <View style={styles.table}>
       <View style={styles.tr}>
         <Text style={stl(styles.label, styles.secondary)} size={11}>
-          股息预估
+          项目
         </Text>
-        {[`当前 (+${refine})`, `成功 (+${refine + 1})`, '崩坏 (+0)'].map(head => (
+        {[`基准 (+${refine})`, `成功 (+${refine + 1})`, '崩坏 (+0)'].map(head => (
           <Text
             key={head}
             style={stl(styles.cell, styles.secondary)}

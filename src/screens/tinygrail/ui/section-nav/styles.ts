@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-20 21:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-22 00:00:00
+ * @Last Modified time: 2026-12-22 07:47:51
  *
  * 页内分区导航样式
  */
@@ -24,6 +24,13 @@ export const memoStyles = _.memoStyles(() => {
       ...flexStyle(),
       paddingLeft: Math.max(page - SPACE.inline, SPACE.inline),
       paddingRight: page
+    },
+    navEqual: { width: '100%', maxWidth: 600, alignSelf: 'center' },
+    indicatorSlot: {
+      position: 'absolute',
+      top: 0,
+      bottom: 0,
+      left: 0
     },
     navDivider: {
       width: _.hairlineWidth,

@@ -2,16 +2,32 @@
  * @Author: czy0729
  * @Date: 2026-12-20 21:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-22 00:00:00
+ * @Last Modified time: 2026-12-22 07:47:51
  *
  * 页内分区导航参数
  */
+import type { Animated } from 'react-native'
+
+export type SectionNavMode = 'scroll' | 'equal'
+
 export type SectionNavProps<T extends string> = {
   /** 分区列表 */
   sections: readonly T[]
 
   /** 当前选中分区 */
   current: T
+
+  /** 布局模式, scroll 横向滚动, equal 等宽平铺 */
+  mode?: SectionNavMode
+
+  /** equal 模式下跟随滑动的指示器位置 */
+  indicatorPosition?: Animated.AnimatedInterpolation<number>
+
+  /** 分区显示标题, 未提供时使用分区键 */
+  labels?: Partial<Record<T, string>>
+
+  /** 分区数量次级文字 */
+  counts?: Partial<Record<T, string | number>>
 
   /** 需要在标题前画分隔线的分区 */
   dividerBefore?: readonly T[]

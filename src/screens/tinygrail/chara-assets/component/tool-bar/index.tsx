@@ -2,11 +2,11 @@
  * @Author: czy0729
  * @Date: 2024-03-05 02:59:05
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-06-25 22:16:49
+ * @Last Modified time: 2026-12-22 07:47:51
  */
 import { observer } from 'mobx-react'
 import { useStore } from '@stores'
-import TinygrailToolBar from '@tinygrail/_/tool-bar'
+import { GrailToolBar } from '@tinygrail/ui'
 import { SORT_CHARA_DS, SORT_DS, SORT_TEMPLE_DS } from '../../ds'
 import BatchBtn from '../batch-btn'
 
@@ -37,7 +37,7 @@ function ToolBar() {
     onSortLongPress: () => $.onSortLongPress(sortKey)
   } as const
 
-  return <TinygrailToolBar key={String(page)} {...passProps} />
+  return <GrailToolBar key={String(page)} variant='accent' {...passProps} />
 }
 
 export default observer(ToolBar)

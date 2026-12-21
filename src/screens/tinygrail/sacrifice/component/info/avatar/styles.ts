@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-20 23:30:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 23:30:00
+ * @Last Modified time: 2026-12-22 07:47:51
  *
  * 角色头像样式
  */
@@ -20,6 +20,5 @@ export const styles = _.create({
     backgroundColor: '#253650',
     borderWidth: 1,
     borderColor: '#ffffff40'
-  },
-  initial: { color: '#ffffff' }
+  }
 })

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-03-07 17:20:49
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 23:00:00
+ * @Last Modified time: 2026-12-22 07:47:51
  *
  * 通天塔标题
  */
@@ -21,10 +21,10 @@ function Head() {
   return (
     <View style={styles.between}>
       <Text style={styles.secondary} size={12} lineHeight={18}>
-        消耗固定资产，灌注星之力
+        灌注消耗固定资产
       </Text>
       <Text style={styles.number} type='tinygrailPlain' size={13} bold>
-        星之力 +{formatNumber($.starForces, 0)}
+        当前星之力 {formatNumber($.starForces, 0)}
       </Text>
     </View>
   )

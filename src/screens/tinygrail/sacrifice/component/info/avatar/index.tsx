@@ -2,12 +2,12 @@
  * @Author: czy0729
  * @Date: 2026-12-20 23:30:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 23:30:00
+ * @Last Modified time: 2026-12-22 07:47:51
  *
  * 角色头像
  */
 import { observer } from 'mobx-react'
-import { Image, Text, Touchable } from '@components'
+import { Avatar as AvatarComp, Touchable } from '@components'
 import { useStore } from '@stores'
 import { tinygrailOSS } from '@utils'
 import { t } from '@utils/fetch'
@@ -33,18 +33,15 @@ function Avatar() {
         })
       }}
     >
-      {$.icon ? (
-        <Image
+      {!!$.icon && (
+        <AvatarComp
           src={tinygrailOSS($.icon, 120)}
+          name={$.name}
           size={28}
-          radius={14}
-          resizeMode='cover'
+          radius
+          errorToHide
           skeletonType='tinygrail'
         />
-      ) : (
-        <Text style={styles.initial} size={18} bold>
-          {($.name || '?').slice(0, 1)}
-        </Text>
       )}
     </Touchable>
   )

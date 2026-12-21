@@ -2,13 +2,14 @@
  * @Author: czy0729
  * @Date: 2024-03-03 07:03:57
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-22 00:00:00
+ * @Last Modified time: 2026-12-22 07:47:51
  */
 import { View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import { observer } from 'mobx-react'
 import { Text } from '@components'
 import { stl } from '@utils'
+import { MARK } from './ds'
 import { getProgressState } from './utils'
 import { memoStyles } from './styles'
 
@@ -16,14 +17,18 @@ import type { Props } from './types'
 
 function Progress({ style, size = 'md', assets, sacrifices, refine = 0, star, onHero }: Props) {
   const styles = memoStyles()
-  const { state, percent, compact, text, textSize, height } = getProgressState({
+  const { state, percent, compact, text, textSize, height, shattered, cracked } = getProgressState({
     size,
     assets,
     sacrifices,
     refine
   })
-  const fill = styles[state]
-  const mark = star ? 'M6 0 8 4 12 6 8 8 6 12 4 8 0 6 4 4Z' : ''
+  const color = styles[state].backgroundColor
+  const facet = { fill: styles.facet.color, fillOpacity: styles.facet.opacity }
+  const half = height / 2
+  let crack = shattered || cracked ? MARK.crack : ''
+  if (shattered) crack += MARK.split
+  if (state === 'danger') crack += MARK.extension
   return (
     <View style={stl(styles.progress, compact && styles.progressXs, style)}>
       <Text
@@ -38,13 +43,38 @@ function Progress({ style, size = 'md', assets, sacrifices, refine = 0, star, on
         {text}
       </Text>
       <View style={stl(styles.track, compact && styles.trackXs)} pointerEvents='none'>
-        {!!mark && !compact && (
+        {star && !compact && (
           <Svg width={9} height={9} viewBox='0 0 12 12'>
-            <Path d={mark} fill={fill.backgroundColor} />
+            <Path d={MARK.star} fill={color} />
+            <Path d={MARK.starFacet} {...facet} />
           </Svg>
         )}
         <View style={stl(styles.rail, { height })}>
-          <View style={stl(styles.fill, fill, { width: `${percent * 100}%` as const })} />
+          <View style={stl(styles.slot, { marginLeft: half })}>
+            {!!crack && (
+              <Svg width='100%' height={height} viewBox='0 0 100 4' preserveAspectRatio='none'>
+                <Path d={crack} fill={styles.crack.color} fillOpacity={shattered ? 0.5 : 0.38} />
+              </Svg>
+            )}
+          </View>
+          <Svg width={half} height={height} viewBox='0 0 2 4'>
+            <Path d={MARK.right} fill={styles.slot.backgroundColor} />
+          </Svg>
+          <View style={stl(styles.fill, { width: `${percent * 100}%` as const, minWidth: height })}>
+            <Svg width={half} height={height} viewBox='0 0 2 4'>
+              <Path d={MARK.left} fill={color} />
+              <Path d={MARK.leftFacet} {...facet} />
+            </Svg>
+            <View style={stl(styles.body, styles[state])}>
+              <Svg width='100%' height={height} viewBox='0 0 100 4' preserveAspectRatio='none'>
+                <Path d={MARK.bodyFacet} {...facet} />
+              </Svg>
+            </View>
+            <Svg width={half} height={height} viewBox='0 0 2 4'>
+              <Path d={MARK.right} fill={color} />
+              <Path d={MARK.rightFacet} {...facet} />
+            </Svg>
+          </View>
         </View>
       </View>
     </View>

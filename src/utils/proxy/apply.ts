@@ -4,9 +4,10 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-19 23:50:26
  */
-import { API_HOST, API_HOST_BACKUP, API_P1 } from '@constants/api'
+import { API_HOST, API_HOST_BACKUP, API_HOST_TINYGRAIL, API_P1 } from '@constants/api'
 import { WEB } from '@constants/device'
 import { HOST } from '@constants/host'
+import { TINYGRAIL_URL_OAUTH_REDIRECT } from '@constants/tinygrail'
 import { HOST_PROXY } from '@src/config'
 import { getProxyStrategy } from './strategy'
 import { addWorkerLog } from './worker-log'
@@ -20,6 +21,15 @@ const HOP_HEADERS = ['host', 'Host', 'origin', 'Origin'] as const
 const FORWARD_HEADERS: Record<string, string> = {
   Cookie: 'X-Cookie',
   'User-Agent': 'x-user-agent'
+}
+
+/** 小圣杯 OAuth callback 地址 (仅 Worker 接管其不跟随跳转) */
+function isTinygrailCallbackUrl(url: string): boolean {
+  return (
+    url === TINYGRAIL_URL_OAUTH_REDIRECT ||
+    url.startsWith(`${TINYGRAIL_URL_OAUTH_REDIRECT}?`) ||
+    url.startsWith(`${TINYGRAIL_URL_OAUTH_REDIRECT}#`)
+  )
 }
 
 /** 处理 proxy 替换 (是否改写由策略统一决定) */
@@ -50,6 +60,7 @@ export function applyProxy(
   const isHost = url.includes(HOST)
   const isApi = url.includes(API_HOST) || url.includes(API_HOST_BACKUP)
   const isNextApi = url.includes(API_P1)
+  const isCallback = isTinygrailCallbackUrl(url)
 
   // 3. API 代理分支 (支持者节点由内置主节点接管, apiHost 为空)
   if (apiHost && isApi) {
@@ -62,7 +73,7 @@ export function applyProxy(
   }
 
   // 4. 主站代理分支 (确保包含所有需要被节点托管的域名)
-  else if (host && (isHost || isApi || isNextApi)) {
+  else if (host && (isHost || isApi || isNextApi || (isCallback && rewriteHeaders))) {
     // 普通反代 (如 Nginx): 仅替换域名, cookie / 重定向等转发细节由反代方处理
     if (!rewriteHeaders) {
       proxyUrl = url.replace(HOST, host)
@@ -75,15 +86,23 @@ export function applyProxy(
 
     // Worker 式 (自建 Worker / 内置支持者节点): 替换域名并改写请求头
     else {
-      proxyUrl = url
-        .replace(API_HOST, host)
-        .replace(API_HOST_BACKUP, host)
-        // 保留 /p1 前缀, 节点按 x-upstream: next.bgm.tv 路由到 next.bgm.tv/p1
-        .replace(API_P1, `${host}/p1`)
-        .replace(HOST, host)
+      proxyUrl = isCallback
+        ? url.replace(API_HOST_TINYGRAIL, host)
+        : url
+            .replace(API_HOST, host)
+            .replace(API_HOST_BACKUP, host)
+            // 保留 /p1 前缀, 节点按 x-upstream: next.bgm.tv 路由到 next.bgm.tv/p1
+            .replace(API_P1, `${host}/p1`)
+            .replace(HOST, host)
 
       // Worker 模式: 添加 x-upstream 等 header
-      newHeaders['x-upstream'] = isHtml ? 'bgm.tv' : isNextApi ? 'next.bgm.tv' : 'api.bgm.tv'
+      newHeaders['x-upstream'] = isCallback
+        ? 'tinygrail.com'
+        : isHtml
+          ? 'bgm.tv'
+          : isNextApi
+            ? 'next.bgm.tv'
+            : 'api.bgm.tv'
       if (secret) newHeaders['x-proxy-key'] = secret
 
       // 转发特定 header 到 worker
@@ -107,8 +126,8 @@ export function applyProxy(
     proxyType = 'web_proxy'
   }
 
-  // 6. 记录代理替换日志 (保留原始地址, 排障时可还原上游)
-  if (proxyType && proxyUrl !== url) {
+  // 6. 记录代理替换日志 (保留原始地址, 排障时可还原上游); callback 地址含 code 不记录
+  if (proxyType && proxyUrl !== url && !isCallback) {
     const logType = proxyType === 'api' ? 'api' : 'host'
     addWorkerLog('info', `${url} → ${proxyUrl}`, logType)
   }

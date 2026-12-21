@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-03-07 06:57:59
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 23:00:00
+ * @Last Modified time: 2026-12-22 07:47:51
  *
  * 献祭与出售滑块
  */
@@ -11,7 +11,8 @@ import { observer } from 'mobx-react'
 import { Text, Touchable } from '@components'
 import { useStore } from '@stores'
 import { formatNumber } from '@utils'
-import GrailSlider from '@tinygrail/ui/slider'
+import GrailSlider, { canSlide, SliderValue } from '@tinygrail/ui/slider'
+import { SLIDER_CAPTION } from '@tinygrail/ui'
 import { toolPalette } from '../../../ds'
 import { memoStyles } from './styles'
 
@@ -21,24 +22,31 @@ function Slider() {
   const { $ } = useStore<Ctx>()
   const { amount } = $.userLogs
   const max = Math.floor(amount || 0)
+  const canFill = canSlide(max)
   const styles = memoStyles()
   return (
-    <View style={styles.slider}>
-      <View style={styles.fill}>
-        <GrailSlider
-          label={$.state.isSale ? '出售数量' : '献祭数量'}
-          value={$.state.amount}
-          max={max}
-          color={toolPalette('献祭')[1]}
-          onChange={$.changeAmount}
-        />
-      </View>
-      <Touchable style={styles.link} disabled={!max} onPress={() => $.changeAmount(amount)}>
-        <Text style={styles.accent} size={12} bold>
-          最大 {formatNumber(max, 0)} 股
+    <>
+      <GrailSlider
+        label={$.state.isSale ? '出售数量' : '献祭数量'}
+        value={$.state.amount}
+        max={max}
+        color={toolPalette('献祭')[1]}
+        onChange={$.changeAmount}
+      />
+      <View style={styles.between}>
+        <Text style={styles.secondary} {...SLIDER_CAPTION}>
+          当前持有
         </Text>
-      </Touchable>
-    </View>
+        <Touchable
+          style={styles.link}
+          accessibilityLabel={canFill ? `填入全部 ${formatNumber(max, 0)} 股` : '当前持有 0 股'}
+          disabled={!canFill}
+          onPress={() => $.changeAmount(amount)}
+        >
+          <SliderValue max={max}>{formatNumber(max, 0)} 股</SliderValue>
+        </Touchable>
+      </View>
+    </>
   )
 }
 

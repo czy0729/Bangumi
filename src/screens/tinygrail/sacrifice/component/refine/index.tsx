@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-03-11 17:50:38
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-22 00:00:00
+ * @Last Modified time: 2026-12-22 07:47:51
  *
  * 精炼预估和弹窗入口
  */
@@ -27,9 +27,10 @@ function Refine() {
       <Temple />
       <Action />
       <View style={styles.details}>
-        <Details title='股息预览与精炼预估'>
+        <Details title='股息试算'>
           <View style={styles.preview}>
             <Preview
+              hasEstimate={!!$.myTemple.assets}
               rate={$.rate}
               rank={$.rank}
               stars={$.stars}

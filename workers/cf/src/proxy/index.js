@@ -7,7 +7,12 @@
  * 通用 API 代理 Worker 入口 (协议检查 / 预检 / 鉴权 / 请求转发)
  */
 import { proxyCorsHeaders } from '../shared/cors'
-import { ALLOWED_UPSTREAMS, BLOCKED_IP, WORKER_SECRET_NAME } from './constants'
+import {
+  ALLOWED_UPSTREAMS,
+  BLOCKED_IP,
+  RESTRICTED_UPSTREAMS,
+  WORKER_SECRET_NAME
+} from './constants'
 import { buildUpstreamRequest } from './request'
 import { buildProxyResponse } from './response'
 
@@ -45,6 +50,11 @@ export default {
     const upstreamHost = request.headers.get('x-upstream')
     if (!upstreamHost || !ALLOWED_UPSTREAMS.includes(upstreamHost)) {
       return new Response('Forbidden: invalid or missing x-upstream header.', { status: 403 })
+    }
+
+    const restricted = RESTRICTED_UPSTREAMS.get(upstreamHost)
+    if (restricted && (request.method !== restricted.method || url.pathname !== restricted.path)) {
+      return new Response('Forbidden: invalid upstream path.', { status: 403 })
     }
 
     const { upstreamUrl, noRedirect, init } = buildUpstreamRequest(request, upstreamHost, url)

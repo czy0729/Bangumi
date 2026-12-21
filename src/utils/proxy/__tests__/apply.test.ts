@@ -244,6 +244,28 @@ describe('applyProxy', () => {
     expect(result.url).toBe('https://example.com/other')
   })
 
+  it('Worker 接管小圣杯 callback, 普通反代不改写且 callback 不写日志', () => {
+    setSetting({ workerProxy: WORKER, workerSecret: 's1' })
+
+    const result = applyProxy('https://tinygrail.com/api/account/callback?code=a', {
+      'User-Agent': 'ua'
+    })
+
+    expect(result.url).toBe(`${WORKER}/api/account/callback?code=a`)
+    expect(result.proxyType).toBe('worker')
+    expect(result.headers['x-upstream']).toBe('tinygrail.com')
+    expect(result.headers['x-proxy-key']).toBe('s1')
+    expect(result.headers['x-user-agent']).toBe('ua')
+    expect(getWorkerLogs()).toHaveLength(0)
+
+    setSetting({ workerProxy: WORKER, workerProxyDirect: true })
+
+    const direct = applyProxy('https://tinygrail.com/api/account/callback?code=a')
+
+    expect(direct.proxyType).toBe('')
+    expect(direct.url).toBe('https://tinygrail.com/api/account/callback?code=a')
+  })
+
   it('替换发生时写入 worker 日志, api 与 host 类型正确', () => {
     setSetting({ workerApiProxy: API_PROXY })
     applyProxy(`${API_HOST}/v0/me`)

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-03-07 18:35:30
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 23:00:00
+ * @Last Modified time: 2026-12-22 07:47:51
  *
  * 通天塔灌注滑块
  */
@@ -11,7 +11,8 @@ import { observer } from 'mobx-react'
 import { Text } from '@components'
 import { useStore } from '@stores'
 import { formatNumber } from '@utils'
-import GrailSlider from '@tinygrail/ui/slider'
+import GrailSlider, { SliderValue } from '@tinygrail/ui/slider'
+import { SLIDER_CAPTION } from '@tinygrail/ui'
 import { toolPalette } from '../../../ds'
 import { memoStyles } from './styles'
 
@@ -31,12 +32,10 @@ function Slider() {
         onChange={$.changeStarForces}
       />
       <View style={styles.between}>
-        <Text style={styles.secondary} size={12}>
+        <Text style={styles.secondary} {...SLIDER_CAPTION}>
           可用固定资产
         </Text>
-        <Text type='tinygrailPlain' style={styles.number} size={12} bold>
-          {formatNumber(max, 0)} 塔
-        </Text>
+        <SliderValue max={max}>{formatNumber(max, 0)} 塔</SliderValue>
       </View>
     </>
   )

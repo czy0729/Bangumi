@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-11-22 07:52:44
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-09 01:30:00
+ * @Last Modified time: 2026-12-22 07:47:51
  */
 import type { ReactNode, TextStyle, ViewStyle, ColorValue } from '@types'
 import type { TrackProps } from '../track'
@@ -14,6 +14,9 @@ export type StatusBarEventsType = 'Subject' | 'Topic' | 'Tinygrail'
 type CommonProps = {
   /** 标题文字 */
   title?: string
+
+  /** 标题显示文字, 未提供时使用 title (title 仍用于埋点/页面标题) */
+  headerTitleText?: string
 
   /** [WEB] 页面标题, 有值时优先于 title */
   domTitle?: string

@@ -2,30 +2,26 @@
  * @Author: czy0729
  * @Date: 2025-05-31 21:57:01
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-21 00:00:00
+ * @Last Modified time: 2026-12-22 07:47:51
  *
  * 角色升级进度
  */
 import { _ } from '@stores'
 import { flexStyle } from '@components'
-import { COLOR_ACCENT, COLOR_LINE, SPACE } from '@tinygrail/ui'
+import { COLOR_ACCENT, COLOR_LINE, COLOR_SECONDARY, FACET, SPACE } from '@tinygrail/ui'
 
 export const memoStyles = _.memoStyles(() => ({
   row: { ...flexStyle(), gap: SPACE.block, marginTop: SPACE.row },
   caption: {
-    color: _.isDark ? _.colorTinygrailText : '#596575',
+    color: _.isDark ? _.colorTinygrailText : COLOR_SECONDARY[0],
     fontVariant: ['tabular-nums']
   },
-  progress: {
-    flex: 1,
-    height: 4,
-    backgroundColor: _.select(...COLOR_LINE),
-    borderRadius: 2,
-    overflow: 'hidden'
-  },
-  progressBar: {
-    height: '100%',
-    backgroundColor: _.select(...COLOR_ACCENT),
-    borderRadius: 2
-  }
+  progress: { flex: 1, height: 4, flexDirection: 'row' },
+  slot: { flex: 1, backgroundColor: _.select(...COLOR_LINE) },
+  fill: { position: 'absolute', left: 0, top: 0, minWidth: 4, flexDirection: 'row' },
+  body: { flex: 1, height: 4, overflow: 'hidden', backgroundColor: _.select(...COLOR_ACCENT) },
+  tip: { color: _.select('#d69434', '#ffe5a9') },
+  diamond: { color: _.select('#ffe1a0', COLOR_ACCENT[0]), opacity: 0.2 },
+  glass: { position: 'absolute', left: 0, top: 0 },
+  facet: { color: FACET.color, opacity: _.select(...FACET.opacity) }
 }))

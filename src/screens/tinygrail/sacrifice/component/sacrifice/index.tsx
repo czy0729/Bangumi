@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2019-09-20 22:05:50
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 23:00:00
+ * @Last Modified time: 2026-12-22 07:47:51
  *
  * 献祭和出售
  */
@@ -24,7 +24,7 @@ function Sacrifice() {
       <Amount />
       <Slider />
       {!$.state.isSale && (
-        <Details title='献祭记录与效率测试'>
+        <Details title='献祭效率'>
           <Check />
         </Details>
       )}

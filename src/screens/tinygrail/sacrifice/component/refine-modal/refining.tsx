@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-20 18:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 20:00:00
+ * @Last Modified time: 2026-12-22 07:47:51
  *
  * 精炼方式、概率与结算确认
  */
@@ -40,9 +40,11 @@ const Modes = observer(function Modes() {
         <Text type='tinygrailPlain' size={16} bold>
           精炼方式
         </Text>
-        <Text style={styles.secondary} size={13}>
-          每次消耗 1 股固定资产
-        </Text>
+        {!$.state.refineConfirming && (
+          <Text style={styles.secondary} size={13}>
+            每次消耗 1 股固定资产
+          </Text>
+        )}
       </View>
       <View style={styles.modes}>
         {MODES_ORDER.map(id => {
@@ -255,8 +257,8 @@ function Refining() {
                 {Legacy
                   ? '原有收益不变。首次精炼需确认风险，崩坏会清零。'
                   : last
-                  ? `消耗 ${fee(last.Cost)} 和 1 股 · ${state}仅影响下一次`
-                  : '奇迹提升两级，崩坏归零。每次结果只影响下一次概率，关闭后保留。'}
+                  ? `消耗 ${fee(last.Cost)} 和 1 股固定资产`
+                  : '每次结果只影响下一次精炼的概率，关闭面板后仍保留。'}
               </Text>
             </View>
           </View>
@@ -292,7 +294,7 @@ function Refining() {
               bold
             >
               {label}
-              {!blocked && refineBusy !== 'submit' ? `  ·  ${cost}` : ''}
+              {!confirming && !blocked && refineBusy !== 'submit' ? `  ·  ${cost}` : ''}
             </Text>
           </Touchable>
         </View>

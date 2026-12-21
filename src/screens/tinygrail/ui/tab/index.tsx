@@ -2,31 +2,40 @@
  * @Author: czy0729
  * @Date: 2026-12-20 21:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-22 00:00:00
+ * @Last Modified time: 2026-12-22 07:47:51
  *
  * 文字导航项
  */
 import { observer } from 'mobx-react'
-import { Text, Touchable } from '@components'
+import { Flex, Text, Touchable } from '@components'
+import { stl } from '@utils'
 import OrbitMark from './orbit-mark'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
 
-function Tab({ label, selected, disabled, onPress }: Props) {
+function Tab({ label, count, style, selected, showIndicator = true, disabled, onPress }: Props) {
   const styles = memoStyles()
   return (
     <Touchable
-      style={styles.section}
+      style={stl(styles.section, style)}
       disabled={disabled}
       accessibilityRole='button'
       accessibilityState={{ selected }}
       onPress={onPress}
     >
-      <Text style={!selected && styles.secondary} type='tinygrailPlain' size={15} bold={selected}>
-        {label}
-      </Text>
-      {selected && <OrbitMark />}
+      <Flex justify='center'>
+        <Text style={!selected && styles.secondary} type='tinygrailPlain' size={15} bold={selected}>
+          {label}
+        </Text>
+        {!!count && (
+          <Text type='tinygrailText' size={11} bold lineHeight={13}>
+            {' '}
+            {count}{' '}
+          </Text>
+        )}
+      </Flex>
+      {showIndicator && selected && <OrbitMark />}
     </Touchable>
   )
 }

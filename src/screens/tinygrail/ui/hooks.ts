@@ -2,17 +2,19 @@
  * @Author: czy0729
  * @Date: 2026-12-20 21:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-22 00:00:00
+ * @Last Modified time: 2026-12-22 07:49:13
  *
- * 分区导航滚动定位
+ * 小圣杯 UI 共享 hooks
  */
 import { useEffect, useRef } from 'react'
 import { useStableFn } from '@utils/hooks'
 
-import type { LayoutChangeEvent, ScrollView } from 'react-native'
+import type { ScrollViewInstance } from '@types'
+import type { LayoutChangeEvent } from 'react-native'
 
+/** 横向分区导航滚动定位 */
 export function useReveal<T extends string>(current: T) {
-  const scroll = useRef<ScrollView>(null)
+  const scroll = useRef<ScrollViewInstance>(null)
   const viewport = useRef(0)
   const centers = useRef(new Map<T, number>())
   const reveal = useStableFn((animated: boolean) => {

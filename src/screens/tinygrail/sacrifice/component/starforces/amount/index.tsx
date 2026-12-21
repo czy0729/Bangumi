@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-03-07 18:24:41
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 23:00:00
+ * @Last Modified time: 2026-12-22 07:47:51
  *
  * 星之力灌注数量
  */
@@ -39,9 +39,17 @@ function Amount() {
           灌注数量（塔）
         </Text>
         {!!$.myTemple.userStarForces && (
-          <Text style={styles.secondary} size={12}>
-            已贡献 {formatNumber($.myTemple.userStarForces, 0)} 星之力
-          </Text>
+          <View style={styles.stat}>
+            <Text style={styles.statLabel} size={11} lineHeight={14}>
+              已贡献
+            </Text>
+            <Text style={styles.statValue} type='tinygrailPlain' size={14} lineHeight={18} bold>
+              {formatNumber($.myTemple.userStarForces, 0)}
+            </Text>
+            <Text style={styles.statLabel} size={11} lineHeight={14}>
+              星之力
+            </Text>
+          </View>
         )}
       </View>
       <View style={styles.row}>

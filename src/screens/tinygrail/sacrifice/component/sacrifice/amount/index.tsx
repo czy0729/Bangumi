@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-03-07 16:57:16
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 23:00:00
+ * @Last Modified time: 2026-12-22 07:47:51
  *
  * 献祭与出售数量
  */
@@ -41,9 +41,17 @@ function Amount() {
           {isSale ? '出售' : '献祭'}数量（股）
         </Text>
         {!!sacrifices && !isSale && (
-          <Text style={styles.secondary} size={12}>
-            已献祭 {formatNumber(sacrifices, 0)} 股
-          </Text>
+          <View style={styles.stat}>
+            <Text style={styles.statLabel} size={11} lineHeight={14}>
+              已献祭
+            </Text>
+            <Text style={styles.statValue} type='tinygrailPlain' size={14} lineHeight={18} bold>
+              {formatNumber(sacrifices, 0)}
+            </Text>
+            <Text style={styles.statLabel} size={11} lineHeight={14}>
+              股
+            </Text>
+          </View>
         )}
       </View>
       <View style={styles.row}>

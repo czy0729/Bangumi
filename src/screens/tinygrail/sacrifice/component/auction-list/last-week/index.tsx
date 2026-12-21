@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-03-08 02:06:02
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 23:00:00
+ * @Last Modified time: 2026-12-22 07:47:51
  *
  * 上周竞拍公示与参考价格
  */
@@ -33,14 +33,11 @@ function LastWeek({ total, count, amount, avg, median, current }: AuctionSummary
   return (
     <View style={styles.head}>
       <View style={styles.between}>
-        <Text type='tinygrailPlain' size={16} bold>
-          上周公示
+        <Text style={styles.secondary} size={12}>
+          {total} 人竞拍 · {count} 人成交 · {formatNumber(amount, 0)} 股
         </Text>
         <GrailSort data={AUCTIONS_SORT_DS} value={auctionsSort} onSelect={$.selectAuctionsSort} />
       </View>
-      <Text style={styles.secondary} size={12}>
-        {total} 人竞拍 · {count} 人成交 · {formatNumber(amount, 0)} 股
-      </Text>
       <View style={styles.metrics}>
         {Object.entries({ 均价: avg, 中位价: median, 本周均价: current }).map(([label, value]) =>
           label === '本周均价' && !current ? null : (

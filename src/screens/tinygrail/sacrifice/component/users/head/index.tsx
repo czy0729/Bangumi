@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-03-08 17:38:03
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-21 00:00:00
+ * @Last Modified time: 2026-12-22 07:47:51
  *
  * 董事会奖池与排序
  */
@@ -41,12 +41,7 @@ function Head() {
         </View>
       )}
       <View style={styles.sort}>
-        <GrailSort
-          style={styles.chip}
-          data={USERS_SORT_DS}
-          value={usersSort}
-          onSelect={$.selectUsersSort}
-        />
+        <GrailSort data={USERS_SORT_DS} value={usersSort} onSelect={$.selectUsersSort} />
       </View>
     </View>
   )

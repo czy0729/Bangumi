@@ -2,13 +2,13 @@
  * @Author: czy0729
  * @Date: 2025-04-28 22:30:53
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-21 00:00:00
+ * @Last Modified time: 2026-12-22 07:47:51
  *
  * 董事会页头样式
  */
 import { _ } from '@stores'
 import { flexStyle } from '@components'
-import { COLOR_ACCENT, COLOR_FIELD, COLOR_LINE, COLOR_SECONDARY, CONTROL, RADIUS, SPACE } from '@tinygrail/ui'
+import { COLOR_ACCENT, COLOR_SECONDARY, CONTROL, RADIUS, SPACE } from '@tinygrail/ui'
 
 export const memoStyles = _.memoStyles(() => ({
   bar: {
@@ -29,15 +29,5 @@ export const memoStyles = _.memoStyles(() => ({
   sort: { marginLeft: 'auto' },
   accent: { color: _.select(...COLOR_ACCENT) },
   secondary: { color: _.select(...COLOR_SECONDARY) },
-  number: { fontVariant: ['tabular-nums'] },
-  chip: {
-    ...flexStyle({ justify: 'center' }),
-    minWidth: 0,
-    minHeight: CONTROL.chip,
-    paddingHorizontal: SPACE.block,
-    backgroundColor: _.select(...COLOR_FIELD),
-    borderWidth: 1,
-    borderColor: _.select(...COLOR_LINE),
-    borderRadius: RADIUS.sm
-  }
+  number: { fontVariant: ['tabular-nums'] }
 }))

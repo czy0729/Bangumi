@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-20 21:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-22 00:00:00
+ * @Last Modified time: 2026-12-22 07:47:51
  *
  * 小圣杯 UI 设计常量
  */
@@ -36,6 +36,9 @@ export const CONTROL = {
   field: 46,
   hero: 50
 } as const
+
+/** 数量滑条下方的说明与数值 */
+export const SLIDER_CAPTION = { size: 12, lineHeight: 18 } as const
 
 /** 图标占位尺寸 */
 export const ICON = {
@@ -71,6 +74,9 @@ export const COLOR_TAB = ['#c45178', '#f5a9bf'] as const
 
 /** 卡片底色 (浅色, 深色) */
 export const COLOR_CARD = ['#ffffff', '#162234'] as const
+
+/** 装饰切面高光 (颜色, 透明度[浅色, 深色]) */
+export const FACET = { color: '#ffffff', opacity: [0.28, 0.2] } as const
 
 export const HERO_GRADIENT = {
   colors: ['#202e47', '#19263b', '#24384c'],
