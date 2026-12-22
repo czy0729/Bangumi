@@ -2,20 +2,40 @@
  * @Author: czy0729
  * @Date: 2022-11-07 18:35:59
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-05-14 17:16:55
+ * @Last Modified time: 2026-12-22 09:34:08
  */
 import { _ } from '@stores'
-import { quoteStyles } from '@tinygrail/ui'
+import { flexStyle } from '@components'
+import { quoteStyles } from '../quote'
+import { CONTROL, RADIUS, SPACE } from '../theme'
 
 export const memoStyles = _.memoStyles(() => ({
   container: {
     paddingVertical: 17,
     paddingHorizontal: _.r(_.sm)
   },
-  absolute: {
-    position: 'absolute',
-    zIndex: 1,
-    right: _.r(64)
+  inlineQuote: {
+    ...flexStyle({ justify: 'end' }),
+    maxWidth: '46%',
+    minHeight: CONTROL.chip,
+    marginVertical: -SPACE.inline,
+    gap: SPACE.inline
+  },
+  price: { flexShrink: 1, minWidth: 0 },
+  priceText: {
+    paddingHorizontal: SPACE.inline,
+    fontVariant: ['tabular-nums'],
+    borderRadius: SPACE.inline,
+    overflow: 'hidden'
+  },
+  depth: { position: 'absolute', right: 0, bottom: 0, width: 54 },
+  badge: {
+    minWidth: 54,
+    maxWidth: '60%',
+    paddingHorizontal: SPACE.inline,
+    fontVariant: ['tabular-nums'],
+    borderRadius: RADIUS.xs,
+    overflow: 'hidden'
   },
   fluctuation: {
     minWidth: _.r(56),

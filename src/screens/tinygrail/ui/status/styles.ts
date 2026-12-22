@@ -2,10 +2,10 @@
  * @Author: czy0729
  * @Date: 2025-06-25 22:09:42
  * @Last Modified by:   czy0729
- * @Last Modified time: 2026-12-22 07:47:51
+ * @Last Modified time: 2026-12-22 09:34:08
  */
 import { _ } from '@stores'
-import { FACET, SPACE } from '@tinygrail/ui'
+import { FACET, SPACE } from '../theme'
 
 export const memoStyles = _.memoStyles(() => ({
   gems: { gap: SPACE.inline },

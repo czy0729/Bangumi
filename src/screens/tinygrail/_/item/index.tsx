@@ -2,65 +2,27 @@
  * @Author: czy0729
  * @Date: 2019-08-25 19:51:55
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-07 19:00:00
+ * @Last Modified time: 2026-12-22 09:23:21
  */
 import { observer } from 'mobx-react'
 import { Flex, flexStyle, Touchable } from '@components'
-import { _, useStore } from '@stores'
+import { _ } from '@stores'
 import { stl } from '@utils'
-import { stripCharacterPrefix, toCharacterId } from '@utils/app/tinygrail'
-import { t } from '@utils/fetch'
 import { EVENT } from '@constants'
+import { useItemPress } from '@tinygrail/ui/hooks'
 import Icon from '../icon'
 import Auction from './auction'
 import Control from './control'
 import Detail from './detail'
 import Title from './title'
-import { getOnPress } from './utils'
 import { memoStyles } from './styles'
 
-import type { Ctx, Props } from './types'
+import type { Props } from './types'
 
 function Item(props: Props) {
-  const { $, navigation } = useStore<Ctx>()
-
   const styles = memoStyles()
-
-  const { style, id, monoId, event = EVENT, type, end, withoutFeedback = false } = props
-  const handlePress = () => {
-    if (!!end) {
-      // ICO 不受复写 go 参数影响跳转
-      const charaId = toCharacterId(monoId || id)
-      t(event.id, {
-        to: 'TinygrailICODeal',
-        monoId: stripCharacterPrefix(monoId || id),
-        ...event.data
-      })
-
-      navigation.push('TinygrailICODeal', {
-        monoId: `character/${charaId}`
-      })
-      return
-    }
-
-    const go = props.go || $.state.go
-    const idValue = type === 'auction' || type === 'valhall' ? monoId || id : id
-    if (go) {
-      getOnPress(idValue, go, navigation, event.id, event.data, props)()
-      return
-    }
-
-    const charaId = toCharacterId(idValue)
-    t(event.id, {
-      to: 'TinygrailDeal',
-      monoId: stripCharacterPrefix(idValue),
-      ...event.data
-    })
-
-    navigation.push('TinygrailDeal', {
-      monoId: `character/${charaId}`
-    })
-  }
+  const { style, event = EVENT, type, withoutFeedback = false } = props
+  const handlePress = useItemPress(props)
 
   return (
     <Flex style={stl(styles.container, style)} align='start'>

@@ -11,7 +11,7 @@ import { _, tinygrailStore, useStore } from '@stores'
 import { queue } from '@utils'
 import { TINYGRAIL_LIST_PROPS } from '@tinygrail/_/ds'
 import Item from '../item'
-import { keyExtractor } from './utils'
+import { characterKey, keyExtractor } from './utils'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
@@ -65,7 +65,7 @@ function List({ id }: Props) {
     <PaginationList
       {...TINYGRAIL_LIST_PROPS}
       key={`${_.orientation}${numColumns}`}
-      keyExtractor={keyExtractor}
+      keyExtractor={id === 'chara' ? characterKey : keyExtractor}
       style={_.container.flex}
       contentContainerStyle={isTemple ? styles.temple : styles.list}
       data={data.list}

@@ -2,14 +2,9 @@
  * @Author: czy0729
  * @Date: 2024-11-20 12:04:17
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-07 19:00:00
+ * @Last Modified time: 2026-12-22 09:23:21
  */
-import type { EventType, MonoId, Navigation, ViewStyle } from '@types'
-
-export type Ctx = {
-  $: any
-  navigation: Navigation
-}
+import type { EventType, MonoId, ViewStyle } from '@types'
 
 /**
  * 列表项 props

@@ -1,8 +1,10 @@
 /*
  * @Author: czy0729
- * @Date: 2022-11-07 16:48:52
+ * @Date: 2026-12-22 09:23:21
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-07 19:00:00
+ * @Last Modified time: 2026-12-22 09:23:21
+ *
+ * 小圣杯条目点击路由: 各入口的目标页面与参数
  */
 import { stripCharacterPrefix, toCharacterId } from '@utils/app/tinygrail'
 import { t } from '@utils/fetch'

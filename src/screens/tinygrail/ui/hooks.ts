@@ -2,15 +2,51 @@
  * @Author: czy0729
  * @Date: 2026-12-20 21:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-22 07:49:13
+ * @Last Modified time: 2026-12-22 09:23:21
  *
  * 小圣杯 UI 共享 hooks
  */
 import { useEffect, useRef } from 'react'
+import { useStore } from '@stores'
 import { useStableFn } from '@utils/hooks'
+import { stripCharacterPrefix, toCharacterId } from '@utils/app/tinygrail'
+import { t } from '@utils/fetch'
+import { EVENT } from '@constants'
+import { getOnPress } from './utils'
 
-import type { ScrollViewInstance } from '@types'
+import type { EventType, MonoId, Navigation, ScrollViewInstance } from '@types'
 import type { LayoutChangeEvent } from 'react-native'
+
+/** 列表条目点击跳转参数 */
+type ItemPressProps = {
+  /** 角色 Id */
+  id?: MonoId
+
+  /** 角色 monoId */
+  monoId?: MonoId
+
+  /** 项类型, 'auction' / 'valhall' 优先取 monoId */
+  type?: string
+
+  /** 有值代表是 ICO 项 (结束时间) */
+  end?: string
+
+  /** 路由复写目标, 覆盖列表默认的 go */
+  go?: string
+
+  /** 点击埋点事件 */
+  event?: EventType
+}
+
+/** 列表条目点击跳转所用的页面状态 */
+type ItemPressCtx = {
+  $: {
+    state: {
+      go: string
+    }
+  }
+  navigation: Navigation
+}
 
 /** 横向分区导航滚动定位 */
 export function useReveal<T extends string>(current: T) {
@@ -33,13 +69,52 @@ export function useReveal<T extends string>(current: T) {
   })
 
   /** 记录分区位置，选中当前项时立即对齐 */
-  const onItemLayout = useStableFn(
-    (section: T, event: LayoutChangeEvent, selected: boolean) => {
-      const { x, width } = event.nativeEvent.layout
-      centers.current.set(section, x + width / 2)
-      if (selected) reveal(false)
-    }
-  )
+  const onItemLayout = useStableFn((section: T, event: LayoutChangeEvent, selected: boolean) => {
+    const { x, width } = event.nativeEvent.layout
+    centers.current.set(section, x + width / 2)
+    if (selected) reveal(false)
+  })
 
   return { scroll, onViewportLayout, onItemLayout }
+}
+
+/** 角色条目点击: 按跳转偏好、条目类型与结束时间决定目标页并埋点 */
+export function useItemPress(props: ItemPressProps) {
+  const { $, navigation } = useStore<ItemPressCtx>()
+  const { id, monoId, event = EVENT, type, end, go } = props
+
+  return useStableFn(() => {
+    if (!!end) {
+      // ICO 不受复写 go 参数影响跳转
+      const charaId = toCharacterId(monoId || id)
+      t(event.id, {
+        to: 'TinygrailICODeal',
+        monoId: stripCharacterPrefix(monoId || id),
+        ...event.data
+      })
+
+      navigation.push('TinygrailICODeal', {
+        monoId: `character/${charaId}`
+      })
+      return
+    }
+
+    const target = go || $.state.go
+    const idValue = type === 'auction' || type === 'valhall' ? monoId || id : id
+    if (target) {
+      getOnPress(idValue, target, navigation, event.id, event.data, props)()
+      return
+    }
+
+    const charaId = toCharacterId(idValue)
+    t(event.id, {
+      to: 'TinygrailDeal',
+      monoId: stripCharacterPrefix(idValue),
+      ...event.data
+    })
+
+    navigation.push('TinygrailDeal', {
+      monoId: `character/${charaId}`
+    })
+  })
 }

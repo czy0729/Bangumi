@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-10-28 21:44:50
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 20:00:00
+ * @Last Modified time: 2026-12-22 09:23:21
  */
 import type { Loaded, Override, UserId } from '@types'
 import type { INIT_CHARACTERS_ITEM, INIT_RICH } from './init'
@@ -192,7 +192,9 @@ export type TinygrailItem = {
   rank?: number
   rate?: number
   refine?: number
+  sa?: number
   sacrifices?: number
+  st?: number
   starForces?: number
   stars?: number
   state?: number
