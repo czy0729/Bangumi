@@ -2,28 +2,30 @@
  * @Author: czy0729
  * @Date: 2021-03-06 04:57:31
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-22 07:47:51
+ * @Last Modified time: 2026-12-23 12:16:00
  */
 import { View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import { observer } from 'mobx-react'
 import { Text } from '@components'
 import { stl } from '@utils'
-import { GEMS } from './ds'
+import { GEMS, RANK_LINE_HEIGHT } from './ds'
+import { BADGE } from '../theme'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
 
-function Rank({ style, size = 9, lineHeight, value }: Props) {
+function Rank({ style, size = BADGE.size, lineHeight, value }: Props) {
   if (!value) return null
 
   const styles = memoStyles()
   const rank = Number(value)
   const gem = GEMS[rank - 1]
-  const side = Math.max(16, size + 7)
-  if (gem && size >= 9 && !style) {
+  const side = Math.max(BADGE.minWidth, size + 7)
+  const height = lineHeight ?? RANK_LINE_HEIGHT
+  if (gem && size >= BADGE.size && !style) {
     return (
-      <View style={stl(styles.gem, { minWidth: side })}>
+      <View style={stl(styles.gem, { width: side, height: side })}>
         <Svg
           style={styles.facets}
           width={side}
@@ -39,7 +41,7 @@ function Rank({ style, size = 9, lineHeight, value }: Props) {
         <Text
           style={stl(styles.place, { color: gem.ink })}
           size={size}
-          lineHeight={lineHeight ?? side}
+          lineHeight={height}
           bold
           align='center'
         >
@@ -59,7 +61,7 @@ function Rank({ style, size = 9, lineHeight, value }: Props) {
         style
       )}
       size={size}
-      lineHeight={lineHeight ?? side}
+      lineHeight={height}
       bold
       align='center'
     >

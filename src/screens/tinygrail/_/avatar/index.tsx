@@ -4,12 +4,13 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-05-15 06:56:40
  */
-import { useCallback } from 'react'
+import { useCallback, useMemo } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Avatar as AvatarComp, UserStatus } from '@components'
-import { tinygrailStore } from '@stores'
+import { _, tinygrailStore } from '@stores'
 import { getTimestamp, tinygrailOSS } from '@utils'
+import { COLOR_USER_STATUS } from '@tinygrail/ui'
 import { PARAMS } from './ds'
 import { memoStyles } from './styles'
 
@@ -21,6 +22,17 @@ function Avatar({ navigation, src, size, userId, name, last, shadow, event }: Pr
   }, [last, name, userId])
 
   const styles = memoStyles()
+  const mini = size < 40
+  const isDark = _.isDark
+  const colors = useMemo(() => {
+    const select = (pair: readonly [string, string]) => (isDark ? pair[1] : pair[0])
+    return {
+      success: select(COLOR_USER_STATUS.success),
+      warning: select(COLOR_USER_STATUS.warning),
+      disabled: select(COLOR_USER_STATUS.disabled),
+      ring: select(COLOR_USER_STATUS.mask)
+    }
+  }, [isDark])
 
   const el = (
     <AvatarComp
@@ -38,9 +50,9 @@ function Avatar({ navigation, src, size, userId, name, last, shadow, event }: Pr
 
   return (
     <UserStatus
-      style={styles.userStatus}
       last={last ? getTimestamp(last.replace('T', ' ')) : undefined}
-      mini={size < 40}
+      mini={mini}
+      colors={colors}
     >
       {shadow ? <View style={styles.shadow}>{el}</View> : el}
     </UserStatus>

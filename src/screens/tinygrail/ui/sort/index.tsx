@@ -9,16 +9,24 @@
 import { observer } from 'mobx-react'
 import { Popover } from '@_'
 import GrailChip from '../chip'
+import { ICON, SPACE } from '../theme'
 
 import type { SortProps } from './types'
 
-function GrailSort<Data extends readonly string[]>({ data, value, onSelect, style }: SortProps<Data>) {
+function GrailSort<Data extends readonly string[]>({
+  data,
+  value,
+  onSelect,
+  style
+}: SortProps<Data>) {
   return (
     <Popover data={data} value={value} onSelect={onSelect}>
       <GrailChip
         style={style}
         title={value && value !== '默认' ? value : '默认排序'}
         suffixIcon='md-keyboard-arrow-down'
+        suffixIconSize={ICON.md}
+        suffixIconGap={SPACE.micro}
       />
     </Popover>
   )

@@ -2,15 +2,16 @@
  * @Author: czy0729
  * @Date: 2019-08-25 19:50:36
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-09 13:26:47
+ * @Last Modified time: 2026-12-23 10:00:00
  */
 import { useCallback } from 'react'
 import { observer } from 'mobx-react'
 import { Loading } from '@components'
 import { PaginationList } from '@_'
 import { _, useStore } from '@stores'
-import Item from '@tinygrail/_/item'
-import { refreshControlProps } from '@tinygrail/styles'
+import { TINYGRAIL_LIST_PROPS } from '@tinygrail/_/ds'
+import { AUCTION_STATE } from '@tinygrail/ui'
+import Item from '../item'
 import { keyExtractor } from './utils'
 import { EVENT, GO } from './ds'
 
@@ -22,15 +23,15 @@ function List({ id }: { id: TabsKeys }) {
   const { sort } = $.state
   const handleRenderItem = useCallback(
     ({ item, index }) => {
-      const isAuctioning = id === 'auction' && item.state === 0
+      const isAuctioning = id === 'auction' && item.state === AUCTION_STATE.AUCTIONING
       return (
         <Item
+          {...item}
           index={index}
           type={id}
           event={EVENT}
           go={GO[id]}
           onAuctionCancel={$.doAuctionCancel}
-          {...item}
           showMenu
           sort={sort}
           topWeekRank={isAuctioning ? $.topWeekRank(item.monoId) : ''}
@@ -46,11 +47,10 @@ function List({ id }: { id: TabsKeys }) {
 
   return (
     <PaginationList
+      {...TINYGRAIL_LIST_PROPS}
       keyExtractor={keyExtractor}
       style={_.container.flex}
       contentContainerStyle={_.container.bottom}
-      refreshControlProps={refreshControlProps}
-      footerTextType='tinygrailText'
       data={list.list}
       renderItem={handleRenderItem}
       onHeaderRefresh={handleHeaderRefresh}

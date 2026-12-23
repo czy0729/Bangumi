@@ -37,11 +37,21 @@ export const CONTROL = {
   hero: 50
 } as const
 
+/** 数值徽标统一尺寸 (与角色排名一致) */
+export const BADGE = {
+  size: 9,
+  lineHeight: 13,
+  minWidth: 16,
+  paddingHorizontal: SPACE.inline,
+  borderRadius: 5
+} as const
+
 /** 数量滑条下方的说明与数值 */
 export const SLIDER_CAPTION = { size: 12, lineHeight: 18 } as const
 
 /** 图标占位尺寸 */
 export const ICON = {
+  xs: 14,
   sm: 16,
   md: 18,
   lg: 20,
@@ -75,6 +85,14 @@ export const COLOR_TAB = ['#c45178', '#f5a9bf'] as const
 /** 卡片底色 (浅色, 深色) */
 export const COLOR_CARD = ['#ffffff', '#162234'] as const
 
+/** 用户在线状态：活跃绿 / 预警橙 / 离线灰 / 徽标遮罩色 (浅色, 深色) */
+export const COLOR_USER_STATUS = {
+  success: ['#31a38b', '#60d2b1'],
+  warning: ['#ce8c2e', '#ffbd61'],
+  disabled: COLOR_SECONDARY,
+  mask: COLOR_CARD
+} as const
+
 /** 装饰切面高光 (颜色, 透明度[浅色, 深色]) */
 export const FACET = { color: '#ffffff', opacity: [0.28, 0.2] } as const
 
@@ -90,7 +108,7 @@ export const RAINBOW = ['#bfefff', '#fffdf2', '#c4abff', '#ffceda', '#fff6c0', '
 
 /** 首页封面与总览主卡渐变 (浅色, 深色) */
 export const HERO_CARD_GRADIENT = {
-  light: ['#e5edff', '#ffffff', '#fff5de'],
+  light: ['#dde7fd', '#fafbff', '#fdf1d9'],
   dark: ['#202e47', '#19263b', '#383443']
 } as const
 

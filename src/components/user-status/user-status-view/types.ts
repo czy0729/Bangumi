@@ -6,6 +6,7 @@
  */
 import type { PropsWithChildren } from 'react'
 import type { WithViewStyles } from '@types'
+import type { UserStatusColors } from '../types'
 
 export type Props = PropsWithChildren<
   WithViewStyles<{
@@ -14,5 +15,8 @@ export type Props = PropsWithChildren<
 
     /** 是否使用迷你模式显示状态指示器 */
     mini?: boolean
+
+    /** 自定义各状态徽标颜色 */
+    colors?: UserStatusColors
   }>
 >

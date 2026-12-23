@@ -7,11 +7,8 @@
 import { _ } from '@stores'
 
 export const memoStyles = _.memoStyles(() => ({
-  userStatus: {
-    backgroundColor: _.colorTinygrailContainer
-  },
   shadow: {
     ..._.shadow,
-    backgroundColor: 'rgba(0, 0, 0, 0.01)'
+    backgroundColor: _.select('rgba(0, 0, 0, 0.01)', 'rgba(0, 0, 0, 0.01)')
   }
 }))

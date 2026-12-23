@@ -7,6 +7,11 @@
 import type { PropsWithChildren } from 'react'
 import type { UserId, WithViewStyles } from '@types'
 
+export type UserStatusColors = Partial<Record<'success' | 'warning' | 'disabled', string>> & {
+  /** 徽标外圈遮罩色 */
+  ring?: string
+}
+
 export type Props = PropsWithChildren<
   WithViewStyles<{
     /** 用户最后在线的时间戳（秒），优先使用此值 */
@@ -17,5 +22,8 @@ export type Props = PropsWithChildren<
 
     /** 是否使用迷你模式显示状态指示器 */
     mini?: boolean
+
+    /** 自定义各状态徽标颜色，默认沿用全局状态色 */
+    colors?: UserStatusColors
   }>
 >

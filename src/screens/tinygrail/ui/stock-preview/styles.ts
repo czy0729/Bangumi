@@ -7,7 +7,7 @@
 import { _ } from '@stores'
 import { flexStyle } from '@components'
 import { quoteStyles } from '../quote'
-import { CONTROL, RADIUS, SPACE } from '../theme'
+import { BADGE, CONTROL, SPACE } from '../theme'
 
 export const memoStyles = _.memoStyles(() => ({
   container: {
@@ -23,18 +23,18 @@ export const memoStyles = _.memoStyles(() => ({
   },
   price: { flexShrink: 1, minWidth: 0 },
   priceText: {
-    paddingHorizontal: SPACE.inline,
+    paddingHorizontal: BADGE.paddingHorizontal,
     fontVariant: ['tabular-nums'],
-    borderRadius: SPACE.inline,
+    borderRadius: BADGE.borderRadius,
     overflow: 'hidden'
   },
   depth: { position: 'absolute', right: 0, bottom: 0, width: 54 },
   badge: {
     minWidth: 54,
     maxWidth: '60%',
-    paddingHorizontal: SPACE.inline,
+    paddingHorizontal: BADGE.paddingHorizontal,
     fontVariant: ['tabular-nums'],
-    borderRadius: RADIUS.xs,
+    borderRadius: BADGE.borderRadius,
     overflow: 'hidden'
   },
   fluctuation: {

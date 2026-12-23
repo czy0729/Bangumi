@@ -30,7 +30,6 @@ function Used({ name }: Props) {
         name={mono[`${prefix}Name`]}
         icon={mono[`${prefix}Avatar`]}
         size={28}
-        radius={_.radiusXs}
       />
       <Flex.Item style={_.ml.sm}>
         <Touchable

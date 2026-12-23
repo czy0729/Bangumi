@@ -16,6 +16,7 @@ import { scrollToX, stl } from '@utils'
 import { useStableFn } from '@utils/hooks'
 import { FROZEN_FN, SCROLL_VIEW_RESET_PROPS } from '@constants'
 import GrailChip from '../chip'
+import { ICON, SPACE } from '../theme'
 import SortStrip from './sort-strip'
 import { memoStyles } from './styles'
 
@@ -68,6 +69,8 @@ function GrailToolBar({
               active={!!level}
               count={!!level && !!count ? count : undefined}
               suffixIcon='md-keyboard-arrow-down'
+              suffixIconSize={ICON.md}
+              suffixIconGap={SPACE.micro}
             />
           </View>
         ) : (

@@ -5,14 +5,15 @@
  * @Last Modified time: 2026-08-29 21:20:26
  */
 import { observer } from 'mobx-react'
-import { Avatar, Flex, Text, Touchable } from '@components'
+import { Flex, Text, Touchable } from '@components'
 import { Rate } from '@_'
 import { _ } from '@stores'
-import { alert, formatNumber, stl, tinygrailOSS, titleCase } from '@utils'
+import { alert, formatNumber, stl, titleCase } from '@utils'
 import { t } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
 import { M } from '@constants'
 import TinygrailStatus from '@tinygrail/_/status'
+import { GrailAvatar } from '@tinygrail/ui'
 import { memoStyles } from './styles'
 
 import type { TextType } from '@components'
@@ -91,13 +92,10 @@ function Item({
       justify='center'
       align='center'
     >
-      <Avatar
-        style={styles.avatar}
-        src={tinygrailOSS(avatar)}
+      <GrailAvatar
+        icon={avatar}
         size={size === 'lg' ? 56 : size === 'md' ? 48 : 32}
-        borderColor='transparent'
         name={name}
-        skeletonType='tinygrail'
         onPress={() => {
           navigation.push('Mono', {
             monoId: `character/${id}`,

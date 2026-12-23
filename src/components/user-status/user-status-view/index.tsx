@@ -15,7 +15,7 @@ import { memoStyles } from './styles'
 
 import type { Props } from './types'
 
-function UserStatusViewComponent({ style, lastTS, mini = false, children }: Props) {
+function UserStatusViewComponent({ style, lastTS, mini = false, colors, children }: Props) {
   // 显示信息只依赖 lastTS, 不变时不重复计算
   const status = useMemo(() => getStatusByLast(lastTS, getTimestamp()), [lastTS])
 
@@ -26,13 +26,19 @@ function UserStatusViewComponent({ style, lastTS, mini = false, children }: Prop
   const styles = memoStyles()
 
   const type = status.type
+  const badgeColor = colors?.[type]
 
   return (
     <Component id='component-user-status'>
       <View>
         {children}
         <Flex
-          style={stl(styles.wrap, mini && styles.wrapMini, style)}
+          style={stl(
+            styles.wrap,
+            mini && styles.wrapMini,
+            style,
+            !!colors?.ring && { backgroundColor: colors.ring }
+          )}
           justify='center'
           pointerEvents='none'
         >
@@ -41,7 +47,8 @@ function UserStatusViewComponent({ style, lastTS, mini = false, children }: Prop
               styles.badge,
               mini && styles.badgeMini,
               type === 'warning' && styles.badgeWarning,
-              type === 'disabled' && styles.badgeDisabled
+              type === 'disabled' && styles.badgeDisabled,
+              !!badgeColor && { backgroundColor: badgeColor }
             )}
           />
         </Flex>

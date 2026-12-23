@@ -26,6 +26,7 @@ export const memoStyles = _.memoStyles(() => ({
   refine: {
     ...flexStyle(),
     position: 'absolute',
+    zIndex: 100,
     top: 0,
     right: 0,
     gap: 3,

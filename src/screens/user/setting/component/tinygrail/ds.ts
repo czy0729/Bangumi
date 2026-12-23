@@ -23,6 +23,10 @@ export const TEXTS = {
     hd: '全局长按用户头像显示缩略资产',
     information:
       '在小圣杯页面中长按用户头像（无论设置开启与否）即可查看缩略资产信息；若打开此设置，该功能在全客户端页面生效'
+  },
+  tinygrailAvatarRound: {
+    hd: '角色头像圆形',
+    information: '小圣杯页面中的角色头像显示为圆形，关闭后使用圆角方形'
   }
 } as const
 

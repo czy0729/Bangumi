@@ -15,7 +15,16 @@ import { memoStyles } from './styles'
 
 import type { Props } from './types'
 
-function Progress({ style, size = 'md', assets, sacrifices, refine = 0, star, onHero }: Props) {
+function Progress({
+  style,
+  size = 'md',
+  assets,
+  sacrifices,
+  refine = 0,
+  star,
+  onHero,
+  action
+}: Props) {
   const styles = memoStyles()
   const { state, percent, compact, text, textSize, height, shattered, cracked } = getProgressState({
     size,
@@ -31,17 +40,21 @@ function Progress({ style, size = 'md', assets, sacrifices, refine = 0, star, on
   if (state === 'danger') crack += MARK.extension
   return (
     <View style={stl(styles.progress, compact && styles.progressXs, style)}>
-      <Text
-        style={stl(styles.text, onHero && styles.heroText)}
-        type='tinygrailPlain'
-        size={textSize}
-        lineHeight={compact ? 10 : 14}
-        align={onHero ? 'left' : 'center'}
-        numberOfLines={1}
-        adjustsFontSizeToFit
-      >
-        {text}
-      </Text>
+      <View style={styles.head}>
+        {!!action && <View style={styles.actionPad} />}
+        <Text
+          style={stl(styles.text, onHero && styles.heroText)}
+          type='tinygrailPlain'
+          size={textSize}
+          lineHeight={compact ? 10 : 14}
+          align={onHero ? 'left' : 'center'}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+        >
+          {text}
+        </Text>
+        {!!action && <View style={styles.action}>{action}</View>}
+      </View>
       <View style={stl(styles.track, compact && styles.trackXs)} pointerEvents='none'>
         {star && !compact && (
           <Svg width={9} height={9} viewBox='0 0 12 12'>

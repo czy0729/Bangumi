@@ -6,10 +6,10 @@
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Avatar, Flex, Text, Touchable } from '@components'
+import { Flex, Text, Touchable } from '@components'
 import { _, useStore } from '@stores'
-import { tinygrailOSS } from '@utils'
 import { t } from '@utils/fetch'
+import { GrailAvatar } from '@tinygrail/ui'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
@@ -27,10 +27,8 @@ function Result({ style }) {
           <Flex style={styles.wrap}>
             {!!item.icon && (
               <View style={_.mr.sm}>
-                <Avatar
-                  src={tinygrailOSS(item.icon)}
-                  borderColor='transparent'
-                  skeletonType='tinygrail'
+                <GrailAvatar
+                  icon={item.icon}
                   onPress={() => {
                     t('人物直达.跳转', {
                       to: 'Mono',

@@ -17,9 +17,6 @@ export const memoStyles = _.memoStyles(() => ({
   itemMd: {
     height: 144
   },
-  avatar: {
-    backgroundColor: _.select(_.colorTinygrailBg, _._colorDarkModeLevel2)
-  },
   rec: {
     top: 0,
     right: 2,

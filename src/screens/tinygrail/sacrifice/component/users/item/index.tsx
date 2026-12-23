@@ -13,6 +13,7 @@ import { useStore } from '@stores'
 import { formatNumber, getTimestamp, lastDate, stl, toFixed } from '@utils'
 import TinygrailAvatar from '@tinygrail/_/avatar'
 import TinygrailRank from '@tinygrail/_/rank'
+import { BADGE } from '@tinygrail/ui'
 import { EVENT } from '../ds'
 import { memoStyles } from './styles'
 
@@ -37,7 +38,12 @@ function Item({ member, index, total, recent, hash }: Props) {
           event={EVENT}
         />
         <View style={stl(styles.serial, index < 3 && styles.podium)} pointerEvents='none'>
-          <Text style={index < 3 ? styles.accent : styles.secondary} size={10} lineHeight={13} bold>
+          <Text
+            style={index < 3 ? styles.accent : styles.secondary}
+            size={BADGE.size}
+            lineHeight={BADGE.lineHeight}
+            bold
+          >
             {index + 1}
           </Text>
         </View>

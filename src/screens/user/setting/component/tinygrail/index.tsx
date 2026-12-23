@@ -15,6 +15,7 @@ import HomeCustom from '../home/home-custom'
 import { IconTrophy } from '../icons'
 import AppTinygrail from './app-tinygrail'
 import AvatarAlertTinygrailAssets from './avatar-alert-tinygrail-assets'
+import TinygrailAvatarRound from './tinygrail-avatar-round'
 import TinygrailMode from './tinygrail-mode'
 import { TEXTS } from './ds'
 
@@ -47,6 +48,7 @@ function Tinygrail({ filter, open = false }: Props) {
       <ActionSheet show={state} title='小圣杯' height={580} onClose={setFalse}>
         {shows.tinygrail && <AppTinygrail filter={filter} />}
         {shows.tinygrailMode && <TinygrailMode filter={filter} />}
+        {shows.tinygrailAvatarRound && <TinygrailAvatarRound filter={filter} />}
         {shows.homeCustom && <HomeCustom filter={filter} />}
         {shows.avatarAlertTinygrailAssets && <AvatarAlertTinygrailAssets filter={filter} />}
       </ActionSheet>

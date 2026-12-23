@@ -7,8 +7,9 @@
 import { useCallback, useMemo } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Avatar, Popover } from '@components'
+import { Popover } from '@components'
 import { useStore } from '@stores'
+import { GrailAvatar } from '@tinygrail/ui'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
@@ -25,7 +26,7 @@ function Mono({ id }) {
     [detail?.monoIcoId, detail?.monoName]
   )
   const el = useMemo(
-    () => <Avatar src={detail?.monoAvatar} size={40} round />,
+    () => <GrailAvatar icon={detail?.monoAvatar} size={40} />,
     [detail?.monoAvatar]
   )
   const handleSelect = useCallback(

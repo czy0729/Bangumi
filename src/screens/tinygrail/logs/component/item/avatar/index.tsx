@@ -6,11 +6,10 @@
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Avatar as AvatarComp } from '@components'
 import { _ } from '@stores'
-import { tinygrailOSS } from '@utils'
 import { t } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
+import { GrailAvatar } from '@tinygrail/ui'
 
 function Avatar({ charaId, icons, onPress }) {
   const navigation = useNavigation()
@@ -19,11 +18,9 @@ function Avatar({ charaId, icons, onPress }) {
 
   return (
     <View style={[_.mt.xxs, _.mr.sm]}>
-      <AvatarComp
-        src={tinygrailOSS(icons)}
+      <GrailAvatar
+        icon={icons}
         size={32}
-        borderColor='transparent'
-        skeletonType='tinygrail'
         onPress={() => {
           // ICO 的记录没有人物 ID
           if (!onPress) return

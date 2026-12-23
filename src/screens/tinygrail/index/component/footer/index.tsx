@@ -2,14 +2,14 @@
  * @Author: czy0729
  * @Date: 2021-05-04 16:25:02
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-29 21:20:17
+ * @Last Modified time: 2026-12-23 03:45:00
  */
 import { useCallback, useMemo } from 'react'
 import { observer } from 'mobx-react'
 import { Flex, Text, Touchable } from '@components'
 import { Popover } from '@_'
 import { _, systemStore } from '@stores'
-import { alert, feedback, info, open } from '@utils'
+import { alert, feedback, info } from '@utils'
 import { t } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
 import { APP_ID_SAY_TINYGRAIL, WEB } from '@constants'
@@ -70,9 +70,15 @@ function Footer() {
         ·
       </Text>
 
-      <Touchable style={styles.touch} onPress={() => open('https://fuyuake.top/xsb/chara/all')}>
+      <Touchable
+        style={styles.touch}
+        onPress={() => {
+          navigation.push('TinygrailWiki')
+          t('小圣杯.跳转', { to: 'TinygrailWiki', title: '游戏指南' })
+        }}
+      >
         <Text type='tinygrailText' size={12}>
-          fuyuake
+          游戏指南
         </Text>
       </Touchable>
       <Text style={styles.split} type='tinygrailText'>

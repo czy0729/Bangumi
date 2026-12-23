@@ -9,6 +9,7 @@
 import { observer } from 'mobx-react'
 import { Iconfont, Text, Touchable } from '@components'
 import { useStableFn } from '@utils/hooks'
+import { ICON } from '@tinygrail/ui'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
@@ -26,19 +27,13 @@ function ToolHeader({ title, summary, expanded, onPress }: Props) {
       <Text type='tinygrailPlain' size={16} lineHeight={22} bold>
         {title}
       </Text>
-      <Text
-        style={styles.summary}
-        size={12}
-        lineHeight={18}
-        numberOfLines={1}
-        adjustsFontSizeToFit
-      >
+      <Text style={styles.summary} size={12} lineHeight={18} numberOfLines={1} adjustsFontSizeToFit>
         {summary}
       </Text>
       <Iconfont
         name={expanded ? 'md-keyboard-arrow-up' : 'md-keyboard-arrow-down'}
         color={styles.secondary.color}
-        size={18}
+        size={ICON.md}
       />
     </Touchable>
   )

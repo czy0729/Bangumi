@@ -6,14 +6,14 @@
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Avatar, Flex, Text, Touchable } from '@components'
+import { Flex, Text, Touchable } from '@components'
 import { _ } from '@stores'
 import { toFixed } from '@utils'
-import { tinygrailOSS } from '@utils/app'
 import { t } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
 import { EVENT } from '@constants'
 import Rank from '@tinygrail/_/rank'
+import { GrailAvatar } from '@tinygrail/ui'
 import { calculateRate } from '@tinygrail/_/utils'
 import { memoStyles } from './styles'
 
@@ -47,11 +47,9 @@ function Item({
   return (
     <Flex style={styles.container} align='start'>
       <View style={_.mt.md}>
-        <Avatar
-          src={tinygrailOSS(icon)}
+        <GrailAvatar
+          icon={icon}
           name={name}
-          borderColor='transparent'
-          skeletonType='tinygrail'
           onPress={() => {
             t(eventId, {
               to: 'Mono',

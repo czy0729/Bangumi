@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-11-11 05:52:19
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-22 07:47:51
+ * @Last Modified time: 2026-12-23 11:56:23
  *
  * 资产重组页头
  */
@@ -10,12 +10,12 @@ import { useWindowDimensions, View } from 'react-native'
 import { observer } from 'mobx-react'
 import { HeaderV2, Iconfont, Popover, Text, Touchable } from '@components'
 import { _, useStore } from '@stores'
-import { getVisualLength, open, stl } from '@utils'
+import { copy, getVisualLength, open } from '@utils'
 import { t } from '@utils/fetch'
 import { useStableFn } from '@utils/hooks'
 import { SPACE } from '@tinygrail/ui'
 import Avatar from '../component/info/avatar'
-import { HEADER_TITLE_RIGHT, styles } from './styles'
+import { HEADER_TITLE_RIGHT, memoStyles } from './styles'
 
 import type { Ctx } from '../types'
 
@@ -61,12 +61,13 @@ function truncateMiddleByWidth(text: string, maxLen: number) {
 
 function Header({ onBackPress }: Props) {
   const { $, navigation } = useStore<Ctx>()
+  const styles = memoStyles()
   const { width } = useWindowDimensions()
   const visualLength = getVisualLength($.name)
   const titleSize = visualLength >= 12 ? 13 : visualLength >= 10 ? 14 : visualLength >= 8 ? 15 : 16
   const idSize = 10
-  const idOffset = -((titleSize - idSize) * 0.5)
   const idText = $.id ? `#${$.id}` : ''
+  const idBadgeWidth = getVisualLength(idText) * idSize + SPACE.row * 2
   const titleWidth =
     width -
     HEADER_TITLE_INSET * 2 -
@@ -74,12 +75,13 @@ function Header({ onBackPress }: Props) {
     AVATAR_SIZE -
     SPACE.row * 2 +
     SPACE.inline -
-    getVisualLength(idText) * idSize -
+    idBadgeWidth -
     SPACE.row
   const title = $.name || '资产重组'
   const titleText = $.name
     ? truncateMiddleByWidth($.name, Math.max(titleSize * 3, titleWidth) / titleSize)
     : title
+  const handleCopyId = useStableFn(() => copy($.id, '已复制角色ID'))
   const handleDeal = useStableFn(() => {
     const { form, monoId } = $.params
     if (form === 'deal') {
@@ -149,14 +151,16 @@ function Header({ onBackPress }: Props) {
       headerTitleAppend={
         !!$.name &&
         !!$.id && (
-          <Text
-            style={stl(styles.id, { transform: [{ translateY: idOffset }] })}
-            type='tinygrailText'
-            size={idSize}
-            numberOfLines={1}
+          <Touchable
+            style={styles.idBadge}
+            accessibilityRole='button'
+            accessibilityLabel={`复制角色ID ${$.id}`}
+            onPress={handleCopyId}
           >
-            {idText}
-          </Text>
+            <Text style={styles.idBadgeText} type='tinygrailText' size={idSize} numberOfLines={1}>
+              {idText}
+            </Text>
+          </Touchable>
         )
       }
       headerTitleSize={titleSize}

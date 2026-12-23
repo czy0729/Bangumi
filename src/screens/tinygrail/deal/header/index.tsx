@@ -4,15 +4,15 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-09-21 06:35:57
  */
-import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Avatar, Flex, Text } from '@components'
+import { Flex, Text } from '@components'
 import { IconBack, IconTouchable, StatusBarPlaceholder } from '@_'
 import { _, useStore } from '@stores'
-import { tinygrailOSS, toFixed } from '@utils'
+import { toFixed } from '@utils'
 import { t } from '@utils/fetch'
 import Rank from '@tinygrail/_/rank'
 import { calculateRate } from '@tinygrail/_/utils'
+import { GrailAvatar } from '@tinygrail/ui'
 import { memoStyles } from './styles'
 
 import type { ViewStyle } from '@types'
@@ -51,27 +51,23 @@ function Header() {
           <Flex>
             <IconBack style={styles.back} navigation={navigation} color={_.colorTinygrailPlain} />
             {!!icon && (
-              <View style={styles.avatar}>
-                <Avatar
-                  src={tinygrailOSS(icon)}
-                  size={36}
-                  name={name}
-                  borderColor='transparent'
-                  skeletonType='tinygrail'
-                  radius={_.radiusXs}
-                  onPress={() => {
-                    navigation.push('Mono', {
-                      monoId: `character/${$.monoId}`,
-                      _name: name
-                    })
+              <GrailAvatar
+                style={styles.avatar}
+                icon={icon}
+                size={36}
+                name={name}
+                onPress={() => {
+                  navigation.push('Mono', {
+                    monoId: `character/${$.monoId}`,
+                    _name: name
+                  })
 
-                    t('交易.跳转', {
-                      to: 'Mono',
-                      monoId: $.monoId
-                    })
-                  }}
-                />
-              </View>
+                  t('交易.跳转', {
+                    to: 'Mono',
+                    monoId: $.monoId
+                  })
+                }}
+              />
             )}
             <Flex.Item style={_.ml.sm}>
               <Flex>
@@ -89,13 +85,7 @@ function Header() {
                 <Text style={_.ml.xs} type='ask' size={11} bold lineHeight={13}>
                   lv{level}
                 </Text>
-                <Text
-                  style={fluctuationStyle}
-                  size={10}
-                  lineHeight={14}
-                  align='center'
-                  bold
-                >
+                <Text style={fluctuationStyle} size={10} lineHeight={14} align='center' bold>
                   {fluctuationText}
                 </Text>
               </Flex>

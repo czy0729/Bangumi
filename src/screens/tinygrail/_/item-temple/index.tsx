@@ -11,6 +11,7 @@ import { _ } from '@stores'
 import { formatNumber, stl } from '@utils'
 import { useNavigation } from '@utils/hooks'
 import { EVENT } from '@constants'
+import { ICON, SPACE } from '@tinygrail/ui'
 import Progress from '../progress'
 import TinygrailStatus from '../status'
 import Cover from './cover'
@@ -80,19 +81,28 @@ function ItemTemple({
         type={type}
       />
       {!!(assets || sacrifices) && (
-        <View style={_.mt.sm}>
+        <View style={_.mt.xs}>
           <Progress
             size='sm'
             assets={assets}
             sacrifices={sacrifices}
             refine={refine}
             star={userStarForces >= 10000}
+            action={
+              typeof onItem === 'function' &&
+              sacrifices - assets >= 50 && (
+                <Touchable
+                  style={styles.btn}
+                  hitSlop={SPACE.page}
+                  accessibilityRole='button'
+                  accessibilityLabel='使用星光碎片'
+                  onPress={onItem}
+                >
+                  <Iconfont name='md-add' size={ICON.xs} color={styles.btnIcon.color} />
+                </Touchable>
+              )
+            }
           />
-          {typeof onItem === 'function' && sacrifices - assets >= 50 && (
-            <Touchable style={styles.btn} onPress={onItem}>
-              <Iconfont name='md-add' size={13} color={'rgba(255, 255, 255, 0.4)'} />
-            </Touchable>
-          )}
         </View>
       )}
       {!!extra && (
@@ -121,7 +131,7 @@ function ItemTemple({
       )}
       {showStatus && (
         <Flex justify='center'>
-          <TinygrailStatus id={id} showMenu />
+          <TinygrailStatus id={id} showMenu gems />
         </Flex>
       )}
     </View>

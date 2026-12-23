@@ -6,12 +6,13 @@
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Avatar, Flex, Text } from '@components'
+import { Flex, Text } from '@components'
 import { IconHeader, IconTouchable } from '@_'
 import { _, useStore } from '@stores'
-import { tinygrailOSS, toFixed } from '@utils'
+import { toFixed } from '@utils'
 import { t } from '@utils/fetch'
 import { FROZEN_FN } from '@constants'
+import { GrailAvatar } from '@tinygrail/ui'
 import Today from './today'
 import { styles } from './styles'
 
@@ -46,12 +47,10 @@ function Header({ goBack = FROZEN_FN }) {
               color={_.colorTinygrailPlain}
               onPress={goBack}
             />
-            <Avatar
-              src={tinygrailOSS(icon)}
+            <GrailAvatar
+              icon={icon}
               size={36}
-              borderColor='transparent'
               name={name}
-              skeletonType='tinygrail'
               onPress={() => {
                 t('K线.跳转', {
                   to: 'Mono',

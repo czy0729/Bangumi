@@ -23,6 +23,12 @@ export type Props = WithViewStyles<{
   /** 右侧图标 */
   suffixIcon?: IconfontNames
 
+  /** 右侧图标尺寸 */
+  suffixIconSize?: number
+
+  /** 右侧图标与文案的间距, 不传沿用标签默认间距 */
+  suffixIconGap?: number
+
   /** 右侧自定义内容 */
   suffix?: ReactNode
 

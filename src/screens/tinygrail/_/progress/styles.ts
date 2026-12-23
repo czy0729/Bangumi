@@ -6,7 +6,7 @@
  */
 import { _ } from '@stores'
 import { flexStyle } from '@components'
-import { COLOR_LINE, COLOR_SECONDARY, FACET } from '@tinygrail/ui'
+import { COLOR_LINE, COLOR_SECONDARY, FACET, ICON, heroStyles } from '@tinygrail/ui'
 
 export const memoStyles = _.memoStyles(() => ({
   progress: { gap: 2 },
@@ -24,6 +24,9 @@ export const memoStyles = _.memoStyles(() => ({
   inactive: { backgroundColor: _.colorTinygrailIcon },
   bonus: { backgroundColor: _.select('#598fe0', '#88b8ff') },
   warning: { backgroundColor: _.select('#ce8c2e', '#ffbd61') },
-  heroText: { color: '#ffffff' },
-  text: { fontVariant: ['tabular-nums'] }
+  heroText: { color: heroStyles().value.color },
+  head: flexStyle({ align: 'center' }),
+  text: { flex: 1, fontVariant: ['tabular-nums'] },
+  actionPad: { width: ICON.xs },
+  action: { ...flexStyle({ justify: 'center' }), width: ICON.xs }
 }))

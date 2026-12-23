@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2019-08-25 19:12:19
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-12-28 06:06:57
+ * @Last Modified time: 2026-12-23 10:00:00
  */
 import { observer } from 'mobx-react'
 import { Component } from '@components'
@@ -21,7 +21,7 @@ function TinygrailBid(props: NavigationProps) {
   return (
     <Component id='screen-tinygrail-bid'>
       <StoreContext.Provider value={id}>
-        <TinygrailPage>
+        <TinygrailPage header={false}>
           <Tabs />
         </TinygrailPage>
         <Header />

@@ -7,9 +7,10 @@
 import { useMemo } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Avatar, Flex, ScrollView, Text, Touchable } from '@components'
+import { Flex, ScrollView, Text, Touchable } from '@components'
 import { _, tinygrailStore } from '@stores'
-import { feedback, formatNumber, tinygrailOSS } from '@utils'
+import { feedback, formatNumber } from '@utils'
+import { GrailAvatar } from '@tinygrail/ui'
 import { styles } from './styles'
 
 import type { Item } from './types'
@@ -93,14 +94,7 @@ function Chart({ onPress }) {
                     ]}
                   />
                 </Flex>
-                <Avatar
-                  key={item.icon}
-                  src={tinygrailOSS(item.icon)}
-                  name={item.name}
-                  size={22}
-                  borderColor='transparent'
-                  skeletonType='tinygrail'
-                />
+                <GrailAvatar icon={item.icon} name={item.name} size={22} />
               </Flex>
             </Touchable>
           ))}

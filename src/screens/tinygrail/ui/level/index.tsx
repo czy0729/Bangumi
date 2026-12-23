@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-03-05 04:54:30
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-06-19 17:06:26
+ * @Last Modified time: 2026-12-23 12:25:00
  */
 import { observer } from 'mobx-react'
 import { Text } from '@components'
@@ -33,7 +33,7 @@ function Level({ style, size = 10, lineHeight = 10, st = 0, value }: Props) {
 
   return (
     <Text style={stl(memoStyles().level, style)} size={size} lineHeight={lineHeight || size} bold>
-      lv{value}{' '}
+      lv{value}
     </Text>
   )
 }

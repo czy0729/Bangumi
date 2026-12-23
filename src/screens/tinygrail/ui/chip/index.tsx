@@ -9,7 +9,7 @@
 import { observer } from 'mobx-react'
 import { Flex, Iconfont, Text, Touchable } from '@components'
 import { stl } from '@utils'
-import { ICON } from '../theme'
+import { ICON, SPACE } from '../theme'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
@@ -19,6 +19,8 @@ function GrailChip({
   active = false,
   icon,
   suffixIcon,
+  suffixIconSize = ICON.sm,
+  suffixIconGap,
   suffix,
   count,
   style,
@@ -53,7 +55,17 @@ function GrailChip({
       )}
       {suffix ??
         (!!suffixIcon && (
-          <Iconfont style={styles.icon} name={suffixIcon} size={ICON.sm} color={color} />
+          <Iconfont
+            style={stl(styles.icon, {
+              width: suffixIconSize,
+              height: suffixIconSize,
+              lineHeight: suffixIconSize,
+              marginLeft: suffixIconGap === undefined ? undefined : suffixIconGap - SPACE.inline
+            })}
+            name={suffixIcon}
+            size={suffixIconSize}
+            color={color}
+          />
         ))}
     </>
   )

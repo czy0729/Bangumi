@@ -6,6 +6,7 @@
  *
  * 圣殿资产进度参数
  */
+import type { ReactNode } from 'react'
 import type { WithViewStyles } from '@types'
 
 /** 圣殿资产状态 */
@@ -29,4 +30,7 @@ export type Props = WithViewStyles<{
 
   /** 是否使用深底主卡配色 */
   onHero?: boolean
+
+  /** 标题右侧操作区 */
+  action?: ReactNode
 }>

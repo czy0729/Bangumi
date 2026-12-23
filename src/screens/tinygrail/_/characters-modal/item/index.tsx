@@ -6,12 +6,13 @@
  */
 import { useCallback } from 'react'
 import { observer } from 'mobx-react'
-import { Avatar, Flex, flexStyle, Text, Touchable } from '@components'
+import { Flex, flexStyle, Text, Touchable } from '@components'
 import { _ } from '@stores'
-import { stl, tinygrailOSS, titleCase } from '@utils'
+import { stl, titleCase } from '@utils'
 import TinygrailLevel from '../../level'
 import TinygrailProgress from '../../progress'
 import TinygrailRank from '../../rank'
+import { GrailAvatar } from '@tinygrail/ui'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
@@ -47,13 +48,7 @@ function Item({
       onPress={handlePress}
     >
       {src ? (
-        <Avatar
-          key={src}
-          src={tinygrailOSS(src)}
-          size={30}
-          radius={_.radiusXs}
-          skeletonType='tinygrail'
-        />
+        <GrailAvatar icon={src} size={30} />
       ) : (
         <Text type='tinygrailPlain' size={9} lineHeight={10} bold numberOfLines={1}>
           #{id}{' '}
@@ -64,8 +59,7 @@ function Item({
           {rank <= 500 && <TinygrailRank style={styles.rank} size={8} value={rank} />}
           <Flex.Item>
             <Text type='tinygrailPlain' size={9} bold numberOfLines={1}>
-              <TinygrailLevel value={level} size={9} lineHeight={9} />
-              {name}
+              <TinygrailLevel value={level} size={9} lineHeight={9} /> {name}
             </Text>
           </Flex.Item>
         </Flex>

@@ -20,9 +20,9 @@ export const memoStyles = _.memoStyles(() => ({
   wrapMini: {
     right: -2,
     bottom: -3,
-    width: 10,
-    height: 10,
-    borderRadius: 10
+    width: 9,
+    height: 9,
+    borderRadius: 9
   },
   badge: {
     width: 8,

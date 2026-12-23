@@ -16,6 +16,5 @@ export type Props = WithViewStyles<{
   /** 外层有独立收藏标记时不绘制头像描边 */
   hideFavoriteBorder?: boolean
 
-  radius?: number
   event?: EventType
 }>

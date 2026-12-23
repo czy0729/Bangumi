@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-20 21:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-22 07:47:51
+ * @Last Modified time: 2026-12-23 12:12:00
  *
  * 页内分区文字导航
  */
@@ -47,6 +47,7 @@ function ScrollNavComponent<T extends string>({
             <Tab
               label={labels?.[section] ?? section}
               count={counts?.[section]}
+              style={styles.navTab}
               selected={selected}
               onPress={() => onSelect(section)}
             />
@@ -87,6 +88,7 @@ function EqualNavComponent<T extends string>({
           <Tab
             label={labels?.[section] ?? section}
             count={counts?.[section]}
+            style={styles.navTab}
             selected={current === section}
             showIndicator={!indicatorPosition}
             onPress={() => onSelect(section)}
@@ -110,10 +112,7 @@ function EqualNavComponent<T extends string>({
 
 const EqualNav = observer(EqualNavComponent) as typeof EqualNavComponent
 
-function GrailSectionNav<T extends string>({
-  mode = 'scroll',
-  ...props
-}: SectionNavProps<T>) {
+function GrailSectionNav<T extends string>({ mode = 'scroll', ...props }: SectionNavProps<T>) {
   const styles = memoStyles()
   return (
     <View style={styles.topNav}>

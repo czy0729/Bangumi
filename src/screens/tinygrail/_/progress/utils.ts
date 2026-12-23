@@ -41,7 +41,7 @@ export function getProgressState({ size = 'md', assets, sacrifices, refine = 0 }
   if (size === 'md' || assets !== sacrifices) text += ` / ${formatNumber(sacrifices, 0)}`
 
   const compact = size === 'xs'
-  const textSize = compact ? 9 : size === 'sm' ? 11 : 12
+  const textSize = compact ? 9 : size === 'sm' ? 9 : 12
   const height = compact ? 3 : size === 'sm' ? 4 : 5
   const built = sacrifices >= PROGRESS.inactive
   const shattered = state === 'danger' || (built && assets < PROGRESS.low)

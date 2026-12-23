@@ -7,19 +7,19 @@
  * 角色头像
  */
 import { observer } from 'mobx-react'
-import { Avatar as AvatarComp, Touchable } from '@components'
 import { useStore } from '@stores'
-import { tinygrailOSS } from '@utils'
 import { t } from '@utils/fetch'
-import { styles } from './styles'
+import { GrailAvatar } from '@tinygrail/ui'
 
 import type { Ctx } from '../../../types'
 
 function Avatar() {
   const { $, navigation } = useStore<Ctx>()
   return (
-    <Touchable
-      style={styles.avatar}
+    <GrailAvatar
+      icon={$.icon}
+      name={$.name}
+      size={28}
       accessibilityLabel={`${$.name || $.id}头像`}
       onPress={() => {
         navigation.push('Mono', {
@@ -32,18 +32,7 @@ function Avatar() {
           monoId: $.id
         })
       }}
-    >
-      {!!$.icon && (
-        <AvatarComp
-          src={tinygrailOSS($.icon, 120)}
-          name={$.name}
-          size={28}
-          radius
-          errorToHide
-          skeletonType='tinygrail'
-        />
-      )}
-    </Touchable>
+    />
   )
 }
 

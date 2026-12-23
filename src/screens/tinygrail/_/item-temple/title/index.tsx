@@ -6,10 +6,13 @@
  */
 import { observer } from 'mobx-react'
 import { Flex, Text } from '@components'
+import { _ } from '@stores'
 import { HTMLDecode } from '@utils'
 import { useNavigation } from '@utils/hooks'
+import { BADGE } from '@tinygrail/ui'
 import Level from '../../level'
 import Rank from '../../rank'
+import { LINE_HEIGHT } from './ds'
 
 function Title({ style, id, name, rank, cLevel, type }) {
   const navigation = useNavigation()
@@ -21,32 +24,29 @@ function Title({ style, id, name, rank, cLevel, type }) {
     if (cLevel) size -= 1
   }
 
-  const isFromTemplesPage = type === 'view'
-
   return (
-    <Flex style={style}>
-      <Rank value={rank} size={8} />
-      <Level value={cLevel} />
-      <Flex.Item>
-        <Text
-          type='tinygrailPlain'
-          size={size}
-          bold
-          numberOfLines={1}
-          align={isFromTemplesPage ? 'center' : 'left'}
-          onPress={
-            isFromTemplesPage
-              ? () => {
-                  navigation.push('TinygrailSacrifice', {
-                    monoId: String(id)
-                  })
-                }
-              : undefined
-          }
-        >
-          {text}
-        </Text>
-      </Flex.Item>
+    <Flex style={style} justify='center'>
+      <Rank value={rank} />
+      <Level style={_.mr.xs} value={cLevel} size={BADGE.size} lineHeight={BADGE.lineHeight} />
+      <Text
+        type='tinygrailPlain'
+        size={size}
+        lineHeight={LINE_HEIGHT}
+        bold
+        shrink
+        numberOfLines={1}
+        onPress={
+          type === 'view'
+            ? () => {
+                navigation.push('TinygrailSacrifice', {
+                  monoId: String(id)
+                })
+              }
+            : undefined
+        }
+      >
+        {text}
+      </Text>
     </Flex>
   )
 }

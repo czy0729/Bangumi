@@ -33,7 +33,6 @@ function Item(props: Props) {
         name={props.name}
         icon={props.icon}
         size={props.size}
-        radius={props.radius}
         event={event}
         style={_.mt.md}
       />

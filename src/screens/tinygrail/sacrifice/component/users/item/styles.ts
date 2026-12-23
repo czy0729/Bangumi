@@ -9,7 +9,7 @@
 import { _ } from '@stores'
 import { flexStyle } from '@components'
 import { _colorBid } from '@styles/colors'
-import { COLOR_ACCENT, COLOR_LINE, COLOR_SECONDARY, CONTROL, RADIUS, SPACE } from '@tinygrail/ui'
+import { BADGE, COLOR_ACCENT, COLOR_LINE, COLOR_SECONDARY, CONTROL, SPACE } from '@tinygrail/ui'
 
 export const memoStyles = _.memoStyles(() => ({
   member: {
@@ -24,9 +24,9 @@ export const memoStyles = _.memoStyles(() => ({
     position: 'absolute',
     bottom: -SPACE.inline,
     left: -SPACE.inline,
-    minWidth: 16,
-    paddingHorizontal: SPACE.inline,
-    borderRadius: RADIUS.xs,
+    minWidth: BADGE.minWidth,
+    paddingHorizontal: BADGE.paddingHorizontal,
+    borderRadius: BADGE.borderRadius,
     backgroundColor: _.colorTinygrailContainer
   },
   podium: { backgroundColor: _.colorTinygrailActive },

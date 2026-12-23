@@ -10,7 +10,7 @@ import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { useStore } from '@stores'
 import { HTML_SINGLE_DOC } from '@constants'
-import { GrailChip, GrailSort } from '@tinygrail/ui'
+import { GrailChip, GrailSort, ICON } from '@tinygrail/ui'
 import { TEMPLES_SORT_DS } from '../../../ds'
 import { memoStyles } from './styles'
 
@@ -36,6 +36,7 @@ function Head() {
         <GrailChip
           title='设置塔图'
           suffixIcon='md-info-outline'
+          suffixIconSize={ICON.xs}
           onPress={() => {
             navigation.push('WebBrowser', {
               url: HTML_SINGLE_DOC('acauisbz0gn28vpg'),

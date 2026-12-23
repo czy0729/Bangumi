@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-11-07 13:58:27
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-22 10:00:00
+ * @Last Modified time: 2026-12-23 03:35:00
  */
 import { _ } from '@stores'
 import { SPACE, pageStyles } from '@tinygrail/ui'
@@ -29,7 +29,7 @@ export const memoStyles = _.memoStyles(() => {
     body: {
       ...section,
       paddingTop: 0,
-      gap: section.paddingTop,
+      gap: SPACE.row,
       paddingBottom: SPACE.page + _.tabBarHeight
     }
   }

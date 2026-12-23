@@ -5,6 +5,8 @@
  * @Last Modified time: 2025-04-06 19:25:14
  */
 import { _ } from '@stores'
+import { flexStyle } from '@components'
+import { ICON } from '@tinygrail/ui'
 
 export const memoStyles = _.memoStyles(() => {
   const { width, marginLeft } = _.grid(3)
@@ -16,12 +18,10 @@ export const memoStyles = _.memoStyles(() => {
       marginLeft
     },
     btn: {
-      position: 'absolute',
-      zIndex: 1,
-      right: 3,
-      paddingVertical: 4,
-      paddingHorizontal: 6,
-      marginRight: -6
-    }
+      ...flexStyle({ justify: 'center' }),
+      width: ICON.xs,
+      height: ICON.xs
+    },
+    btnIcon: { color: _.colorTinygrailIcon }
   }
 })

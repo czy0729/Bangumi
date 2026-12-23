@@ -2,8 +2,9 @@
  * @Author: czy0729
  * @Date: 2019-09-15 10:54:09
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-04-20 17:56:56
+ * @Last Modified time: 2026-12-23 11:35:00
  */
+import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Iconfont, Text, Touchable } from '@components'
 import { stl } from '@utils'
@@ -26,51 +27,50 @@ function MenuItem(props: Props) {
 
   if (props.kind === 'trade') {
     const type = config?.type
+    const countStyle = type === 'bid' ? styles.bid : type === 'asks' ? styles.asks : styles.auction
     return (
-      <Touchable style={type ? styles.trade : styles.holding} onPress={onPress} accessibilityRole='button'>
+      <Touchable
+        style={type ? styles.trade : styles.holding}
+        onPress={onPress}
+        accessibilityRole='button'
+      >
         <Text type='tinygrailPlain' size={type ? 13 : 14} lineHeight={18} bold={!type}>
           {title}
         </Text>
-        {!!props.count && type && (
+        {type && (
           <Text
-            style={stl(styles.count, styles[type])}
+            style={stl(styles.count, countStyle)}
             size={11}
             lineHeight={13}
             numberOfLines={1}
             adjustsFontSizeToFit
             bold
           >
-            {props.count}
+            {props.count ?? 0}
           </Text>
         )}
       </Touchable>
     )
   }
 
-  if (props.kind === 'search') {
-    return (
-      <Touchable style={styles.search} accessibilityRole='button' onPress={onPress}>
-        <Iconfont name='md-search' size={16} color={styles.icon.color} />
-        <Text style={styles.hint} size={12}>{title}</Text>
-      </Touchable>
-    )
-  }
-
-  if (props.kind === 'discover') {
-    return (
-      <Touchable style={styles.discover} onPress={onPress} accessibilityRole='button' accessibilityLabel={title}>
-        <Iconfont style={styles.watermark} name={props.icon} size={60} />
-        <Text type='tinygrailPlain' size={17} lineHeight={22} numberOfLines={1} adjustsFontSizeToFit bold>
-          {title}
-        </Text>
-      </Touchable>
-    )
-  }
-
   return (
-    <Touchable style={styles.tool} onPress={onPress} accessibilityRole='button'>
-      <Iconfont name={props.icon} size={18} color={styles.icon.color} />
-      <Text style={styles.label} type='tinygrailPlain' size={13} numberOfLines={1} adjustsFontSizeToFit>
+    <Touchable
+      style={styles.discover}
+      onPress={onPress}
+      accessibilityRole='button'
+      accessibilityLabel={title}
+    >
+      <View style={styles.watermark} pointerEvents='none' accessible={false}>
+        <Iconfont style={styles.watermarkIcon} name={props.icon} size={40} />
+      </View>
+      <Text
+        type='tinygrailPlain'
+        size={14}
+        lineHeight={18}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        bold
+      >
         {title}
       </Text>
     </Touchable>

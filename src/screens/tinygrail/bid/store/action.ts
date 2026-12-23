@@ -75,6 +75,18 @@ export default class Action extends Fetch {
     }
   }
 
+  onSortLongPress = () => {
+    this.setState({
+      sort: '',
+      direction: ''
+    })
+
+    t('我的委托.排序', {
+      sort: '',
+      direction: ''
+    })
+  }
+
   onBatchCancel = () => {
     if (this.currentKey === 'asks' || this.currentKey === 'bid') {
       this.doCancelAllBid()

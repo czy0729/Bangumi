@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2025-01-16 16:21:22
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-01-16 16:26:28
+ * @Last Modified time: 2026-12-23 10:00:00
  */
 import { observer } from 'mobx-react'
 import { HeaderV2 } from '@components'
@@ -19,6 +19,8 @@ function Header() {
     <HeaderV2
       backgroundStyle={_.container.tinygrail}
       title='我的委托'
+      headerTitleAlign='left'
+      alias='我的委托'
       hm={$.hm}
       headerRight={() => (
         <IconTouchable

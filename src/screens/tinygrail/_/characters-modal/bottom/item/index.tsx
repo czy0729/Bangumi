@@ -5,9 +5,10 @@
  * @Last Modified time: 2026-07-24 23:03:25
  */
 import { observer } from 'mobx-react'
-import { Avatar, Flex, Text, Touchable } from '@components'
+import { Flex, Text, Touchable } from '@components'
 import { _, tinygrailStore } from '@stores'
-import { feedback, queue, tinygrailOSS } from '@utils'
+import { feedback, queue } from '@utils'
+import { GrailAvatar } from '@tinygrail/ui'
 import TinygrailStatus from '../../../status'
 
 import type { Props } from './types'
@@ -15,15 +16,7 @@ import type { Props } from './types'
 function Item({ id = 0, src, name, level, change, type, onPress }: Props) {
   return (
     <Flex>
-      <Avatar
-        key={tinygrailOSS(src)}
-        src={tinygrailOSS(src)}
-        size={32}
-        name={name}
-        borderColor='transparent'
-        skeletonType='tinygrail'
-        onPress={onPress}
-      />
+      <GrailAvatar icon={src} size={32} name={name} onPress={onPress} />
       <Flex.Item style={_.ml.sm}>
         <Text type='tinygrailPlain' size={10} bold numberOfLines={1}>
           <Text type='ask' size={10} bold>

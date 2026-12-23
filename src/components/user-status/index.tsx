@@ -11,12 +11,12 @@ import { getUserStatus } from './utils'
 
 export { getUserStatus }
 
-import type { Props as UserStatusProps } from './types'
-export type { UserStatusProps }
+import type { Props as UserStatusProps, UserStatusColors } from './types'
+export type { UserStatusColors, UserStatusProps }
 
 /** 给用户头像包裹，显示用户最近的在线状态 */
 export const UserStatus = observer(
-  ({ style, last, userId, mini = false, children }: UserStatusProps) => {
+  ({ style, last, userId, mini = false, colors, children }: UserStatusProps) => {
     // 传了 last 直接短路, 不读任何 store; 否则从 userStore 按 userId 取在线时间
     const lastTS = last || (systemStore.setting.onlineStatus ? userStore.onlines(userId) : 0)
 
@@ -24,7 +24,7 @@ export const UserStatus = observer(
     if (!lastTS) return <>{children}</>
 
     return (
-      <UserStatusView lastTS={lastTS} style={style} mini={mini}>
+      <UserStatusView lastTS={lastTS} style={style} mini={mini} colors={colors}>
         {children}
       </UserStatusView>
     )

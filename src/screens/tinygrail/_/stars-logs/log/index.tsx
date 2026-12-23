@@ -6,9 +6,10 @@
  */
 import { useCallback } from 'react'
 import { observer } from 'mobx-react'
-import { Avatar, Flex, flexStyle, Text, Touchable } from '@components'
+import { Flex, flexStyle, Text, Touchable } from '@components'
 import { _ } from '@stores'
-import { formatNumber, HTMLDecode, navigationReference, tinygrailOSS } from '@utils'
+import { formatNumber, HTMLDecode, navigationReference } from '@utils'
+import { GrailAvatar } from '@tinygrail/ui'
 import Rank from '../../rank'
 import { getTypeText } from './utils'
 import { memoStyles } from './styles'
@@ -88,14 +89,7 @@ function Log({
 
   return (
     <Flex style={styles.container}>
-      <Avatar
-        src={tinygrailOSS(icon)}
-        size={36}
-        name={name}
-        borderColor='transparent'
-        skeletonType='tinygrail'
-        onPress={handleAvatarPress}
-      />
+      <GrailAvatar icon={icon} size={36} name={name} onPress={handleAvatarPress} />
 
       <Flex.Item style={_.ml.sm}>
         <Touchable style={flexStyle()} onPress={handlePress}>

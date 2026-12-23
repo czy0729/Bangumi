@@ -11,6 +11,7 @@ import { Flex, Text, Touchable } from '@components'
 import { _, tinygrailStore } from '@stores'
 import { calculateICO, stl, toFixed } from '@utils'
 import { decimal } from '@tinygrail/_/utils'
+import { BADGE } from '../theme'
 import { memoStyles } from './styles'
 
 import type { Id, ViewStyle } from '@types'
@@ -153,11 +154,10 @@ class StockPreview extends React.Component<typeof DEFAULT_PROPS> {
           {!!percent && (
             <Text
               style={fluctuationStyle}
-              size={11}
-              lineHeight={13}
+              size={BADGE.size}
+              lineHeight={BADGE.lineHeight}
               align='center'
               numberOfLines={1}
-              adjustsFontSizeToFit
               bold
             >
               {`${sign}${toFixed(delta, 2)}${asAmount ? '' : '%'}`}

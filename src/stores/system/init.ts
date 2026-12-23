@@ -205,6 +205,9 @@ export const INIT_SETTING = {
   /** 在全局中, 是否长按用户头像也显示小圣杯缩略资产 */
   avatarAlertTinygrailAssets: false,
 
+  /** 小圣杯角色头像使用圆形 */
+  tinygrailAvatarRound: true,
+
   /** 回复是否显示来源 */
   source: false,
 

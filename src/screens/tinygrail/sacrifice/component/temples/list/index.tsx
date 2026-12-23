@@ -31,13 +31,10 @@ function List() {
   const [visibleCount, setVisibleCount] = useState(INITIAL_SIZE)
   const column = Math.floor((width - styles.temples.columnGap * 2) / 3)
   const { templesSort, unique } = $.state
-  const lastActiveMap = $.users.list.reduce<Record<string, string>>(
-    (acc, user) => {
-      acc[user.name] = user.lastActiveDate
-      return acc
-    },
-    {}
-  )
+  const lastActiveMap = $.users.list.reduce<Record<string, string>>((acc, user) => {
+    acc[user.name] = user.lastActiveDate
+    return acc
+  }, {})
   let list = $.charaTemple.list.slice().sort((a, b) => {
     if (templesSort === '精炼') return b.refine - a.refine
     if (templesSort === '剩余资产') return b.assets - a.assets
@@ -68,7 +65,7 @@ function List() {
   return (
     <>
       <View style={styles.temples} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
-      {visible.map(item => {
+        {visible.map(item => {
           const lastActive = lastActiveMap[item.name] || item.lastActive || ''
           const owner = HTMLDecode(item.nickname || item.name)
           const cover = item.cover || $.icon
@@ -89,7 +86,7 @@ function List() {
                     <Image
                       style={styles.image}
                       size={column - inset}
-                      height={(column * 4) / 3 - inset}
+                      height={Math.ceil((column * 4) / 3 - inset)}
                       radius={0}
                       src={tinygrailOSS(cover, 480)}
                       resizeMode='cover'

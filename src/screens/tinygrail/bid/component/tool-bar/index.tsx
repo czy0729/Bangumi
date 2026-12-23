@@ -2,11 +2,11 @@
  * @Author: czy0729
  * @Date: 2025-01-16 17:09:36
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-01-16 17:21:25
+ * @Last Modified time: 2026-12-23 10:00:00
  */
 import { observer } from 'mobx-react'
 import { useStore } from '@stores'
-import ToolBarComp from '@tinygrail/_/tool-bar'
+import { GrailToolBar } from '@tinygrail/ui'
 import { SORT_DS } from '../../ds'
 
 import type { Ctx } from '../../types'
@@ -15,7 +15,9 @@ function ToolBar() {
   const { $ } = useStore<Ctx>()
 
   return (
-    <ToolBarComp
+    <GrailToolBar
+      key={String($.state.page)}
+      variant='accent'
       data={SORT_DS}
       level={$.state.level}
       levelMap={$.levelMap}
@@ -23,6 +25,7 @@ function ToolBar() {
       direction={$.state.direction}
       onLevelSelect={$.onLevelSelect}
       onSortPress={$.onSortPress}
+      onSortLongPress={$.onSortLongPress}
     />
   )
 }
