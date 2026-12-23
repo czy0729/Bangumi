@@ -11,19 +11,11 @@ import { Flex, Text, Touchable } from '@components'
 import { _, tinygrailStore } from '@stores'
 import { calculateICO, stl, toFixed } from '@utils'
 import { decimal } from '@tinygrail/_/utils'
+import { getLevelBackground } from '../level-color'
 import { BADGE } from '../theme'
 import { memoStyles } from './styles'
 
 import type { Id, ViewStyle } from '@types'
-
-const BACKGROUND_COLOR_MAP = {
-  0: '#aaa',
-  1: _.colorBid,
-  2: _.colorPrimary,
-  3: '#ffdc51',
-  4: _.colorWarning,
-  5: _.colorMain
-} as const
 
 const DEFAULT_PROPS = {
   style: undefined as ViewStyle,
@@ -67,7 +59,7 @@ class StockPreview extends React.Component<typeof DEFAULT_PROPS> {
               this.styles.icoProcess,
               {
                 width: `${Number(percent)}%`,
-                backgroundColor: BACKGROUND_COLOR_MAP[level] || _.colorAsk
+                backgroundColor: getLevelBackground(level)
               }
             ]}
           />

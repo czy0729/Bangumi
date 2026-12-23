@@ -10,6 +10,13 @@ import Fetch from './fetch'
 import { NAMESPACE } from './ds'
 
 export default class Action extends Fetch {
+  switchLayout = () => {
+    this.setState({
+      card: !this.state.card
+    })
+    this.save()
+  }
+
   onChange = (page: number) => {
     if (page === this.state.page) return
 

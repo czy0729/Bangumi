@@ -7,6 +7,7 @@
  * 小圣杯 UI 共享 hooks
  */
 import { useEffect, useRef } from 'react'
+import { observable } from 'mobx'
 import { useStore } from '@stores'
 import { useStableFn } from '@utils/hooks'
 import { stripCharacterPrefix, toCharacterId } from '@utils/app/tinygrail'
@@ -14,16 +15,16 @@ import { t } from '@utils/fetch'
 import { EVENT } from '@constants'
 import { getOnPress } from './utils'
 
-import type { EventType, MonoId, Navigation, ScrollViewInstance } from '@types'
+import type { EventType, Id, Navigation, ScrollViewInstance } from '@types'
 import type { LayoutChangeEvent } from 'react-native'
 
 /** 列表条目点击跳转参数 */
 type ItemPressProps = {
   /** 角色 Id */
-  id?: MonoId
+  id?: Id
 
   /** 角色 monoId */
-  monoId?: MonoId
+  monoId?: Id
 
   /** 项类型, 'auction' / 'valhall' 优先取 monoId */
   type?: string
@@ -117,4 +118,38 @@ export function useItemPress(props: ItemPressProps) {
       monoId: `character/${charaId}`
     })
   })
+}
+
+const clock = observable({
+  now: Date.now()
+})
+
+let timer: ReturnType<typeof setInterval> | null = null
+let subscribers = 0
+
+function subscribeClock() {
+  subscribers += 1
+  if (!timer) {
+    clock.now = Date.now()
+    timer = setInterval(() => {
+      clock.now = Date.now()
+    }, 1000)
+  }
+  return () => {
+    subscribers -= 1
+    if (!subscribers && timer) {
+      clearInterval(timer)
+      timer = null
+    }
+  }
+}
+
+/** 读取共享的当前时间戳 (毫秒), 挂载期间共享单一秒级计时器 */
+export function useNow(enabled: boolean = true) {
+  useEffect(() => {
+    if (!enabled) return
+    return subscribeClock()
+  }, [enabled])
+
+  return enabled ? clock.now : Date.now()
 }

@@ -75,7 +75,7 @@
 | 导航选中标记 `tab` | `COLOR_TAB[0]`（`#c45178`） | `COLOR_TAB[1]`（`#f5a9bf`） |
 | 操作强调、升级进度 `accent` | `COLOR_ACCENT[0]`（`#915200`） | `COLOR_ACCENT[1]`（`#ffce80`） |
 
-以上 `COLOR_*` 与 `SPACE`、`RADIUS`、`CONTROL`、`ICON`、`FRAME`、`FRAME_RADIUS`、`HERO_GRADIENT`、`ENAMEL_GRADIENT`、`SEAL_COLOR` 均以 [theme.ts](../../src/screens/tinygrail/ui/theme.ts) 为唯一取值来源：`COLOR_CARD` 用于卡片底色，`COLOR_WASH` 用于表单浅底，`COLOR_FIELD` 用于输入框底色，`COLOR_LINE` 用于分割线与描边，`COLOR_SECONDARY` / `COLOR_ACCENT` / `COLOR_TAB` 用于文字、操作强调与导航选中；契约按钮使用 `ENAMEL_GRADIENT`（`#ffe0a1 → #f5b66f` / `#f6d4b3 → #efbc82`）与 `SEAL_COLOR`（`#714051` / `#fff5d8`）。
+以上 `COLOR_*` 与 `SPACE`、`RADIUS`、`CONTROL`、`ICON`、`FRAME`、`FRAME_RADIUS`、`HERO_GRADIENT`、`ENAMEL_GRADIENT`、`SEAL_COLOR` 均以 [theme.ts](../../src/screens/tinygrail/ui/theme.ts) 为唯一取值来源：`COLOR_CARD` 用于卡片底色，`COLOR_SELECTED` 用于批量选择行底色，`COLOR_WASH` 用于表单浅底，`COLOR_FIELD` 用于输入框底色，`COLOR_LINE` 用于分割线与描边，`COLOR_SECONDARY` / `COLOR_ACCENT` / `COLOR_TAB` 用于文字、操作强调与导航选中，`COLOR_UPGRADE` 用于角色升级进度条，`COLOR_BADGE` 用于数值徽标成对前景与底色（`neutral` / `gold` / `blue` / `share` / `asset`），`COLOR_FUND_BAR` 为资金进度条色块填充色（白天 `#f5a623`、夜间 `#ffce80`，仅刷色块不作文本色），`COLOR_CHECK` 用于批量勾选记号上的勾色；契约按钮使用 `ENAMEL_GRADIENT`（`#ffe0a1 → #f5b66f` / `#f6d4b3 → #efbc82`）与 `SEAL_COLOR`（`#714051` / `#fff5d8`）。
 
 夜间卡片只比页面亮一层，输入区更深。**总览用私有 `heroGradient()`，保留右下角暖紫灰，不直接套用共享 `HERO_GRADIENT` 的蓝色收尾。** 渐变止于行情区上方，不延伸到表单和记录。深底主卡用 `onHero`、`onHeroMuted`、`onHeroGold`；浅底用正文色、辅助色和深金色。
 
@@ -122,6 +122,16 @@
 ### 排名：[Rank](../../src/screens/tinygrail/ui/rank/index.tsx)
 
 - 前三名依次使用金、银、铜八角切面宝石，宽高相等，深色数字居中。字号小于 `9`、传入自定义 `style` 或第 4 名及以后时显示文字标签。标签最小宽度对齐宝石边长 `16`，字号/行高统一 `9/13`、横向内边距 `4`、圆角 `5`，多位数按内容加宽。第 4–500 名白天用深金字 `#794617` 配奶金底 `#ffebc4`，夜间用奶金字 `#ffdb9d` 配薄金底 `#ffce8026`；其余用中性蓝灰底。
+- 列表名次与顺序号统一放在首行名称左侧用 `Rank`（榜单传 `index + 1` 表示当前排序位次，无 `index` 时回退条目 `rank`），不在头像左下角另贴序号角标，也不用两种组件分别表达名次。
+
+### 数值徽标：[GrailBadge](../../src/screens/tinygrail/ui/badge/index.tsx)
+
+- 数值与状态徽标统一使用 `GrailBadge`，尺寸沿用 `BADGE`（`9/13`、圆角 `5`、横向内边距 `4`），前景与底色成对取自 `COLOR_BADGE`。`tone` 按语义选择：`gold` 只表达金额（如已筹），`blue` 表达本人注资或临界提醒（如人数差 1–2 人），`neutral` 表达人数与一般缺口，`share` / `asset` 为持股绿与固定资产雾蓝。不要用两种相近金色底区分不同概念。排序高亮的同色系内描边由 `CharacterRow` 在外层叠加，不改变徽标本体配色。
+
+### 列表行骨架与勾选：[GrailRow](../../src/screens/tinygrail/ui/row/index.tsx)、[GrailCheck](../../src/screens/tinygrail/ui/check/index.tsx)
+
+- 48 头像的两行列表项（人物名册、委托、ICO 榜单与持仓 ICO）共用 `GrailRow`：左侧统一头像槽位（左上角收藏书签、`hideFavoriteBorder`，右下角批量勾选 `GrailCheck`，头像点击跳 Mono），右侧固定两行最小高 `24` 的内容槽位（`title` / `right` / `menu` 与 `meta` / `status`）及可选 `details` 说明。各行只填内容，不再对正文做 `translateY` 补偿。
+- 批量选择勾选全模块统一用 `GrailCheck`（`20 × 20` 圆环，选中实心底色 `_.colorTinygrailPrimary`、勾色 `COLOR_CHECK`，未选中描边 `COLOR_SECONDARY`），不占用导航粉 `COLOR_TAB`，也不再用绿色 `md-radio-button-on`；批量选中行底色统一 `COLOR_SELECTED`。组件自身流式布局，角标位置由外层 `style` 决定。
 
 ### 操作标签：[GrailChip](../../src/screens/tinygrail/ui/chip/index.tsx)
 
@@ -157,6 +167,15 @@
 
 一行 SVG 按皇冠 `125`、太阳 `25`、月亮 `5`、星星 `1` 从大到小组合。例如 `156` 星显示各一枚，不等于四星。传原始 `value`；默认尺寸 `11`，主卡可用 `14`，窄格传 `maxWidth`。放在 `Flex` 或 `View` 中与文字并排，不嵌进 `Text`。读屏保留总星数。
 
+### 页头右上角操作区：[GrailHeaderIcon](../../src/screens/tinygrail/ui/header-icon/index.tsx)
+
+本节随页面迭代逐步生效：新页面与正在改造的页面按此执行，未改造的旧页面不强制一次性迁移，下次改动其 `headerRight` 时顺手接入。统一使用 `GrailHeaderIcon`，尺寸常量集中在 `theme.ts` 的 `HEADER_ICON`，不在业务里混用 `IconHeader`（自带 `padding`）和裸 `IconTouchable`（无 `padding`）拼间距。
+
+- **看视觉大小，不看名义 size**：默认名义尺寸 `20`，颜色统一 `_.colorTinygrailPlain`。同一 fontSize 下字形墨迹面积差异大，由 `HEADER_ICON.sizes` 集中补偿：四宫格等实心方块类收小（`md-grid-view` `18`），细线轮廓与三点类放大（`md-menu` / `md-menu-open` / `md-person-outline` / `md-info-outline` `21`，`md-more-horiz` / `md-more-vert` `22`），粗笔画刷新类收小（`md-refresh` `19`）。遇到新图标先并排看视觉重量，只在补偿表里增改，不在业务里手写 `size` 微调。
+- **触控盒与图标间距**：每个图标按钮固定触控高 `CONTROL.touch`（`44`），单侧水平内边距 `8`（`SPACE.row`）。相邻图标视觉净距恒为 `16`（`SPACE.page`），不受相邻图标补偿后 `size` 的影响；`HeaderV2` 外层自带 `paddingHorizontal: 6`，最右侧的图标传 `last`（追加 `trailingGap: 2` 右外边距）使最右图标右缘距屏幕边缘为 `6 + 8 + 2 = 16`，左右边距同为 `16` 对称。不再给单个按钮叠加 `_.mr.*` 或外层 `gap` 造成间距翻倍。
+- **最多 2 个图标位，超出收进更多**：右上角纯图标按钮最多 `2` 个（不含左侧返回键）。动作达到 `3` 个及以上时，只留 `1` 个当前页最高频主图标，其余收进末尾「更多」菜单（`Popover` 触发器用 `GrailHeaderIcon` 渲染 `md-more-horiz`），菜单本身占 1 个图标位。带文字的复合入口（如跳转偏好下拉）宽度超过单个图标盒（约 `32`）时按超过 1 个图标位对待。
+- **标题左对齐触发条件**：`HeaderV2` 标题层绝对定位在 `left: 48, right: 48`（右侧只预留 `48` 宽），默认居中。右侧仅 `1` 个图标（或不超过单个图标位的元素）时保持默认居中，不传 `headerTitleAlign`；右侧达到 `2` 个图标或占用超过单个图标位时显式设 `headerTitleAlign='left'`，标题从左侧 `48` 起排，避免居中标题被右侧图标群挤压或偏位。iPad 上 `HeaderV2` 内部固定居中，遵循组件行为不额外覆盖。
+
 ### 导航、表单和列表
 
 | 场景 | 选择与边界 |
@@ -166,8 +185,10 @@
 | 提交 | `GrailSubmit` 无方向时保留契约印章、暖金渐变和深字（夜间献祭 `#f6d4b3 → #efbc82`）；传 `direction` 时使用 `bid` / `ask`。费用和单位贴近提交按钮；键盘与点击共用鉴权、确认和防重复路径。 |
 | 角色、玩家、道具 | 角色头像统一用 `GrailAvatar`（需要跳转 / 收藏态用 `Icon`）；优先复用 `item`、`characters-modal` 的业务行为。道具可用紧凑图标行加可展开说明，消耗和目标不能藏在说明里。 |
 | 持仓 · 人物 | [人物名册](../../src/screens/tinygrail/chara-assets/component/character/index.tsx) 采用 `48 × 48` 头像与两行内容，条目之间不画线；角色头像默认圆形，可在设置「小圣杯 → 角色头像圆形」切回圆角方形。首行排名、名称、等级、冠数，右侧现价、涨跌幅和菜单；次行按需前置排序指标，随后持股、固定资产、股息与星级，交易宝石靠右。持股日夜均用绿色，固定资产保留雾蓝，与排名金色区分。次行徽标与股息共用与排名一致的 `9/13` 字号和行高参数，不额外加垂直内边距。当前排序值必须在收起态显示。排序只加同色系内描边，不覆盖原字色、底色；前三名宝石不加描边。金色排名、冠数和星级用奶金边，其余排名用灰蓝边；持股用薄荷绿边，等级用暖粉边，ST 随交易底色提亮边缘。价格及无专属色的指标用中性灰蓝边。第 4–500 名夜间用奶金字配薄金底，前三名保留宝石。两种模式均用 `1` 点同色系内描边，绝对定位、不参与布局，切换高亮时保持字号、行高、内边距和收缩规则不变。已有字段在原位强调，其余指标在次行前置；真实零值保留，缺失标为「—」。左右留白 `16`、头像间距 `12`（窄屏 `12/8`），上下留白 `8`，组内间距 `4`。仅主动展开时追加详情。 |
+| 持仓 · ICO | [ICO 持仓](../../src/screens/tinygrail/chara-assets/component/item-edit/index.tsx) 复用 `GrailRow` 行骨架。首行 `Rank`（未传 `index` 时显示条目 `rank`）、蓝色注资徽标（`GrailBadge tone='blue'`，文案 `注资 ₵金额`）、名称、等级与冠数，右侧倒计时；次行左侧为已筹（`gold`）、资金缺口（`neutral`，仅缺资金时显示）、人数与人数缺口（`neutral`，差 1–2 人时改 `blue`）独立徽标，次行右侧固定宽度进度区（宽 `PROGRESS_WIDTH`）为同行横排：左侧弹性 4px 暖金资金细条、右侧同字号 `LvX·百分比` 文字，整组与左侧徽标同高对齐。徽标放不下时整颗换行隐藏，不裁切半个胶囊，不横向滚动。点击条目进入 ICO 详情。 |
 | 委托 · 委托单 | [委托条目](../../src/screens/tinygrail/bid/component/item/index.tsx) 沿用人物名册的 `48 × 48` 头像、两行内容与不画线分隔。首行排名、名称、等级，右侧现价涨跌幅和菜单（拍卖行右侧为 `₵` 竞拍价，竞拍中且可取消时附取消按钮）；次行排序指标、委托数量（买单与卖单分别沿用方向色与深度底，拍卖为竞拍数量）、股息与星级，右侧交易宝石（拍卖行显示竞拍中 / 成功 / 失败状态）。拍卖取消保留周六手续费确认；其余点击、收藏、菜单和排序逻辑与持仓一致。 |
-| 长列表 | 沿用现有分页、稳定键和 [TINYGRAIL_LIST_PROPS](../../src/screens/tinygrail/_/ds.ts)。列表行共享内容面，不逐行套卡。不要在同向滚动容器里再嵌无限列表。 |
+| 榜单 · ICO | [ICO 榜单](../../src/screens/tinygrail/ico/index.tsx) 使用 `GrailTabs` 分区等宽标签（最多资金 / 最高人气 / 即将结束 / 最近活跃）。右上角按「页头右上角操作区」规范放两个 `GrailHeaderIcon`（我的持仓 ICO `md-person-outline` + 列表/卡片切换 `md-grid-view` / `md-menu`，不加计数徽标），标题设 `headerTitleAlign='left'`。列表与卡片布局状态共享[列表与卡片实现](../../src/screens/tinygrail/ui/ico-row/index.tsx)，四个分区共享当前布局。列表复用 `GrailRow`：首行 `Rank` 显示当前列表位次（`index + 1`），注资徽标为蓝色 `GrailBadge tone='blue'`，其余与 ICO 持仓一致。ICO 进度条统一为 4px 尖角纯色细条：资金进度色块固定 `COLOR_FUND_BAR`（白天 `#f5a623` 明亮琥珀金、夜间 `#ffce80` 柔金，不用文字色 `COLOR_ACCENT` 深褐 `#915200` 刷色块），人数进度用主题蓝 `_.colorTinygrailPrimary`，不随涨跌偏好变色、不取等级色、不在条内叠白字；目标等级用 `Level` 徽标或 `Lv` 文字表达。卡片每列约 `360` 起，手机单列，宽屏等分：头部用 `RowAvatar` 加两行流式内容（首行 `Rank`、名称、等级、冠数与倒计时，次行左侧为已筹金额与星级、右侧右对齐蓝色 `注资 ₵金额` 徽标（本人有注资时显示），与首行倒计时形成右缘对齐，两端自然对齐不叠放），下方为参与人数 / 预计发行价 / 预计股数三指标浅底区与「升至 LvN」目标区（左目标、右差额各占固定列宽 `GOAL_COLUMN`（超宽自适应缩字号），中间两条弹性细进度条等长对齐；资金暖金、人数主题蓝；两条进度条行间距与左侧星标块一致用 `SPACE.inline`，左右整体垂直居中）。倒计时按秒更新，缺失值显示「—」。开启行情预览时追加总值 / 献祭 / 通天塔说明。 |
+| 长列表 | 沿用现有分页、稳定键和 [TINYGRAIL_LIST_PROPS](../../src/screens/tinygrail/_/ds.ts)。列表行共享内容面，不逐行套卡（**本人已注资的 ICO 是身份标识特例**：列表与卡片统一在底层铺单色琥珀金微光 `COLOR_FUND_GLOW`（从左上向右下渐隐至全透明露出原行/卡底色，`hue={false}`），不整行/整卡染色、不改变内边距与内容高度；批量选中态优先显示 `COLOR_SELECTED` 实色）。不要在同向滚动容器里再嵌无限列表。 |
 
 ## 5. 开发边界
 

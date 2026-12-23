@@ -9,7 +9,7 @@ import { observer } from 'mobx-react'
 import { Iconfont, Text, Touchable } from '@components'
 import { _, useStore } from '@stores'
 import { stl, toFixed } from '@utils'
-import { getLevelBackground } from '@tinygrail/_/utils'
+import { getLevelBackground } from '@tinygrail/ui/level-color'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
@@ -32,7 +32,6 @@ function Bar({ style, total = 0, level, next = 1 }: Props) {
         <View
           style={[
             styles.icoProcess,
-            // @ts-expect-error
             {
               width: `${percent}%`,
               backgroundColor: getLevelBackground(level)

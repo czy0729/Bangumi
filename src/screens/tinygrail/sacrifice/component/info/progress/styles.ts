@@ -8,7 +8,7 @@
  */
 import { _ } from '@stores'
 import { flexStyle } from '@components'
-import { COLOR_ACCENT, COLOR_LINE, COLOR_SECONDARY, FACET, SPACE } from '@tinygrail/ui'
+import { COLOR_LINE, COLOR_SECONDARY, COLOR_UPGRADE, FACET, SPACE } from '@tinygrail/ui'
 
 export const memoStyles = _.memoStyles(() => ({
   row: { ...flexStyle(), gap: SPACE.block, marginTop: SPACE.row },
@@ -19,9 +19,14 @@ export const memoStyles = _.memoStyles(() => ({
   progress: { flex: 1, height: 4, flexDirection: 'row' },
   slot: { flex: 1, backgroundColor: _.select(...COLOR_LINE) },
   fill: { position: 'absolute', left: 0, top: 0, minWidth: 4, flexDirection: 'row' },
-  body: { flex: 1, height: 4, overflow: 'hidden', backgroundColor: _.select(...COLOR_ACCENT) },
-  tip: { color: _.select('#d69434', '#ffe5a9') },
-  diamond: { color: _.select('#ffe1a0', COLOR_ACCENT[0]), opacity: 0.2 },
+  body: {
+    flex: 1,
+    height: 4,
+    overflow: 'hidden',
+    backgroundColor: _.select(...COLOR_UPGRADE.body)
+  },
+  tip: { color: _.select(...COLOR_UPGRADE.tip) },
+  diamond: { color: _.select(...COLOR_UPGRADE.diamond), opacity: COLOR_UPGRADE.opacity },
   glass: { position: 'absolute', left: 0, top: 0 },
   facet: { color: FACET.color, opacity: _.select(...FACET.opacity) }
 }))

@@ -1042,6 +1042,9 @@ export type RouteTinygrailCharaAssets = Route<
 
     /** 来源, lottery 表示来自抽奖 */
     form?: 'lottery' | undefined
+
+    /** 初始标签 */
+    tab?: 'merge' | 'chara' | 'temple' | 'ico'
   }
 >
 

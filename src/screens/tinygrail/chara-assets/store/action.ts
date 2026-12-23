@@ -10,7 +10,7 @@ import { t } from '@utils/fetch'
 import { HOST } from '@constants'
 import { ITEMS_TYPE } from '@tinygrail/_/characters-modal'
 import { getCharaLevelLowestPrice, throttleInfo } from '@tinygrail/_/utils'
-import { PER_BATCH_COUNT } from '../ds'
+import { PER_BATCH_COUNT, TABS } from '../ds'
 import Fetch from './fetch'
 
 import type { ItemUseParams } from '@tinygrail/items/types'
@@ -331,7 +331,7 @@ export default class Action extends Fetch {
     if (!ids.length) return
 
     const { page } = this.state
-    const list = page === 1 ? this.myCharaAssets.ico : this.charaList
+    const list = TABS[page]?.key === 'ico' ? this.myCharaAssets.ico : this.charaList
     const items = []
     for (const id of ids) {
       try {

@@ -5,7 +5,7 @@
  * @Last Modified time: 2026-09-21 06:08:05
  */
 import { ToastAndroid } from 'react-native'
-import { _, tinygrailStore } from '@stores'
+import { tinygrailStore } from '@stores'
 import {
   decimal,
   desc,
@@ -19,35 +19,9 @@ import {
 } from '@utils'
 import { IOS } from '@constants'
 
-import type { ColorValue, ListArray } from '@types'
+import type { ListArray } from '@types'
 
 export { decimal }
-
-/** 等级背景颜色 */
-export function getLevelBackground(level: number): ColorValue {
-  switch (level) {
-    case 0:
-      return '#aaa'
-
-    case 1:
-      return _.colorBid
-
-    case 2:
-      return _.colorPrimary
-
-    case 3:
-      return '#ffdc51'
-
-    case 4:
-      return _.colorWarning
-
-    case 5:
-      return _.colorMain
-
-    default:
-      return _.colorAsk
-  }
-}
 
 /** 计算角色当前股息比率 */
 export function calculateRatio(rank = 0) {

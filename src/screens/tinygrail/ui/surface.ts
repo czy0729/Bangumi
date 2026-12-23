@@ -9,6 +9,7 @@
 import { flexStyle } from '@components'
 import { _ } from '@stores'
 import {
+  BADGE,
   COLOR_CARD,
   HERO_CARD_GRADIENT,
   HERO_GRADIENT,
@@ -18,6 +19,21 @@ import {
 } from './theme'
 
 import type { TextStyle, ViewStyle } from 'react-native'
+
+/** 徽标公共盒样式 */
+export function badgeBaseStyle(): TextStyle {
+  return {
+    flexShrink: 1,
+    paddingHorizontal: BADGE.paddingHorizontal,
+    overflow: 'hidden',
+    fontVariant: ['tabular-nums']
+  }
+}
+
+/** 页面底色 */
+export function pageBgColor() {
+  return _.isDark ? _.colorTinygrailBg : '#e9edf3'
+}
 
 /** 首页封面与总览主卡渐变 */
 export function heroGradient(refine: number = 0) {
@@ -37,7 +53,7 @@ export function cardStyle(): ViewStyle {
 /** 页面滚动容器与内容列 */
 export function pageStyles(): { scroll: ViewStyle; section: ViewStyle } {
   return {
-    scroll: { flex: 1, backgroundColor: _.isDark ? _.colorTinygrailBg : '#e9edf3' },
+    scroll: { flex: 1, backgroundColor: pageBgColor() },
     section: {
       width: '100%',
       maxWidth: 600,

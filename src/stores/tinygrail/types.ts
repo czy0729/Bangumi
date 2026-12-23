@@ -182,6 +182,8 @@ export type TinygrailItem = {
   end?: string
   fluctuation?: number | string
   icon?: string
+  icoId?: number
+  lastDeal?: string
   lastOrder?: string
   level?: number
   listedDate?: string

@@ -44,6 +44,20 @@ export function formatTime(time: string | number | Date) {
   return `${day}d ago`
 }
 
+/** ICO 结束时间戳 (毫秒), 无时区后缀按设备本地时区解析, 无法解析返回 0 */
+export function getTinygrailEndTime(end?: string): number {
+  if (!end) return 0
+  const value = end.trim()
+  if (!value) return 0
+  const offsetMinutes = -new Date().getTimezoneOffset()
+  const sign = offsetMinutes >= 0 ? '+' : '-'
+  const abs = Math.abs(offsetMinutes)
+  const suffix = `${sign}${String(Math.floor(abs / 60)).padStart(2, '0')}:${String(abs % 60).padStart(2, '0')}`
+  const normalized = /(?:Z|[+-]\d{2}:?\d{2})$/.test(value) ? value : `${value}${suffix}`
+  const target = new Date(normalized).getTime()
+  return Number.isFinite(target) ? target : 0
+}
+
 /**
  * 计算小圣杯 ICO 等级及相关数据
  * @param ico - ICO 数据对象

@@ -2,10 +2,11 @@
  * @Author: czy0729
  * @Date: 2026-12-20 21:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-22 07:47:51
+ * @Last Modified time: 2026-12-23
  *
  * 文字导航项
  */
+import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, Text, Touchable } from '@components'
 import { stl } from '@utils'
@@ -24,7 +25,7 @@ function Tab({ label, count, style, selected, showIndicator = true, disabled, on
       accessibilityState={{ selected }}
       onPress={onPress}
     >
-      <Flex justify='center'>
+      <Flex style={styles.labelWrap} justify='center'>
         <Text style={!selected && styles.secondary} type='tinygrailPlain' size={15} bold={selected}>
           {label}
         </Text>
@@ -35,7 +36,7 @@ function Tab({ label, count, style, selected, showIndicator = true, disabled, on
           </Text>
         )}
       </Flex>
-      {showIndicator && selected && <OrbitMark />}
+      <View style={styles.markSlot}>{showIndicator && selected && <OrbitMark />}</View>
     </Touchable>
   )
 }

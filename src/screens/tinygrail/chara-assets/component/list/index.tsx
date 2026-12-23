@@ -44,6 +44,7 @@ function List({ id }: Props) {
         () => tinygrailStore.fetchAuction()
       ]),
     temple: () => $.fetchTemple(),
+    ico: () => queue([() => $.fetchMyCharaAssets(), () => $.fetchMpi()]),
     default: () => $.fetchMyCharaAssets()
   }
 

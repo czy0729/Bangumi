@@ -2,13 +2,14 @@
  * @Author: czy0729
  * @Date: 2020-05-03 14:48:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-06-25 22:15:48
+ * @Last Modified time: 2026-12-23 23:45:00
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Flex, Iconfont, Touchable } from '@components'
-import { _, useStore } from '@stores'
+import { Flex, Touchable } from '@components'
+import { useStore } from '@stores'
 import TinygrailItem from '@tinygrail/_/item'
+import { GrailCheck, IcoRow } from '@tinygrail/ui'
 import Character from '../character'
 import { memoStyles } from './styles'
 
@@ -25,21 +26,26 @@ function ItemEdit({ item, type, users, event }) {
   const rowProps = {
     ...item,
     type,
-    users: users === 'ico' ? $.mpiUsers[monoId] : users,
+    users: users === 'ico' ? $.mpiUsers[monoId || id] : users,
     sort,
     event,
     withoutFeedback: editing,
     showMenu: !editing,
     showStatus: true
   }
-  if (type === 'chara') {
-    const row = <Character {...rowProps} selected={!!isActive} />
+  if (type === 'chara' || type === 'ico') {
+    const row =
+      type === 'ico' ? (
+        <IcoRow {...rowProps} invested={state} editing={editing} selected={!!isActive} />
+      ) : (
+        <Character {...rowProps} selected={!!isActive} />
+      )
     if (!editing) return row
 
     return (
       <Touchable
         accessibilityRole='checkbox'
-        accessibilityLabel={`${item.name || id}，${state ?? '—'} 股`}
+        accessibilityLabel={`${item.name || id}，${state ?? '—'} ${type === 'ico' ? '注资' : '股'}`}
         accessibilityState={{ checked: !!isActive }}
         onPress={() => $.toggleEditingId(id, state)}
       >
@@ -57,11 +63,8 @@ function ItemEdit({ item, type, users, event }) {
   const el = (
     <Flex style={editing && styles.item}>
       {!!editing && (
-        <View style={styles.icon}>
-          <Iconfont
-            name={isActive ? 'md-radio-button-on' : 'md-radio-button-off'}
-            color={isActive ? _.colorBid : _.colorTinygrailText}
-          />
+        <View style={styles.check}>
+          <GrailCheck selected={isActive} />
         </View>
       )}
       <Flex.Item pointerEvents={editing ? 'none' : undefined}>

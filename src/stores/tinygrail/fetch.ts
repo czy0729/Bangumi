@@ -55,8 +55,19 @@ import { INIT_ASSETS, INIT_AUCTION_STATUS, INIT_USER_LOGS } from './init'
 import { calculateRate, mapItems, throttleInfo, toCharacter } from './utils'
 import { defaultKey, defaultSort, paginationOnePage } from './ds'
 
-import type { Id, ListEmpty, MonoId, UserId } from '@types'
-import type { CHARA_ITEM, REFINE_TEMPLE_ITEM } from './mock'
+import type {
+  Id,
+  ListEmpty,
+  MonoId,
+  TinygrailAuctionHistoryItem,
+  TinygrailCharacter,
+  TinygrailInitialUserItem,
+  TinygrailKlineItem,
+  TinygrailPaged,
+  TinygrailRichItemRaw,
+  UserId
+} from '@types'
+import type { REFINE_TEMPLE_ITEM } from './mock'
 import type { ListKey, TinygrailItem } from './types'
 
 export default class Fetch extends Computed {
@@ -153,8 +164,9 @@ export default class Fetch extends Computed {
       const data = {}
       const iconsCache = {}
 
-      const target = Array.isArray(result.data.Value) ? result.data.Value : [result.data.Value]
-      target.forEach((item: typeof CHARA_ITEM) => {
+      const value = result.data.Value as TinygrailCharacter | TinygrailCharacter[]
+      const target = Array.isArray(value) ? value : [value]
+      target.forEach((item: TinygrailCharacter) => {
         const id = item.CharacterId || item.Id
         if (item.Icon) iconsCache[id] = item.Icon
         data[id] = toCharacter(item)
@@ -183,35 +195,27 @@ export default class Fetch extends Computed {
       const { State, Value } = result.data
       if (State === 0) {
         const iconsCache = {}
-        const list = (Value.Items || Value).map(
-          (
-            item: {
-              CharacterId: any
-              Id: any
-              End: any
-            },
-            index: number
-          ) => {
-            const character: any = toCharacter(item)
-            const id = item.CharacterId || item.Id
-            const { icon } = character
-            if (icon) iconsCache[id] = icon
+        const items: TinygrailCharacter[] = Value.Items || Value
+        const list = items.map((item, index: number) => {
+          const character: any = toCharacter(item)
+          const id = item.CharacterId || item.Id
+          const { icon } = character
+          if (icon) iconsCache[id] = icon
 
-            if (item.End) {
-              return {
-                ...character,
-                id,
-                icoId: item.End ? item.Id : 0,
-                _index: index + 1
-              }
-            }
-
+          if (item.End) {
             return {
               ...character,
+              id,
+              icoId: item.End ? item.Id : 0,
               _index: index + 1
             }
           }
-        )
+
+          return {
+            ...character,
+            _index: index + 1
+          }
+        })
         this.setState({
           [STATE_KEY]: {
             list,
@@ -274,7 +278,7 @@ export default class Fetch extends Computed {
     if (result.data.State === 0) {
       data = {
         ...LIST_EMPTY,
-        list: result.data.Value.map(item => ({
+        list: (result.data.Value as TinygrailRichItemRaw[]).map(item => ({
           avatar: item.Avatar,
           nickname: HTMLDecode(item.Nickname),
           userId: item.Name,
@@ -314,7 +318,7 @@ export default class Fetch extends Computed {
     }
     if (result.data.State === 0) {
       data._loaded = getTimestamp()
-      data.data = result.data.Value
+      data.data = (result.data.Value as TinygrailKlineItem[])
         // K线图排除掉刮刮乐10元的记录, 以获得更正常的K线表现
         .filter(item => !(item.Low === 10 && item.Low !== item.High))
         .filter(item => item.Price !== 0)
@@ -482,12 +486,14 @@ export default class Fetch extends Computed {
                 bonus: 'Bonus',
                 change: 'Change',
                 current: () => 0,
+                end: 'End',
                 fluctuation: 'Fluctuation',
                 icon: item => {
                   if (item.Icon) iconsCache[item.Id] = item.Icon
                   return item.Icon
                 },
                 id: 'Id',
+                monoId: item => item.CharacterId || item.Id,
                 level: 'Level',
                 marketValue: 'MarketValue',
                 name: 'Name',
@@ -1126,6 +1132,7 @@ export default class Fetch extends Computed {
                 bonus: 'Bonus',
                 change: 'Change',
                 current: 'Current',
+                crown: item => item.Crown || 0,
                 end: 'End',
                 fluctuation: item => (item.Fluctuation ? item.Fluctuation * 100 : ''),
                 icon: item => {
@@ -1135,10 +1142,14 @@ export default class Fetch extends Computed {
                 id: 'Id',
                 lastOrder: 'LastOrder',
                 level: 'Level',
+                listedDate: item => item.ListedDate || '',
                 marketValue: 'MarketValue',
                 monoId: 'CharacterId',
                 name: 'Name',
+                rank: item => item.Rank || 0,
                 rate: item => Number(toFixed(item.Rate, 2)),
+                stars: item => item.Stars || 0,
+                st: item => item.ZeroCount || 0,
                 state: 'State',
                 total: 'Total',
                 users: 'Users'
@@ -1170,7 +1181,8 @@ export default class Fetch extends Computed {
       const result = await this.fetch(API_TINYGRAIL_INITIAL(monoId, nextPage))
       const { State, Value } = result.data
       if (State === 0) {
-        const next = mapItems(Value.Items, {
+        const paged = Value as TinygrailPaged<TinygrailInitialUserItem>
+        const next = mapItems(paged.Items, {
           id: 'InitialId',
           avatar: 'Avatar',
           userId: 'UserId',
@@ -1478,14 +1490,18 @@ export default class Fetch extends Computed {
     try {
       const result = await this.fetch(API_TINYGRAIL_AUCTION_LIST(id))
       if (result?.data?.State === 0) {
-        const value = Array.isArray(result.data.Value) ? result.data.Value : []
+        const value = Array.isArray(result.data.Value)
+          ? (result.data.Value as TinygrailAuctionHistoryItem[])
+          : []
         data = {
           ...LIST_EMPTY,
           list: value.map(item => ({
             id: item.CharacterId,
             name: item.Username,
             nickname: item.Nickname,
-            time: (item.Bid || '').replace('T', ' ').substring(2, 16),
+            time: String(item.Bid || '')
+              .replace('T', ' ')
+              .substring(2, 16),
             price: item.Price,
             amount: item.Amount,
             state: item.State

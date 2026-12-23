@@ -11,6 +11,7 @@ export * from './fetch.v0'
 export * from './require'
 export * from './response'
 export * from './route'
+export * from './tinygrail'
 export * from './utils'
 
 export type {

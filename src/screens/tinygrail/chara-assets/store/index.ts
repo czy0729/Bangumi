@@ -6,6 +6,7 @@
  */
 import { alert, getTimestamp, toFixed } from '@utils'
 import { SORT_HYD } from '@tinygrail/_/utils'
+import { TABS } from '../ds'
 import Action from './action'
 import { EXCLUDE_STATE, NAMESPACE } from './ds'
 
@@ -17,11 +18,15 @@ export default class ScreenTinygrailCharaAssets extends Action {
     const needFetch = !_loaded || current - Number(_loaded) > 60
 
     const state = await this.getStorage(NAMESPACE)
+    const { tab } = this.params || {}
+    const page = tab == null ? -1 : TABS.findIndex(item => item.key === tab)
     this.setState({
       ...state,
       ...EXCLUDE_STATE,
+      ...(page >= 0 ? { page } : {}),
       _loaded: needFetch ? current : _loaded
     })
+    if (page >= 0) this.save()
     this.clearState('editingIds', {})
 
     if (this.userId) {

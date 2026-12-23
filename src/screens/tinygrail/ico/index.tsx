@@ -2,30 +2,33 @@
  * @Author: czy0729
  * @Date: 2019-08-25 19:12:19
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-09 13:28:14
+ * @Last Modified time: 2026-12-23 15:30:00
  */
 import { observer } from 'mobx-react'
 import { Component } from '@components'
 import { StoreContext } from '@stores'
-import TinygrailHeader from '@tinygrail/_/header'
 import TinygrailPage from '@tinygrail/_/page'
 import Tabs from './component/tabs'
+import { CardContext } from './context'
+import Header from './header'
 import { useTinygrailICOPage } from './hooks'
-import { HM } from './ds'
 
 import type { NavigationProps } from '@types'
 
 /** ICO 榜单 */
 function TinygrailICO(props: NavigationProps) {
-  const { id } = useTinygrailICOPage(props)
+  const { id, $ } = useTinygrailICOPage(props)
+  const card = $.state.card
 
   return (
     <Component id='screen-tinygrail-ico'>
       <StoreContext.Provider value={id}>
-        <TinygrailPage>
-          <Tabs />
-        </TinygrailPage>
-        <TinygrailHeader title='ICO 榜单' hm={HM} />
+        <CardContext.Provider value={card}>
+          <TinygrailPage header={false}>
+            <Tabs />
+          </TinygrailPage>
+          <Header card={card} onPress={$.switchLayout} />
+        </CardContext.Provider>
       </StoreContext.Provider>
     </Component>
   )

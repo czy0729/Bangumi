@@ -6,9 +6,7 @@
  */
 import { flexStyle } from '@components'
 import { _ } from '@stores'
-import { COLOR_ACCENT, CONTROL, SPACE, cardStyle } from '@tinygrail/ui'
-
-const BADGE_OFFSET_TOP = 1
+import { CONTROL, SPACE, cardStyle } from '@tinygrail/ui'
 
 export const memoStyles = _.memoStyles(() => {
   const cell = {
@@ -19,17 +17,6 @@ export const memoStyles = _.memoStyles(() => {
   return {
     trade: cell,
     holding: { ...cell, gap: SPACE.micro },
-    count: {
-      flexShrink: 1,
-      marginTop: BADGE_OFFSET_TOP,
-      paddingHorizontal: SPACE.inline,
-      borderRadius: SPACE.inline,
-      overflow: 'hidden',
-      fontVariant: ['tabular-nums']
-    },
-    bid: { color: _.colorBid, backgroundColor: _.colorDepthBid },
-    asks: { color: _.colorAsk, backgroundColor: _.colorDepthAsk },
-    auction: { color: _.select(...COLOR_ACCENT), backgroundColor: _.colorTinygrailActive },
     discover: {
       ...cardStyle(),
       flexBasis: '46%',

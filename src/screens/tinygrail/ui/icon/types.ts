@@ -4,10 +4,10 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-22 09:23:21
  */
-import type { EventType, Id, MonoId, WithViewStyles } from '@types'
+import type { EventType, Id, WithViewStyles } from '@types'
 
 export type Props = WithViewStyles<{
-  id?: MonoId
+  id?: Id
   monoId: Id
   name: string
   icon: string

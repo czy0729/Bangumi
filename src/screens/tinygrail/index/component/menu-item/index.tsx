@@ -7,9 +7,9 @@
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Iconfont, Text, Touchable } from '@components'
-import { stl } from '@utils'
 import { t } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
+import { GrailCountBadge } from '@tinygrail/ui'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
@@ -27,7 +27,6 @@ function MenuItem(props: Props) {
 
   if (props.kind === 'trade') {
     const type = config?.type
-    const countStyle = type === 'bid' ? styles.bid : type === 'asks' ? styles.asks : styles.auction
     return (
       <Touchable
         style={type ? styles.trade : styles.holding}
@@ -37,18 +36,7 @@ function MenuItem(props: Props) {
         <Text type='tinygrailPlain' size={type ? 13 : 14} lineHeight={18} bold={!type}>
           {title}
         </Text>
-        {type && (
-          <Text
-            style={stl(styles.count, countStyle)}
-            size={11}
-            lineHeight={13}
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            bold
-          >
-            {props.count ?? 0}
-          </Text>
-        )}
+        {!!type && <GrailCountBadge tone={type} count={props.count ?? 0} />}
       </Touchable>
     )
   }

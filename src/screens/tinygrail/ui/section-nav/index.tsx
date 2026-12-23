@@ -47,7 +47,6 @@ function ScrollNavComponent<T extends string>({
             <Tab
               label={labels?.[section] ?? section}
               count={counts?.[section]}
-              style={styles.navTab}
               selected={selected}
               onPress={() => onSelect(section)}
             />
@@ -88,7 +87,6 @@ function EqualNavComponent<T extends string>({
           <Tab
             label={labels?.[section] ?? section}
             count={counts?.[section]}
-            style={styles.navTab}
             selected={current === section}
             showIndicator={!indicatorPosition}
             onPress={() => onSelect(section)}

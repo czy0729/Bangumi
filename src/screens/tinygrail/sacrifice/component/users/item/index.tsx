@@ -12,8 +12,7 @@ import { Text } from '@components'
 import { useStore } from '@stores'
 import { formatNumber, getTimestamp, lastDate, stl, toFixed } from '@utils'
 import TinygrailAvatar from '@tinygrail/_/avatar'
-import TinygrailRank from '@tinygrail/_/rank'
-import { BADGE } from '@tinygrail/ui'
+import { Rank } from '@tinygrail/ui'
 import { EVENT } from '../ds'
 import { memoStyles } from './styles'
 
@@ -27,33 +26,21 @@ function Item({ member, index, total, recent, hash }: Props) {
   const ratio = showBalance && total ? (member.balance / total) * 100 : 0
   return (
     <View style={styles.member}>
-      <View>
-        <TinygrailAvatar
-          navigation={navigation}
-          src={member.avatar}
-          size={32}
-          userId={member.name}
-          name={member.nickName}
-          last={member.lastActiveDate}
-          event={EVENT}
-        />
-        <View style={stl(styles.serial, index < 3 && styles.podium)} pointerEvents='none'>
-          <Text
-            style={index < 3 ? styles.accent : styles.secondary}
-            size={BADGE.size}
-            lineHeight={BADGE.lineHeight}
-            bold
-          >
-            {index + 1}
-          </Text>
-        </View>
-      </View>
+      <TinygrailAvatar
+        navigation={navigation}
+        src={member.avatar}
+        size={32}
+        userId={member.name}
+        name={member.nickName}
+        last={member.lastActiveDate}
+        event={EVENT}
+      />
       <View style={styles.detail}>
         <View style={styles.name}>
           <Text type='tinygrailPlain' size={13} bold shrink numberOfLines={1}>
             {member.nickName}
           </Text>
-          <TinygrailRank value={member.lastIndex} />
+          <Rank value={member.lastIndex} />
         </View>
         {showBalance && (
           <View style={styles.values}>

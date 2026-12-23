@@ -174,7 +174,7 @@ export default class Computed extends State implements StoreConstructor<typeof S
   })
 
   /** 角色本地收藏 */
-  private _collected = computedFn((monoId: MonoId) => {
+  private _collected = computedFn((monoId: Id) => {
     return this.state.collected[monoId] || 0
   })
 
@@ -524,7 +524,7 @@ export default class Computed extends State implements StoreConstructor<typeof S
   }
 
   /** 角色本地收藏 */
-  collected(monoId: MonoId) {
+  collected(monoId: Id) {
     this.init('collected', true)
     return this._collected(monoId)
   }
