@@ -14,13 +14,19 @@ import { memoStyles } from './styles'
 
 import type { Props } from './types'
 
-function Badge({ tone = 'neutral', children, style }: Props) {
+function Badge({
+  tone = 'neutral',
+  size = BADGE.size,
+  lineHeight = BADGE.lineHeight,
+  children,
+  style
+}: Props) {
   const styles = memoStyles()
   return (
     <Text
       style={stl(styles.badge, styles[tone], style)}
-      size={BADGE.size}
-      lineHeight={BADGE.lineHeight}
+      size={size}
+      lineHeight={lineHeight}
       numberOfLines={1}
       bold
     >

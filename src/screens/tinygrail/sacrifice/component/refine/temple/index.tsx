@@ -9,18 +9,17 @@
 import { useState } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Image, Text } from '@components'
+import { Text } from '@components'
 import { tinygrailStore, useStore } from '@stores'
-import { stl, toFixed, tinygrailOSS } from '@utils'
+import { stl, toFixed } from '@utils'
 import { useMount } from '@utils/hooks'
-import TempleFrame from '@tinygrail/_/item-temple/cover/frame'
 import TinygrailProgress from '@tinygrail/_/progress'
 import Rank from '@tinygrail/_/rank'
 import { calculateRate, calculateTempleRate, decimal } from '@tinygrail/_/utils'
+import { TempleCover } from '@tinygrail/ui'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../../types'
-import { FRAME } from '@tinygrail/ui'
 
 const COVER_RATIO = 76 / 102
 const COVER_EXTRA = 3
@@ -46,32 +45,27 @@ export const Temple = observer(function Temple() {
   }
 
   const { cover, level: templeLevel, refine, userStarForces } = $.myTemple
-  const src = tinygrailOSS(cover || $.icon, 480)
   const level = Number($.level || 0)
   const templeRate = calculateTempleRate($.rate, $.rank, $.stars, level, refine)
   return (
     <View style={styles.card}>
-      <View style={[styles.cover, { width: coverWidth, height: coverHeight }]}>
-        {src ? (
-          <TempleFrame level={templeLevel} refine={refine}>
-            <Image
-              style={styles.image}
-              src={src}
-              size={coverWidth - FRAME * 2}
-              height={coverHeight - FRAME * 2}
-              radius={0}
-              resizeMode='cover'
-              skeletonType='tinygrail'
-            />
-          </TempleFrame>
-        ) : (
+      <TempleCover
+        cover={cover || $.icon}
+        width={coverWidth}
+        height={coverHeight}
+        framed
+        level={templeLevel}
+        refine={refine}
+        imageViewer={false}
+        style={styles.cover}
+        fallback={
           <View style={styles.coverFallback}>
             <Text style={styles.secondary} size={24} bold>
               {$.name?.slice(0, 1) || '—'}
             </Text>
           </View>
-        )}
-      </View>
+        }
+      />
       <View
         style={styles.info}
         onLayout={event => setContentHeight(event.nativeEvent.layout.height)}
@@ -128,7 +122,12 @@ export const Estimate = observer(function Estimate({ refine }: { refine: number 
   const totalTempleRateFail = templeRateFail * assets
   const rows = [
     ['每股股息', toFixed(templeRate, 1), toFixed(templeRateNext, 1), toFixed(templeRateFail, 1)],
-    ['股息合计', decimal(totalTempleRate), decimal(totalTempleRateNext), decimal(totalTempleRateFail)],
+    [
+      '股息合计',
+      decimal(totalTempleRate),
+      decimal(totalTempleRateNext),
+      decimal(totalTempleRateFail)
+    ],
     [
       '税后变化',
       '—',

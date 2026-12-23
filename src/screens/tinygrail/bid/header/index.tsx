@@ -19,7 +19,6 @@ function Header() {
     <HeaderV2
       backgroundStyle={_.container.tinygrail}
       title='我的委托'
-      headerTitleAlign='left'
       alias='我的委托'
       hm={$.hm}
       headerRight={() => (

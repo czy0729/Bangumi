@@ -9,10 +9,10 @@
 import { Modal, ScrollView, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { observer } from 'mobx-react'
-import { Image, LinearGradient, Loading, Text, Touchable } from '@components'
+import { LinearGradient, Loading, Text, Touchable } from '@components'
 import { _, useStore } from '@stores'
-import { isAnimationDisabled, stl, tinygrailOSS } from '@utils'
-import { GrailNavigation, HERO_GRADIENT } from '@tinygrail/ui'
+import { isAnimationDisabled, stl } from '@utils'
+import { GrailNavigation, HERO_GRADIENT, TempleCover } from '@tinygrail/ui'
 import { amount, TABS } from '../../refine'
 import History from './history'
 import Refining from './refining'
@@ -35,22 +35,19 @@ const Temple = observer(function Temple() {
       end={HERO_GRADIENT.end}
       hue={false}
     >
-      <View style={styles.portrait}>
-        {cover ? (
-          <Image
-            src={tinygrailOSS(cover, 480)}
-            size={styles.portrait.width}
-            height={styles.portrait.height}
-            radius={10}
-            resizeMode='cover'
-            skeletonType='tinygrail'
-          />
-        ) : (
+      <TempleCover
+        cover={cover}
+        width={styles.portrait.width}
+        height={styles.portrait.height}
+        radius={10}
+        imageViewer={false}
+        style={styles.portrait}
+        fallback={
           <Text style={styles.gold} size={26} bold>
             {$.name?.slice(0, 1) || '—'}
           </Text>
-        )}
-      </View>
+        }
+      />
       <View style={wide ? styles.identityWide : styles.identity}>
         <Text
           style={styles.white}

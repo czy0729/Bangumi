@@ -16,6 +16,7 @@ export type Props = Pick<
   | 'onError'
   | 'onLongPress'
   | 'onPress'
+  | 'onLoad'
   | 'scale'
   | 'withoutFeedback'
   | 'delay'

@@ -2,14 +2,14 @@
  * @Author: czy0729
  * @Date: 2026-12-23 12:58:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-23 23:45:00
+ * @Last Modified time: 2026-12-23 23:59:00
  *
  * 角色条目样式
  */
 import { flexStyle } from '@components'
 import { _ } from '@stores'
 import { BADGE, COLOR_ACCENT, COLOR_SECONDARY, ROW_LINE_MIN_HEIGHT, SPACE } from '../theme'
-import { ROW_COLORS, ST_OUTLINE } from './ds'
+import { ROW_COLORS } from './ds'
 
 export const memoStyles = _.memoStyles(() => {
   const muted = _.select(...COLOR_SECONDARY)
@@ -58,7 +58,10 @@ export const memoStyles = _.memoStyles(() => {
       )
     },
     level: { marginLeft: SPACE.inline },
-    stOutline: { ...outline, ...ST_OUTLINE },
+    stOutline: {
+      ...outline,
+      borderColor: _.isDark && !_.isWeb ? _.colorAsk : 'rgba(255,255,255,0.58)'
+    },
     crown: { ...badge, flexShrink: 0, marginLeft: SPACE.inline, color: gold },
     sortValue: { ...badge, flexShrink: 0 },
     quantity: { flexShrink: 1, minWidth: 0 },

@@ -14,6 +14,7 @@ import {
   HERO_CARD_GRADIENT,
   HERO_GRADIENT,
   HERO_RAINBOW_GRADIENT,
+  PAGE_BG,
   RADIUS,
   SPACE
 } from './theme'
@@ -30,9 +31,9 @@ export function badgeBaseStyle(): TextStyle {
   }
 }
 
-/** 页面底色 */
+/** 页面灰衬底色 (唯一取色来源 PAGE_BG) */
 export function pageBgColor() {
-  return _.isDark ? _.colorTinygrailBg : '#e9edf3'
+  return _.select(...PAGE_BG)
 }
 
 /** 首页封面与总览主卡渐变 */

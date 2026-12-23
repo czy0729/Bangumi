@@ -22,7 +22,6 @@ function Header() {
     <HeaderV2
       backgroundStyle={_.container.tinygrail}
       title={$.params?.userName ? `${$.params.userName}的持仓` : '我的持仓'}
-      headerTitleAlign='left'
       alias='我的持仓'
       hm={HM}
       headerRight={handleHeaderRight}

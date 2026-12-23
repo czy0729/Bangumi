@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-20 23:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-21 00:00:00
+ * @Last Modified time: 2026-12-24 00:00:00
  *
  * 精炼圣殿信息与预览表样式
  */
@@ -22,7 +22,6 @@ export const memoStyles = _.memoStyles(() => {
       backgroundColor: wash
     },
     cover: { width: 76, height: 102, borderRadius: RADIUS.lg, overflow: 'hidden' },
-    image: { position: 'absolute', top: 0, left: 0 },
     coverFallback: {
       ...flexStyle({ direction: 'column', justify: 'center' }),
       flex: 1,

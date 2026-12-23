@@ -8,10 +8,12 @@
  */
 import type { StyleProp, TextStyle } from 'react-native'
 
-export type BadgeTone = 'neutral' | 'gold' | 'blue' | 'share' | 'asset'
+export type BadgeTone = 'neutral' | 'gold' | 'blue' | 'share' | 'asset' | 'danger'
 
 export type Props = {
   tone?: BadgeTone
+  size?: number
+  lineHeight?: number
   children: string
   style?: StyleProp<TextStyle>
 }

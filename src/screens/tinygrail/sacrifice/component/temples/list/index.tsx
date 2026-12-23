@@ -9,23 +9,20 @@
 import { useState } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Image, LinearGradient, Text, Touchable } from '@components'
+import { Text, Touchable } from '@components'
 import { useStore } from '@stores'
-import { formatNumber, getTimestamp, HTMLDecode, lastDate, tinygrailOSS } from '@utils'
-import TinygrailAvatar from '@tinygrail/_/avatar'
-import TempleFrame from '@tinygrail/_/item-temple/cover/frame'
-import Progress from '@tinygrail/_/progress'
+import { formatNumber, getTimestamp, HTMLDecode, lastDate } from '@utils'
+import { FRAME, TempleCard } from '@tinygrail/ui'
 import { EVENT } from '../ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../../types'
-import { FRAME } from '@tinygrail/ui'
 
 const INITIAL_SIZE = 9
 const PAGE_SIZE = 9
 
 function List() {
-  const { $, navigation } = useStore<Ctx>()
+  const { $ } = useStore<Ctx>()
   const styles = memoStyles()
   const [width, setWidth] = useState(0)
   const [visibleCount, setVisibleCount] = useState(INITIAL_SIZE)
@@ -69,7 +66,6 @@ function List() {
           const lastActive = lastActiveMap[item.name] || item.lastActive || ''
           const owner = HTMLDecode(item.nickname || item.name)
           const cover = item.cover || $.icon
-          const inset = FRAME * 2
           let extra = ''
           if (templesSort === '损耗量') {
             extra = `损耗 ${formatNumber(item.sacrifices - item.assets, 0)}`
@@ -80,64 +76,21 @@ function List() {
           }
           return (
             <View key={item.name || item.nickname} style={{ width: column }}>
-              <View style={styles.portrait}>
-                <TempleFrame level={item.level} refine={item.refine}>
-                  {!!cover && (
-                    <Image
-                      style={styles.image}
-                      size={column - inset}
-                      height={Math.ceil((column * 4) / 3 - inset)}
-                      radius={0}
-                      src={tinygrailOSS(cover, 480)}
-                      resizeMode='cover'
-                      imageViewer
-                      skeletonType='tinygrail'
-                      event={EVENT}
-                    />
-                  )}
-                  <LinearGradient
-                    style={styles.shade}
-                    colors={['#101b3200', '#101b32dc']}
-                    pointerEvents='none'
-                    hue={false}
-                  />
-                  <View style={styles.owner} pointerEvents='box-none'>
-                    {!!item.avatar && (
-                      <TinygrailAvatar
-                        navigation={navigation}
-                        src={item.avatar}
-                        size={20}
-                        userId={item.name}
-                        name={owner}
-                        last={lastActive}
-                        event={EVENT}
-                      />
-                    )}
-                    <Text style={styles.name} size={11} lineHeight={16} bold numberOfLines={1}>
-                      {owner}
-                    </Text>
-                  </View>
-                </TempleFrame>
-              </View>
-              <Progress
-                style={styles.progress}
+              <TempleCard
+                width={column}
+                cover={cover}
+                level={item.level}
+                refine={item.refine}
                 assets={item.assets}
                 sacrifices={item.sacrifices}
-                refine={item.refine}
-                size='sm'
                 star={item.userStarForces >= 10000 && templesSort !== '星之力'}
+                avatar={item.avatar}
+                ownerName={owner}
+                ownerUserId={item.name}
+                lastActive={lastActive}
+                event={EVENT}
+                extra={extra}
               />
-              {!!extra && (
-                <Text
-                  style={styles.extra}
-                  size={11}
-                  align='center'
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                >
-                  {extra}
-                </Text>
-              )}
             </View>
           )
         })}

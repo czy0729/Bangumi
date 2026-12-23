@@ -20,8 +20,11 @@ import ImageTouchable from './touchable'
 import { useImageBase } from './useImageBase'
 import { IMAGE_FADE_DURATION } from './ds'
 
-import type { ImageErrorEvent } from 'react-native'
-import type { ImageSource as ExpoImageSource } from 'expo-image'
+import type { ImageErrorEvent, ImageLoadEvent } from 'react-native'
+import type {
+  ImageLoadEventData as ExpoImageLoadEventData,
+  ImageSource as ExpoImageSource
+} from 'expo-image'
 import type { ImageProgressEvent, Props as ImageProps, ImageRetryInfo } from './types'
 export type { ImageProps, ImageRetryInfo }
 
@@ -123,6 +126,7 @@ export const Image = observer(function Image(baseProps: ImageProps) {
 
   /** RN Image 透传 props 中 expo-image 仍支持的着色, 显式白名单转发 */
   const tintColor = props.tintColor
+  const onLoadProp = props.onLoad
 
   const imageNode = useMemo(() => {
     if (textOnly) return <TextOnly style={finalImageStyle} />
@@ -162,6 +166,12 @@ export const Image = observer(function Image(baseProps: ImageProps) {
             tintColor={tintColor as string}
             transition={transition}
             recyclingKey={uriKey || undefined}
+            onLoad={
+              onLoadProp
+                ? (event: ExpoImageLoadEventData) =>
+                    onLoadProp({ nativeEvent: event } as unknown as ImageLoadEvent)
+                : undefined
+            }
             onLoadEnd={handleLoadEnd}
             onError={handleError}
             onProgress={onProgress ? handleProgress : undefined}
@@ -206,6 +216,7 @@ export const Image = observer(function Image(baseProps: ImageProps) {
     transition,
     uriKey,
     handleLoadEnd,
+    onLoadProp,
     handleError,
     onProgress,
     handleProgress

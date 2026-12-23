@@ -42,20 +42,21 @@ function GrailToolBar({
       `全部 (${sum})`,
       ...Object.keys(levelMap)
         .reverse()
-        .map(level => `lv${level} (${levelMap[level]})`)
+        .map(lv => `${lv === '0' ? 'ST' : `lv${lv}`} (${levelMap[lv]})`)
     ],
     [levelMap, sum]
   )
 
   const handleSelect = useStableFn((title: string) => {
     const lv = title.split(' ')[0]
-    onLevelSelect(lv === '全部' ? '' : lv.replace('lv', ''))
+    onLevelSelect(lv === '全部' ? '' : lv === 'ST' ? '0' : lv.replace('lv', ''))
   })
 
   const styles = memoStyles()
   const accent = variant === 'accent'
-  const label = level ? `lv${level}` : '全部'
-  const count = levelMap[level]
+  const levelText = level == null || level === '' ? '' : String(level)
+  const label = levelText ? (levelText === '0' ? 'ST' : `lv${levelText}`) : '全部'
+  const count = levelMap[levelText]
 
   return (
     <Flex style={stl(styles.container, style)}>

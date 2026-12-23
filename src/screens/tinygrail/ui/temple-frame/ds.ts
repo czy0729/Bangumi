@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-03-05 04:21:11
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-22 00:00:00
+ * @Last Modified time: 2026-12-24 00:00:00
  *
  * 圣殿外框金属配色
  */
@@ -13,4 +13,4 @@ export const METALS = {
   pearl: { edge: '#8aacdc', enamel: '#ebf8ff', ink: '#414e88', gem: '#e769a0' }
 } as const
 
-export { RAINBOW } from '@tinygrail/ui/theme'
+export { RAINBOW } from '../theme'

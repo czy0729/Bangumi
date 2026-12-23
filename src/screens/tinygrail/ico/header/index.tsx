@@ -17,10 +17,7 @@ import { HM } from '../ds'
 
 import type { IconLayoutProps } from '@_'
 
-function Header({
-  card,
-  onPress
-}: Pick<IconLayoutProps, 'onPress'> & { card: boolean }) {
+function Header({ card, onPress }: Pick<IconLayoutProps, 'onPress'> & { card: boolean }) {
   const navigation = useNavigation()
   const handleHeaderRight = useCallback(
     () => (
@@ -47,7 +44,6 @@ function Header({
     <HeaderV2
       backgroundStyle={_.container.tinygrail}
       title='ICO 榜单'
-      headerTitleAlign='left'
       alias='ICO 榜单'
       hm={HM}
       headerRight={handleHeaderRight}

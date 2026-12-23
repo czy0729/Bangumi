@@ -2,37 +2,36 @@
  * @Author: czy0729
  * @Date: 2024-03-05 04:54:30
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-23 12:25:00
+ * @Last Modified time: 2026-12-23 23:59:00
  */
 import { observer } from 'mobx-react'
 import { Text } from '@components'
 import { stl } from '@utils'
+import GrailBadge from '../badge'
+import { BADGE } from '../theme'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
 
-function Level({ style, size = 10, lineHeight = 10, st = 0, value }: Props) {
+function Level({ style, size = BADGE.size, lineHeight = BADGE.lineHeight, st = 0, value }: Props) {
   if (!value && value !== 0) return null
 
   if (value === 0) {
-    const styles = memoStyles()
-
     return (
-      <Text
-        style={stl(style, styles.st)}
-        type='__plain__'
-        size={size - 1}
-        lineHeight={(lineHeight || size) - 1}
-        bold
-      >
-        {' '}
-        ST{st === 0 ? '' : st}{' '}
-      </Text>
+      <GrailBadge tone='danger' size={size} lineHeight={lineHeight} style={style}>
+        {st === 0 ? 'ST' : `ST${st}`}
+      </GrailBadge>
     )
   }
 
   return (
-    <Text style={stl(memoStyles().level, style)} size={size} lineHeight={lineHeight || size} bold>
+    <Text
+      style={stl(memoStyles().level, style)}
+      size={size}
+      lineHeight={lineHeight}
+      numberOfLines={1}
+      bold
+    >
       lv{value}
     </Text>
   )

@@ -17,6 +17,7 @@ export const memoStyles = _.memoStyles(() => {
   const line = _.select(...COLOR_LINE)
   return {
     topNav: {
+      paddingTop: SPACE.block,
       borderBottomWidth: _.hairlineWidth,
       borderBottomColor: line,
       backgroundColor: _.colorTinygrailContainer
@@ -31,7 +32,7 @@ export const memoStyles = _.memoStyles(() => {
     indicatorSlot: {
       ...flexStyle({ justify: 'center' }),
       position: 'absolute',
-      bottom: SPACE.block,
+      bottom: SPACE.block + SPACE.micro,
       left: 0,
       height: MARK_SIZE
     },

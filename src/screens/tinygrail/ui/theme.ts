@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-20 21:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-22 07:47:51
+ * @Last Modified time: 2026-12-24 00:00:00
  *
  * 小圣杯 UI 设计常量
  */
@@ -109,6 +109,9 @@ export const COLOR_WASH = ['#f0f3f8', '#0e1929'] as const
 
 /** 导航选中标记色 (浅色, 深色) */
 export const COLOR_TAB = ['#c45178', '#f5a9bf'] as const
+
+/** 页面灰衬底色对 (白天 / 夜间) */
+export const PAGE_BG = ['#e9edf3', '#0e1924'] as const
 
 /** 卡片底色 (浅色, 深色) */
 export const COLOR_CARD = ['#ffffff', '#162234'] as const

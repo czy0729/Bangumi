@@ -18,13 +18,6 @@ export const AUCTION_STATE = {
 /** 拍卖取消确认文案 */
 export const MSG_CONFIRM_CANCEL = '周六取消需要收取手续费，确定取消？'
 
-/** ST 描边位置 */
-export const ST_OUTLINE = {
-  right: 3,
-  borderRadius: 2,
-  borderColor: 'rgba(255,255,255,0.58)'
-} as const
-
 /** 条目配色 (浅色, 深色) */
 export const ROW_COLORS = {
   outline: ['#aabbd1', '#92abc9'],

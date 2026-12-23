@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2019-08-24 23:07:43
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-22 09:23:21
+ * @Last Modified time: 2026-12-23 23:11:30
  */
 import React from 'react'
 import { View } from 'react-native'
@@ -139,7 +139,7 @@ class StockPreview extends React.Component<typeof DEFAULT_PROPS> {
               adjustsFontSizeToFit
               bold
             >
-              {current != null ? `₵${toFixed(current, 2)}` : '—'}
+              {current == null || current === 0 ? '—' : `₵${toFixed(current, 2)}`}
             </Text>
             {priceOutline && <View pointerEvents='none' style={priceOutline} />}
           </View>
@@ -194,7 +194,7 @@ class StockPreview extends React.Component<typeof DEFAULT_PROPS> {
       >
         <Flex justify='end'>
           <Text type='tinygrailPlain' size={13} lineHeight={14} bold align='right'>
-            {current ? toFixed(current, 2) : '-'}
+            {current ? toFixed(current, 2) : '-.--'}
           </Text>
           {!hasNoChanged && (
             <Text

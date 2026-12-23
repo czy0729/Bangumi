@@ -7,6 +7,7 @@
  * 数值徽标样式
  */
 import { _ } from '@stores'
+import { quoteStyles } from '../quote'
 import { BADGE, COLOR_BADGE } from '../theme'
 import { badgeBaseStyle } from '../surface'
 
@@ -31,5 +32,6 @@ export const memoStyles = _.memoStyles(() => ({
   asset: {
     color: _.select(...COLOR_BADGE.asset.color),
     backgroundColor: _.select(...COLOR_BADGE.asset.backgroundColor)
-  }
+  },
+  danger: quoteStyles().danger
 }))

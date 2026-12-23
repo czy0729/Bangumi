@@ -66,7 +66,7 @@ function List({ id }: Props) {
     <PaginationList
       {...TINYGRAIL_LIST_PROPS}
       key={`${_.orientation}${numColumns}`}
-      keyExtractor={id === 'chara' ? characterKey : keyExtractor}
+      keyExtractor={id === 'chara' || id === 'merge' ? characterKey : keyExtractor}
       style={_.container.flex}
       contentContainerStyle={isTemple ? styles.temple : styles.list}
       data={data.list}
