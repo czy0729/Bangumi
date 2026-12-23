@@ -2,21 +2,17 @@
  * @Author: czy0729
  * @Date: 2022-11-07 14:01:25
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-08-03 13:55:40
+ * @Last Modified time: 2026-12-22 10:00:00
  */
+import { flexStyle } from '@components'
 import { _ } from '@stores'
+import { CONTROL, SPACE, heroStyles } from '@tinygrail/ui'
 
-export const styles = _.create({
-  assets: {
-    width: '100%',
-    minHeight: 56,
-    marginVertical: -8
+export const memoStyles = _.memoStyles(() => ({
+  ...heroStyles(),
+  actions: {
+    ...flexStyle({ justify: 'between' }),
+    paddingHorizontal: SPACE.row
   },
-  touch: {
-    paddingVertical: _.xs,
-    paddingHorizontal: _.sm,
-    marginLeft: -_.sm,
-    borderRadius: _.radiusSm,
-    overflow: 'hidden'
-  }
-})
+  action: { ...flexStyle(), gap: SPACE.inline, minHeight: CONTROL.regular }
+}))

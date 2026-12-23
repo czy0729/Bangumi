@@ -9,10 +9,10 @@
 import { useEffect, useState } from 'react'
 
 /** 预览精炼等级，跟随当前圣殿精炼值更新 */
-export function useRefine(target: number) {
-  const [refine, setRefine] = useState(target || 1)
+export function useRefine(target?: number) {
+  const [refine, setRefine] = useState(target ?? 1)
   useEffect(() => {
-    if (target) setRefine(target)
+    if (target != null) setRefine(target)
   }, [target])
   return {
     /** 当前预览等级 */

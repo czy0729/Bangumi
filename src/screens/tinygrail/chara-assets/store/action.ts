@@ -126,7 +126,7 @@ export default class Action extends Fetch {
     const ids = {
       ...this.state.editingIds
     }
-    if (ids[id]) {
+    if (Object.prototype.hasOwnProperty.call(ids, id)) {
       delete ids[id]
     } else {
       ids[id] = count

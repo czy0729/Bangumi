@@ -7,7 +7,7 @@
  * 资产重组卡片布局
  */
 import { _ } from '@stores'
-import { COLOR_CARD, RADIUS, SPACE } from '@tinygrail/ui'
+import { SPACE, cardStyle, pageStyles } from '@tinygrail/ui'
 
 /** 各板块共用小圣杯主题蓝 _.colorTinygrailPrimary */
 export function headerGradient(expanded: boolean = true) {
@@ -22,22 +22,11 @@ export function headerGradient(expanded: boolean = true) {
 }
 
 export const memoStyles = _.memoStyles(() => {
-  const compact = _.window.height < 720
-  const page = _.window.width < 360 ? SPACE.block : SPACE.page
+  const { scroll, section } = pageStyles()
   return {
-    scroll: { flex: 1, backgroundColor: _.isDark ? _.colorTinygrailBg : '#e9edf3' },
-    section: {
-      width: '100%',
-      maxWidth: 600,
-      alignSelf: 'center',
-      paddingHorizontal: page,
-      paddingTop: compact ? SPACE.row : SPACE.block
-    },
-    card: {
-      backgroundColor: _.select(...COLOR_CARD),
-      borderRadius: RADIUS.lg,
-      overflow: 'hidden'
-    },
+    scroll,
+    section,
+    card: cardStyle(),
     panel: { padding: SPACE.block }
   }
 })

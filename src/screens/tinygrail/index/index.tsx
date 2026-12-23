@@ -6,11 +6,9 @@
  */
 import { observer } from 'mobx-react'
 import { Component } from '@components/component'
-import { StatusBarPlaceholder } from '@_/base/status-bar-placeholder'
 import { StoreContext } from '@stores'
 import TinygrailPage from '@tinygrail/_/page'
 import TinygrailStarsLogs from '@tinygrail/_/stars-logs'
-import Auth from './component/auth'
 import Footer from './component/footer'
 import Menus from './component/menus'
 import Scroll from './component/scroll'
@@ -26,9 +24,7 @@ function Tinygrail(props: NavigationProps) {
     <Component id='screen-tinygrail'>
       <StoreContext.Provider value={id}>
         <TinygrailPage header={false}>
-          <StatusBarPlaceholder />
           <Scroll>
-            <Auth />
             <Menus />
             <Footer />
           </Scroll>

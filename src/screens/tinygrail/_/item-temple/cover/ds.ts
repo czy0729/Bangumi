@@ -13,4 +13,4 @@ export const METALS = {
   pearl: { edge: '#8aacdc', enamel: '#ebf8ff', ink: '#414e88', gem: '#e769a0' }
 } as const
 
-export const RAINBOW = ['#bfefff', '#fffdf2', '#c4abff', '#ffceda', '#fff6c0', '#92e9ef']
+export { RAINBOW } from '@tinygrail/ui/theme'

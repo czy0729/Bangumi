@@ -8,26 +8,16 @@
  */
 import { flexStyle } from '@components'
 import { _ } from '@stores'
-import { RAINBOW } from '@tinygrail/_/item-temple/cover/ds'
 import {
-  COLOR_CARD,
   COLOR_LINE,
   COLOR_SECONDARY,
   FRAME_RADIUS,
-  HERO_GRADIENT,
-  RADIUS,
-  SPACE
+  SPACE,
+  cardStyle,
+  heroStyles
 } from '@tinygrail/ui'
 
-const DAY_GRADIENT = {
-  ...HERO_GRADIENT,
-  colors: ['#e5edff', '#ffffff', '#fff5de']
-} as const
-
-const NIGHT_GRADIENT = {
-  ...HERO_GRADIENT,
-  colors: ['#202e47', '#19263b', '#383443']
-} as const
+export { heroGradient } from '@tinygrail/ui'
 
 /** 顶部圣殿图尺寸 */
 export const COVER = {
@@ -36,29 +26,13 @@ export const COVER = {
   height: 168
 } as const
 
-const DAY_RAINBOW = { ...HERO_GRADIENT, colors: RAINBOW.map(color => `${color}99`) }
-const NIGHT_RAINBOW = {
-  ...HERO_GRADIENT,
-  colors: ['#17465b', '#293e68', '#493576', '#633453', '#534044', '#185052']
-} as const
-
-export function heroGradient(refine: number = 0) {
-  if (refine >= 25) return _.isDark ? NIGHT_RAINBOW : DAY_RAINBOW
-  return _.isDark ? NIGHT_GRADIENT : DAY_GRADIENT
-}
-
 export const memoStyles = _.memoStyles(() => {
   const narrow = _.window.width < 375
   const line = _.select(...COLOR_LINE)
   const onHero = _.isDark ? '#ffffff' : _.colorTinygrailPlain
-  const onHeroGold = _.isDark ? '#ffd6ae' : '#915200'
-  const onHeroMuted = _.isDark ? '#cad5e4' : '#596575'
   return {
-    card: {
-      backgroundColor: _.select(...COLOR_CARD),
-      borderRadius: RADIUS.lg,
-      overflow: 'hidden'
-    },
+    ...heroStyles(),
+    card: cardStyle(),
     hero: {
       padding: SPACE.block,
       overflow: 'hidden',
@@ -89,12 +63,7 @@ export const memoStyles = _.memoStyles(() => {
       rowGap: SPACE.micro
     },
     badge: { flexShrink: 0 },
-    silver: { color: onHeroMuted },
-    gold: { color: onHeroGold, fontVariant: ['tabular-nums'] },
-    value: { color: onHero, fontVariant: ['tabular-nums'] },
     link: { flexShrink: 1, maxWidth: '100%' },
-    assets: { ...flexStyle({ align: 'stretch' }), gap: SPACE.row, marginTop: SPACE.inline },
-    asset: { flex: 1, gap: 0 },
     temple: {
       ...flexStyle({ justify: 'between' }),
       columnGap: SPACE.block,
@@ -113,7 +82,6 @@ export const memoStyles = _.memoStyles(() => {
     quote: { ...flexStyle(), flex: 1, minWidth: 186, gap: SPACE.inline },
     metric: { flex: 1, gap: SPACE.inline },
     rule: { width: _.hairlineWidth, height: 24, backgroundColor: line },
-    secondary: { color: _.select(...COLOR_SECONDARY) },
-    number: { fontVariant: ['tabular-nums'] }
+    secondary: { color: _.select(...COLOR_SECONDARY) }
   }
 })

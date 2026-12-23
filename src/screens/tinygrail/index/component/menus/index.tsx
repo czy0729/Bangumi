@@ -4,50 +4,57 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-04-20 17:57:03
  */
+import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex } from '@components'
-import { _, useStore } from '@stores'
-import Assets from '../assets'
+import { useStore } from '@stores'
+import { Rewards } from '../btns'
 import MenuItem from '../menu-item'
-import { MENU_ITEMS } from './ds'
+import { DISCOVER, TOOLS, TRADES } from './ds'
+import { memoStyles } from './styles'
 
-import type { ReactNode } from '@types'
 import type { Ctx } from '../../types'
 
 function Menus() {
   const { $ } = useStore<Ctx>()
-
-  const bid = $.list('bid').list.length
-  const asks = $.list('asks').list.length
-  const auction = $.list('auction').list.filter(item => item.state === 0).length
-  const assetsIndex = MENU_ITEMS.findIndex(item => item.title === '资产')
-  const counts = { bid, asks, auction }
+  const styles = memoStyles()
+  const counts = {
+    bid: $.list('bid').list.length,
+    asks: $.list('asks').list.length,
+    auction: $.list('auction').list.filter(item => item.state === 0).length
+  }
 
   return (
-    <Flex style={_.mt.xs} wrap='wrap'>
-      {MENU_ITEMS.map((item, index) => {
-        if (item.title === '资产') return <Assets key='assets' />
-
-        let title: string | ReactNode = ''
-        if ('dynamicTitle' in item && typeof item.dynamicTitle === 'function') {
-          title = item.dynamicTitle(item.title, counts[item?.config?.type || 'bid'])
-        } else {
-          title = item.title
-        }
-
-        return (
-          <MenuItem
-            key={item.pathname}
-            index={index > assetsIndex ? index + 1 : index}
-            style={'style' in item ? item.style() : undefined}
-            title={title}
-            pathname={item.pathname}
-            icon={item.icon}
-            config={'config' in item ? item.config : undefined}
-          />
-        )
-      })}
-    </Flex>
+    <>
+      <View style={styles.card}>
+        <Flex style={styles.tradeRow}>
+          <MenuItem kind='trade' title='我的持仓' pathname='TinygrailCharaAssets' />
+          {TRADES.map(({ title, type }) => (
+            <MenuItem
+              key={type}
+              kind='trade'
+              title={title}
+              pathname='TinygrailBid'
+              config={{ type }}
+              count={counts[type]}
+            />
+          ))}
+        </Flex>
+      </View>
+      <Flex style={styles.grid} wrap='wrap'>
+        {DISCOVER.map(item => (
+          <MenuItem key={item.pathname} kind='discover' {...item} />
+        ))}
+      </Flex>
+      <View style={styles.tools}>
+        <Flex>
+          {TOOLS.map(item => (
+            <MenuItem key={item.pathname} kind='tool' {...item} />
+          ))}
+        </Flex>
+        <Rewards />
+      </View>
+    </>
   )
 }
 

@@ -8,6 +8,7 @@
  */
 export * from './theme'
 export { quoteStyles } from './quote'
+export { cardStyle, heroGradient, heroStyles, pageStyles } from './surface'
 export { useItemPress } from './hooks'
 export { default as GrailChip } from './chip'
 export { default as GrailSort } from './sort'

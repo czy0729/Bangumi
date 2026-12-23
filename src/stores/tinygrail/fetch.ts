@@ -1473,8 +1473,7 @@ export default class Fetch extends Computed {
   /** 上周拍卖记录 */
   fetchAuctionList = async (id: Id = 0) => {
     let data = {
-      ...LIST_EMPTY,
-      _loaded: getTimestamp()
+      ...LIST_EMPTY
     }
     try {
       const result = await this.fetch(API_TINYGRAIL_AUCTION_LIST(id))

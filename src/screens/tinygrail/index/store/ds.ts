@@ -17,12 +17,13 @@ export const TINYGRAIL_SESSION_COOKIE = '.AspNetCore.Identity.Application'
 
 export const EXCLUDE_STATE = {
   loading: false,
+  checkingAccount: true,
+  loadingBonus: false,
   show: false
 }
 
 export const STATE = {
   loadingAssets: false,
-  loadingBonus: false,
   currentBalance: 0,
   currentTotal: 0,
   lastBalance: 0,

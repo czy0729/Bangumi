@@ -21,7 +21,7 @@ function ItemEdit({ item, type, users, event }) {
 
   const { sort, editing, editingIds } = $.state
   const { id, monoId, state } = item
-  const isActive = editing && editingIds[id]
+  const isActive = editing && Object.prototype.hasOwnProperty.call(editingIds, id)
   const rowProps = {
     ...item,
     type,

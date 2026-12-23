@@ -4,15 +4,13 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-02-07 08:00:24
  */
-import type { IconfontNames, Paths, ReactNode, ViewStyle } from '@types'
+import type { IconfontNames, Paths } from '@types'
 
-export type MenuItems = {
+export type Destination = {
   title: string
-  pathname?: Paths
-  icon?: IconfontNames
-  config?: {
-    type: string
-  }
-  style?: () => ViewStyle
-  dynamicTitle?: (...arg: any) => ReactNode
-}[]
+  pathname: Paths
+}
+
+export type TradeType = 'bid' | 'asks' | 'auction'
+
+export type Tool = Destination & { icon: IconfontNames }

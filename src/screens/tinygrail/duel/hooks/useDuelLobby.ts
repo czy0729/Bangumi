@@ -394,6 +394,9 @@ export function useDuelLobby(session: DuelSession) {
         setResult(pendingResult)
         setStatus(DUEL_PAGE_STATUS.pending)
         setMessage('对战已完成，可以领取奖励')
+      } else if (nextState.phase === 'retry') {
+        setStatus(DUEL_PAGE_STATUS.retry)
+        setMessage('本局未能取胜，可原票再战')
       } else {
         setStatus(DUEL_PAGE_STATUS.step)
         setMessage(`第 ${refs.roundNo} 回合已就绪`)

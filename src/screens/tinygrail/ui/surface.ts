@@ -1,0 +1,69 @@
+/*
+ * @Author: czy0729
+ * @Date: 2026-12-22 10:00:00
+ * @Last Modified by: czy0729
+ * @Last Modified time: 2026-12-22 10:00:00
+ *
+ * 小圣杯页面与主卡共享样式
+ */
+import { flexStyle } from '@components'
+import { _ } from '@stores'
+import {
+  COLOR_CARD,
+  HERO_CARD_GRADIENT,
+  HERO_GRADIENT,
+  HERO_RAINBOW_GRADIENT,
+  RADIUS,
+  SPACE
+} from './theme'
+
+import type { TextStyle, ViewStyle } from 'react-native'
+
+/** 首页封面与总览主卡渐变 */
+export function heroGradient(refine: number = 0) {
+  const palette = refine >= 25 ? HERO_RAINBOW_GRADIENT : HERO_CARD_GRADIENT
+  return { ...HERO_GRADIENT, colors: _.isDark ? palette.dark : palette.light }
+}
+
+/** 卡片底色、圆角与裁切 */
+export function cardStyle(): ViewStyle {
+  return {
+    backgroundColor: _.select(...COLOR_CARD),
+    borderRadius: RADIUS.lg,
+    overflow: 'hidden'
+  }
+}
+
+/** 页面滚动容器与内容列 */
+export function pageStyles(): { scroll: ViewStyle; section: ViewStyle } {
+  return {
+    scroll: { flex: 1, backgroundColor: _.isDark ? _.colorTinygrailBg : '#e9edf3' },
+    section: {
+      width: '100%',
+      maxWidth: 600,
+      alignSelf: 'center',
+      paddingHorizontal: _.window.width < 360 ? SPACE.block : SPACE.page,
+      paddingTop: _.window.height < 720 ? SPACE.row : SPACE.block
+    }
+  }
+}
+
+/** 深底主卡文字与资产行 */
+export function heroStyles(): {
+  assets: ViewStyle
+  asset: ViewStyle
+  silver: TextStyle
+  gold: TextStyle
+  value: TextStyle
+  number: TextStyle
+} {
+  const onHero = _.isDark ? '#ffffff' : _.colorTinygrailPlain
+  return {
+    assets: { ...flexStyle({ align: 'stretch' }), gap: SPACE.row, marginTop: SPACE.inline },
+    asset: { flex: 1, gap: 0 },
+    silver: { color: _.isDark ? '#cad5e4' : '#596575' },
+    gold: { color: _.isDark ? '#ffd6ae' : '#915200', fontVariant: ['tabular-nums'] },
+    value: { color: onHero, fontVariant: ['tabular-nums'] },
+    number: { fontVariant: ['tabular-nums'] }
+  }
+}

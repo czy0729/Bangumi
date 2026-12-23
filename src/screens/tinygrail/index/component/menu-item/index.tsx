@@ -5,8 +5,7 @@
  * @Last Modified time: 2026-04-20 17:56:56
  */
 import { observer } from 'mobx-react'
-import { Flex, Iconfont, Text, Touchable } from '@components'
-import { _ } from '@stores'
+import { Iconfont, Text, Touchable } from '@components'
 import { stl } from '@utils'
 import { t } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
@@ -14,30 +13,66 @@ import { memoStyles } from './styles'
 
 import type { Props } from './types'
 
-function MenuItem({ style, index, iconStyle, pathname, config, title, icon }: Props) {
+function MenuItem(props: Props) {
+  const { pathname, title } = props
   const navigation = useNavigation()
-
   const styles = memoStyles()
-  const num = _.portrait(2, 4)
+  const config = props.kind === 'trade' ? props.config : undefined
 
-  return (
-    <Touchable
-      style={stl(styles.container, index % num === 0 && styles.left)}
-      onPress={() => {
-        navigation.push(pathname as any, config)
+  function onPress() {
+    navigation.push(pathname as any, config)
+    t('小圣杯.跳转', { to: pathname, ...config })
+  }
 
-        t('小圣杯.跳转', {
-          to: pathname,
-          ...config
-        })
-      }}
-    >
-      <Flex style={stl(styles.block, style)}>
-        <Text type='tinygrailPlain' size={18} bold>
+  if (props.kind === 'trade') {
+    const type = config?.type
+    return (
+      <Touchable style={type ? styles.trade : styles.holding} onPress={onPress} accessibilityRole='button'>
+        <Text type='tinygrailPlain' size={type ? 13 : 14} lineHeight={18} bold={!type}>
           {title}
         </Text>
-        <Iconfont style={stl(styles.icon, iconStyle)} name={icon} size={46} />
-      </Flex>
+        {!!props.count && type && (
+          <Text
+            style={stl(styles.count, styles[type])}
+            size={11}
+            lineHeight={13}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            bold
+          >
+            {props.count}
+          </Text>
+        )}
+      </Touchable>
+    )
+  }
+
+  if (props.kind === 'search') {
+    return (
+      <Touchable style={styles.search} accessibilityRole='button' onPress={onPress}>
+        <Iconfont name='md-search' size={16} color={styles.icon.color} />
+        <Text style={styles.hint} size={12}>{title}</Text>
+      </Touchable>
+    )
+  }
+
+  if (props.kind === 'discover') {
+    return (
+      <Touchable style={styles.discover} onPress={onPress} accessibilityRole='button' accessibilityLabel={title}>
+        <Iconfont style={styles.watermark} name={props.icon} size={60} />
+        <Text type='tinygrailPlain' size={17} lineHeight={22} numberOfLines={1} adjustsFontSizeToFit bold>
+          {title}
+        </Text>
+      </Touchable>
+    )
+  }
+
+  return (
+    <Touchable style={styles.tool} onPress={onPress} accessibilityRole='button'>
+      <Iconfont name={props.icon} size={18} color={styles.icon.color} />
+      <Text style={styles.label} type='tinygrailPlain' size={13} numberOfLines={1} adjustsFontSizeToFit>
+        {title}
+      </Text>
     </Touchable>
   )
 }

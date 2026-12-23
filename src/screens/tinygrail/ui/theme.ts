@@ -85,6 +85,21 @@ export const HERO_GRADIENT = {
   hue: false
 } as const
 
+/** 圣殿外框虹彩色带 */
+export const RAINBOW = ['#bfefff', '#fffdf2', '#c4abff', '#ffceda', '#fff6c0', '#92e9ef'] as const
+
+/** 首页封面与总览主卡渐变 (浅色, 深色) */
+export const HERO_CARD_GRADIENT = {
+  light: ['#e5edff', '#ffffff', '#fff5de'],
+  dark: ['#202e47', '#19263b', '#383443']
+} as const
+
+/** 精炼 25 及以上主卡虹彩渐变 (浅色, 深色) */
+export const HERO_RAINBOW_GRADIENT = {
+  light: [...RAINBOW.map(color => `${color}99`)],
+  dark: ['#17465b', '#293e68', '#493576', '#633453', '#534044', '#185052']
+} as const
+
 /** 契约按钮珐琅渐变 */
 export const ENAMEL_GRADIENT = {
   light: ['#ffe0a1', '#f5b66f'],

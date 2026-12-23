@@ -119,7 +119,6 @@ export default class Action extends Fetch {
 
       info('已更新授权')
       this.setState({
-        loading: false,
         _loaded: getTimestamp()
       })
       this.save()
@@ -139,7 +138,15 @@ export default class Action extends Fetch {
       })
     }
 
-    if (res) await this.loadAccount()
+    if (res) {
+      try {
+        await this.loadAccount()
+      } finally {
+        this.setState({
+          loading: false
+        })
+      }
+    }
     return res
   }
 
