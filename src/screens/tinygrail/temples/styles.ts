@@ -8,9 +8,8 @@ import { _ } from '@stores'
 import { PAGE_BG } from '@tinygrail/ui'
 
 export const memoStyles = _.memoStyles(() => {
-  const backgroundColor = _.select(...PAGE_BG)
   return {
-    page: { flex: 1, backgroundColor },
-    headerBg: { backgroundColor }
+    page: { flex: 1, backgroundColor: _.select(...PAGE_BG) },
+    headerBg: { backgroundColor: _.colorTinygrailContainer }
   }
 })

@@ -18,7 +18,7 @@ export const DISCOVER: Tool[] = [
   { title: '每周萌王', pathname: 'TinygrailTopWeek', icon: 'md-favorite-outline' },
   { title: '番市首富', pathname: 'TinygrailRich', icon: 'md-money' },
   { title: '英灵殿', pathname: 'TinygrailValhall', icon: 'md-looks' },
-  { title: '最新圣殿', pathname: 'TinygrailTemples', icon: 'md-image-aspect-ratio' },
+  { title: '精炼天梯', pathname: 'TinygrailTemples', icon: 'md-image-aspect-ratio' },
   { title: '通天塔 (β)', pathname: 'TinygrailStar', icon: 'md-change-history' },
   { title: '圣殿对战', pathname: 'TinygrailDuel', icon: 'md-videogame-asset' },
   { title: '资金日志', pathname: 'TinygrailLogs', icon: 'md-insert-chart-outlined' },

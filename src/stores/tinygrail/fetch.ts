@@ -247,6 +247,7 @@ export default class Fetch extends Computed {
           monoId: item.CharacterId,
           cover: item.Cover,
           name: item.CharacterName,
+          level: item.Level,
           userId: item.Name,
           userName: item.Nickname,
           refine: item.Refine,

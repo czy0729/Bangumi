@@ -14,6 +14,7 @@ export const memoStyles = _.memoStyles(() => ({
   box: { overflow: 'hidden', backgroundColor: _.colorTinygrailContainer },
   framedBox: { borderRadius: FRAME_RADIUS },
   fill: { position: 'absolute', top: 0, left: 0 },
+  skeletonFill: { position: 'absolute', top: 0, left: 0 },
   fallback: {
     ...flexStyle({ direction: 'column', justify: 'center' }),
     flex: 1,

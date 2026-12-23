@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-12-16 20:18:52
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-12-16 20:22:37
+ * @Last Modified time: 2026-12-24 00:00:00
  */
 import { t } from '@utils/fetch'
 import { TABS } from '../ds'
@@ -14,6 +14,8 @@ export default class Action extends Fetch {
   /** 标签页切换 */
   onChange = (page: number) => {
     if (page === this.state.page) return
+    const tab = TABS[page]
+    if (!tab) return
 
     t('热门榜单.标签页切换', {
       page
@@ -24,7 +26,7 @@ export default class Action extends Fetch {
     })
     this.save()
 
-    const { key } = TABS[page]
+    const { key } = tab
     const { _loaded } = this.list(key)
     if (!_loaded) this.fetchList(key)
   }

@@ -2,15 +2,15 @@
  * @Author: czy0729
  * @Date: 2019-08-25 19:50:36
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-08-29 06:42:00
+ * @Last Modified time: 2026-12-24 00:00:00
  */
 import { useCallback } from 'react'
+import type { ComponentProps } from 'react'
 import { observer } from 'mobx-react'
 import { Loading } from '@components'
 import { PaginationList } from '@_'
 import { _, useStore } from '@stores'
-import TinygrailItem from '@tinygrail/_/item'
-import TinygrailItemRefine from '@tinygrail/_/item-refine'
+import { CharacterRow } from '@tinygrail/ui'
 import { TINYGRAIL_LIST_PROPS } from '@tinygrail/styles'
 import { EVENT } from './ds'
 
@@ -23,11 +23,21 @@ function List({ id }: Props) {
   const { sort } = $.state
 
   const renderItem = useCallback(
-    ({ item, index }) => {
-      const Component = id === 'refine/temple' ? TinygrailItemRefine : TinygrailItem
-      return <Component index={index} event={EVENT} {...item} sort={sort} showMenu showStatus />
+    ({ item, index }: { item: unknown; index: number }) => {
+      const row = item as ComponentProps<typeof CharacterRow>
+      return (
+        <CharacterRow
+          {...row}
+          index={index}
+          rank={row.rank || index + 1}
+          type='chara'
+          event={EVENT}
+          sort={sort}
+          showMenu
+        />
+      )
     },
-    [id, sort]
+    [sort]
   )
 
   const list = $.computedList(id)

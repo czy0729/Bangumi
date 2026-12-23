@@ -6,6 +6,7 @@
  */
 import type { Navigation } from '@types'
 import type Store from './store'
+import type { TempleTabKey } from './ds'
 
 export type StoreType = InstanceType<typeof Store>
 
@@ -14,15 +15,21 @@ export type Ctx = {
   navigation?: Navigation
 }
 
-export type TempleLastItem = {
-  id: number | string
-  avatar?: string
-  userId: string
-  cover?: string
+export type ListProps = {
+  tab: TempleTabKey
+}
+
+export type TempleGridItem = {
+  key: string
+  characterId: string
+  cover: string
   name: string
-  nickname?: string
+  ownerName: string
+  ownerUserId?: string
+  avatar?: string
   level?: number
-  rate?: number
+  refine?: number
   assets: number
   sacrifices: number
+  showRank: boolean
 }

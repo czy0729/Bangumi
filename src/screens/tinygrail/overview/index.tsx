@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2019-08-25 19:12:19
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-11-19 15:41:45
+ * @Last Modified time: 2026-12-24 00:00:00
  */
 import { observer } from 'mobx-react'
 import { Component } from '@components'
@@ -22,7 +22,7 @@ function TinygrailOverview(props: NavigationProps) {
   return (
     <Component id='screen-tinygrail-overview'>
       <StoreContext.Provider value={id}>
-        <TinygrailPage>
+        <TinygrailPage header={false}>
           <Tabs />
         </TinygrailPage>
         <TinygrailHeader title='热门榜单' hm={HM} go />

@@ -17,7 +17,7 @@ export function useTinygrailTemplesPage(props: NavigationProps) {
   const { $ } = context
 
   useMount(() => {
-    $.onHeaderRefresh()
+    $.init()
   })
 
   return context

@@ -17,7 +17,7 @@ export const memoStyles = _.memoStyles(() => {
     cards: scroll,
     grid: {
       paddingHorizontal: SPACE.block / 2,
-      paddingTop: SPACE.block,
+      paddingTop: SPACE.page,
       paddingBottom: _.bottom,
       backgroundColor: pageBgColor()
     },

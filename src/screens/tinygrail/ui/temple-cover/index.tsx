@@ -6,10 +6,11 @@
  *
  * 小圣杯统一圣殿封面: 外框、缺图回退、大图查看与瘦长原图顶部对齐铺满
  */
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Image } from '@components'
+import { Image, Skeleton } from '@components'
+import { IMAGE_FADE_DURATION } from '@components/image/ds'
 import { stl, tinygrailOSS } from '@utils'
 import TempleFrame from '../temple-frame'
 import { FRAME } from '../theme'
@@ -23,6 +24,24 @@ type LoadSizeEvent = {
   source?: { width?: number; height?: number }
 }
 
+type CoverImageProps = {
+  styles: ReturnType<typeof memoStyles>
+  src: string
+  innerW: number
+  visibleH: number
+  innerH: number
+  radius: number
+  imageViewer: boolean
+  imageViewerSrc?: string
+  event?: Props['event']
+  onPress?: () => void
+  onLongPress?: () => void
+  onRatio?: (ratio: number) => void
+}
+
+/** 骨架托底常驻至图片原生淡入结束后移除 */
+const SKELETON_HOLD_MS = IMAGE_FADE_DURATION + 100
+
 /** 瘦长判定阈值: 按宽度铺满后图片高度超过可视框 12% 以上才启用顶部对齐 */
 const TALL_OVERFLOW_RATIO = 1.12
 
@@ -34,6 +53,78 @@ function readRatio(event: LoadSizeEvent) {
     event.nativeEvent ?? event
   const size = payload.source ?? payload
   return size.width && size.height ? size.height / size.width : undefined
+}
+
+/**
+ * 底层骨架第 0 帧就在 <Image> 后方常驻, 避免 Image 内置骨架 120ms 延迟窗口露出白色 box 底色;
+ * 图片在骨架上方正常走原生淡入, 淡入结束后再撤掉底层骨架 (被不透明图片完全覆盖, 卸载不可见)
+ */
+function CoverImage({
+  styles,
+  src,
+  innerW,
+  visibleH,
+  innerH,
+  radius,
+  imageViewer,
+  imageViewerSrc,
+  event,
+  onPress,
+  onLongPress,
+  onRatio
+}: CoverImageProps) {
+  const [skeletonShown, setSkeletonShown] = useState(true)
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current)
+    }
+  }, [])
+
+  const clearSkeletonTimer = () => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current)
+      timerRef.current = null
+    }
+  }
+
+  return (
+    <>
+      {skeletonShown && (
+        <View
+          style={[styles.skeletonFill, { width: innerW, height: visibleH }]}
+          pointerEvents='none'
+        >
+          <Skeleton width={innerW} height={visibleH} type='tinygrail' />
+        </View>
+      )}
+      <Image
+        style={styles.fill}
+        src={src}
+        size={innerW}
+        height={innerH}
+        radius={radius}
+        resizeMode='cover'
+        skeleton={false}
+        imageViewer={imageViewer}
+        imageViewerSrc={imageViewerSrc || src}
+        event={event}
+        onPress={onPress}
+        onLongPress={onLongPress}
+        onLoad={e => {
+          const r = readRatio(e as LoadSizeEvent)
+          if (r) onRatio?.(r)
+          clearSkeletonTimer()
+          timerRef.current = setTimeout(() => setSkeletonShown(false), SKELETON_HOLD_MS)
+        }}
+        onError={() => {
+          clearSkeletonTimer()
+          setSkeletonShown(false)
+        }}
+      />
+    </>
+  )
 }
 
 function TempleCover({
@@ -69,23 +160,21 @@ function TempleCover({
       ratio && innerW * ratio > visibleH * TALL_OVERFLOW_RATIO ? innerW * ratio : visibleH
     content = (
       <>
-        <Image
+        <CoverImage
           key={src}
-          style={styles.fill}
+          styles={styles}
           src={src}
-          size={innerW}
-          height={innerH}
+          innerW={innerW}
+          visibleH={visibleH}
+          innerH={innerH}
           radius={framed ? 0 : radius}
-          resizeMode='cover'
           imageViewer={imageViewer}
-          imageViewerSrc={imageViewerSrc || src}
-          skeletonType='tinygrail'
+          imageViewerSrc={imageViewerSrc}
           event={event}
           onPress={onPress}
           onLongPress={onLongPress}
-          onLoad={e => {
-            const r = readRatio(e as LoadSizeEvent)
-            if (!r || ratioCache.has(src)) return
+          onRatio={r => {
+            if (ratioCache.has(src)) return
             if (ratioCache.size > 500) ratioCache.clear()
             ratioCache.set(src, r)
             // 仅瘦长图需要加高画布时才更新, 普通图完全不触发二次渲染

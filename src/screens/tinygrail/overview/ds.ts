@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2021-03-05 10:27:12
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-01-10 18:19:59
+ * @Last Modified time: 2026-12-24 00:00:00
  */
 import {
   SORT_DJ,
@@ -38,10 +38,6 @@ export const SORT_DS = [
 
 export const TABS = [
   {
-    title: '精炼排行',
-    key: 'refine/temple'
-  },
-  {
     title: '最高股息',
     key: 'msrc'
   },
@@ -58,3 +54,6 @@ export const TABS = [
     key: 'mfc'
   }
 ] as const
+
+/** 标签页缓存版本 (移除精炼排行后页码顺序变化) */
+export const TABS_VERSION = 2
