@@ -102,7 +102,7 @@ export default class ScreenTinygrailValhall extends store<typeof STATE> {
     const { sort, direction } = this.state
     if (item === sort) {
       let nextSort = item
-      let nextDirection = 'down'
+      let nextDirection: '' | 'up' | 'down' = 'down'
       if (direction === 'down') {
         nextDirection = 'up'
       } else if (direction === 'up') {

@@ -20,12 +20,13 @@ import { ITEMS_TYPE } from '@tinygrail/_/characters-modal'
 import { getRefineAction } from '../refine'
 import Fetch from './fetch'
 
-import type { RefineMode, RefineRequestError } from '@stores/tinygrail/types'
+import type { RefineMode } from '@types'
+import type { RefineRequestError } from '@stores/tinygrail/types'
 import type { AuctionsSort, RefineTab, TemplesSort, UsersSort } from '../types'
 
 export default class Action extends Fetch {
   refresh = () => {
-    return queue([
+    return queue<unknown>([
       this.fetchCharacters,
       this.fetchUserLogs,
       this.fetchMyTemple,
@@ -38,7 +39,7 @@ export default class Action extends Fetch {
   refreshAll = async () => {
     await this.refresh()
 
-    return queue([
+    return queue<unknown>([
       this.fetchIssuePrice,
       this.fetchCharaTemple,
       this.fetchValhallChara,

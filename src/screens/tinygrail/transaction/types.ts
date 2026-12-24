@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-07 06:36:55
  */
-import type { Avatar, Navigation, UserId } from '@types'
+import type { Navigation, UserId } from '@types'
 import type Store from './store'
 
 export type StoreType = InstanceType<typeof Store>
@@ -21,7 +21,7 @@ export type DataItem = {
 
 export type DetailItem = {
   userId: UserId
-  avatar: Avatar<'l'>
+  avatar: string
   name: string
   detail: string
   color: string
@@ -34,6 +34,6 @@ export type DetailItem = {
 
 export type LikesItem = {
   userId: UserId
-  avatar: Avatar<'l'>
+  avatar: string
   name: string
 }

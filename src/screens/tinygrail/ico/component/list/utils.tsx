@@ -10,7 +10,7 @@ import { _ } from '@stores'
 import Row from './row'
 import { CARD_MIN_WIDTH } from './ds'
 
-import type { TinygrailItem } from '@stores/tinygrail/types'
+import type { TinygrailItem } from '@types'
 
 type IcoListItem = { item: TinygrailItem; index: number }
 

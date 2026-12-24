@@ -12,7 +12,7 @@ import { FROZEN_OBJECT, LIST_EMPTY } from '@constants'
 import { levelList, sortList } from '@tinygrail/_/utils'
 import State from './state'
 
-import type { Id } from '@types'
+import type { Id, ListEmpty, TinygrailItem, TinygrailMyCharaAssets } from '@types'
 
 export default class Computed extends State {
   /** 用户 ID */
@@ -21,7 +21,7 @@ export default class Computed extends State {
   }
 
   /** 资产概览 */
-  @computed get myCharaAssets() {
+  @computed get myCharaAssets(): TinygrailMyCharaAssets {
     // 我的持仓页面支持自己和他人公用, 当有用户 ID 时, 为显示他人持仓页面
     if (this.userId) {
       // 构造跟自己持仓一样的数据结构
@@ -55,17 +55,17 @@ export default class Computed extends State {
   }
 
   /** 角色原始数据 */
-  @computed get originalChara() {
+  @computed get originalChara(): ListEmpty<TinygrailItem> {
     return this.myCharaAssets.chara
   }
 
   /** 圣殿原始数据 */
-  @computed get originalTemple() {
+  @computed get originalTemple(): ListEmpty<TinygrailItem> {
     return tinygrailStore.temple(this.userId)
   }
 
   /** 圣殿 */
-  @computed get temple() {
+  @computed get temple(): ListEmpty<TinygrailItem> {
     const { templeLevel, templeSort, direction } = this.state
 
     // 如果不需要筛选和排序，直接返回原始数据
@@ -85,8 +85,8 @@ export default class Computed extends State {
   }
 
   /** 角色列表 (等级筛选、排序) */
-  @computed get charaList() {
-    if (!this.originalChara.list?.length) return LIST_EMPTY
+  @computed get charaList(): ListEmpty<TinygrailItem> {
+    if (!this.originalChara.list?.length) return LIST_EMPTY as ListEmpty<TinygrailItem>
 
     const { sort, level, direction } = this.state
 
@@ -140,11 +140,11 @@ export default class Computed extends State {
   })
 
   /** 人物和圣殿合组合总览列表 */
-  @computed get mergeList() {
+  @computed get mergeList(): ListEmpty<TinygrailItem> {
     const { chara } = this.myCharaAssets
-    if (!chara._loaded || !this.originalTemple._loaded) return LIST_EMPTY
+    if (!chara._loaded || !this.originalTemple._loaded) return LIST_EMPTY as ListEmpty<TinygrailItem>
 
-    const map = {}
+    const map: Record<Id, TinygrailItem> = {}
 
     // 初始化角色数据
     chara.list.forEach(item => {

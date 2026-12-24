@@ -13,7 +13,7 @@ import store from '@utils/store'
 import { levelList, sortList } from '@tinygrail/_/utils'
 import { NAMESPACE, STATE, TABS } from './ds'
 
-import type { ListKey } from '@stores/tinygrail/types'
+import type { TinygrailListType } from '@types'
 
 export default class ScreenTinygrailNew extends store<typeof STATE> {
   state = observable(STATE)
@@ -34,7 +34,7 @@ export default class ScreenTinygrailNew extends store<typeof STATE> {
   }
 
   // -------------------- fetch --------------------
-  fetchList = (key: ListKey) => {
+  fetchList = (key: TinygrailListType) => {
     return tinygrailStore.fetchList(key)
   }
 
@@ -56,11 +56,11 @@ export default class ScreenTinygrailNew extends store<typeof STATE> {
     return data
   }
 
-  list = computedFn((key: ListKey = 'recent') => {
+  list = computedFn((key: TinygrailListType = 'recent') => {
     return tinygrailStore.list(key)
   })
 
-  computedList = computedFn((key: ListKey) => {
+  computedList = computedFn((key: TinygrailListType) => {
     const { sort, level, direction } = this.state
     const list = this.list(key)
     if (!list._loaded) return list
@@ -134,7 +134,7 @@ export default class ScreenTinygrailNew extends store<typeof STATE> {
     const { sort, direction } = this.state
     if (item === sort) {
       let nextSort = item
-      let nextDirection = 'down'
+      let nextDirection: '' | 'up' | 'down' = 'down'
       if (direction === 'down') {
         nextDirection = 'up'
       } else if (direction === 'up') {

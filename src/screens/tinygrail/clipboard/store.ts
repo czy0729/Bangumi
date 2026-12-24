@@ -13,7 +13,7 @@ import store from '@utils/store'
 import { HOST } from '@constants'
 import { throttleInfo } from '../_/utils'
 
-import type { MonoId, Navigation } from '@types'
+import type { Id, Navigation } from '@types'
 import type { EXCLUDE_STATE } from './ds'
 
 export default class ScreenTinygrailClipboard extends store<typeof EXCLUDE_STATE> {
@@ -78,7 +78,7 @@ export default class ScreenTinygrailClipboard extends store<typeof EXCLUDE_STATE
     )
   }
 
-  batchICO = async (ids: MonoId[]) => {
+  batchICO = async (ids: Id[]) => {
     t('粘贴板.一键注资', {
       length: ids.length
     })

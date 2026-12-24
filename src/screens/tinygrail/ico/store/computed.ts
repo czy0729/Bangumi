@@ -9,8 +9,7 @@ import { computedFn } from '@utils/computed-fn'
 import { TABS } from '../ds'
 import State from './state'
 
-import type { Id } from '@types'
-import type { TinygrailItem } from '@stores/tinygrail/types'
+import type { Id, TinygrailItem } from '@types'
 import type { TabsKey } from '../types'
 
 export default class Computed extends State {

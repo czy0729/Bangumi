@@ -18,9 +18,9 @@ import { ELLIPSIS, LABEL, VALUE } from '../ds'
 import IcoProgress from '../progress'
 import { memoStyles } from './styles'
 
-import type { Props } from './types'
+import type { IcoFacts } from '../types'
 
-function CardFacts(props: Props) {
+function CardFacts(props: IcoFacts) {
   const styles = memoStyles()
   const { users, highlight, price, amount, nextLevel } = props
   return (

@@ -4,7 +4,7 @@
  */
 import { HTMLDecode } from '@utils'
 
-import type { TinygrailRedPacketLogItem } from '@stores/tinygrail/types'
+import type { TinygrailRedPacketLogItem } from '@types'
 
 /** 解析红包记录描述 */
 export function parseDescription(item: TinygrailRedPacketLogItem) {

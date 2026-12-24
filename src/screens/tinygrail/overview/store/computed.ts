@@ -20,10 +20,11 @@ export default class Computed extends State {
 
   @computed get levelMap() {
     const { list } = this.list(this.currentKey)
-    const data = {}
-    list.forEach((item: { level: string | number }) =>
-      data[item.level] ? (data[item.level] += 1) : (data[item.level] = 1)
-    )
+    const data: Record<string | number, number> = {}
+    list.forEach(item => {
+      const level = item.level ?? 'undefined'
+      data[level] = (data[level] || 0) + 1
+    })
     return data
   }
 

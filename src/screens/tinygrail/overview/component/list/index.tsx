@@ -5,12 +5,13 @@
  * @Last Modified time: 2026-12-24 00:00:00
  */
 import { useCallback } from 'react'
-import type { ComponentProps } from 'react'
 import { observer } from 'mobx-react'
 import { Loading } from '@components'
 import { PaginationList } from '@_'
 import { _, useStore } from '@stores'
 import { CharacterRow } from '@tinygrail/ui'
+
+import type { CharacterRowProps } from '@tinygrail/ui'
 import { TINYGRAIL_LIST_PROPS } from '@tinygrail/styles'
 import { EVENT } from './ds'
 
@@ -24,7 +25,7 @@ function List({ id }: Props) {
 
   const renderItem = useCallback(
     ({ item, index }: { item: unknown; index: number }) => {
-      const row = item as ComponentProps<typeof CharacterRow>
+      const row = item as CharacterRowProps
       return (
         <CharacterRow
           {...row}

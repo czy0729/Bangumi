@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-22 09:23:21
  */
-import type { TinygrailItem } from '@stores/tinygrail/types'
+import type { TinygrailItem } from '@types'
 
 export function characterKey(item: TinygrailItem, index: number) {
   return String(item.id ?? item.monoId ?? `row-${index}`)

@@ -6,12 +6,7 @@
  *
  * 圣殿精炼报价、风险校验与记录展示
  */
-import type {
-  RefineHistoryRow,
-  RefineMode,
-  RefinePanel,
-  RefineRequest
-} from '@stores/tinygrail/types'
+import type { RefineHistoryRow, RefineMode, RefinePanel, RefineRequest } from '@types'
 
 export const TABS = ['精炼', '规则', '记录'] as const
 export const MODES = ['普通', '稳固', '极限'] as const

@@ -16,7 +16,7 @@ import { parseDescription } from './utils'
 import { MAX_AMOUNT, MIN_AMOUNT } from './ds'
 import { memoStyles } from './styles'
 
-import type { TinygrailRedPacketLogItem } from '@stores/tinygrail/types'
+import type { TinygrailRedPacketLogItem } from '@types'
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 

@@ -2,232 +2,254 @@
  * @Author: czy0729
  * @Date: 2022-10-28 21:44:50
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-22 09:23:21
+ * @Last Modified time: 2026-12-24 03:14:00
+ *
+ * 小圣杯 store 内部状态与私有类型
  */
-import type { Loaded, Override, UserId } from '@types'
-import type { INIT_CHARACTERS_ITEM, INIT_RICH } from './init'
+import type {
+  Id,
+  ListEmpty,
+  MonoId,
+  RefinePayload,
+  TinygrailAssets,
+  TinygrailAuctionListItem,
+  TinygrailAuctionStatusModel,
+  TinygrailBalanceModel,
+  TinygrailBoardMembers,
+  TinygrailCharaAssets,
+  TinygrailDepthModel,
+  TinygrailInitialItem,
+  TinygrailItem,
+  TinygrailKline,
+  TinygrailMyCharaAssets,
+  TinygrailMyTemple,
+  TinygrailPic,
+  TinygrailRedPacketLogItem,
+  TinygrailRefineTempleItem,
+  TinygrailRichItem,
+  TinygrailRichSort,
+  TinygrailStarLogItem,
+  TinygrailTestModel,
+  TinygrailTopWeekHistoryItem,
+  TinygrailTopWeekItem,
+  TinygrailUserItem,
+  TinygrailUserLogs,
+  TinygrailValhallCharaModel,
+  UserId
+} from '@types'
 
-export type ListKey =
-  | 'mvc'
-  | 'mrc'
-  | 'mfc'
-  | 'mvi'
-  | 'mpi'
-  | 'rai'
-  | 'mri'
-  | 'recent'
-  | 'tnbc'
-  | 'nbc'
-  | 'msrc'
-  | 'bid'
-  | 'asks'
-  | 'auction'
-
-export type Characters = typeof INIT_CHARACTERS_ITEM & {
-  assets?: number
-  state?: number
-  _loaded: Loaded
-}
-
-export type MyTemple = {
-  avatar: string
-  id: number
-  cover: string
-  name: string
-  nickname: string
-  level: number
-  assets: number
-  sacrifices: number
-  userStarForces: number
-  refine: number
-  lastActive: string
-  _loaded: Loaded
-}
-
-export type RefineMode = 0 | 1 | 2
-
-export type RefineOutcome = 0 | 1 | 2 | 3 | 4
-
-export type RefineOption = {
-  Mode: RefineMode
-  Cost: number
-  Odds: number[]
-  BaseOdds: number[]
-}
-
-export type RefineHistoryRow = Pick<RefineOption, 'Mode' | 'Cost'> & {
-  Id: number | string
-  LogTime: string
-  Outcome: RefineOutcome
-  PreviousLevel: number
-  FinalLevel: number
-  Odds: string
-}
-
-export type RefinePanel = {
-  Refine: number
-  Peak: number
-  Assets: number
-  Sacrifices: number
-  Balance: number
-  Legacy: boolean
-  Previous?: RefineOutcome | -1 | null
-  Attempts: number
-  TotalCost: number | string
-  Quote: string | number
-  Options: RefineOption[]
-  History: RefineHistoryRow[]
-}
-
-export type RefinePayload = {
-  State: number
-  Message?: string
-  Value?: unknown
-}
-
+/** 精炼接口原始响应 */
 export type RefineResponse = {
+  /** 响应数据（对象或纯文本） */
   data: RefinePayload | string
+
+  /** 底层请求对象 */
   request?: {
+    /** 原始响应文本 */
     _response?: string
+
+    /** 原始响应文本 */
     responseText?: string
   }
 }
 
+/** 精炼请求错误 */
 export type RefineRequestError = Error & {
   /** 失败后是否需要刷新面板核对服务端状态 */
   needsRefresh?: boolean
 }
 
-export type RefineRequest = Pick<RefineOption, 'Mode'> &
-  Pick<RefinePanel, 'Quote'> & {
-    AcceptLegacyRisk: boolean
-  }
+/** 小圣杯 store 状态 */
+export type TinygrailState = {
+  /** 授权 cookie */
+  cookie: string
 
-export type TinygrailItemsItem = {
-  id: number
-  name: string
-  icon: string
-  line: string
-  amount: number
-  last: string
-}
+  /** 用户唯一标识 */
+  hash: string
 
-export type TinygrailTopWeekHistoryItem = {
-  assets: number
-  avatar: string
-  extra: number
-  id: number
-  level: number
-  name: string
-  price: number
-  rank: number
-  sacrifices: number
-  type: number
-}
+  /** 全局人物数据 */
+  characters: Record<Id, TinygrailItem>
 
-export type TinygrailTopWeekItem = Override<
-  TinygrailTopWeekHistoryItem,
-  {
-    extraChange?: number
-    rankChange?: number | 'new'
-    typeChange?: number
-  }
->
+  /** 最高市值 */
+  mvc: ListEmpty<TinygrailItem>
 
-export type TinygrailStarLogsItem = {
-  amount: number
-  fromMonoId: number
-  icon: string
-  id: number
-  monoId: number
-  name: string
-  oldRank: number
-  rank: number
-  stars: number
-  time: string
-  type: number
-  userId: number
-  userName: string
-}
+  /** 最大涨幅 */
+  mrc: ListEmpty<TinygrailItem>
 
-export type TinygrailRedPacketLogItem = {
-  id: number
-  userId: number
-  relatedName: string
-  change: number
-  description: string
-  logTime: string
-  type: number
-  state: number
-}
+  /** 最大跌幅 */
+  mfc: ListEmpty<TinygrailItem>
 
-/** 番市首富排序 */
-export type RichSort = keyof typeof INIT_RICH
+  /** ICO 最多资金 */
+  mvi: ListEmpty<TinygrailItem>
 
-/** 小圣杯角色项 (持仓 / 圣殿 / 全部角色等列表通用) */
-export type TinygrailItem = {
-  id: number
+  /** ICO 最高人气 */
+  mpi: ListEmpty<TinygrailItem>
 
-  /** 以下字段来自接口或解析结果, 可能缺失 */
-  amount?: number
-  asks?: number
-  assets?: number
-  bids?: number
-  bonus?: number
-  change?: number | string
-  cLevel?: number
-  cover?: string
-  crown?: number
-  current?: number
-  end?: string
-  fluctuation?: number | string
-  icon?: string
-  icoId?: number
-  lastDeal?: string
-  lastOrder?: string
-  level?: number
-  listedDate?: string
-  marketValue?: number
-  monoId?: number
-  name?: string
-  price?: number
-  rank?: number
-  rate?: number
-  refine?: number
-  sa?: number
-  sacrifices?: number
-  st?: number
-  starForces?: number
-  stars?: number
-  state?: number
-  subjectId?: number
-  subjectName?: string
-  total?: number
-  userStarForces?: number
-  users?: number
-  _loaded?: Loaded
-}
+  /** ICO 最近活跃 */
+  rai: ListEmpty<TinygrailItem>
 
-/** 董事会成员，来自 fetchUsers */
-export type BoardMember = {
-  name: string
-  nickName: string
-  avatar: string
-  balance: number
-  lastIndex: number
-  lastActiveDate: string
-}
+  /** ICO 即将结束 */
+  mri: ListEmpty<TinygrailItem>
 
-/** 番市首富用户项 (fetchRich 生成, assets / total / share 为 toFixed 结果) */
-export type TinygrailRichItem = {
-  avatar: string
-  nickname: string
-  userId: UserId
-  assets: string
-  total: string
-  share: string
-  principal: number
-  lastActiveDate: string
-  lastIndex: number
-  state: number
+  /** 最近活跃 */
+  recent: ListEmpty<TinygrailItem>
+
+  /** 新番市值 */
+  tnbc: ListEmpty<TinygrailItem>
+
+  /** 新番活跃 */
+  nbc: ListEmpty<TinygrailItem>
+
+  /** 最高股息 */
+  msrc: ListEmpty<TinygrailItem>
+
+  /** 精炼排行 */
+  refine_temple: ListEmpty<TinygrailRefineTempleItem>
+
+  /** 番市首富 */
+  rich: Record<TinygrailRichSort, ListEmpty<TinygrailRichItem>>
+
+  /** K线 */
+  kline: Record<string, TinygrailKline>
+
+  /** 深度图 */
+  depth: Record<string, TinygrailDepthModel>
+
+  /** 用户资产 */
+  assets: TinygrailAssets
+
+  /** 其他用户资产 */
+  userAssets: Record<UserId, TinygrailAssets>
+
+  /** 用户资产概览信息 */
+  charaAssets: Record<UserId, TinygrailCharaAssets>
+
+  /** 我的挂单和交易记录 */
+  userLogs: Record<string, TinygrailUserLogs>
+
+  /** 我的买单 */
+  bid: ListEmpty<TinygrailItem>
+
+  /** 我的买单映射 <人物 ID, index> */
+  bidMap: Record<Id, number>
+
+  /** 我的卖单 */
+  asks: ListEmpty<TinygrailItem>
+
+  /** 我的卖单映射 <人物 ID, index> */
+  asksMap: Record<Id, number>
+
+  /** 我的持仓 */
+  myCharaAssets: TinygrailMyCharaAssets
+
+  /** 资金日志 */
+  balance: ListEmpty<TinygrailBalanceModel>
+
+  /** 记录所有角色的头像 (用于没有头像的列表) */
+  iconsCache: Record<Id, string>
+
+  /** ICO 参与者 */
+  initial: Record<Id, ListEmpty<TinygrailInitialItem>>
+
+  /** 董事会 */
+  users: Record<MonoId, TinygrailBoardMembers>
+
+  /** 角色奖池 */
+  charaPool: Record<MonoId, number>
+
+  /** 用户圣殿 */
+  temple: Record<UserId, ListEmpty<TinygrailItem>>
+
+  /** 用户所有角色信息 */
+  charaAll: Record<UserId, ListEmpty<TinygrailItem>>
+
+  /** 我的圣殿 */
+  myTemple: Record<Id, TinygrailMyTemple>
+
+  /** 角色圣殿 */
+  charaTemple: Record<Id, ListEmpty<TinygrailMyTemple>>
+
+  /** 可拍卖信息 */
+  valhallChara: Record<Id, TinygrailValhallCharaModel>
+
+  /** 上周拍卖记录 */
+  auctionList: Record<Id, ListEmpty<TinygrailAuctionListItem>>
+
+  /** 英灵殿 */
+  valhallList: ListEmpty<TinygrailItem>
+
+  /** 我的道具 */
+  items: ListEmpty<TinygrailUserItem>
+
+  /** 我的拍卖 */
+  auction: ListEmpty<TinygrailItem>
+
+  /** 我的拍卖映射 <人物 ID, index> */
+  auctionMap: Record<Id, number>
+
+  /** 当前拍卖状态 */
+  auctionStatus: Record<Id, TinygrailAuctionStatusModel>
+
+  /** 角色发行价 */
+  issuePrice: Record<Id, number>
+
+  /** 最近圣殿 */
+  templeLast: ListEmpty<TinygrailItem>
+
+  /** 每周萌王 */
+  topWeek: ListEmpty<TinygrailTopWeekItem>
+
+  /** 历史萌王 */
+  topWeekHistory: Record<number, ListEmpty<TinygrailTopWeekHistoryItem>>
+
+  /** 检测用户有多少圣殿 */
+  templeTotal: Record<UserId, number>
+
+  /** 检测用户有多少角色 */
+  charaTotal: Record<UserId, number>
+
+  /** 红包记录 */
+  redPacketLog: Record<UserId, ListEmpty<TinygrailRedPacketLogItem>>
+
+  /** 卖一推荐 */
+  advanceList: ListEmpty<TinygrailItem>
+
+  /** 买一推荐 */
+  advanceBidList: ListEmpty<TinygrailItem>
+
+  /** 竞拍推荐 */
+  advanceAuctionList: ListEmpty<TinygrailItem>
+
+  /** 竞拍推荐 (按固定资产) */
+  advanceAuctionList2: ListEmpty<TinygrailItem>
+
+  /** 献祭推荐 */
+  advanceSacrificeList: ListEmpty<TinygrailItem>
+
+  /** 低价股 */
+  advanceState: ListEmpty<TinygrailItem>
+
+  /** 角色本地收藏 */
+  collected: Record<Id, number>
+
+  /** 通天塔(α) */
+  star: Record<string, ListEmpty<TinygrailItem>>
+
+  /** 通天塔(α)记录 */
+  starLogs: ListEmpty<TinygrailStarLogItem>
+
+  /** 幻想乡 */
+  fantasy: ListEmpty<TinygrailItem>
+
+  /** 股息预测 */
+  test: TinygrailTestModel
+
+  /** 为谁设置塔图 */
+  pic: TinygrailPic
+
+  /** @deprecated */
+  _webview: boolean
+
+  /** StockPreview 展开/收起 */
+  _stockPreview: boolean
 }

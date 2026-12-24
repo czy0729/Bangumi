@@ -16,7 +16,7 @@ import type { Props } from './types'
 
 function Icon({ style, id, monoId, name, icon, size, hideFavoriteBorder, event }: Props) {
   const navigation = useNavigation()
-  const favorite = !hideFavoriteBorder && tinygrailStore.collected(id)
+  const favorite = !hideFavoriteBorder && tinygrailStore.collected(id) > 0
 
   const handlePress = useCallback(() => {
     navigation.push('Mono', {

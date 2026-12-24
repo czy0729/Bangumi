@@ -4,8 +4,8 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-02-07 07:48:37
  */
-import type { TinygrailItemsItem } from '@stores/tinygrail/types'
+import type { TinygrailUserItem } from '@types'
 
 export type Props = {
-  item: TinygrailItemsItem
+  item: TinygrailUserItem
 }

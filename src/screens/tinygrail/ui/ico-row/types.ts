@@ -6,8 +6,7 @@
  *
  * ICO 榜单条目类型
  */
-import type { EventType, Id } from '@types'
-import type { TinygrailItem } from '@stores/tinygrail/types'
+import type { EventType, Id, TinygrailItem } from '@types'
 
 /** ICO 条目派生展示指标 */
 export type IcoFacts = {
@@ -27,7 +26,10 @@ export type IcoFacts = {
   userPercent: number
 }
 
-export type Props = Omit<TinygrailItem, 'id' | 'monoId'> & {
+export type Props = Omit<TinygrailItem, 'id' | 'monoId' | 'type'> & {
+  /** 项类型 */
+  type?: string | number
+
   /** 角色 Id */
   id: Id
 

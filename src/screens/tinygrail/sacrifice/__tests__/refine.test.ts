@@ -10,7 +10,7 @@ import { tinygrailStore } from '@stores'
 import { amount, effect, fee, getRefineAction, historyChange, historyOdds, MODES } from '../refine'
 import Action from '../store/action'
 
-import type { RefineHistoryRow, RefinePanel } from '@stores/tinygrail/types'
+import type { RefineHistoryRow, RefinePanel } from '@types'
 
 jest.mock('@tinygrail/_/characters-modal', () => ({ ITEMS_TYPE: {} }))
 jest.mock('@utils', () => ({ feedback: jest.fn() }))

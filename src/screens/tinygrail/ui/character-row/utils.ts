@@ -111,7 +111,7 @@ export function metric(item: Props) {
         : `恢复时间 ${Math.max(1, Math.ceil(remain / Number(refine)))} 天`
     }
     case SORT_DQZD.value: {
-      if (fluctuation == null || fluctuation === '') return '涨跌 —'
+      if (fluctuation == null) return '涨跌 —'
       const value = Number(fluctuation) || 0
       return `涨跌 ${value > 0 ? '+' : ''}${toFixed(value, 2)}%`
     }

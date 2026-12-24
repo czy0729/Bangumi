@@ -148,7 +148,7 @@ export default class Action extends Fetch {
     let count = 0
     if (ids.length) {
       // 多选模式选择要从最后选择的角色索引处开始
-      startIndex = Math.max(...ids.map(id => list.findIndex(item => item.id == id)))
+      startIndex = Math.max(...ids.map(id => list.findIndex(item => String(item.id) === id)))
     }
 
     list
@@ -275,7 +275,7 @@ export default class Action extends Fetch {
         const errorIds = []
         for (const id of ids) {
           try {
-            const item = list.find(item => item.id == id)
+            const item = list.find(item => String(item.id) === id)
             if (item) {
               const { current, state, level } = item
               let price = 0
@@ -292,17 +292,17 @@ export default class Action extends Fetch {
               } else {
                 price = current
               }
-              const { State } = await tinygrailStore.doAsk({
+              const success = await tinygrailStore.doAsk({
                 monoId: id,
                 price: Math.max(getCharaLevelLowestPrice(level), price),
                 amount: state,
                 isIce: false
               })
 
-              if (State === 1) {
-                errorIds.push(id)
-              } else {
+              if (success) {
                 successIds.push(id)
+              } else {
+                errorIds.push(id)
               }
             }
           } catch (error) {
@@ -335,7 +335,7 @@ export default class Action extends Fetch {
     const items = []
     for (const id of ids) {
       try {
-        const item = list.list.find(item => item.id == id)
+        const item = list.list.find(item => String(item.id) === id)
         if (item) {
           items.push(item)
         }

@@ -6,11 +6,11 @@
  *
  * 董事会成员项参数
  */
-import type { BoardMember } from '../../../types'
+import type { TinygrailBoardMember } from '@types'
 
 export type Props = {
   /** 成员信息 */
-  member: BoardMember
+  member: TinygrailBoardMember
 
   /** 成员排名 */
   index: number

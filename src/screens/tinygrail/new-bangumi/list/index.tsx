@@ -39,7 +39,6 @@ function List({ id }) {
       initialNumToRender={24}
       maxToRenderPerBatch={24}
       updateCellsBatchingPeriod={24}
-      lazy={24}
       scrollToTop={TABS[page].key === id}
       renderItem={renderItem}
       onHeaderRefresh={() => $.fetchList(id)}

@@ -52,23 +52,27 @@ import Fetch from './fetch'
 import { isRefinePanel, parseRefineJSON } from './utils'
 import { TEXT_TINYGRAIL_WARNING } from './ds'
 
-import type { ApiTinygrailMagic } from '@constants/api/types'
 import type {
+  DuelLobby,
+  DuelOnlineRecord,
+  DuelRankingResult,
+  DuelResponse,
+  DuelState,
+  DuelTurnRaw,
   Id,
   MonoId,
-  TinygrailMagicValue,
-  TinygrailResponse,
-  TinygrailSearchItem,
-  UserId
-} from '@types'
-import type {
   RefineHistoryRow,
   RefinePanel,
   RefinePayload,
   RefineRequest,
-  RefineRequestError,
-  RefineResponse
-} from './types'
+  TinygrailMagicType,
+  TinygrailMagicValue,
+  TinygrailOssSignature,
+  TinygrailResponse,
+  TinygrailSearchItem,
+  UserId
+} from '@types'
+import type { RefineRequestError, RefineResponse } from './types'
 
 const DUEL_READ_TIMEOUT = 15000
 const DUEL_WRITE_TIMEOUT = 40000
@@ -106,7 +110,7 @@ export default class Action extends Fetch {
   }
 
   private requestRefineV2 = async (url: string, body?: RefineRequest): Promise<RefinePanel> => {
-    const response = (await this.fetch(
+    const response = (await this.request(
       url,
       !!body,
       body,
@@ -347,7 +351,7 @@ export default class Action extends Fetch {
   // -------------------- action --------------------
   /** 买入 */
   doBid = async ({ monoId, price, amount, isIce }): Promise<boolean> => {
-    const result = await this.fetch(API_TINYGRAIL_BID(monoId, price, amount, isIce), true)
+    const result = await this.request(API_TINYGRAIL_BID(monoId, price, amount, isIce), true)
     if (result.data.State === 0) {
       return true
     }
@@ -356,14 +360,14 @@ export default class Action extends Fetch {
 
   /** 卖出 */
   doAsk = async ({ monoId, price, amount, isIce }): Promise<boolean> => {
-    const result = await this.fetch(API_TINYGRAIL_ASK(monoId, price, amount, isIce), true)
+    const result = await this.request(API_TINYGRAIL_ASK(monoId, price, amount, isIce), true)
     if (result.data.State === 0) return true
     return false
   }
 
   /** 取消买入 */
   doCancelBid = async ({ id }): Promise<boolean> => {
-    const result = await this.fetch(API_TINYGRAIL_CANCEL_BID(id), true)
+    const result = await this.request(API_TINYGRAIL_CANCEL_BID(id), true)
     if (result.data.State === 0) {
       return true
     }
@@ -372,7 +376,7 @@ export default class Action extends Fetch {
 
   /** 取消卖出 */
   doCancelAsk = async ({ id }): Promise<boolean> => {
-    const result = await this.fetch(API_TINYGRAIL_CANCEL_ASK(id), true)
+    const result = await this.request(API_TINYGRAIL_CANCEL_ASK(id), true)
     if (result.data.State === 0) {
       return true
     }
@@ -381,7 +385,7 @@ export default class Action extends Fetch {
 
   /** 参与 ICO */
   doJoin = async ({ id, amount }): Promise<boolean> => {
-    const result = await this.fetch(API_TINYGRAIL_JOIN(id, amount), true)
+    const result = await this.request(API_TINYGRAIL_JOIN(id, amount), true)
     if (result.data.State === 0) {
       return true
     }
@@ -390,25 +394,25 @@ export default class Action extends Fetch {
 
   /** 资产重组 */
   doSacrifice = async ({ monoId, amount, isSale }): Promise<TinygrailResponse<unknown>> => {
-    const { data } = await this.fetch(API_TINYGRAIL_SACRIFICE(monoId, amount, isSale), true)
+    const { data } = await this.request(API_TINYGRAIL_SACRIFICE(monoId, amount, isSale), true)
     return data
   }
 
   /** 拍卖 */
   doAuction = async ({ monoId, price, amount }): Promise<TinygrailResponse<unknown>> => {
-    const { data } = await this.fetch(API_TINYGRAIL_AUCTION(monoId, price, amount), true)
+    const { data } = await this.request(API_TINYGRAIL_AUCTION(monoId, price, amount), true)
     return data
   }
 
   /** 取消拍卖 */
   doAuctionCancel = async ({ id }): Promise<TinygrailResponse<unknown>> => {
-    const { data } = await this.fetch(API_TINYGRAIL_AUCTION_CANCEL(id), true)
+    const { data } = await this.request(API_TINYGRAIL_AUCTION_CANCEL(id), true)
     return data
   }
 
   /** 圣殿对战大厅 */
-  fetchDuelLobby = async () => {
-    const res = await this.fetch(
+  fetchDuelLobby = async (): Promise<DuelResponse<DuelLobby> | undefined> => {
+    const res = await this.request<DuelLobby>(
       API_TINYGRAIL_DUEL_LOBBY(),
       false,
       undefined,
@@ -434,8 +438,8 @@ export default class Action extends Fetch {
     revision: number
     requestId: string
     owner: number
-  }) => {
-    const res = await this.fetch(
+  }): Promise<DuelResponse<{ state: DuelState }> | undefined> => {
+    const res = await this.request<{ state: DuelState }>(
       API_TINYGRAIL_DUEL_START(),
       true,
       { hero, auto, units, revision, requestId, owner },
@@ -461,8 +465,8 @@ export default class Action extends Fetch {
     revision: number
     requestId: string
     owner: number
-  }) => {
-    const res = await this.fetch(
+  }): Promise<DuelResponse<{ state: DuelState; turn?: DuelTurnRaw }> | undefined> => {
+    const res = await this.request<{ state: DuelState; turn?: DuelTurnRaw }>(
       API_TINYGRAIL_DUEL_ACTION(),
       true,
       { auto, boost, change, revision, requestId, owner },
@@ -484,8 +488,17 @@ export default class Action extends Fetch {
     revision: number
     requestId: string
     owner: number
-  }) => {
-    const res = await this.fetch(
+  }): Promise<
+    | DuelResponse<{
+        hash?: string
+        quote?: { rows?: { card?: { Id?: number } }[] }
+      }>
+    | undefined
+  > => {
+    const res = await this.request<{
+      hash?: string
+      quote?: { rows?: { card?: { Id?: number } }[] }
+    }>(
       API_TINYGRAIL_DUEL_PREVIEW(),
       true,
       { keep, revision, requestId, owner },
@@ -509,8 +522,8 @@ export default class Action extends Fetch {
     revision: number
     requestId: string
     owner: number
-  }) => {
-    const res = await this.fetch(
+  }): Promise<DuelResponse<{ state: DuelState }> | undefined> => {
+    const res = await this.request<{ state: DuelState }>(
       API_TINYGRAIL_DUEL_CLAIM(),
       true,
       { keep, quote, revision, requestId, owner },
@@ -532,8 +545,8 @@ export default class Action extends Fetch {
     players?: boolean
     page?: number
     mode?: string
-  } = {}) => {
-    const res = await this.fetch(
+  } = {}): Promise<DuelResponse<DuelRankingResult> | undefined> => {
+    const res = await this.request<DuelRankingResult>(
       API_TINYGRAIL_DUEL_RANKING(days, players, page, mode),
       false,
       undefined,
@@ -545,8 +558,10 @@ export default class Action extends Fetch {
   }
 
   /** 圣殿对战账号对局记录 */
-  fetchDuelHistory = async () => {
-    const res = await this.fetch(
+  fetchDuelHistory = async (): Promise<
+    DuelResponse<DuelOnlineRecord[] | { matches?: DuelOnlineRecord[] }> | undefined
+  > => {
+    const res = await this.request<DuelOnlineRecord[] | { matches?: DuelOnlineRecord[] }>(
       API_TINYGRAIL_DUEL_HISTORY(),
       false,
       undefined,
@@ -558,20 +573,20 @@ export default class Action extends Fetch {
   }
 
   /** 每周分红 */
-  doBonus = async (): Promise<TinygrailResponse<unknown>> => {
-    const { data } = await this.fetch(API_TINYGRAIL_BONUS(), true)
+  doBonus = async (): Promise<TinygrailResponse<string>> => {
+    const { data } = await this.request<string>(API_TINYGRAIL_BONUS(), true)
     return data
   }
 
   /** 每日签到 */
-  doBonusDaily = async (): Promise<TinygrailResponse<unknown>> => {
-    const { data } = await this.fetch(API_TINYGRAIL_BONUS_DAILY(), true)
+  doBonusDaily = async (): Promise<TinygrailResponse<string>> => {
+    const { data } = await this.request<string>(API_TINYGRAIL_BONUS_DAILY(), true)
     return data
   }
 
   /** 节日福利 */
-  doBonusHoliday = async (): Promise<TinygrailResponse<unknown>> => {
-    const { data } = await this.fetch(API_TINYGRAIL_BONUS_HOLIDAY(), true)
+  doBonusHoliday = async (): Promise<TinygrailResponse<string>> => {
+    const { data } = await this.request<string>(API_TINYGRAIL_BONUS_HOLIDAY(), true)
     return data
   }
 
@@ -580,8 +595,8 @@ export default class Action extends Fetch {
     userId: UserId,
     amount: number = 10000,
     message: string = ''
-  ): Promise<TinygrailResponse<unknown>> => {
-    const { data } = await this.fetch(API_TINYGRAIL_SEND_RED_PACKET(userId, amount, message), true)
+  ): Promise<TinygrailResponse<string>> => {
+    const { data } = await this.request<string>(API_TINYGRAIL_SEND_RED_PACKET(userId, amount, message), true)
     return data
   }
 
@@ -594,12 +609,12 @@ export default class Action extends Fetch {
     isTemple
   }: {
     monoId?: Id
-    type?: ApiTinygrailMagic
+    type?: TinygrailMagicType
     toMonoId?: Id
     amount?: number
     isTemple?: boolean
   }): Promise<TinygrailResponse<TinygrailMagicValue>> => {
-    const { data } = await this.fetch(
+    const { data } = await this.request<TinygrailMagicValue>(
       API_TINYGRAIL_MAGIC(monoId, type, toMonoId, amount, isTemple),
       true
     )
@@ -608,23 +623,23 @@ export default class Action extends Fetch {
 
   /** 查询 */
   doSearch = ({ keyword }): Promise<{ data: TinygrailResponse<TinygrailSearchItem[]> }> =>
-    this.fetch(API_TINYGRAIL_SEARCH(keyword), true)
+    this.request(API_TINYGRAIL_SEARCH(keyword), true)
 
   /** Link */
   doLink = async ({ monoId, toMonoId }): Promise<TinygrailResponse<unknown>> => {
-    const { data } = await this.fetch(API_TINYGRAIL_LINK(monoId, toMonoId), true)
+    const { data } = await this.request(API_TINYGRAIL_LINK(monoId, toMonoId), true)
     return data
   }
 
   /** 启动 ICO */
   doICO = async ({ monoId }): Promise<TinygrailResponse<unknown>> => {
-    const { data } = await this.fetch(API_TINYGRAIL_INIT(monoId), true)
+    const { data } = await this.request(API_TINYGRAIL_INIT(monoId), true)
     return data
   }
 
   /** 灌注星之力 */
   doStarForces = async ({ monoId, amount }): Promise<TinygrailResponse<unknown>> => {
-    const { data } = await this.fetch(API_TINYGRAIL_CHARA_STAR(monoId, amount), true)
+    const { data } = await this.request(API_TINYGRAIL_CHARA_STAR(monoId, amount), true)
     return data
   }
 
@@ -640,7 +655,10 @@ export default class Action extends Fetch {
       const imageBase64 = `data:image/jpg;base64,${arrayBufferToBase64(arrayBuffer)}`
       const hash = md5(imageBase64)
 
-      const signatureResponse = await this.fetch(API_TINYGRAIL_OSS_SIGNATURE(hash), true)
+      const signatureResponse = await this.request<TinygrailOssSignature>(
+        API_TINYGRAIL_OSS_SIGNATURE(hash),
+        true
+      )
       const { State, Value } = signatureResponse.data
       if (State !== 0) {
         if (hide) hide()

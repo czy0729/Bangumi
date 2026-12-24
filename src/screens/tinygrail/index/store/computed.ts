@@ -9,7 +9,7 @@ import { systemStore, tinygrailStore, userStore } from '@stores'
 import { computedFn } from '@utils/computed-fn'
 import State from './state'
 
-import type { ListKey } from '@stores/tinygrail/types'
+import type { TinygrailStateListKey } from '@types'
 
 export default class Computed extends State {
   @computed get short() {
@@ -40,7 +40,7 @@ export default class Computed extends State {
     return this.assets.assets
   }
 
-  list = computedFn((key: ListKey = 'bid') => {
+  list = computedFn((key: TinygrailStateListKey = 'bid') => {
     return tinygrailStore.list(key)
   })
 }

@@ -10,7 +10,7 @@ import { info } from '@utils/ui'
 import { IOS } from '@constants'
 import { INIT_CHARACTERS_ITEM } from './init'
 
-import type { RefinePanel } from './types'
+import type { RefinePanel, TinygrailItem } from '@types'
 
 /**
  * 计算角色当前股息
@@ -69,10 +69,17 @@ export function mapItems<
 
 const TO_CHARACTER_KEYS = Object.keys(INIT_CHARACTERS_ITEM)
 
+type CharacterSource = object
+
 /** 把服务器的返回结果后处理成 APP 内使用的结构 */
-export function toCharacter(item: any, keys = TO_CHARACTER_KEYS) {
+export function toCharacter(
+  item: CharacterSource,
+  keys: readonly string[] = TO_CHARACTER_KEYS
+): TinygrailItem {
+  const source = item as unknown as Record<string, unknown>
+
   // 字段由 keys 动态写入, 用索引签名保留各字段的读取类型
-  const data: Record<string, any> = {
+  const data: Record<string, unknown> = {
     _loaded: getTimestamp()
   }
 
@@ -80,36 +87,37 @@ export function toCharacter(item: any, keys = TO_CHARACTER_KEYS) {
     const _key = titleCase(key)
     switch (key) {
       case 'fluctuation':
-        data[key] = item[_key] ? Number(toFixed((item[_key] || 0) * 100, 2)) : 0
+        data[key] = source[_key] ? Number(toFixed((Number(source[_key]) || 0) * 100, 2)) : 0
         break
 
       case 'rate':
-        data[key] = Number(toFixed(item[_key] || 0, 2))
+        data[key] = Number(toFixed(Number(source[_key]) || 0, 2))
         break
 
       case 'sa':
-        data[key] = item.Sacrifices
+        data[key] = source.Sacrifices
         break
 
       case 'monoId':
-        data[key] = item.CharacterId || item.Id
+        data[key] = source.CharacterId || source.Id
         break
 
       case 'icon':
-        data[key] = item.Icon || item.Cover
+        data[key] = source.Icon || source.Cover
         break
 
       case 'st':
-        data[key] = item.ZeroCount
+        data[key] = source.ZeroCount
         break
 
       default:
-        data[key] = item[_key] || INIT_CHARACTERS_ITEM[key]
+        data[key] =
+          source[_key] || (INIT_CHARACTERS_ITEM as Record<string, unknown>)[key]
         break
     }
   })
 
-  return data
+  return data as TinygrailItem
 }
 
 const REFINE_OPTION_MODES = [0, 1, 2] as const

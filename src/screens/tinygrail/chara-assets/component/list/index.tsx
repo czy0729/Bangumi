@@ -29,7 +29,7 @@ function List({ id }: Props) {
 
   const refreshHandlers = {
     merge: () =>
-      queue([
+      queue<unknown>([
         () => $.fetchTemple(),
         () => $.fetchMyCharaAssets(),
         () => tinygrailStore.fetchBid(),
@@ -37,14 +37,14 @@ function List({ id }: Props) {
         () => tinygrailStore.fetchAuction()
       ]),
     chara: () =>
-      queue([
+      queue<unknown>([
         () => $.fetchMyCharaAssets(),
         () => tinygrailStore.fetchBid(),
         () => tinygrailStore.fetchAsks(),
         () => tinygrailStore.fetchAuction()
       ]),
     temple: () => $.fetchTemple(),
-    ico: () => queue([() => $.fetchMyCharaAssets(), () => $.fetchMpi()]),
+    ico: () => queue<unknown>([() => $.fetchMyCharaAssets(), () => $.fetchMpi()]),
     default: () => $.fetchMyCharaAssets()
   }
 

@@ -23,7 +23,7 @@ export default class Action extends Computed {
   }
 
   refresh = async () => {
-    await queue([
+    await queue<unknown>([
       () => tinygrailStore.fetchCharacters([this.monoId]),
       () => tinygrailStore.fetchAssets(),
       () => this.fetchInitial(true)

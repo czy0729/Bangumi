@@ -60,15 +60,40 @@ import type {
   ListEmpty,
   MonoId,
   TinygrailAuctionHistoryItem,
+  TinygrailAuctionItem,
+  TinygrailAuctionStatusItem,
+  TinygrailAuctionStatusModel,
+  TinygrailBabelItem,
+  TinygrailBalanceLogItem,
+  TinygrailBoardMemberRaw,
   TinygrailCharacter,
+  TinygrailCharacterAssetItem,
+  TinygrailCharaAssetsRaw,
+  TinygrailDepth,
   TinygrailInitialUserItem,
+  TinygrailItem,
+  TinygrailItemRaw,
+  TinygrailListType,
   TinygrailKlineItem,
+  TinygrailMyCharaAssetsRaw,
   TinygrailPaged,
+  TinygrailRefineTempleItem,
+  TinygrailResponse,
   TinygrailRichItemRaw,
+  TinygrailSendLogItem,
+  TinygrailStarLogItemRaw,
+  TinygrailTempleItem,
+  TinygrailTestModel,
+  TinygrailTopWeekItemRaw,
+  TinygrailUserAssets,
+  TinygrailUserCharaLogs,
+  TinygrailValhallChara,
   UserId
 } from '@types'
-import type { REFINE_TEMPLE_ITEM } from './mock'
-import type { ListKey, TinygrailItem } from './types'
+type TinygrailFetchResult<T> = {
+  data: TinygrailResponse<T>
+  request?: Record<string, unknown>
+}
 
 export default class Fetch extends Computed {
   /** 更新人物头像缓存 */
@@ -123,30 +148,35 @@ export default class Fetch extends Computed {
   }
 
   /** 小圣杯统一请求入口 */
-  // @ts-expect-error
-  fetch = (
+  request = <T = unknown>(
     url: string,
     isPost?: boolean,
-    data?: any,
+    data?: unknown,
     showError?: boolean,
     headers: Record<string, string> = {},
     timeout?: number,
     responseType: 'json' | 'text' = 'json'
-  ): any => {
-    const config: any = {
+  ): Promise<TinygrailFetchResult<T>> => {
+    const config = {
       method: isPost ? 'POST' : 'GET',
       url,
       responseType,
       headers: {
         Cookie: this.cookie,
         ...headers
-      }
+      },
+      ...(data ? { data } : {}),
+      ...(timeout ? { timeout } : {})
     }
-    if (data) config.data = data
-    if (timeout) config.timeout = timeout
 
-    return axios(config).catch(() => {
+    return axios(config as never).catch(() => {
       if (showError) info('接口出错')
+      return {
+        data: {
+          State: -1,
+          Message: '接口出错'
+        }
+      } as TinygrailFetchResult<T>
     })
   }
 
@@ -158,7 +188,7 @@ export default class Fetch extends Computed {
    */
   fetchCharacters = async (ids: any[]) => {
     const key = 'characters'
-    const result = await this.fetch(API_TINYGRAIL_CHARA(Number(ids[0])))
+    const result = await this.request<TinygrailCharacter | TinygrailCharacter[]>(API_TINYGRAIL_CHARA(Number(ids[0])))
 
     if (result.data.State === 0) {
       const data = {}
@@ -187,15 +217,16 @@ export default class Fetch extends Computed {
    *  - 自行添加顺序 index, 以支持二次排序显示
    *  - 20210306 optimize
    */
-  fetchList = async (key: ListKey = defaultKey) => {
+  fetchList = async (key: TinygrailListType = defaultKey) => {
     const STATE_KEY = key
 
     try {
-      const result = await this.fetch(API_TINYGRAIL_LIST(key))
+      const result = await this.request<TinygrailPaged<TinygrailCharacter> | TinygrailCharacter[]>(API_TINYGRAIL_LIST(key))
       const { State, Value } = result.data
       if (State === 0) {
         const iconsCache = {}
-        const items: TinygrailCharacter[] = Value.Items || Value
+        const items: TinygrailCharacter[] =
+          (Value as TinygrailPaged<TinygrailCharacter>).Items || (Value as TinygrailCharacter[])
         const list = items.map((item, index: number) => {
           const character: any = toCharacter(item)
           const id = item.CharacterId || item.Id
@@ -235,15 +266,16 @@ export default class Fetch extends Computed {
 
   /** 精炼排行 */
   fetchRefineTemple = async () => {
-    const result = await this.fetch(API_TINYGRAIL_REFINE_TEMPLE())
+    const result = await this.request<TinygrailPaged<TinygrailTempleItem>>(
+      API_TINYGRAIL_REFINE_TEMPLE()
+    )
 
-    let data = {
-      ...LIST_EMPTY
+    let data: ListEmpty<TinygrailRefineTempleItem> = {
+      list: []
     }
     if (result.data.State === 0) {
       data = {
-        ...LIST_EMPTY,
-        list: result.data.Value.Items.map((item: typeof REFINE_TEMPLE_ITEM) => ({
+        list: result.data.Value.Items.map((item: TinygrailTempleItem) => ({
           monoId: item.CharacterId,
           cover: item.Cover,
           name: item.CharacterName,
@@ -271,7 +303,7 @@ export default class Fetch extends Computed {
   /** 番市首富 */
   fetchRich = async (sort = defaultSort) => {
     const [page, limit] = sort.split('/')
-    const result = await this.fetch(API_TINYGRAIL_RICH(Number(page), Number(limit)))
+    const result = await this.request<TinygrailPaged<TinygrailRichItemRaw>>(API_TINYGRAIL_RICH(Number(page), Number(limit)))
 
     let data = {
       ...LIST_EMPTY
@@ -279,7 +311,7 @@ export default class Fetch extends Computed {
     if (result.data.State === 0) {
       data = {
         ...LIST_EMPTY,
-        list: (result.data.Value as TinygrailRichItemRaw[]).map(item => ({
+        list: (result.data.Value as unknown as TinygrailRichItemRaw[]).map(item => ({
           avatar: item.Avatar,
           nickname: HTMLDecode(item.Nickname),
           userId: item.Name,
@@ -311,7 +343,7 @@ export default class Fetch extends Computed {
 
   /** K 线原始数据 */
   fetchKline = async (monoId: MonoId) => {
-    const result = await this.fetch(API_TINYGRAIL_CHARTS(monoId), true)
+    const result = await this.request<TinygrailKlineItem[]>(API_TINYGRAIL_CHARTS(monoId), true)
 
     const data: any = {
       id: monoId,
@@ -351,7 +383,7 @@ export default class Fetch extends Computed {
     const ITEM_KEY = monoId
 
     try {
-      const result = await this.fetch(API_TINYGRAIL_DEPTH(monoId), true)
+      const result = await this.request<TinygrailDepth>(API_TINYGRAIL_DEPTH(monoId), true)
       const { State, Value } = result.data
       if (State === 0) {
         this.setState({
@@ -381,7 +413,7 @@ export default class Fetch extends Computed {
 
   /** 用户唯一标识 */
   fetchHash = async () => {
-    const result = await this.fetch(API_TINYGRAIL_HASH())
+    const result = await this.request<{ Hash: string }>(API_TINYGRAIL_HASH())
 
     let data = ''
     if (result.data.State === 0) {
@@ -399,7 +431,7 @@ export default class Fetch extends Computed {
 
   /** 资产信息 */
   fetchAssets = async () => {
-    const result = await this.fetch(API_TINYGRAIL_ASSETS())
+    const result = await this.request<Pick<TinygrailUserAssets, 'Id' | 'Balance' | 'Assets' | 'LastIndex'>>(API_TINYGRAIL_ASSETS())
 
     let data = {
       ...INIT_ASSETS
@@ -429,7 +461,7 @@ export default class Fetch extends Computed {
     const ITEM_KEY = hash
 
     try {
-      const result = await this.fetch(API_TINYGRAIL_ASSETS(hash))
+      const result = await this.request<Pick<TinygrailUserAssets, 'Id' | 'Balance' | 'Assets' | 'LastIndex'>>(API_TINYGRAIL_ASSETS(hash))
       const { State, Value } = result.data
       if (State === 0) {
         this.setState({
@@ -457,7 +489,9 @@ export default class Fetch extends Computed {
     const ITEM_KEY = hash
 
     try {
-      const result = await this.fetch(API_TINYGRAIL_CHARA_ASSETS(hash))
+      const result = await this.request<TinygrailCharaAssetsRaw>(
+        API_TINYGRAIL_CHARA_ASSETS(hash)
+      )
       const { State, Value } = result.data
       if (State === 0) {
         const iconsCache: Record<Id, string> = {}
@@ -466,7 +500,7 @@ export default class Fetch extends Computed {
             [ITEM_KEY]: {
               id: Value.Id,
               balance: Value.Balance,
-              character: mapItems(Value.Characters, {
+              characters: mapItems(Value.Characters, {
                 bonus: 'Bonus',
                 change: 'Change',
                 current: 'Current',
@@ -520,7 +554,7 @@ export default class Fetch extends Computed {
    */
   fetchValhallList = async () => {
     const key = 'valhallList'
-    const result = await this.fetch(API_TINYGRAIL_VALHALL_LIST(1, 1600))
+    const result = await this.request<TinygrailPaged<TinygrailCharacter>>(API_TINYGRAIL_VALHALL_LIST(1, 1600))
     if (result.data.State === 0) {
       const keys = [
         'asks',
@@ -585,7 +619,7 @@ export default class Fetch extends Computed {
   /** 幻想乡 (逻辑同英灵殿) */
   fetchFantasyList = async () => {
     const key = 'fantasy'
-    const result = await this.fetch(API_TINYGRAIL_FANTASY_LIST())
+    const result = await this.request<TinygrailPaged<TinygrailCharacter>>(API_TINYGRAIL_FANTASY_LIST())
     if (result.data.State === 0) {
       const keys = [
         'asks',
@@ -653,7 +687,7 @@ export default class Fetch extends Computed {
     const STATE_KEY = 'items'
 
     try {
-      const result = await this.fetch(API_TINYGRAIL_ITEMS())
+      const result = await this.request<TinygrailPaged<TinygrailItemRaw>>(API_TINYGRAIL_ITEMS())
       const { State, Value } = result.data
       if (State === 0) {
         const next = mapItems(Value.Items, {
@@ -685,7 +719,7 @@ export default class Fetch extends Computed {
     const STATE_KEY = 'topWeek'
 
     try {
-      const result = await this.fetch(API_TINYGRAIL_TOP_WEEK())
+      const result = await this.request<TinygrailTopWeekItemRaw[]>(API_TINYGRAIL_TOP_WEEK())
       const { State, Value } = result.data
       if (State === 0) {
         const { list: lastList } = this.topWeek
@@ -740,7 +774,7 @@ export default class Fetch extends Computed {
       const SUB_KEY_2 = page * 2
       if (this[STATE_KEY](SUB_KEY_1) || this[STATE_KEY](SUB_KEY_2)) return true
 
-      const result = await this.fetch(API_TINYGRAIL_TOP_WEEK_HISTORY(page))
+      const result = await this.request<TinygrailPaged<TinygrailTopWeekItemRaw>>(API_TINYGRAIL_TOP_WEEK_HISTORY(page))
       const { State, Value } = result.data
       if (State === 0) {
         const list = mapItems(Value.Items, {
@@ -791,7 +825,7 @@ export default class Fetch extends Computed {
 
   /** 检测用户有多少圣殿 */
   fetchTempleTotal = async hash => {
-    const result = await this.fetch(API_TINYGRAIL_USER_TEMPLE_TOTAL(hash))
+    const result = await this.request<{ TotalItems: number }>(API_TINYGRAIL_USER_TEMPLE_TOTAL(hash))
     let total = 0
     if (result.data.State === 0) {
       total = result.data.Value.TotalItems
@@ -808,7 +842,7 @@ export default class Fetch extends Computed {
 
   /** 检测用户有多少人物 */
   fetchCharaTotal = async (hash: UserId) => {
-    const result = await this.fetch(API_TINYGRAIL_USER_CHARA_TOTAL(hash))
+    const result = await this.request<{ TotalItems: number }>(API_TINYGRAIL_USER_CHARA_TOTAL(hash))
     let total = 0
     if (result.data.State === 0) {
       total = result.data.Value.TotalItems
@@ -825,7 +859,7 @@ export default class Fetch extends Computed {
 
   /** 用户挂单和交易记录 */
   fetchUserLogs = async (monoId: Id) => {
-    const result = await this.fetch(API_TINYGRAIL_USER_CHARA(monoId))
+    const result = await this.request<TinygrailUserCharaLogs>(API_TINYGRAIL_USER_CHARA(monoId))
 
     let data = {
       ...INIT_USER_LOGS
@@ -889,7 +923,7 @@ export default class Fetch extends Computed {
     const STATE_KEY = 'bid'
 
     try {
-      const result = await this.fetch(API_TINYGRAIL_CHARA_BID())
+      const result = await this.request<TinygrailPaged<TinygrailCharacter>>(API_TINYGRAIL_CHARA_BID())
       const { State, Value } = result.data
       if (State === 0) {
         const iconsCache: Record<Id, string> = {}
@@ -902,7 +936,7 @@ export default class Fetch extends Computed {
               change: 'Change',
               current: 'Current',
               end: 'End',
-              fluctuation: item => (item.Fluctuation ? item.Fluctuation * 100 : ''),
+              fluctuation: item => (item.Fluctuation ? item.Fluctuation * 100 : 0),
               icon: item => {
                 if (item.Icon) iconsCache[item.Id] = item.Icon
                 return item.Icon
@@ -941,7 +975,7 @@ export default class Fetch extends Computed {
     const STATE_KEY = 'asks'
 
     try {
-      const result = await this.fetch(API_TINYGRAIL_CHARA_ASKS())
+      const result = await this.request<TinygrailPaged<TinygrailCharacter>>(API_TINYGRAIL_CHARA_ASKS())
       const { State, Value } = result.data
       if (State === 0) {
         const iconsCache: Record<Id, string> = {}
@@ -954,7 +988,7 @@ export default class Fetch extends Computed {
               change: 'Change',
               current: 'Current',
               end: 'End',
-              fluctuation: item => (item.Fluctuation ? item.Fluctuation * 100 : ''),
+              fluctuation: item => (item.Fluctuation ? item.Fluctuation * 100 : 0),
               icon: item => {
                 if (item.Icon) iconsCache[item.Id] = item.Icon
                 return item.Icon
@@ -993,7 +1027,7 @@ export default class Fetch extends Computed {
     const STATE_KEY = 'auction'
 
     try {
-      const result = await this.fetch(API_TINYGRAIL_MY_AUCTION_LIST())
+      const result = await this.request<TinygrailPaged<TinygrailAuctionItem>>(API_TINYGRAIL_MY_AUCTION_LIST())
       const { State, Value } = result.data
       if (State === 0) {
         const status: Record<Id, any> = {}
@@ -1001,7 +1035,7 @@ export default class Fetch extends Computed {
           item => item.CharacterId
         )
         if (auctioningIds?.length) {
-          const statusResult = await this.fetch(API_TINYGRAIL_AUCTION_STATUS(), true, auctioningIds)
+          const statusResult = await this.request<TinygrailAuctionStatusItem[]>(API_TINYGRAIL_AUCTION_STATUS(), true, auctioningIds)
           if (statusResult?.data?.State === 0 && statusResult?.data?.Value?.length) {
             statusResult.data.Value.forEach((item: any) => (status[item.CharacterId] = item))
           }
@@ -1051,9 +1085,9 @@ export default class Fetch extends Computed {
 
   /** 当前拍卖状态 */
   fetchAuctionStatus = async monoId => {
-    const result = await this.fetch(API_TINYGRAIL_AUCTION_STATUS(), true, [parseInt(monoId)])
+    const result = await this.request<TinygrailAuctionStatusItem[]>(API_TINYGRAIL_AUCTION_STATUS(), true, [parseInt(monoId)])
     const { State, Value } = result.data
-    let data: any = INIT_AUCTION_STATUS
+    let data: TinygrailAuctionStatusModel = { ...INIT_AUCTION_STATUS }
     if (State === 0) {
       data = {
         state: Value[0] ? Value[0].State : 0,
@@ -1080,7 +1114,7 @@ export default class Fetch extends Computed {
       await this.fetchCharaAll()
 
       // 这个接口没有返回自己的固定资产数量
-      const result = await this.fetch(API_TINYGRAIL_MY_CHARA_ASSETS())
+      const result = await this.request<TinygrailMyCharaAssetsRaw>(API_TINYGRAIL_MY_CHARA_ASSETS())
       const { State, Value } = result.data
       if (State === 0) {
         const now = getTimestamp()
@@ -1101,7 +1135,7 @@ export default class Fetch extends Computed {
                 crown: 'Crown',
                 current: 'Current',
                 end: 'End',
-                fluctuation: item => (item.Fluctuation ? item.Fluctuation * 100 : ''),
+                fluctuation: item => (item.Fluctuation ? item.Fluctuation * 100 : 0),
                 icon: item => {
                   if (item.Icon) iconsCache[item.Id] = item.Icon
                   return item.Icon
@@ -1135,7 +1169,7 @@ export default class Fetch extends Computed {
                 current: 'Current',
                 crown: item => item.Crown || 0,
                 end: 'End',
-                fluctuation: item => (item.Fluctuation ? item.Fluctuation * 100 : ''),
+                fluctuation: item => (item.Fluctuation ? item.Fluctuation * 100 : 0),
                 icon: item => {
                   if (item.Icon) iconsCache[item.Id] = item.Icon
                   return item.Icon
@@ -1179,7 +1213,7 @@ export default class Fetch extends Computed {
     const nextPage = refresh ? 1 : pagination.page + 1
 
     try {
-      const result = await this.fetch(API_TINYGRAIL_INITIAL(monoId, nextPage))
+      const result = await this.request<TinygrailPaged<TinygrailInitialUserItem>>(API_TINYGRAIL_INITIAL(monoId, nextPage))
       const { State, Value } = result.data
       if (State === 0) {
         const paged = Value as TinygrailPaged<TinygrailInitialUserItem>
@@ -1219,7 +1253,7 @@ export default class Fetch extends Computed {
     const nextPage = refresh ? 1 : pagination.page + 1
 
     try {
-      const result = await this.fetch(API_TINYGRAIL_BALANCE(nextPage))
+      const result = await this.request<TinygrailPaged<TinygrailBalanceLogItem>>(API_TINYGRAIL_BALANCE(nextPage))
       const { State, Value } = result.data
       if (State === 0) {
         const next = mapItems(Value.Items, {
@@ -1252,7 +1286,7 @@ export default class Fetch extends Computed {
     const ITEM_KEY = monoId
 
     try {
-      const result = await this.fetch(API_TINYGRAIL_USERS(monoId))
+      const result = await this.request<TinygrailPaged<TinygrailBoardMemberRaw>>(API_TINYGRAIL_USERS(monoId))
       const { State, Value } = result.data
       if (State === 0) {
         const list = mapItems(Value.Items, {
@@ -1284,7 +1318,7 @@ export default class Fetch extends Computed {
 
   /** 角色奖池 */
   fetchCharaPool = async (monoId: MonoId) => {
-    const result = await this.fetch(API_TINYGRAIL_CHARA_POOL(monoId))
+    const result = await this.request<number>(API_TINYGRAIL_CHARA_POOL(monoId))
 
     const key = 'charaPool'
     if (result.data.State === 0) {
@@ -1305,7 +1339,7 @@ export default class Fetch extends Computed {
     const ITEM_KEY = hash
 
     try {
-      const result = await this.fetch(API_TINYGRAIL_TEMPLE(hash))
+      const result = await this.request<TinygrailPaged<TinygrailTempleItem>>(API_TINYGRAIL_TEMPLE(hash))
       const { State, Value } = result.data
       if (State === 0) {
         this.setState({
@@ -1342,7 +1376,7 @@ export default class Fetch extends Computed {
 
   /** 用户资产概览信息 */
   fetchCharaAll = async (hash = this.hash) => {
-    const result = await this.fetch(API_TINYGRAIL_CHARA_ALL(hash))
+    const result = await this.request<TinygrailPaged<TinygrailCharacterAssetItem>>(API_TINYGRAIL_CHARA_ALL(hash))
 
     let data = {
       ...LIST_EMPTY
@@ -1387,7 +1421,7 @@ export default class Fetch extends Computed {
 
   /** 我的某角色圣殿 */
   fetchMyTemple = async (id: Id = 0) => {
-    const result = await this.fetch(API_TINYGRAIL_MY_TEMPLE(this.hash, id))
+    const result = await this.request<TinygrailPaged<TinygrailTempleItem>>(API_TINYGRAIL_MY_TEMPLE(this.hash, id))
 
     let data = {}
     if (result.data.State === 0) {
@@ -1421,7 +1455,7 @@ export default class Fetch extends Computed {
     const ITEM_KEY = id
 
     try {
-      const result = await this.fetch(API_TINYGRAIL_CHARA_TEMPLE(ITEM_KEY))
+      const result = await this.request<TinygrailTempleItem[]>(API_TINYGRAIL_CHARA_TEMPLE(ITEM_KEY))
       const { State, Value } = result.data
       if (State === 0) {
         const list = mapItems(Value, {
@@ -1457,7 +1491,7 @@ export default class Fetch extends Computed {
 
   /** 可拍卖信息 */
   fetchValhallChara = async (id: Id = 0) => {
-    const result = await this.fetch(API_TINYGRAIL_VALHALL_CHARA(id))
+    const result = await this.request<TinygrailValhallChara>(API_TINYGRAIL_VALHALL_CHARA(id))
 
     let data: {
       amount?: number
@@ -1489,7 +1523,7 @@ export default class Fetch extends Computed {
       ...LIST_EMPTY
     }
     try {
-      const result = await this.fetch(API_TINYGRAIL_AUCTION_LIST(id))
+      const result = await this.request<TinygrailAuctionHistoryItem[]>(API_TINYGRAIL_AUCTION_LIST(id))
       if (result?.data?.State === 0) {
         const value = Array.isArray(result.data.Value)
           ? (result.data.Value as TinygrailAuctionHistoryItem[])
@@ -1534,7 +1568,7 @@ export default class Fetch extends Computed {
     if (value) return value
 
     try {
-      const result = await this.fetch(API_TINYGRAIL_ISSUE_PRICE(ITEM_KEY))
+      const result = await this.request<TinygrailKlineItem[]>(API_TINYGRAIL_ISSUE_PRICE(ITEM_KEY))
       const { State, Value } = result.data
       if (State === 0) {
         this.setState({
@@ -1561,7 +1595,7 @@ export default class Fetch extends Computed {
       page = pagination.page + 1
     }
 
-    const result = await this.fetch(API_TINYGRAIL_TEMPLE_LAST(page))
+    const result = await this.request<TinygrailPaged<TinygrailTempleItem>>(API_TINYGRAIL_TEMPLE_LAST(page))
     let data: any = {
       ...LIST_EMPTY
     }
@@ -1609,7 +1643,7 @@ export default class Fetch extends Computed {
 
     // @tofixed 这个接口坏了, 不支持limit > 100
     for (let i = 1; i <= 5; i += 1) {
-      result = await this.fetch(API_TINYGRAIL_LIST('recent', i, 80), undefined, undefined, true)
+      result = await this.request<TinygrailPaged<TinygrailCharacter>>(API_TINYGRAIL_LIST('recent', i, 80), undefined, undefined, true)
 
       if (result.data.State !== 0) break
       Value = [...Value, ...result.data.Value.Items]
@@ -1674,8 +1708,8 @@ export default class Fetch extends Computed {
                 )
               }
             })
-            .filter(item => !!item && parseFloat(item.mark) > 1)
-            .sort((a, b) => parseFloat(b.mark) - parseFloat(a.mark)),
+            .filter(item => !!item && parseFloat(String(item.mark)) > 1)
+            .sort((a, b) => parseFloat(String(b.mark)) - parseFloat(String(a.mark))),
           pagination: paginationOnePage,
           _loaded: getTimestamp()
         }
@@ -1749,7 +1783,7 @@ export default class Fetch extends Computed {
               }
             })
             .filter(item => !!item)
-            .sort((a, b) => parseFloat(b.mark) - parseFloat(a.mark)),
+            .sort((a, b) => parseFloat(String(b.mark)) - parseFloat(String(a.mark))),
           pagination: paginationOnePage,
           _loaded: getTimestamp()
         }
@@ -1770,7 +1804,7 @@ export default class Fetch extends Computed {
 
   /** 拍卖推荐 (从英灵殿中查找) */
   fetchAdvanceAuctionList = async () => {
-    const result = await this.fetch(API_TINYGRAIL_VALHALL_LIST(1, TINYGRAIL_ASSETS_LIMIT))
+    const result = await this.request<TinygrailPaged<TinygrailCharacter>>(API_TINYGRAIL_VALHALL_LIST(1, TINYGRAIL_ASSETS_LIMIT))
     const { State, Value } = result.data
 
     let data: any = {
@@ -1778,7 +1812,7 @@ export default class Fetch extends Computed {
     }
     if (State === 0) {
       data = {
-        list: Value.Items.filter(item => parseFloat(item.Rate) >= 2 && item.State >= 80)
+        list: Value.Items.filter(item => parseFloat(String(item.Rate)) >= 2 && item.State >= 80)
           .map(item => ({
             id: item.Id,
             name: item.Name,
@@ -1795,8 +1829,8 @@ export default class Fetch extends Computed {
                 ? 0
                 : toFixed((calculateRate(item.Rate, item.Rank, item.Stars) / item.Price) * 100, 1)
           }))
-          .filter(item => parseFloat(item.mark) >= 5)
-          .sort((a, b) => parseFloat(b.mark) - parseFloat(a.mark)),
+          .filter(item => parseFloat(String(item.mark)) >= 5)
+          .sort((a, b) => parseFloat(String(b.mark)) - parseFloat(String(a.mark))),
         pagination: paginationOnePage,
         _loaded: getTimestamp()
       }
@@ -1813,7 +1847,7 @@ export default class Fetch extends Computed {
 
   /** 拍卖推荐 (按假设角色是通天塔250名来计算, 从英灵殿中查找) */
   fetchAdvanceAuctionList2 = async () => {
-    const result = await this.fetch(API_TINYGRAIL_VALHALL_LIST(1, TINYGRAIL_ASSETS_LIMIT))
+    const result = await this.request<TinygrailPaged<TinygrailCharacter>>(API_TINYGRAIL_VALHALL_LIST(1, TINYGRAIL_ASSETS_LIMIT))
     const { State, Value } = result.data
 
     let data: any = {
@@ -1822,7 +1856,7 @@ export default class Fetch extends Computed {
     if (State === 0) {
       data = {
         list: Value.Items.filter(
-          item => parseFloat(item.Rate) >= 2 && item.State >= 80 && item.Level >= 3
+          item => parseFloat(String(item.Rate)) >= 2 && item.State >= 80 && item.Level >= 3
         )
           .map(item => ({
             id: item.Id,
@@ -1842,8 +1876,8 @@ export default class Fetch extends Computed {
               1
             )
           }))
-          .filter(item => parseFloat(item.mark) >= 5)
-          .sort((a, b) => parseFloat(b.mark) - parseFloat(a.mark)),
+          .filter(item => parseFloat(String(item.mark)) >= 5)
+          .sort((a, b) => parseFloat(String(b.mark)) - parseFloat(String(a.mark))),
         pagination: paginationOnePage,
         _loaded: getTimestamp()
       }
@@ -1872,7 +1906,7 @@ export default class Fetch extends Computed {
           ...item,
           mark: toFixed(parseFloat(String(item.rate)) * (item.level + 1) * 0.3 - item.rate, 1)
         }))
-        .sort((a, b) => parseFloat(b.mark) - parseFloat(a.mark)),
+        .sort((a, b) => parseFloat(String(b.mark)) - parseFloat(String(a.mark))),
       pagination: paginationOnePage,
       _loaded: getTimestamp()
     }
@@ -1889,7 +1923,7 @@ export default class Fetch extends Computed {
   /**
    */
   fetchAdvanceGuidepost = async () => {
-    // const result = await this.fetch(API_TINYGRAIL_LIST('mvc', 1, 1000))
+    // const result = await this.request(API_TINYGRAIL_LIST('mvc', 1, 1000))
     // if (result.data.State === 0) {
     //   const list = result.data.Value.map(item => ({
     //     id: item.Id,
@@ -2009,15 +2043,12 @@ export default class Fetch extends Computed {
 
   /** 通天塔(α) */
   fetchStar = async (page = 1, limit = 50) => {
-    const result = await this.fetch(API_TINYGRAIL_STAR(page, limit))
+    const result = await this.request<TinygrailBabelItem[]>(API_TINYGRAIL_STAR(page, limit))
 
-    let data = {
-      ...LIST_EMPTY
-    }
+    let data: ListEmpty<TinygrailItem> = { list: [] }
 
     if (result.data.State === 0) {
       data = {
-        ...LIST_EMPTY,
         list: result.data.Value.map(item => ({
           id: item.Id,
           name: item.Name,
@@ -2053,7 +2084,7 @@ export default class Fetch extends Computed {
     const nextPage = refresh ? 1 : pagination.page + 1
 
     try {
-      const result = await this.fetch(API_TINYGRAIL_STAR_LOGS(nextPage))
+      const result = await this.request<TinygrailPaged<TinygrailStarLogItemRaw>>(API_TINYGRAIL_STAR_LOGS(nextPage))
       const { State, Value } = result.data
       if (State === 0) {
         const next = mapItems(Value.Items, {
@@ -2098,7 +2129,7 @@ export default class Fetch extends Computed {
 
   /** 预测股息 */
   fetchTest = async () => {
-    const result = await this.fetch(API_TINYGRAIL_TEST())
+    const result = await this.request<TinygrailTestModel>(API_TINYGRAIL_TEST())
     const key = 'test'
     if (result.data.State === 0) {
       this.setState({
@@ -2119,7 +2150,7 @@ export default class Fetch extends Computed {
     const ITEM_KEY = userId
 
     try {
-      const result = await this.fetch(API_TINYGRAIL_RED_PACKET_LOG(userId, page, 100))
+      const result = await this.request<TinygrailPaged<TinygrailSendLogItem>>(API_TINYGRAIL_RED_PACKET_LOG(userId, page, 100))
       const { State, Value } = result.data
       if (State === 0) {
         this.setState({

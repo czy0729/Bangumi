@@ -29,7 +29,6 @@ function List() {
       initialNumToRender={16}
       maxToRenderPerBatch={10}
       updateCellsBatchingPeriod={40}
-      lazy={24}
       scrollToTop
       renderItem={renderItem}
     />

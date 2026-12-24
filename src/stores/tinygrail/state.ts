@@ -10,9 +10,9 @@ import { logger } from '@utils/dev'
 import Store from '@utils/store'
 import { LOADED, NAMESPACE, STATE } from './init'
 
-import type { ListKey } from './types'
+import type { TinygrailListType } from '@types'
 
-type CacheKey = keyof typeof LOADED | ListKey
+type CacheKey = keyof typeof LOADED | TinygrailListType
 
 export default class State extends Store<typeof STATE> {
   private _namespace = NAMESPACE

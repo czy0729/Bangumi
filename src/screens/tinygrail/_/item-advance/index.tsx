@@ -17,6 +17,19 @@ import { GrailAvatar } from '@tinygrail/ui'
 import { calculateRate } from '@tinygrail/_/utils'
 import { memoStyles } from './styles'
 
+import type { EventType, TinygrailItem } from '@types'
+
+type Props = Omit<Partial<TinygrailItem>, 'assets'> & {
+  assets?: number | { state?: number; sacrifices?: number }
+  event?: EventType
+  index?: number
+  firstAsks?: number
+  firstBids?: number
+  firstAmount?: number
+  mark?: string | number
+  isAuctioning?: boolean
+}
+
 function Item({
   event = EVENT,
   assets,
@@ -36,11 +49,12 @@ function Item({
   stars,
   mark,
   isAuctioning
-}) {
+}: Props) {
   const navigation = useNavigation()
 
   const styles = memoStyles()
   const { id: eventId, data: eventData } = event
+  const assetsDetail = typeof assets === 'object' ? assets : undefined
   const isAuction = !firstBids && !firstAsks
   const isBids = !!firstBids
 
@@ -111,7 +125,7 @@ function Item({
                         x{bonus}
                       </Text>
                     )}
-                    {parseInt(level) > 1 && (
+                    {Number(level) > 1 && (
                       <Text type='ask' size={12} lineHeight={15}>
                         {' '}
                         lv{level}
@@ -135,7 +149,7 @@ function Item({
                 )}
                 {assets && (
                   <Text type='bid' size={12}>
-                    {assets.state || '-'} ({assets.sacrifices || '-'})
+                    {assetsDetail?.state || '-'} ({assetsDetail?.sacrifices || '-'})
                   </Text>
                 )}
                 {assets && ' / '}

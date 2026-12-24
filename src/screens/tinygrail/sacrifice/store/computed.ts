@@ -13,8 +13,7 @@ import { calculateRate, decimal } from '@tinygrail/_/utils'
 import State from './state'
 import { NAMESPACE } from './ds'
 
-import type { TinygrailTopWeekItem } from '@stores/tinygrail/types'
-import type { MonoId } from '@types'
+import type { MonoId, TinygrailTopWeekItem } from '@types'
 
 export default class Computed extends State {
   /** 开发调试 */

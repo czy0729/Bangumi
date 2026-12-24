@@ -40,7 +40,6 @@ function List() {
       initialNumToRender={24}
       maxToRenderPerBatch={24}
       updateCellsBatchingPeriod={24}
-      lazy={24}
       scrollToTop
       renderItem={renderItem}
       onHeaderRefresh={$.fetchAdvanceBidList}

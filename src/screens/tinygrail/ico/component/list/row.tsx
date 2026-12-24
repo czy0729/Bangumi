@@ -13,7 +13,7 @@ import { IcoRow } from '@tinygrail/ui'
 import { EVENT } from './ds'
 import { memoStyles } from './styles'
 
-import type { TinygrailItem } from '@stores/tinygrail/types'
+import type { TinygrailItem } from '@types'
 import type { Ctx } from '../../types'
 
 type Props = {

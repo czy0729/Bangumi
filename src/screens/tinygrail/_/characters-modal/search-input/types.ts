@@ -6,6 +6,7 @@
  */
 import type { InputProps } from '@components'
 
-export type Props = InputProps & {
+export type Props = Omit<InputProps, 'onBlur'> & {
+  onBlur?: () => void
   onSubmitEditing?: () => void
 }

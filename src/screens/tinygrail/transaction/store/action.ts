@@ -250,7 +250,7 @@ export default class Action extends Fetch {
   }
 
   onSend = async (userId: UserId) => {
-    const { State, Value, Message } = await tinygrailStore.doSend(10000, userId)
+    const { State, Value, Message } = await tinygrailStore.doSendRedPacket(userId, 10000)
     feedback()
 
     if (State === 0) {

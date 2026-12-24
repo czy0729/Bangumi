@@ -6,10 +6,10 @@
  *
  * 董事会成员排序
  */
-import type { BoardMember } from '../../types'
+import type { TinygrailBoardMember } from '@types'
 
 /** 按最近活跃排序，不修改原数组 */
-export function sortMembers(members: BoardMember[], recent: boolean) {
+export function sortMembers(members: TinygrailBoardMember[], recent: boolean) {
   const list = members.map((member, index) => ({ member, index }))
   if (recent) {
     list.sort((a, b) =>

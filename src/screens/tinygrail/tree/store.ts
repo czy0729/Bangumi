@@ -16,6 +16,7 @@ import { VALHALL_PRICE } from '@tinygrail/_/ds'
 import { H_TOOL_BAR, NAMESPACE, STATE, TINYGRAIL_VALHALL_ID } from './ds'
 
 import type { Params } from './types'
+import type { TinygrailItem } from '@types'
 
 export default class ScreenTinygrailTree extends store<typeof STATE> {
   params: Params
@@ -274,19 +275,7 @@ function calculateTotal(list: any[], label: string | boolean, isTemple: boolean 
 
 /** 计算单项的总值 (isTemple===false && item.sacrifices 为合并) */
 function calculateValue(
-  item: {
-    sacrifices: number
-    id: string | number
-    state: number
-    current: number
-    rate: number
-    level: number
-    marketValue: any
-    total: any
-    change: any
-    fluctuation: number
-    bonus: any
-  },
+  item: TinygrailItem,
   label: string | boolean,
   isTemple: boolean = false
 ) {

@@ -17,7 +17,7 @@ import { GrailAvatar } from '@tinygrail/ui'
 import { memoStyles } from './styles'
 
 import type { TextType } from '@components'
-import type { TinygrailTopWeekItem } from '@stores/tinygrail/types'
+import type { TinygrailTopWeekItem } from '@types'
 
 /** 每周萌王项目 */
 function Item({

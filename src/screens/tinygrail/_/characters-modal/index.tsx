@@ -52,13 +52,13 @@ function CharactersModal({
   const [isTemple] = useState(false)
 
   // 左侧列表相关状态
-  const [left, setLeft] = useState<ListEmpty>({ ...LIST_EMPTY })
+  const [left, setLeft] = useState<ListEmpty<PickItem>>({ ...LIST_EMPTY })
   const [leftFilter, setLeftFilter] = useState('')
   const [leftSelected, setLeftSelected] = useState<PickItem>(null)
   const [leftText, setLeftText] = useState('')
 
   // 右侧列表相关状态
-  const [right, setRight] = useState<ListEmpty>({ ...LIST_EMPTY })
+  const [right, setRight] = useState<ListEmpty<PickItem>>({ ...LIST_EMPTY })
   const [rightFilter, setRightFilter] = useState('')
   const [rightSelected, setRightSelected] = useState<PickItem>(null)
   const [rightText, setRightText] = useState('')
@@ -331,7 +331,7 @@ function CharactersModal({
       return
     }
 
-    const rightData = { ...LIST_EMPTY }
+    const rightData: ListEmpty<PickItem> = { ...LIST_EMPTY }
 
     if (itemType.isGuidePost) {
       const msrcCopy = {

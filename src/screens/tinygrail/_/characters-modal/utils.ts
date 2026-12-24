@@ -7,11 +7,23 @@
 import { getStorage, setStorage } from '@utils'
 import { NAMESPACE } from './ds'
 
+import type { PickItem } from './types'
+
 export function setLocal(state: object) {
   return setStorage(NAMESPACE, state)
 }
 
-export function getLocal() {
+export type LocalState = Partial<{
+  leftFilter: string
+  leftSelected: PickItem
+  leftText: string
+  rightFilter: string
+  rightSelected: PickItem
+  rightText: string
+  rightSortType: 'price' | 'value' | ''
+}>
+
+export function getLocal(): Promise<LocalState> {
   return getStorage(NAMESPACE)
 }
 

@@ -7,8 +7,7 @@
  * 小圣杯
  *  - https://bgm.tv/dev/app/1143
  */
-import type { Id, UserId } from '@types'
-import type { ApiTinygrailMagic, ApiTinygrailType } from './types'
+import type { Id, TinygrailListType, TinygrailMagicType, UserId } from '@types'
 
 /* -------------------------------------------------------------------------- */
 /* 基础配置                                                                    */
@@ -55,7 +54,7 @@ export const API_TINYGRAIL_CHARA_POOL = (monoId: Id) =>
 
 /** 热门 / 买盘 / 卖盘 / 拍卖 */
 export const API_TINYGRAIL_LIST = (
-  type: ApiTinygrailType | 'bid' | 'asks' | 'auction',
+  type: TinygrailListType,
   page: number = 1,
   limit: number = TINYGRAIL_LIMIT
 ) => `${API_HOST_TINYGRAIL}/api/chara/${type}/${page}/${limit}`
@@ -302,7 +301,7 @@ export const API_TINYGRAIL_REFINE_V2 = (monoId: Id, before?: number | string) =>
 /** 使用道具 */
 export const API_TINYGRAIL_MAGIC = (
   monoId: Id,
-  type: ApiTinygrailMagic = 'chaos',
+  type: TinygrailMagicType = 'chaos',
   toMonoId: Id,
   amount: number = 0,
   isTemple: boolean = false

@@ -19,8 +19,6 @@ import {
 } from '@utils'
 import { IOS } from '@constants'
 
-import type { ListArray } from '@types'
-
 export { decimal }
 
 /** 计算角色当前股息比率 */
@@ -295,9 +293,9 @@ export const throttleInfo = throttle(_info, IOS ? 400 : ToastAndroid.SHORT) as (
 ) => void
 
 /** 列表排序 */
-export function sortList<T>(sort: string, direction: '' | 'up' | 'down', list: ListArray<T>): T[] {
+export function sortList<T>(sort: string, direction: '' | 'up' | 'down', list: readonly T[]): T[] {
   const base = direction === 'down' ? 1 : -1
-  const sortedList = list.slice()
+  const sortedList = [...list]
 
   if (sort === SORT_SSD.value) {
     return sortedList
@@ -421,12 +419,12 @@ export function sortList<T>(sort: string, direction: '' | 'up' | 'down', list: L
 
   if (sortHandlers[sort]) return sortedList.sort(sortHandlers[sort])
 
-  return sortedList as T[]
+  return sortedList
 }
 
 /** 等级筛选列表 */
-export function levelList<T>(level: string | number, list: ListArray<T>): T[] {
-  if (level === undefined) return list as T[]
+export function levelList<T>(level: string | number, list: readonly T[]): T[] {
+  if (level === undefined) return [...list]
 
   return list.filter(item => ((item as any)?.cLevel || (item as any)?.level) == level)
 }

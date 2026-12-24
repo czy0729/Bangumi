@@ -6,8 +6,7 @@
  */
 import { AUCTIONS_SORT_DS, COMPONENT, TEMPLES_SORT_DS, USERS_SORT_DS } from '../ds'
 
-import type { RefineMode, RefinePanel } from '@stores/tinygrail/types'
-import type { Loaded } from '@types'
+import type { Loaded, RefineMode, RefinePanel } from '@types'
 import type { AuctionsSort, RefineTab, TemplesSort, UsersSort } from '../types'
 
 export const NAMESPACE = `Screen${COMPONENT}`

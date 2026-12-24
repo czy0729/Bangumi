@@ -7,7 +7,7 @@
  * 角色条目类型
  */
 import type { EventType, Id, MonoId } from '@types'
-import type { TinygrailItem } from '@stores/tinygrail/types'
+import type { TinygrailItem } from '@types'
 
 /** 竞拍进度 */
 export type AuctionState = {
@@ -16,7 +16,7 @@ export type AuctionState = {
   type?: number
 }
 
-export type Props = Omit<TinygrailItem, 'id' | 'monoId'> & {
+export type Props = Omit<TinygrailItem, 'id' | 'monoId' | 'type'> & {
   /** 角色或委托记录 Id */
   id: MonoId
 

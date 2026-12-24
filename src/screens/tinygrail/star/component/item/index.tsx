@@ -14,7 +14,27 @@ import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
-function Item({ id, size, icon, name, rank, stars, starForces, hover, isDisabled }) {
+function Item({
+  id,
+  size,
+  icon,
+  name,
+  rank,
+  stars,
+  starForces,
+  hover,
+  isDisabled
+}: {
+  id: number
+  size: string
+  icon?: string
+  name?: string
+  rank?: number
+  stars?: number
+  starForces?: number
+  hover?: boolean
+  isDisabled?: boolean
+}) {
   const { $, navigation } = useStore<Ctx>()
 
   return (

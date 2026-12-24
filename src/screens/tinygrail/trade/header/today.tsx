@@ -15,8 +15,8 @@ import type { Ctx } from '../types'
 function Today() {
   const { $ } = useStore<Ctx>()
 
-  let high = '-'
-  let low = '-'
+  let high: number | null = null
+  let low: number | null = null
   let amount = 0
 
   // 筛选出今天的交易数据, 并计算高, 低, 量
@@ -24,8 +24,8 @@ function Today() {
   $.kline.data
     .filter((item, index) => index !== 0 && item.time.includes(d)) // 要排除第一个数据，因为有ico的量
     .forEach(item => {
-      if (high === '-' || item.high > high) high = toFixed(item.high, 2)
-      if (low === '-' || item.low < low) low = toFixed(item.low, 2)
+      if (high === null || item.high > high) high = item.high
+      if (low === null || item.low < low) low = item.low
       amount += item.amount
     })
 
@@ -36,7 +36,7 @@ function Today() {
           高
         </Text>
         <Text style={styles.value} type='tinygrailPlain' align='right' size={13}>
-          {high}
+          {high === null ? '-' : toFixed(high, 2)}
         </Text>
       </Flex>
       <Flex style={_.mt.sm} justify='between'>
@@ -44,7 +44,7 @@ function Today() {
           低
         </Text>
         <Text style={styles.value} type='tinygrailPlain' align='right' size={13}>
-          {low}
+          {low === null ? '-' : toFixed(low, 2)}
         </Text>
       </Flex>
       <Flex style={_.mt.sm} justify='between'>

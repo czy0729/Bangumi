@@ -300,7 +300,7 @@ export default class Action extends Fetch {
     confirm(
       '是否给作者发送10000cc?',
       async () => {
-        const { State, Value, Message } = await tinygrailStore.doSend()
+        const { State, Value, Message } = await tinygrailStore.doSendRedPacket('sukaretto', 10000)
         feedback()
 
         if (State === 0) {

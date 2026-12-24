@@ -10,10 +10,11 @@ import { _, useStore } from '@stores'
 import { stl } from '@utils'
 import { useInsets } from '@utils/hooks'
 
+import type { Loaded } from '@types'
 import type { Props } from './types'
 
 function TinygrailPage({ loading, header = true, children }: Props) {
-  const { $ } = useStore<any>()
+  const { $ } = useStore<{ $: { state?: { _loaded?: Loaded } } }>()
 
   const { headerStyle } = useInsets()
 

@@ -14,7 +14,7 @@ export default class Action extends Computed {
   private _prev: string | number = 0
 
   refresh = () => {
-    return queue([
+    return queue<unknown>([
       () => this.fetchCharaThenInitForm(),
       () => tinygrailStore.fetchDepth(this.monoId),
       () => tinygrailStore.fetchAssets(),

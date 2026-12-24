@@ -39,7 +39,7 @@ export default class Fetch extends Computed {
 
       let detail: Record<string, Detail> = {}
       const detailIds = ids.filter(item => !(item in this.state.detail))
-      if (detailIds.length) detail = await gets(detailIds)
+      if (detailIds.length) detail = (await gets<Detail>(detailIds)) as Record<string, Detail>
 
       this.setState({
         list: {

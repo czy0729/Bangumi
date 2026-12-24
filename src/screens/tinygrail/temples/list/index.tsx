@@ -129,7 +129,7 @@ function List({ tab }: ListProps) {
           numColumns={3}
           style={styles.list}
           contentContainerStyle={styles.grid}
-          data={listData as ListEmpty<TempleGridItem>}
+          data={listData as unknown as ListEmpty<TempleGridItem>}
           renderItem={renderItem}
           ListEmptyComponent={emptyView}
           onHeaderRefresh={handleHeaderRefresh}

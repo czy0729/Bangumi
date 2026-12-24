@@ -6,7 +6,7 @@
  */
 import Item from '../item'
 
-import type { ListEmpty } from '@types'
+import type { ListEmpty, TinygrailBalanceModel } from '@types'
 import type { TabsTitle } from '../../types'
 import type { BalanceItem } from './types'
 
@@ -30,7 +30,10 @@ const FILTERS = {
   (item: BalanceItem) => boolean
 >
 
-export const createFilteredData = (data: ListEmpty, title: TabsTitle): ListEmpty => {
+export const createFilteredData = (
+  data: ListEmpty<TinygrailBalanceModel>,
+  title: TabsTitle
+): ListEmpty<TinygrailBalanceModel> => {
   const filterFn = FILTERS[title] || FILTERS['全部']
   return {
     ...data,

@@ -20,18 +20,21 @@ import {
 import State from './state'
 import { defaultKey, defaultSort, paginationOnePage } from './ds'
 
-import type { Id, ListEmpty, MonoId, StoreConstructor, UserId } from '@types'
-import type { STATE } from './init'
 import type {
-  BoardMember,
-  Characters,
-  ListKey,
-  MyTemple,
-  RichSort,
+  Id,
+  ListEmpty,
+  MonoId,
+  StoreConstructor,
+  TinygrailBoardMember,
   TinygrailItem,
+  TinygrailMyTemple,
   TinygrailRedPacketLogItem,
-  TinygrailRichItem
-} from './types'
+  TinygrailRichItem,
+  TinygrailRichSort,
+  TinygrailStateListKey,
+  UserId
+} from '@types'
+import type { STATE } from './init'
 
 export default class Computed extends State implements StoreConstructor<typeof STATE> {
   // -------------------- 纯计算 (直接 computedFn) --------------------
@@ -55,7 +58,7 @@ export default class Computed extends State implements StoreConstructor<typeof S
 
   /** 董事会 */
   users = computedFn((monoId: MonoId) => {
-    return (this.state.users[monoId] || LIST_EMPTY) as ListEmpty<BoardMember> & {
+    return (this.state.users[monoId] || LIST_EMPTY) as ListEmpty<TinygrailBoardMember> & {
       total?: number
     }
   })
@@ -115,12 +118,12 @@ export default class Computed extends State implements StoreConstructor<typeof S
   // -------------------- 有副作用 (分离 init + computedFn) --------------------
   /** 全局人物数据 */
   private _characters = computedFn((monoId: MonoId | Id) => {
-    return (this.state.characters[monoId] || INIT_CHARACTERS_ITEM) as Characters
+    return (this.state.characters[monoId] || INIT_CHARACTERS_ITEM) as TinygrailItem
   })
 
   /** 番市首富 */
   private _rich = computedFn((sort = defaultSort) => {
-    return this.state.rich[sort as RichSort] || (LIST_EMPTY as ListEmpty<TinygrailRichItem>)
+    return this.state.rich[sort as TinygrailRichSort] || (LIST_EMPTY as ListEmpty<TinygrailRichItem>)
   })
 
   /** K 线 */
@@ -160,12 +163,12 @@ export default class Computed extends State implements StoreConstructor<typeof S
 
   /** 我的某角色圣殿 */
   private _myTemple = computedFn((monoId: MonoId) => {
-    return (this.state.myTemple[monoId] || {}) as MyTemple
+    return (this.state.myTemple[monoId] || {}) as TinygrailMyTemple
   })
 
   /** 角色圣殿 */
   private _charaTemple = computedFn((monoId: Id) => {
-    return (this.state.charaTemple[monoId] || LIST_EMPTY) as ListEmpty<MyTemple>
+    return (this.state.charaTemple[monoId] || LIST_EMPTY) as ListEmpty<TinygrailMyTemple>
   })
 
   /** 角色发行价 */
@@ -180,12 +183,12 @@ export default class Computed extends State implements StoreConstructor<typeof S
 
   /** 通天塔(α) */
   private _star = computedFn((monoId: string) => {
-    return (this.state.star[monoId] || LIST_EMPTY) as ListEmpty
+    return (this.state.star[monoId] || LIST_EMPTY) as ListEmpty<TinygrailItem>
   })
 
   /** 总览列表 */
-  private _list = computedFn((key: ListKey = defaultKey) => {
-    return (this.state[key] || LIST_EMPTY) as ListEmpty<Characters>
+  private _list = computedFn((key: TinygrailStateListKey = defaultKey) => {
+    return (this.state[key] || LIST_EMPTY) as ListEmpty<TinygrailItem>
   })
 
   /** @deprecated 授权 cookie */
@@ -536,7 +539,7 @@ export default class Computed extends State implements StoreConstructor<typeof S
   }
 
   /** 总览列表 */
-  list(key: ListKey = defaultKey) {
+  list(key: TinygrailStateListKey = defaultKey) {
     this.init(key, true)
     return this._list(key)
   }

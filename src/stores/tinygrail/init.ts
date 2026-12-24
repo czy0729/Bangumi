@@ -2,30 +2,44 @@
  * @Author: czy0729
  * @Date: 2019-08-24 23:20:12
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-22 06:43:23
+ * @Last Modified time: 2026-12-24 03:14:00
  */
 import { LIST_EMPTY } from '@constants'
 
-import type { Id, ListEmpty, Loaded, MonoId, UserId } from '@types'
 import type {
+  Id,
+  ListEmpty,
+  Loaded,
+  MonoId,
+  TinygrailAssets,
+  TinygrailAuctionListItem,
+  TinygrailAuctionStatusModel,
+  TinygrailBalanceModel,
+  TinygrailBoardMember,
+  TinygrailCharaAssets,
+  TinygrailDepthModel,
+  TinygrailInitialItem,
   TinygrailItem,
-  TinygrailItemsItem,
+  TinygrailKline,
+  TinygrailMyCharaAssets,
+  TinygrailMyTemple,
   TinygrailRedPacketLogItem,
+  TinygrailRefineTempleItem,
   TinygrailRichItem,
-  TinygrailStarLogsItem,
+  TinygrailRichSort,
+  TinygrailStarLogItem,
   TinygrailTopWeekHistoryItem,
-  TinygrailTopWeekItem
-} from './types'
+  TinygrailTopWeekItem,
+  TinygrailUserItem,
+  TinygrailUserLogs,
+  TinygrailValhallCharaModel,
+  UserId
+} from '@types'
+import type { TinygrailState } from './types'
 
 export const NAMESPACE = 'Tinygrail'
 
-export const INIT_CHARACTERS_ITEM = {
-  /** 塔可用资产 */
-  // assets: 0,
-
-  /** 活股 */
-  // state: 0,
-
+export const INIT_CHARACTERS_ITEM: TinygrailItem = {
   /** 英灵殿数量 */
   amount: 0,
 
@@ -44,8 +58,8 @@ export const INIT_CHARACTERS_ITEM = {
   /** 当前价 */
   current: 0,
 
-  /**  若角色当前是 ICO 状态, 返回 ICO 结束时间 */
-  end: '', //
+  /** 若角色当前是 ICO 状态, 返回 ICO 结束时间 */
+  end: '',
 
   /** 涨跌幅 */
   fluctuation: 0,
@@ -123,48 +137,24 @@ export const INIT_CHARACTERS_ITEM = {
   st: 0
 } as const
 
-export const INIT_RICH = {
-  '1/50': LIST_EMPTY as ListEmpty<TinygrailRichItem>, // INIT_RICH_ITEM
+export const INIT_RICH: Record<TinygrailRichSort, ListEmpty<TinygrailRichItem>> = {
+  '1/50': LIST_EMPTY as ListEmpty<TinygrailRichItem>,
   '2/50': LIST_EMPTY as ListEmpty<TinygrailRichItem>,
   '1/100': LIST_EMPTY as ListEmpty<TinygrailRichItem>
 }
 
-export const INIT_RICH_ITEM = {
-  avatar: '',
-  nickname: '',
-  userId: 0,
-  assets: 0, // 余额
-  total: 0, // 总额
-  principal: 0, // 总量
-  lastActiveDate: 0, // 最后操作时间
-  lastIndex: 0, // 上次排名
-  state: 0 // 666 为封禁
-}
-
-export const INIT_KLINE_ITEM = {
+export const INIT_KLINE_ITEM: TinygrailKline = {
   id: 0,
-  data: [
-    // {
-    //   time: 0,
-    //   begin: 0,
-    //   end: 0,
-    //   low: 0,
-    //   high: 0,
-    //   amount: 0,
-    //   price: 0
-    // }
-  ],
-  _loaded: 0
+  data: []
 }
 
-export const INIT_DEPTH_ITEM = {
+export const INIT_DEPTH_ITEM: TinygrailDepthModel = {
   id: 0,
   asks: [],
-  bids: [],
-  _loaded: 0
+  bids: []
 }
 
-export const INIT_ASSETS = {
+export const INIT_ASSETS: TinygrailAssets = {
   id: 0, // 当前用户 ID
   balance: 0,
   assets: 0,
@@ -172,80 +162,36 @@ export const INIT_ASSETS = {
   _loaded: 0
 }
 
-export const INIT_CHARA_ASSETS = {
+export const INIT_CHARA_ASSETS: TinygrailCharaAssets = {
   id: 0,
   balance: 0,
-  lastDate: '',
   characters: [],
   initials: []
 }
 
-export const INIT_CHARA_ASSETS_ITEM = {
-  id: 0,
-  icon: '',
-  name: '',
-  current: 0,
-  state: 0,
-  total: 0
-}
-
-export const INIT_USER_LOGS = {
+export const INIT_USER_LOGS: TinygrailUserLogs = {
   id: 0,
   amount: 0,
   balance: 0,
-  askHistory: [], // INIT_USER_LOGS_ITEM
+  askHistory: [],
   asks: [],
   bidHistory: [],
   bids: [],
-  sacrifices: 0,
-  _loaded: 0
+  sacrifices: 0
 }
 
-export const INIT_USER_LOGS_ITEM = {
-  id: 0,
-  characterId: 0,
-  amount: 0,
-  price: 0,
-  time: ''
-}
-
-export const INIT_MY_CHARA_ASSETS = {
+export const INIT_MY_CHARA_ASSETS: TinygrailMyCharaAssets = {
   chara: LIST_EMPTY as ListEmpty<TinygrailItem>,
-  ico: LIST_EMPTY as ListEmpty<TinygrailItem>,
-  _loaded: 0
-}
-
-export const INIT_BALANCE_ITEM = {
-  id: 0,
-  balance: 0,
-  change: 0,
-  time: '',
-  charaId: 0,
-  desc: ''
-}
-
-// 我的拍卖
-export const INIT_AUCTION_ITEM = {
-  id: 0, // 业务id
-  monoId: 0, // 角色id
-  name: '', // 角色名
-  icon: '', // 角色头像
-  marketValue: 0, // 市场价
-  total: 0, // 发行量
-  rate: 0, // 股息
-  amount: 0, // 我的拍卖数量
-  price: 0, // 我的拍卖价
-  state: '', // 状态 | 0拍卖中 | 1成功 | 2失败
-  lastOrder: '' // 操作时间
+  ico: LIST_EMPTY as ListEmpty<TinygrailItem>
 }
 
 // 当前拍卖状态
-export const INIT_AUCTION_STATUS = {
+export const INIT_AUCTION_STATUS: TinygrailAuctionStatusModel = {
   state: 0, // 人数
   type: 0 // 股数
 }
 
-export const STATE = {
+export const STATE: TinygrailState = {
   /** 授权 cookie */
   cookie: '',
 
@@ -253,43 +199,43 @@ export const STATE = {
   hash: '',
 
   /** 全局人物数据 */
-  characters: {},
+  characters: {} as Record<Id, TinygrailItem>,
 
   /** 最高市值 */
-  mvc: LIST_EMPTY,
+  mvc: LIST_EMPTY as ListEmpty<TinygrailItem>,
 
   /** 最大涨幅 */
-  mrc: LIST_EMPTY,
+  mrc: LIST_EMPTY as ListEmpty<TinygrailItem>,
 
   /** 最大跌幅 */
-  mfc: LIST_EMPTY,
+  mfc: LIST_EMPTY as ListEmpty<TinygrailItem>,
 
   /** ICO 最多资金 */
-  mvi: LIST_EMPTY,
+  mvi: LIST_EMPTY as ListEmpty<TinygrailItem>,
 
   /** ICO 最高人气 */
-  mpi: LIST_EMPTY,
+  mpi: LIST_EMPTY as ListEmpty<TinygrailItem>,
 
   /** ICO 最近活跃 */
-  rai: LIST_EMPTY,
+  rai: LIST_EMPTY as ListEmpty<TinygrailItem>,
 
   /** ICO 即将结束 */
-  mri: LIST_EMPTY,
+  mri: LIST_EMPTY as ListEmpty<TinygrailItem>,
 
   /** 最近活跃 */
-  recent: LIST_EMPTY,
+  recent: LIST_EMPTY as ListEmpty<TinygrailItem>,
 
   /** 新番市值 */
-  tnbc: LIST_EMPTY,
+  tnbc: LIST_EMPTY as ListEmpty<TinygrailItem>,
 
   /** 新番活跃 */
-  nbc: LIST_EMPTY,
+  nbc: LIST_EMPTY as ListEmpty<TinygrailItem>,
 
   /** 最高股息 */
-  msrc: LIST_EMPTY,
+  msrc: LIST_EMPTY as ListEmpty<TinygrailItem>,
 
   /** 精炼排行 */
-  refine_temple: LIST_EMPTY,
+  refine_temple: LIST_EMPTY as ListEmpty<TinygrailRefineTempleItem>,
 
   /** 番市首富 */
   rich: {
@@ -306,13 +252,13 @@ export const STATE = {
   assets: INIT_ASSETS,
 
   /** 其他用户资产 */
-  userAssets: {},
+  userAssets: {} as Record<UserId, TinygrailAssets>,
 
   /** 用户资产概览信息 */
-  charaAssets: {},
+  charaAssets: {} as Record<UserId, TinygrailCharaAssets>,
 
   /** 我的挂单和交易记录 */
-  userLogs: {},
+  userLogs: {} as Record<string, TinygrailUserLogs>,
 
   /** 我的买单 */
   bid: LIST_EMPTY as ListEmpty<TinygrailItem>,
@@ -330,19 +276,19 @@ export const STATE = {
   myCharaAssets: INIT_MY_CHARA_ASSETS,
 
   /** 资金日志 */
-  balance: LIST_EMPTY,
+  balance: LIST_EMPTY as ListEmpty<TinygrailBalanceModel>,
 
   /** 记录所有角色的头像 (用于没有头像的列表) */
   iconsCache: {} as Record<Id, string>,
 
   /** ICO 参与者 */
-  initial: {},
+  initial: {} as Record<Id, ListEmpty<TinygrailInitialItem>>,
 
   /** 董事会 */
-  users: {},
+  users: {} as Record<MonoId, ListEmpty<TinygrailBoardMember> & { total?: number }>,
 
   /** 角色奖池 */
-  charaPool: {},
+  charaPool: {} as Record<MonoId, number>,
 
   /** 用户圣殿 */
   temple: {} as Record<UserId, ListEmpty<TinygrailItem>>,
@@ -351,22 +297,22 @@ export const STATE = {
   charaAll: {} as Record<UserId, ListEmpty<TinygrailItem>>,
 
   /** 我的圣殿 */
-  myTemple: {},
+  myTemple: {} as Record<Id, TinygrailMyTemple>,
 
   /** 角色圣殿 */
-  charaTemple: {},
+  charaTemple: {} as Record<Id, ListEmpty<TinygrailMyTemple>>,
 
   /** 可拍卖信息 */
-  valhallChara: {},
+  valhallChara: {} as Record<Id, TinygrailValhallCharaModel>,
 
   /** 上周拍卖记录 */
-  auctionList: {},
+  auctionList: {} as Record<Id, ListEmpty<TinygrailAuctionListItem>>,
 
   /** 英灵殿 */
   valhallList: LIST_EMPTY as ListEmpty<TinygrailItem>,
 
   /** 我的道具 */
-  items: LIST_EMPTY as ListEmpty<TinygrailItemsItem>,
+  items: LIST_EMPTY as ListEmpty<TinygrailUserItem>,
 
   /** 我的拍卖 */
   auction: LIST_EMPTY as ListEmpty<TinygrailItem>,
@@ -375,13 +321,13 @@ export const STATE = {
   auctionMap: {} as Record<Id, number>,
 
   /** 当前拍卖状态 */
-  auctionStatus: {},
+  auctionStatus: {} as Record<Id, TinygrailAuctionStatusModel>,
 
   /** 角色发行价 */
-  issuePrice: {},
+  issuePrice: {} as Record<Id, number>,
 
   /** 最近圣殿 */
-  templeLast: LIST_EMPTY,
+  templeLast: LIST_EMPTY as ListEmpty<TinygrailItem>,
 
   /** 每周萌王 */
   topWeek: LIST_EMPTY as ListEmpty<TinygrailTopWeekItem>,
@@ -390,43 +336,43 @@ export const STATE = {
   topWeekHistory: {} as Record<number, ListEmpty<TinygrailTopWeekHistoryItem>>,
 
   /** 检测用户有多少圣殿 */
-  templeTotal: {},
+  templeTotal: {} as Record<UserId, number>,
 
   /** 检测用户有多少角色 */
-  charaTotal: {},
+  charaTotal: {} as Record<UserId, number>,
 
   /** 红包记录 */
   redPacketLog: {} as Record<UserId, ListEmpty<TinygrailRedPacketLogItem>>,
 
   /** 卖一推荐 */
-  advanceList: LIST_EMPTY,
+  advanceList: LIST_EMPTY as ListEmpty<TinygrailItem>,
 
   /** 买一推荐 */
-  advanceBidList: LIST_EMPTY,
+  advanceBidList: LIST_EMPTY as ListEmpty<TinygrailItem>,
 
   /** 竞拍推荐 */
-  advanceAuctionList: LIST_EMPTY,
+  advanceAuctionList: LIST_EMPTY as ListEmpty<TinygrailItem>,
 
   /** 竞拍推荐 (按固定资产) */
-  advanceAuctionList2: LIST_EMPTY,
+  advanceAuctionList2: LIST_EMPTY as ListEmpty<TinygrailItem>,
 
   /** 献祭推荐 */
-  advanceSacrificeList: LIST_EMPTY,
+  advanceSacrificeList: LIST_EMPTY as ListEmpty<TinygrailItem>,
 
   /** 低价股 */
-  advanceState: LIST_EMPTY,
+  advanceState: LIST_EMPTY as ListEmpty<TinygrailItem>,
 
   /** 角色本地收藏 */
-  collected: {},
+  collected: {} as Record<Id, number>,
 
   /** 通天塔(α) */
-  star: {},
+  star: {} as Record<string, ListEmpty<TinygrailItem>>,
 
   /** 通天塔(α)记录 */
-  starLogs: LIST_EMPTY as ListEmpty<TinygrailStarLogsItem>,
+  starLogs: LIST_EMPTY as ListEmpty<TinygrailStarLogItem>,
 
   /** 幻想乡 */
-  fantasy: LIST_EMPTY,
+  fantasy: LIST_EMPTY as ListEmpty<TinygrailItem>,
 
   /** 股息预测 */
   test: {

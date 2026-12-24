@@ -27,7 +27,7 @@ type ItemPressProps = {
   monoId?: Id
 
   /** 项类型, 'auction' / 'valhall' 优先取 monoId */
-  type?: string
+  type?: string | number
 
   /** 有值代表是 ICO 项 (结束时间) */
   end?: string
