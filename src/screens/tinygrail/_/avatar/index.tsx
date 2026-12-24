@@ -8,7 +8,7 @@ import { useCallback, useMemo } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Avatar as AvatarComp, UserStatus } from '@components'
-import { _, tinygrailStore } from '@stores'
+import { _, systemStore, tinygrailStore } from '@stores'
 import { getTimestamp, tinygrailOSS } from '@utils'
 import { COLOR_USER_STATUS } from '@tinygrail/ui'
 import { PARAMS } from './ds'
@@ -23,6 +23,8 @@ function Avatar({ navigation, src, size, userId, name, last, shadow, event }: Pr
 
   const styles = memoStyles()
   const mini = size < 40
+  const round = systemStore.setting.tinygrailAvatarRound !== false
+  const lastTS = last ? getTimestamp(last.replace('T', ' ')) : 0
   const isDark = _.isDark
   const colors = useMemo(() => {
     const select = (pair: readonly [string, string]) => (isDark ? pair[1] : pair[0])
@@ -41,6 +43,7 @@ function Avatar({ navigation, src, size, userId, name, last, shadow, event }: Pr
       size={size}
       userId={userId}
       name={name}
+      round={round}
       skeletonType='tinygrail'
       event={event}
       params={PARAMS}
@@ -48,13 +51,12 @@ function Avatar({ navigation, src, size, userId, name, last, shadow, event }: Pr
     />
   )
 
+  const content = shadow ? <View style={styles.shadow}>{el}</View> : el
+  if (!lastTS) return content
+
   return (
-    <UserStatus
-      last={last ? getTimestamp(last.replace('T', ' ')) : undefined}
-      mini={mini}
-      colors={colors}
-    >
-      {shadow ? <View style={styles.shadow}>{el}</View> : el}
+    <UserStatus last={lastTS} mini={mini} colors={colors}>
+      {content}
     </UserStatus>
   )
 }

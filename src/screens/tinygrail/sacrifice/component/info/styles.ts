@@ -62,7 +62,7 @@ export const memoStyles = _.memoStyles(() => {
       columnGap: SPACE.inline,
       rowGap: SPACE.micro
     },
-    badge: { flexShrink: 0 },
+    badge: { flexShrink: 0, height: 20, lineHeight: 20 },
     link: { flexShrink: 1, maxWidth: '100%' },
     temple: {
       ...flexStyle({ justify: 'between' }),

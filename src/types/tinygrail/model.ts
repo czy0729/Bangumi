@@ -240,6 +240,126 @@ export type TinygrailRichItem = {
   state: number
 }
 
+/** 财富榜玩家项 */
+export type TinygrailWealthItem = {
+  /** 头像 */
+  avatar: string
+
+  /** 昵称 */
+  nickname: string
+
+  /** 用户名 */
+  userId: UserId
+
+  /** 总资产 */
+  assets: number
+
+  /** 可用余额 */
+  balance: number
+
+  /** 冻结资金 */
+  frozen: number
+
+  /** 股票持仓 */
+  stocks: number
+
+  /** 圣殿资产 */
+  temples: number
+
+  /** 税前周股息 */
+  share: number
+
+  /** 预计所得税 */
+  tax: number
+
+  /** 持股股息 */
+  stockDividend: number
+
+  /** 圣殿股息 */
+  templeDividend: number
+
+  /** 新股返税 */
+  taxReturn: number
+
+  /** 资产排名 */
+  assetRank: number
+
+  /** 股息排名 */
+  dividendRank: number
+
+  /** 昨日资产排名 */
+  lastIndex: number
+}
+
+/** 财富榜冻结资金明细 */
+export type TinygrailWealthFunds = {
+  /** 买入委托 */
+  bids: number
+
+  /** 进行中的 ICO */
+  ico: number
+
+  /** 本周竞拍 */
+  auctions: number
+}
+
+/** 财富榜响应 */
+export type TinygrailWealth = {
+  /** 更新时间 */
+  updated: string
+
+  /** 全榜最高税前周股息 */
+  maxDividend: number
+
+  /** 当前用户 */
+  mine: TinygrailWealthItem | null
+
+  /** 当前用户冻结来源 */
+  funds: TinygrailWealthFunds | null
+
+  /** 榜单行 */
+  list: TinygrailWealthItem[]
+
+  /** 加载时间 */
+  _loaded: Loaded
+}
+
+/** 财富榜持仓明细项 */
+export type TinygrailWealthLotItem = {
+  /** 角色 Id */
+  id: number
+
+  /** 角色名 */
+  name: string
+
+  /** 数量 */
+  quantity: number
+
+  /** 参考价 */
+  price: number
+
+  /** 估值 */
+  value: number
+}
+
+/** 财富榜持仓明细分页 */
+export type TinygrailWealthLots = {
+  /** 更新时间 */
+  updated: string
+
+  /** 所属用户 */
+  owner: UserId
+
+  /** 总数 */
+  total: number
+
+  /** 每页数量 */
+  pageSize: number
+
+  /** 明细行 */
+  items: TinygrailWealthLotItem[]
+}
+
 /** 每周萌王历史项 */
 export type TinygrailTopWeekHistoryItem = {
   /** 资产 */

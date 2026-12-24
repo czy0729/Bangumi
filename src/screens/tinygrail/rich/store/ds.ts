@@ -6,15 +6,16 @@
  */
 import { COMPONENT } from '../ds'
 
-import type { Loaded } from '@types'
-import type { Balance } from '../types'
+import type { Loaded, TinygrailWealthSort } from '@types'
+import type { WealthDetail } from '../types'
 
 export const NAMESPACE = `Screen${COMPONENT}` as const
 
 export const STATE = {
   page: 0,
-  balance: {
-    _loaded: 0
-  } as Balance,
+  detail: null as WealthDetail | null,
+  rulesVisible: false,
+  locatePending: false,
+  errors: {} as Partial<Record<TinygrailWealthSort, boolean>>,
   _loaded: false as Loaded
 }

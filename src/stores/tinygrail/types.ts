@@ -35,6 +35,8 @@ import type {
   TinygrailUserItem,
   TinygrailUserLogs,
   TinygrailValhallCharaModel,
+  TinygrailWealth,
+  TinygrailWealthSort,
   UserId
 } from '@types'
 
@@ -108,6 +110,9 @@ export type TinygrailState = {
 
   /** 番市首富 */
   rich: Record<TinygrailRichSort, ListEmpty<TinygrailRichItem>>
+
+  /** 财富榜 */
+  wealth: Record<TinygrailWealthSort, TinygrailWealth>
 
   /** K线 */
   kline: Record<string, TinygrailKline>

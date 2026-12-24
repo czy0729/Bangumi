@@ -8,11 +8,12 @@
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Iconfont, Input, Text } from '@components'
+import { Iconfont, Text } from '@components'
 import { Popover } from '@_'
 import { tinygrailStore, useStore } from '@stores'
 import { formatNumber, lastDate, stl } from '@utils'
 import { useMount } from '@utils/hooks'
+import { GrailInput } from '@tinygrail/ui'
 import { COUNT_DS } from '../ds'
 import Stepper from '../../stepper'
 import { memoStyles } from './styles'
@@ -40,20 +41,17 @@ function Amount() {
             数量（股）
           </Text>
           <View style={styles.inputWrap}>
-            <View style={styles.fill}>
-              <Input
-                style={stl(styles.input, styles.input)}
-                keyboardType='numeric'
-                value={String(auctionAmount)}
-                clearButtonMode='never'
-                returnKeyType='done'
-                returnKeyLabel='竞拍'
-                onChangeText={$.changeAuctionAmount}
-                onSubmitEditing={() => {
-                  if (tinygrailStore.checkAuth()) $.doAuction()
-                }}
-              />
-            </View>
+            <GrailInput
+              style={stl(styles.fill, styles.flush)}
+              keyboardType='numeric'
+              value={String(auctionAmount)}
+              returnKeyType='done'
+              returnKeyLabel='竞拍'
+              onChangeText={$.changeAuctionAmount}
+              onSubmitEditing={() => {
+                if (tinygrailStore.checkAuth()) $.doAuction()
+              }}
+            />
             <Popover data={COUNT_DS} onSelect={$.changeAuctionAmountByMenu}>
               <View style={styles.link}>
                 <Iconfont name='md-keyboard-arrow-down' size={18} color={styles.secondary.color} />

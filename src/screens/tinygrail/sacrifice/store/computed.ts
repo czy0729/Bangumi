@@ -67,6 +67,11 @@ export default class Computed extends State {
     return this.chara.rank || this.params._props?.rank || 0
   }
 
+  /** 角色萌王次数 */
+  @computed get crown() {
+    return this.chara.crown || 0
+  }
+
   /** 角色基本股息 */
   @computed get rate() {
     return this.chara.rate || this.params._props?.rate

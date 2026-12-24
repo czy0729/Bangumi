@@ -7,7 +7,7 @@
  * 小圣杯
  *  - https://bgm.tv/dev/app/1143
  */
-import type { Id, TinygrailListType, TinygrailMagicType, UserId } from '@types'
+import type { Id, TinygrailListType, TinygrailMagicType, TinygrailWealthSort, UserId } from '@types'
 
 /* -------------------------------------------------------------------------- */
 /* 基础配置                                                                    */
@@ -74,6 +74,18 @@ export const API_TINYGRAIL_REFINE_TEMPLE = () =>
 /** 番市首富 */
 export const API_TINYGRAIL_RICH = (page: number = 1, limit: number = TINYGRAIL_LIMIT) =>
   `${API_HOST_TINYGRAIL}/api/chara/top/${page}/${limit}`
+
+/** 财富榜 */
+export const API_TINYGRAIL_WEALTH = (sort: TinygrailWealthSort = 'assets') =>
+  `${API_HOST_TINYGRAIL}/api/chara/wealth?sort=${sort}`
+
+/** 财富榜个人持股明细 */
+export const API_TINYGRAIL_WEALTH_STOCKS = (page: number = 1) =>
+  `${API_HOST_TINYGRAIL}/api/chara/wealth/mine/stocks/${page}`
+
+/** 财富榜个人圣殿明细 */
+export const API_TINYGRAIL_WEALTH_TEMPLES = (page: number = 1) =>
+  `${API_HOST_TINYGRAIL}/api/chara/wealth/mine/temples/${page}`
 
 /** 通天塔 (α) */
 export const API_TINYGRAIL_STAR = (page: number = 1, limit: number = 50) =>

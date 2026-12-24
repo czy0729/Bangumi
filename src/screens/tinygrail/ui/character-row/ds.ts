@@ -18,6 +18,28 @@ export const AUCTION_STATE = {
 /** 拍卖取消确认文案 */
 export const MSG_CONFIRM_CANCEL = '周六取消需要收取手续费，确定取消？'
 
+/** 指标徽标与星级槽固定高度 */
+export const ROW_METRIC_HEIGHT = 16
+
+/** 涨跌幅占位最小宽度 */
+export const FLUCTUATION_MIN_WIDTH = 54
+
+/** 价格列相对内容区右缘的内缩量 */
+export const PRICE_RIGHT_INSET = 14
+
+/** 菜单图标到行右缘的视觉间距 */
+export const MENU_VISUAL_GAP = 12
+
+/** 状态图标水平视觉校正 */
+export const GEMS_OFFSET_X = 3
+
+/** 股息双值分隔条尺寸 */
+export const DIVIDEND_DIVIDER = {
+  width: 2,
+  height: 8,
+  borderRadius: 1
+} as const
+
 /** 条目配色 (浅色, 深色) */
 export const ROW_COLORS = {
   outline: ['#aabbd1', '#92abc9'],

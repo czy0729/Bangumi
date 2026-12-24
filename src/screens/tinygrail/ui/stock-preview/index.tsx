@@ -2,9 +2,10 @@
  * @Author: czy0729
  * @Date: 2019-08-24 23:07:43
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-23 23:11:30
+ * @Last Modified time: 2026-12-24 00:00:00
+ *
+ * 行情预览: 现价与涨跌幅标签, 展开时展示成交量与盘口深度, ICO 项展示募集进度
  */
-import React from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, Text, Touchable } from '@components'
@@ -12,39 +13,36 @@ import { _, tinygrailStore } from '@stores'
 import { calculateICO, stl, toFixed } from '@utils'
 import { decimal } from '@tinygrail/_/utils'
 import { getLevelBackground } from '../level-color'
-import { BADGE } from '../theme'
 import { memoStyles } from './styles'
+import { MIN_CHANGE_VOLUME } from './ds'
+import { depthRatio, fluctuationText as formatFluctuation } from './utils'
 
-import type { Id, ViewStyle } from '@types'
+import type { Props } from './types'
 
-const DEFAULT_PROPS = {
-  style: undefined as ViewStyle,
-  inlineQuote: false as boolean,
-  priceOutline: undefined as ViewStyle,
-  id: 0 as Id,
-  bids: 0,
-  asks: 0,
-  change: 0,
-  current: 0,
-  fluctuation: 0,
-  total: 0,
-  marketValue: 0,
-  users: 0,
-  theme: 'dark',
-  _loaded: false as boolean
-}
+export type { Props as StockPreviewProps } from './types'
 
-class StockPreview extends React.Component<typeof DEFAULT_PROPS> {
-  static defaultProps = DEFAULT_PROPS
+function StockPreview(props: Props) {
+  const {
+    style,
+    current = 0,
+    fluctuation: rawFluctuation = 0,
+    change = 0,
+    bids = 0,
+    asks = 0,
+    users = 0,
+    total = 0,
+    _loaded = false
+  } = props
+  if (!_loaded) return null
 
-  renderICO() {
-    const { total } = this.props
-    const { level, next } = calculateICO(this.props)
+  if (users) {
+    const styles = memoStyles()
+    const { level, next } = calculateICO({ users, total })
     const percent = toFixed((total / next) * 100, 0)
     return (
-      <Flex style={this.styles.ico}>
+      <Flex style={styles.ico}>
         <Text
-          style={this.styles.iconText}
+          style={styles.iconText}
           type='tinygrailPlain'
           size={11}
           align='center'
@@ -53,212 +51,77 @@ class StockPreview extends React.Component<typeof DEFAULT_PROPS> {
         >
           lv{level}·{percent}%
         </Text>
-        <View style={this.styles.icoBar}>
+        <View style={styles.icoBar}>
           <View
-            style={[
-              this.styles.icoProcess,
-              {
-                width: `${Number(percent)}%`,
-                backgroundColor: getLevelBackground(level)
-              }
-            ]}
+            style={stl(styles.icoProcess, {
+              width: `${Number(percent)}%`,
+              backgroundColor: getLevelBackground(level)
+            })}
           />
         </View>
       </Flex>
     )
   }
 
-  get isDark() {
-    const { theme } = this.props
-    return theme === 'dark'
-  }
+  const styles = memoStyles()
+  const fluctuation = Number(rawFluctuation) || 0
+  const show = tinygrailStore.state._stockPreview
+  const toneStyle =
+    fluctuation < 0 ? styles.danger : fluctuation > 0 ? styles.success : styles.plain
+  const { text, size, hidden } = formatFluctuation(current, fluctuation, show)
+  const { showFloor, bidsPercent, asksPercent } = depthRatio(bids, asks)
 
-  render() {
-    const {
-      style,
-      current,
-      fluctuation,
-      change,
-      bids,
-      asks,
-      users,
-      inlineQuote,
-      priceOutline,
-      _loaded
-    } = this.props
-    if (!_loaded) return null
-
-    if (users) return this.renderICO()
-
-    const { _stockPreview: show } = tinygrailStore.state
-    const fluctuationStyle: ViewStyle[] = inlineQuote
-      ? [this.styles.badge]
-      : [this.styles.fluctuation, _.ml.sm]
-    if (fluctuation < 0) {
-      fluctuationStyle.push(this.styles.danger)
-    } else if (fluctuation > 0) {
-      fluctuationStyle.push(this.styles.success)
-    } else {
-      fluctuationStyle.push(this.styles.plain)
-    }
-
-    let showFloor = true
-    let bidsPercent = 0
-    let asksPercent = 0
-    if (!bids && !asks) {
-      showFloor = false
-    } else if (bids && !asks) {
-      bidsPercent = 100
-    } else if (!bids && asks) {
-      asksPercent = 100
-    } else {
-      const total = (bids + asks) * 1.1
-      bidsPercent = Math.min((bids / total) * 100, 100)
-      asksPercent = Math.min((asks / total) * 100, 100)
-    }
-
-    if (inlineQuote) {
-      const percent = Number(fluctuation) || 0
-      const asAmount = show && current > 0 && percent > -100
-      const delta = asAmount ? current - current / (1 + percent / 100) : percent
-      const sign = delta > 0 ? '+' : ''
-      return (
-        <Touchable
-          style={this.styles.inlineQuote}
-          accessibilityRole='button'
-          accessibilityState={{ expanded: show }}
-          onPress={tinygrailStore.toggleStockPreview}
-        >
-          <View style={this.styles.price}>
-            <Text
-              style={this.styles.priceText}
-              type='tinygrailPlain'
-              size={14}
-              lineHeight={15}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              bold
-            >
-              {current == null || current === 0 ? '—' : `₵${toFixed(current, 2)}`}
-            </Text>
-            {priceOutline && <View pointerEvents='none' style={priceOutline} />}
-          </View>
-          {!!percent && (
-            <Text
-              style={fluctuationStyle}
-              size={BADGE.size}
-              lineHeight={BADGE.lineHeight}
-              align='center'
-              numberOfLines={1}
-              bold
-            >
-              {`${sign}${toFixed(delta, 2)}${asAmount ? '' : '%'}`}
-            </Text>
-          )}
-          {show && showFloor && (
-            <Flex style={this.styles.depth} justify='between'>
-              <View style={stl(this.styles.bids, { width: `${bidsPercent}%` })} />
-              <View style={stl(this.styles.asks, { width: `${asksPercent}%` })} />
-            </Flex>
-          )}
-        </Touchable>
-      )
-    }
-
-    let fluctuationText = '-%'
-    let realChange = '0.00'
-    if (show) {
-      if (fluctuation > 0) {
-        realChange = `+${toFixed(current - current / (1 + fluctuation / 100), 2)}`
-      } else if (fluctuation < 0) {
-        realChange = `-${toFixed(current / (1 + fluctuation / 100), 2)}`
-      }
-    } else if (fluctuation > 0) {
-      fluctuationText = `+${toFixed(fluctuation, 2)}%`
-    } else if (fluctuation < 0) {
-      fluctuationText = `${toFixed(fluctuation, 2)}%`
-    }
-
-    let fluctuationSize = 11
-    if (fluctuationText.length > 8) {
-      fluctuationSize = 10
-    } else if (fluctuationText.length > 7) {
-      fluctuationSize = 10
-    }
-
-    const hasNoChanged = show ? realChange === '0.00' : fluctuationText === '-%'
-    return (
-      <Touchable
-        style={stl(this.styles.container, style)}
-        onPress={tinygrailStore.toggleStockPreview}
-      >
-        <Flex justify='end'>
-          <Text type='tinygrailPlain' size={13} lineHeight={14} bold align='right'>
-            {current ? toFixed(current, 2) : '-.--'}
+  return (
+    <Touchable
+      style={stl(styles.container, style)}
+      onPress={tinygrailStore.toggleStockPreview}
+    >
+      <Flex justify='end'>
+        <Text type='tinygrailPlain' size={13} lineHeight={14} bold align='right'>
+          {current ? toFixed(current, 2) : '-.--'}
+        </Text>
+        {!hidden && (
+          <Text
+            style={stl(styles.fluctuation, toneStyle)}
+            size={size}
+            lineHeight={14}
+            align='center'
+            bold
+          >
+            {text}
           </Text>
-          {!hasNoChanged && (
-            <Text
-              style={fluctuationStyle}
-              size={fluctuationSize}
-              lineHeight={14}
-              align='center'
-              bold
+        )}
+      </Flex>
+      <Flex style={styles.bottom} justify='end'>
+        {show && change >= MIN_CHANGE_VOLUME && (
+          <Text type='tinygrailText' size={10}>
+            量{change}{' '}
+          </Text>
+        )}
+        {showFloor && show && (
+          <Flex>
+            {!!bids && (
+              <Text type='bid' size={10}>
+                {decimal(bids)}
+              </Text>
+            )}
+            <Flex
+              style={stl(styles.floorShowDetail, _.ml.xs)}
+              justify='between'
             >
-              {show ? realChange : fluctuationText}
-            </Text>
-          )}
-        </Flex>
-        <Flex style={this.styles.bottom} justify='end'>
-          {show && !!change && change >= 10 && (
-            <Text type='tinygrailText' size={10}>
-              量{change}{' '}
-            </Text>
-          )}
-          {showFloor && (
-            <Flex>
-              {show && !!bids && (
-                <Text type='bid' size={10}>
-                  {decimal(bids)}
-                </Text>
-              )}
-              {show && (
-                <Flex
-                  style={stl(show ? this.styles.floorShowDetail : this.styles.floor, _.ml.xs)}
-                  justify='between'
-                >
-                  <View
-                    style={[
-                      this.styles.bids,
-                      {
-                        width: `${bidsPercent}%`
-                      }
-                    ]}
-                  />
-                  <View
-                    style={[
-                      this.styles.asks,
-                      {
-                        width: `${asksPercent}%`
-                      }
-                    ]}
-                  />
-                </Flex>
-              )}
-              {show && !!asks && (
-                <Text style={_.ml.xs} type='ask' size={10}>
-                  {decimal(asks)}
-                </Text>
-              )}
+              <View style={stl(styles.bids, { width: `${bidsPercent}%` })} />
+              <View style={stl(styles.asks, { width: `${asksPercent}%` })} />
             </Flex>
-          )}
-        </Flex>
-      </Touchable>
-    )
-  }
-
-  get styles() {
-    return memoStyles()
-  }
+            {!!asks && (
+              <Text style={_.ml.xs} type='ask' size={10}>
+                {decimal(asks)}
+              </Text>
+            )}
+          </Flex>
+        )}
+      </Flex>
+    </Touchable>
+  )
 }
 
 export default observer(StockPreview)

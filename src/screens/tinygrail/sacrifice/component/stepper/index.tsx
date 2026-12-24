@@ -8,9 +8,10 @@
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Input, Touchable } from '@components'
+import { Touchable } from '@components'
 import { tinygrailStore, useStore } from '@stores'
 import { stl } from '@utils'
+import { GrailInput } from '@tinygrail/ui'
 import { memoStyles } from './styles'
 
 import type { WithViewStyles } from '@types'
@@ -22,20 +23,17 @@ function Stepper({ style }: WithViewStyles) {
   const { auctionPrice } = $.state
   return (
     <View style={stl(styles.wrap, style)}>
-      <View style={styles.fill}>
-        <Input
-          style={styles.input}
-          keyboardType='numeric'
-          value={String(auctionPrice)}
-          clearButtonMode='never'
-          returnKeyType='done'
-          returnKeyLabel='竞拍'
-          onChangeText={$.changeAuctionPrice}
-          onSubmitEditing={() => {
-            if (tinygrailStore.checkAuth()) $.doAuction()
-          }}
-        />
-      </View>
+      <GrailInput
+        style={stl(styles.fill, styles.flush)}
+        keyboardType='numeric'
+        value={String(auctionPrice)}
+        returnKeyType='done'
+        returnKeyLabel='竞拍'
+        onChangeText={$.changeAuctionPrice}
+        onSubmitEditing={() => {
+          if (tinygrailStore.checkAuth()) $.doAuction()
+        }}
+      />
       <Touchable
         style={styles.step}
         accessibilityLabel='降低出价'

@@ -46,7 +46,15 @@ function Auth() {
             </G>
           </Svg>
         </View>
-        <Avatar key={src} src={src} size={60} name={nickname} round borderColor='transparent' skeletonType='tinygrail' />
+        <Avatar
+          key={src}
+          src={src}
+          size={60}
+          name={nickname}
+          round={systemStore.setting.tinygrailAvatarRound !== false}
+          borderColor='transparent'
+          skeletonType='tinygrail'
+        />
       </View>
       <Flex style={styles.controls} justify='between' pointerEvents='box-none'>
         <Flex>

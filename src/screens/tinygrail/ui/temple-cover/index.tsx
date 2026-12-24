@@ -11,9 +11,10 @@ import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Image, Skeleton } from '@components'
 import { IMAGE_FADE_DURATION } from '@components/image/ds'
+import { _ } from '@stores'
 import { stl, tinygrailOSS } from '@utils'
 import TempleFrame from '../temple-frame'
-import { FRAME } from '../theme'
+import { FRAME, TEMPLE_COVER_SHIMMER_DARK } from '../theme'
 import { memoStyles } from './styles'
 
 import type { ReactNode } from 'react'
@@ -96,7 +97,12 @@ function CoverImage({
           style={[styles.skeletonFill, { width: innerW, height: visibleH }]}
           pointerEvents='none'
         >
-          <Skeleton width={innerW} height={visibleH} type='tinygrail' />
+          <Skeleton
+            width={innerW}
+            height={visibleH}
+            type='tinygrail'
+            shimmerColors={_.isDark ? TEMPLE_COVER_SHIMMER_DARK : undefined}
+          />
         </View>
       )}
       <Image

@@ -22,12 +22,7 @@ export const memoStyles = _.memoStyles(() => {
       borderRadius: RADIUS.md,
       overflow: 'hidden'
     },
-    input: {
-      height: CONTROL.field,
-      borderWidth: 0,
-      borderRadius: 0,
-      backgroundColor: 'transparent'
-    },
+    flush: { borderRadius: 0 },
     fill: { flex: 1 },
     hint: {
       marginTop: SPACE.row,

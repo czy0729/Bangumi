@@ -8,7 +8,7 @@
  */
 import { _ } from '@stores'
 import { flexStyle } from '@components'
-import { COLOR_ACCENT, COLOR_SECONDARY, COLOR_WASH, CONTROL, RADIUS, SPACE } from '@tinygrail/ui'
+import { COLOR_ACCENT, COLOR_SECONDARY, COLOR_WASH, RADIUS, SPACE } from '@tinygrail/ui'
 
 export const memoStyles = _.memoStyles(() => {
   const wash = _.select(...COLOR_WASH)
@@ -18,15 +18,6 @@ export const memoStyles = _.memoStyles(() => {
       gap: SPACE.inline,
       marginTop: SPACE.block,
       marginBottom: SPACE.row
-    },
-    field: {
-      height: CONTROL.field,
-      borderRadius: RADIUS.md,
-      paddingHorizontal: SPACE.block,
-      backgroundColor: wash,
-      color: _.colorTinygrailPlain,
-      fontVariant: ['tabular-nums'],
-      fontSize: 16
     },
     stat: {
       ...flexStyle({ justify: 'center', align: 'center' }),

@@ -8,7 +8,7 @@
  */
 import { _ } from '@stores'
 import { flexStyle } from '@components'
-import { FRAME, FRAME_RADIUS } from '../theme'
+import { COLOR_TEMPLE_PLACEHOLDER, FRAME, FRAME_RADIUS } from '../theme'
 
 export const memoStyles = _.memoStyles(() => ({
   frame: {
@@ -19,9 +19,9 @@ export const memoStyles = _.memoStyles(() => ({
   },
   inset: {
     flex: 1,
+    backgroundColor: _.select(...COLOR_TEMPLE_PLACEHOLDER),
     borderRadius: FRAME_RADIUS - FRAME,
-    overflow: 'hidden',
-    backgroundColor: _.colorTinygrailContainer
+    overflow: 'hidden'
   },
   refine: {
     ...flexStyle(),

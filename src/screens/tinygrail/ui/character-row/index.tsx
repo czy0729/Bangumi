@@ -11,7 +11,7 @@ import { observer } from 'mobx-react'
 import { Text } from '@components'
 import { IconTouchable } from '@_'
 import { _, tinygrailStore } from '@stores'
-import { confirm, formatNumber, HTMLDecode, stl } from '@utils'
+import { confirm, formatNumber, HTMLDecode, stl, toFixed } from '@utils'
 import {
   SORT_CGS,
   SORT_DJ,
@@ -29,14 +29,8 @@ import { GEMS } from '../rank/ds'
 import GrailRow from '../row'
 import Stars from '../stars'
 import Status from '../status'
-import StockPreview from '../stock-preview'
-import {
-  BADGE_CAPTION as CAPTION,
-  ICON,
-  NARROW_WIDTH,
-  STARS_MAX_WIDTH
-} from '../theme'
-import { details, dividendText, metric } from './utils'
+import { BADGE_CAPTION as CAPTION, ICON } from '../theme'
+import { dividendParts, metric } from './utils'
 import { memoStyles } from './styles'
 import { AUCTION_STATE, MSG_CONFIRM_CANCEL } from './ds'
 
@@ -64,9 +58,10 @@ function CharacterRow(props: Props) {
   const level = props.cLevel ?? props.level
   const assets = props.assets ?? props.sacrifices
   const sortText = metric(props)
-  const dividend = dividendText(props, !!sortText, isTrade)
-  const extra = tinygrailStore.state._stockPreview ? details(props, !!sortText) : []
-  const narrow = _.window.width < NARROW_WIDTH
+  const dividend = dividendParts(props, !!sortText)
+  const fluctuation = Number(props.fluctuation) || 0
+  const fluctuationStyle =
+    fluctuation < 0 ? styles.danger : fluctuation > 0 ? styles.success : styles.plain
   const quantity = isAuction ? props.amount : state
   const showQuantity = isAuction || quantity != null || sort === SORT_CGS.value
   const quantityStyle =
@@ -140,7 +135,7 @@ function CharacterRow(props: Props) {
       {(!!crown || sort === SORT_MWCS.value) && (
         <View>
           <Text
-            style={styles.crown}
+            style={stl(styles.crown, sort !== SORT_MWCS.value && styles.crownCompact)}
             {...CAPTION}
             bold
             accessibilityLabel={`萌王 ${crown ?? '—'} 次`}
@@ -180,16 +175,24 @@ function CharacterRow(props: Props) {
           {formatNumber(assets, 0)} 塔
         </Text>
       )}
-      {!!dividend && (
-        <Text style={styles.metric} {...CAPTION}>
-          {dividend}
-        </Text>
+      {dividend && (
+        <View style={styles.dividendGroup}>
+          <Text style={styles.dividendValue} {...CAPTION} numberOfLines={1}>
+            {dividend.main}
+          </Text>
+          {dividend.sub && (
+            <>
+              <View style={styles.dividendDivider} pointerEvents='none' />
+              <Text style={styles.dividendSub} {...CAPTION} numberOfLines={1}>
+                {dividend.sub}
+              </Text>
+            </>
+          )}
+        </View>
       )}
-      <Stars
-        value={stars}
-        size={11}
-        maxWidth={narrow ? STARS_MAX_WIDTH.narrow : STARS_MAX_WIDTH.wide}
-      />
+      <View style={styles.starsBox}>
+        <Stars value={stars} size={11} />
+      </View>
     </>
   )
 
@@ -217,15 +220,22 @@ function CharacterRow(props: Props) {
             {sort === SORT_DQJ.value && <View style={styles.outline} pointerEvents='none' />}
           </View>
         ) : (
-          <StockPreview
-            current={props.current ?? null}
-            priceOutline={sort === SORT_DQJ.value ? styles.outline : undefined}
-            fluctuation={Number(props.fluctuation) || 0}
-            bids={props.bids}
-            asks={props.asks}
-            inlineQuote
-            _loaded
-          />
+          <View style={styles.priceSlot}>
+            <View style={styles.priceWrap}>
+              <Text
+                style={styles.price}
+                type='tinygrailPlain'
+                size={14}
+                lineHeight={15}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                bold
+              >
+                {props.current ? `₵${toFixed(props.current, 2)}` : '—'}
+              </Text>
+              {sort === SORT_DQJ.value && <View style={styles.outline} pointerEvents='none' />}
+            </View>
+          </View>
         )
       }
       menu={
@@ -252,10 +262,25 @@ function CharacterRow(props: Props) {
             {auctionText}
           </Text>
         ) : (
-          <Status style={styles.status} id={charaId} showMenu={!editing} gems />
+          <View style={styles.statusGroup}>
+            {!!fluctuation && (
+              <View style={styles.fluctuationBox}>
+                <Text
+                  style={stl(styles.fluctuation, fluctuationStyle)}
+                  {...CAPTION}
+                  align='center'
+                  bold
+                >
+                  {`${fluctuation > 0 ? '+' : ''}${toFixed(fluctuation, 2)}%`}
+                </Text>
+              </View>
+            )}
+            <View style={styles.gemsSlot}>
+              <Status style={styles.gems} id={charaId} showMenu={!editing} gems />
+            </View>
+          </View>
         )
       }
-      details={extra}
     />
   )
 }

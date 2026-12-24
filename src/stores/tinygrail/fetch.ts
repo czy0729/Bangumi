@@ -47,6 +47,9 @@ import {
   API_TINYGRAIL_USERS,
   API_TINYGRAIL_VALHALL_CHARA,
   API_TINYGRAIL_VALHALL_LIST,
+  API_TINYGRAIL_WEALTH,
+  API_TINYGRAIL_WEALTH_STOCKS,
+  API_TINYGRAIL_WEALTH_TEMPLES,
   LIST_EMPTY,
   TINYGRAIL_ASSETS_LIMIT
 } from '@constants'
@@ -86,6 +89,14 @@ import type {
   TinygrailTestModel,
   TinygrailTopWeekItemRaw,
   TinygrailUserAssets,
+  TinygrailWealth,
+  TinygrailWealthFunds,
+  TinygrailWealthItem,
+  TinygrailWealthItemRaw,
+  TinygrailWealthLots,
+  TinygrailWealthLotsRaw,
+  TinygrailWealthRaw,
+  TinygrailWealthSort,
   TinygrailUserCharaLogs,
   TinygrailValhallChara,
   UserId
@@ -93,6 +104,28 @@ import type {
 type TinygrailFetchResult<T> = {
   data: TinygrailResponse<T>
   request?: Record<string, unknown>
+}
+
+function mapWealthItem(item: TinygrailWealthItemRaw | null | undefined): TinygrailWealthItem | null {
+  if (!item) return null
+  return {
+    avatar: item.Avatar,
+    nickname: HTMLDecode(item.Nickname),
+    userId: item.Name,
+    assets: Number(item.Assets) || 0,
+    balance: Number(item.Balance) || 0,
+    frozen: Number(item.Frozen) || 0,
+    stocks: Number(item.Stocks) || 0,
+    temples: Number(item.Temples) || 0,
+    share: Number(item.Share) || 0,
+    tax: Number(item.Tax) || 0,
+    stockDividend: Number(item.StockDividend) || 0,
+    templeDividend: Number(item.TempleDividend) || 0,
+    taxReturn: Number(item.TaxReturn) || 0,
+    assetRank: Number(item.AssetRank) || 0,
+    dividendRank: Number(item.DividendRank) || 0,
+    lastIndex: Number(item.LastIndex) || 0
+  }
 }
 
 export default class Fetch extends Computed {
@@ -339,6 +372,74 @@ export default class Fetch extends Computed {
     this.save(key)
 
     return data
+  }
+
+  /** 财富榜 */
+  fetchWealth = async (
+    sort: TinygrailWealthSort = 'assets'
+  ): Promise<TinygrailWealth | null> => {
+    const result = await this.request<TinygrailWealthRaw>(API_TINYGRAIL_WEALTH(sort))
+
+    if (result.data.State === 0 && result.data.Value) {
+      const value = result.data.Value
+      const mine = mapWealthItem(value.Mine)
+      const funds: TinygrailWealthFunds | null = value.Funds
+        ? {
+            bids: Number(value.Funds.Bids) || 0,
+            ico: Number(value.Funds.Ico) || 0,
+            auctions: Number(value.Funds.Auctions) || 0
+          }
+        : null
+      const data: TinygrailWealth = {
+        updated: value.Updated || '',
+        maxDividend: Number(value.MaxDividend) || 0,
+        mine,
+        funds,
+        list: (value.Items || [])
+          .map(mapWealthItem)
+          .filter((item): item is TinygrailWealthItem => !!item),
+        _loaded: getTimestamp()
+      }
+
+      const { wealth } = this.state
+      this.setState({
+        wealth: {
+          ...wealth,
+          [sort]: data
+        }
+      })
+      return data
+    }
+
+    return null
+  }
+
+  /** 财富榜个人持仓明细 */
+  fetchWealthLots = async (
+    kind: 'stocks' | 'temples',
+    page: number = 1
+  ): Promise<TinygrailWealthLots | null> => {
+    const result = await this.request<TinygrailWealthLotsRaw>(
+      kind === 'stocks'
+        ? API_TINYGRAIL_WEALTH_STOCKS(page)
+        : API_TINYGRAIL_WEALTH_TEMPLES(page)
+    )
+    if (result.data.State !== 0 || !result.data.Value) return null
+
+    const value = result.data.Value
+    return {
+      updated: value.Updated || '',
+      owner: value.Owner,
+      total: Number(value.Total) || 0,
+      pageSize: Number(value.PageSize) || 0,
+      items: (value.Items || []).map(item => ({
+        id: Number(item.Id) || 0,
+        name: item.Name || '',
+        quantity: Number(item.Quantity) || 0,
+        price: Number(item.Price) || 0,
+        value: Number(item.Value) || 0
+      }))
+    }
   }
 
   /** K 线原始数据 */

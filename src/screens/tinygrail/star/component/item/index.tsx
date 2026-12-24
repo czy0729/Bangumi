@@ -67,10 +67,7 @@ function Item({
             <Text type='__plain__' size={12} bold align='center'>
               第{rank}位
             </Text>
-            <Stars
-              value={Number(stars)}
-              maxWidth={_.window.width * (size === 'lg' ? 0.25 : 0.2) - _.sm * 2}
-            />
+            <Stars value={Number(stars)} />
             <Text style={_.mt.xxs} type='__plain__' size={10} bold align='center' numberOfLines={2}>
               {name}
             </Text>

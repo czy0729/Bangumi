@@ -2,14 +2,31 @@
  * @Author: czy0729
  * @Date: 2026-12-23 12:58:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-23 23:59:00
+ * @Last Modified time: 2026-12-25 00:13:12
  *
  * 角色条目样式
  */
 import { flexStyle } from '@components'
 import { _ } from '@stores'
-import { BADGE, COLOR_ACCENT, COLOR_SECONDARY, ROW_LINE_MIN_HEIGHT, SPACE } from '../theme'
-import { ROW_COLORS } from './ds'
+import { quoteStyles } from '../quote'
+import {
+  BADGE,
+  COLOR_ACCENT,
+  COLOR_LINE,
+  COLOR_SECONDARY,
+  NARROW_WIDTH,
+  ROW_LINE_MIN_HEIGHT,
+  SPACE
+} from '../theme'
+import {
+  DIVIDEND_DIVIDER,
+  FLUCTUATION_MIN_WIDTH,
+  GEMS_OFFSET_X,
+  MENU_VISUAL_GAP,
+  PRICE_RIGHT_INSET,
+  ROW_COLORS,
+  ROW_METRIC_HEIGHT
+} from './ds'
 
 export const memoStyles = _.memoStyles(() => {
   const muted = _.select(...COLOR_SECONDARY)
@@ -17,6 +34,8 @@ export const memoStyles = _.memoStyles(() => {
   const numbers = { fontVariant: ['tabular-nums'] as ['tabular-nums'] }
   const badge = {
     flexShrink: 1,
+    height: ROW_METRIC_HEIGHT,
+    lineHeight: ROW_METRIC_HEIGHT,
     paddingHorizontal: BADGE.paddingHorizontal,
     ...numbers,
     borderRadius: BADGE.borderRadius,
@@ -35,6 +54,10 @@ export const memoStyles = _.memoStyles(() => {
   const goldOutline = { ...outline, borderColor: _.select(...ROW_COLORS.gold) }
   const rankOutline = { ...outline, right: SPACE.inline, borderRadius: BADGE.borderRadius }
   const shareOutline = { ...outline, borderColor: _.select(...ROW_COLORS.share) }
+  const narrow = _.window.width < NARROW_WIDTH
+  const contentGap = narrow ? SPACE.row : SPACE.block
+  // 菜单槽占位与图标视觉间距, 用于对齐价格/涨跌幅列右缘
+  const quoteRightOffset = contentGap + MENU_VISUAL_GAP
   return {
     name: { flexShrink: 1, minWidth: 0 },
     outline,
@@ -63,11 +86,22 @@ export const memoStyles = _.memoStyles(() => {
       borderColor: _.isDark && !_.isWeb ? _.colorAsk : 'rgba(255,255,255,0.58)'
     },
     crown: { ...badge, flexShrink: 0, marginLeft: SPACE.inline, color: gold },
+    crownCompact: { marginLeft: 0, paddingHorizontal: 0 },
     sortValue: { ...badge, flexShrink: 0 },
     quantity: { flexShrink: 1, minWidth: 0 },
     price: { ...numbers, color: _.colorTinygrailPlain },
+    priceSlot: { alignItems: 'flex-end', marginRight: contentGap - PRICE_RIGHT_INSET },
     priceWrap: { ...flexStyle({ align: 'center' }), minHeight: ROW_LINE_MIN_HEIGHT },
-    status: { marginRight: -SPACE.row },
+    statusGroup: { ...flexStyle({ align: 'center' }) },
+    fluctuationBox: { minWidth: FLUCTUATION_MIN_WIDTH, alignItems: 'flex-end' },
+    fluctuation: { ...badge, flexShrink: 0 },
+    ...quoteStyles(),
+    gemsSlot: {
+      ...flexStyle({ justify: 'center' }),
+      width: quoteRightOffset + SPACE.row,
+      marginRight: -SPACE.row
+    },
+    gems: { transform: [{ translateX: GEMS_OFFSET_X }] },
     shares: {
       ...badge,
       color: _.select(...ROW_COLORS.shares.color),
@@ -91,7 +125,15 @@ export const memoStyles = _.memoStyles(() => {
       color: _.select(...ROW_COLORS.asset.color),
       backgroundColor: _.select(...ROW_COLORS.asset.backgroundColor)
     },
-    metric: { flexShrink: 1, ...numbers, color: muted },
+    starsBox: { height: ROW_METRIC_HEIGHT, justifyContent: 'center' },
+    dividendGroup: { ...flexStyle({ align: 'center' }), flexShrink: 1, gap: SPACE.inline },
+    dividendValue: { ...numbers, flexShrink: 1, color: muted },
+    dividendDivider: {
+      ...DIVIDEND_DIVIDER,
+      flexShrink: 0,
+      backgroundColor: _.select(...COLOR_LINE)
+    },
+    dividendSub: { ...numbers, flexShrink: 1, color: muted },
     auctioning: { ...badge, color: gold, backgroundColor: _.select(...ROW_COLORS.starMetric) },
     success: { ...badge, color: _.colorBid, backgroundColor: _.colorDepthBid },
     failed: { ...badge, color: _.colorAsk, backgroundColor: _.colorDepthAsk }

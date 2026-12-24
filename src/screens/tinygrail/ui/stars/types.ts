@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2021-03-07 20:26:34
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-22 00:00:00
+ * @Last Modified time: 2026-12-25 00:00:00
  *
  * 星级组件参数
  */
@@ -14,7 +14,4 @@ export type Props = WithViewStyles<{
 
   /** 单个图标尺寸 */
   size?: number
-
-  /** 最大宽度 */
-  maxWidth?: number
 }>

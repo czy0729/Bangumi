@@ -8,10 +8,13 @@
  */
 import { flexStyle } from '@components'
 import { _ } from '@stores'
-import { FRAME_RADIUS } from '../theme'
+import { COLOR_TEMPLE_PLACEHOLDER, FRAME_RADIUS } from '../theme'
 
 export const memoStyles = _.memoStyles(() => ({
-  box: { overflow: 'hidden', backgroundColor: _.colorTinygrailContainer },
+  box: {
+    backgroundColor: _.select(...COLOR_TEMPLE_PLACEHOLDER),
+    overflow: 'hidden'
+  },
   framedBox: { borderRadius: FRAME_RADIUS },
   fill: { position: 'absolute', top: 0, left: 0 },
   skeletonFill: { position: 'absolute', top: 0, left: 0 },

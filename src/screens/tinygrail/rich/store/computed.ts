@@ -2,14 +2,16 @@
  * @Author: czy0729
  * @Date: 2025-07-08 15:49:12
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-07-08 15:49:52
+ * @Last Modified time: 2026-12-25 10:00:00
+ *
+ * 番市首富页面计算属性
  */
 import { tinygrailStore } from '@stores'
 import { computedFn } from '@utils/computed-fn'
 import { TABS } from '../ds'
 import State from './state'
 
-import type { UserId } from '@types'
+import type { TinygrailWealthSort } from '@types'
 
 export default class Computed extends State {
   key = computedFn((page: number) => {
@@ -20,13 +22,8 @@ export default class Computed extends State {
     return TABS[page].title
   })
 
-  /** 番市首富 */
-  rich = computedFn((key: string) => {
-    return tinygrailStore.rich(key)
-  })
-
-  /** 用户现金 */
-  balance = computedFn((userId: UserId) => {
-    return this.state.balance[userId] || 0
+  /** 财富榜 */
+  wealth = computedFn((sort: TinygrailWealthSort) => {
+    return tinygrailStore.wealth(sort)
   })
 }

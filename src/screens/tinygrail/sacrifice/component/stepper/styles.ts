@@ -8,7 +8,7 @@
  */
 import { _ } from '@stores'
 import { flexStyle } from '@components'
-import { COLOR_LINE, CONTROL, SPACE } from '@tinygrail/ui'
+import { COLOR_LINE, CONTROL } from '@tinygrail/ui'
 
 export const memoStyles = _.memoStyles(() => {
   const plusWidth = 2
@@ -16,15 +16,7 @@ export const memoStyles = _.memoStyles(() => {
   return {
     wrap: { ...flexStyle(), overflow: 'hidden' },
     fill: { flex: 1 },
-    input: {
-      height: CONTROL.field,
-      paddingHorizontal: SPACE.block,
-      fontSize: 16,
-      color: _.colorTinygrailPlain,
-      backgroundColor: 'transparent',
-      borderRadius: 0,
-      borderWidth: 0
-    },
+    flush: { borderRadius: 0 },
     step: {
       ...flexStyle({ direction: 'column', justify: 'center' }),
       width: CONTROL.touch,

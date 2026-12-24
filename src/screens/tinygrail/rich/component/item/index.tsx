@@ -2,152 +2,108 @@
  * @Author: czy0729
  * @Date: 2019-08-25 19:51:55
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-09 13:48:28
+ * @Last Modified time: 2026-12-25 01:20:00
+ *
+ * 番市首富行
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Flex, Iconfont, Text, Touchable } from '@components'
-import { _, userStore, useStore } from '@stores'
-import { getTimestamp, lastDate, stl } from '@utils'
-import { t } from '@utils/fetch'
+import { Text, Touchable } from '@components'
+import { userStore, useStore } from '@stores'
+import { stl } from '@utils'
 import TinygrailAvatar from '@tinygrail/_/avatar'
-import { decimal } from '@tinygrail/_/utils'
-import Balance from '../balance'
-import { afterTax } from './utils'
+import { GrailWealthBar, Rank, ROW_AVATAR_SIZE } from '@tinygrail/ui'
+import { compactAmount, percent, wealthParts, liquidParts } from '../../utils'
+import Movement from '../movement'
 import { EVENT } from './ds'
 import { memoStyles } from './styles'
 
-import type { TextType } from '@components'
 import type { Ctx } from '../../types'
+import type { WealthMetric } from '../../utils'
+import type { ItemProps } from './types'
 
-function Item({
-  index,
-  title,
-  page,
-  limit,
-  avatar,
-  userId,
-  nickname,
-  total,
-  share,
-  assets,
-  lastActiveDate,
-  lastIndex,
-  state
-}) {
+function Item({ item, rank, tabKey, updated, funds, max }: ItemProps) {
   const { $, navigation } = useStore<Ctx>()
-
   const styles = memoStyles()
-  const balance = $.balance(userId)
-  const lastActiveTS = getTimestamp(lastActiveDate.replace('T', ' '))
-  const totalText = decimal(Math.abs(total))
-  const assetsText = decimal(Math.abs(assets))
-  const shareText = decimal(Math.abs(share))
-  const rank = index + 1 + (page - 1) * limit
-  let changeText: any = ''
-  let changeColor: TextType
-  if (lastIndex === 0) {
-    changeText = 'new'
-    changeColor = 'warning'
-  } else {
-    const change = lastIndex - rank
-    if (change < 0) {
-      changeText = change
-      changeColor = 'ask'
-    } else if (change > 0) {
-      changeText = `+${change}`
-      changeColor = 'bid'
-    }
-  }
+  const isDividend = tabKey === 'dividend'
+  const isLiquid = tabKey === 'liquid'
+  const mode: WealthMetric = isDividend ? 'dividend' : 'assets'
 
-  const text: string[] = []
-  let right = ''
-  if (title === '周股息') {
-    if (balance) text.push(`现金${decimal(balance)}`)
-    text.push(`周股息${shareText}`)
-    right = `税后 ${decimal(afterTax(share))}`
-  } else if (title === '流动资产') {
-    text.push(`资产总值${assetsText}`, `周股息${shareText}`)
-    right = totalText
-  } else {
-    if (balance) text.push(`现金${decimal(balance)}`)
-    text.push(`税后${decimal(afterTax(share))}`)
-    right = assetsText
-  }
-  text.push(lastDate(lastActiveTS))
-
-  const isBan = state === 666
+  const parts = isLiquid ? liquidParts(item) : wealthParts(mode, item)
+  const mainValue = isLiquid
+    ? item.balance + item.frozen
+    : isDividend
+      ? item.share
+      : item.assets
+  const secondaryLabel = isDividend ? '资产' : isLiquid ? '占比' : '股息'
+  const secondaryText = isLiquid
+    ? percent(mainValue, item.assets)
+    : `₵${compactAmount(isDividend ? item.assets : item.share)}`
+  const isMe = !!userStore.myId && String(userStore.myId) === String(item.userId)
 
   return (
-    <>
-      {index === 0 && <Balance />}
-      <View
-        style={stl(
-          styles.container,
-          userStore.myId && userStore.myId === userId && styles.highlight
-        )}
+    <View style={stl(styles.row, isMe && styles.me)}>
+      <TinygrailAvatar
+        navigation={navigation}
+        src={item.avatar}
+        size={ROW_AVATAR_SIZE}
+        userId={item.userId}
+        name={item.nickname}
+        event={EVENT}
+      />
+      <Touchable
+        style={styles.body}
+        onPress={() => $.openDetail(item, mode, updated, funds)}
       >
-        <Flex align='start'>
-          <View style={_.mt.md}>
-            <TinygrailAvatar
-              navigation={navigation}
-              src={avatar}
-              size={38}
-              userId={userId}
-              name={nickname}
-              last={lastActiveDate}
-              event={EVENT}
-            />
+        <View style={styles.line}>
+          <View style={styles.title}>
+            <Rank value={rank} />
+            <Text
+              style={styles.name}
+              type='tinygrailPlain'
+              size={14}
+              lineHeight={20}
+              bold
+              numberOfLines={1}
+            >
+              {item.nickname || item.userId}
+            </Text>
+            {isMe && (
+              <Text style={styles.meTag} size={11} lineHeight={15} bold>
+                我
+              </Text>
+            )}
+            {tabKey === 'assets' && item.assetRank > 0 && (
+              <Movement style={styles.tag} lastIndex={item.lastIndex} rank={item.assetRank} />
+            )}
+            {tabKey !== 'assets' && item.assetRank > 0 && (
+              <Text style={styles.context} size={11} lineHeight={16} numberOfLines={1}>
+                资产 #{item.assetRank}
+              </Text>
+            )}
           </View>
-          <Flex.Item style={styles.wrap}>
-            <Flex align='start'>
-              <Flex.Item style={_.mr.sm}>
-                <Touchable
-                  style={styles.item}
-                  onPress={() => {
-                    navigation.push('TinygrailTree', {
-                      userName: userId,
-                      name: nickname
-                    })
-
-                    t('番市首富.跳转', {
-                      to: 'TinygrailTree',
-                      userId
-                    })
-                  }}
-                >
-                  <Flex>
-                    <Flex.Item>
-                      <Flex>
-                        <Text style={styles.rank} size={11} bold align='center'>
-                          {rank}
-                        </Text>
-                        <Text type={isBan ? 'ask' : 'tinygrailPlain'} bold>
-                          {nickname}
-                          {isBan ? ' [已封禁] ' : ''}
-                          {!!changeText && <Text type={changeColor}> {changeText}</Text>}
-                        </Text>
-                      </Flex>
-                      <Text style={_.mt.xs} type='tinygrailText' size={12} lineHeight={13}>
-                        {text.join(' / ')}
-                      </Text>
-                    </Flex.Item>
-                    <Text style={_.ml.sm} type='tinygrailPlain'>
-                      {right}
-                    </Text>
-                    <Iconfont
-                      style={_.mr._sm}
-                      name='md-navigate-next'
-                      color={_.colorTinygrailText}
-                    />
-                  </Flex>
-                </Touchable>
-              </Flex.Item>
-            </Flex>
-          </Flex.Item>
-        </Flex>
-      </View>
-    </>
+          <Text style={styles.amount} type='tinygrailPlain' size={16} lineHeight={22} bold numberOfLines={1}>
+            ₵{compactAmount(mainValue)}
+          </Text>
+        </View>
+        <View style={styles.line}>
+          <GrailWealthBar
+            style={styles.bar}
+            parts={parts.map(part => ({ key: part.key, value: part.value, color: part.color }))}
+            total={mainValue}
+            max={max}
+          />
+          <View style={styles.secondary}>
+            <Text style={styles.secondaryLabel} size={11} lineHeight={16} numberOfLines={1}>
+              {secondaryLabel}
+            </Text>
+            <Text style={styles.secondaryValue} size={12} lineHeight={16} numberOfLines={1}>
+              {secondaryText}
+            </Text>
+          </View>
+        </View>
+      </Touchable>
+    </View>
   )
 }
 

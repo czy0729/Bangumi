@@ -115,6 +115,14 @@ export type TinygrailRichSort =
   /** 第 1 页，100 条 */
   | '1/100'
 
+/** 财富榜排序 */
+export type TinygrailWealthSort =
+  /** 资产排名 */
+  | 'assets'
+
+  /** 最高股息 */
+  | 'dividend'
+
 /** 道具类型 */
 export type TinygrailMagicType =
   /** 混沌魔方 */

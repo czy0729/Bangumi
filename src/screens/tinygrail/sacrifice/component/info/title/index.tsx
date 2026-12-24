@@ -10,7 +10,7 @@ import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, Iconfont, Text, Touchable } from '@components'
 import { useStore } from '@stores'
-import { feedback, getAdaptiveFontSize, getVisualLength, info } from '@utils'
+import { feedback, getAdaptiveFontSize, getVisualLength, info, stl } from '@utils'
 import { t } from '@utils/fetch'
 import Level from '@tinygrail/_/level'
 import Rank from '@tinygrail/_/rank'
@@ -69,13 +69,18 @@ function Title() {
             st={$.chara.st}
           />
         )}
+        {!!$.crown && (
+          <Text style={stl(styles.gold, styles.badge)} size={12} lineHeight={16} bold>
+            ×{$.crown}
+          </Text>
+        )}
         <Touchable
           onPress={() => {
             info(`${$.stars} 星级`)
             feedback(true)
           }}
         >
-          <Flex>
+          <Flex style={styles.badge} justify='center'>
             <Stars value={$.stars} size={14} />
           </Flex>
         </Touchable>

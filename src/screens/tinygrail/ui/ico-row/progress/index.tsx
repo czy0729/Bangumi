@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-23 17:10:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-23 23:45:00
+ * @Last Modified time: 2026-12-25 00:31:30
  *
  * ICO 细进度条 (纯色 4px 尖角切面轨道)
  */
@@ -34,6 +34,8 @@ function IcoProgress({ percent, color, style }: Props) {
     }).join('')
   }, [barHeight, count, step])
   const value = Math.max(0, Math.min(100, percent))
+  const isFull = value >= 100
+  const maxWidth = trackWidth > 0 && !isFull ? trackWidth - barHeight : undefined
   const track = _.select(...COLOR_LINE)
   const facetOpacity = _.select(...FACET.opacity)
   const facet = { fill: FACET.color, fillOpacity: facetOpacity }
@@ -50,7 +52,7 @@ function IcoProgress({ percent, color, style }: Props) {
         <Path d={BAR.right} fill={track} />
       </Svg>
       {value > 0 && (
-        <View style={stl(styles.fill, { width: `${value}%` as const, minWidth: barHeight })}>
+        <View style={stl(styles.fill, { width: `${value}%` as const, minWidth: barHeight, maxWidth })}>
           <Svg width={capWidth} height={barHeight} viewBox='0 0 2 4' preserveAspectRatio='none'>
             <Path d={BAR.left} fill={color} />
             <Path d={BAR.leftFacet} {...facet} />

@@ -15,7 +15,8 @@ import {
   INIT_CHARACTERS_ITEM,
   INIT_DEPTH_ITEM,
   INIT_KLINE_ITEM,
-  INIT_USER_LOGS
+  INIT_USER_LOGS,
+  INIT_WEALTH
 } from './init'
 import State from './state'
 import { defaultKey, defaultSort, paginationOnePage } from './ds'
@@ -32,6 +33,7 @@ import type {
   TinygrailRichItem,
   TinygrailRichSort,
   TinygrailStateListKey,
+  TinygrailWealthSort,
   UserId
 } from '@types'
 import type { STATE } from './init'
@@ -124,6 +126,11 @@ export default class Computed extends State implements StoreConstructor<typeof S
   /** 番市首富 */
   private _rich = computedFn((sort = defaultSort) => {
     return this.state.rich[sort as TinygrailRichSort] || (LIST_EMPTY as ListEmpty<TinygrailRichItem>)
+  })
+
+  /** 财富榜 */
+  private _wealth = computedFn((sort: TinygrailWealthSort = 'assets') => {
+    return this.state.wealth[sort] || INIT_WEALTH
   })
 
   /** K 线 */
@@ -464,6 +471,11 @@ export default class Computed extends State implements StoreConstructor<typeof S
   rich(sort = defaultSort) {
     this.init('rich', true)
     return this._rich(sort)
+  }
+
+  /** 财富榜 */
+  wealth(sort: TinygrailWealthSort = 'assets') {
+    return this._wealth(sort)
   }
 
   /** K 线 */

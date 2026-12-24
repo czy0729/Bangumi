@@ -18,7 +18,7 @@ import Level from '../level'
 import Rank from '../rank'
 import GrailRow, { RowAvatar } from '../row'
 import Stars from '../stars'
-import { BADGE, BADGE_CAPTION, COLOR_FUND_BAR, NARROW_WIDTH, STARS_MAX_WIDTH } from '../theme'
+import { BADGE, BADGE_CAPTION, COLOR_FUND_BAR, NARROW_WIDTH } from '../theme'
 import CardFacts from './card-facts'
 import Countdown from './countdown'
 import IcoProgress from './progress'
@@ -41,13 +41,7 @@ function IcoRow(props: Props) {
   const facts = icoFacts(props)
   const rankValue = props.index != null ? props.index + 1 : props.rank || undefined
   const extra = tinygrailStore.state._stockPreview ? details(props) : []
-  const elStars = (
-    <Stars
-      value={stars}
-      size={11}
-      maxWidth={narrow ? STARS_MAX_WIDTH.narrow : STARS_MAX_WIDTH.wide}
-    />
-  )
+  const elStars = <Stars value={stars} size={11} />
   const elNameMeta = (
     <>
       <Text

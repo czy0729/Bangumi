@@ -8,11 +8,11 @@
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Input, Text } from '@components'
+import { Text } from '@components'
 import { tinygrailStore, useStore } from '@stores'
 import { confirm, formatNumber } from '@utils'
 import { useMount, useStableFn } from '@utils/hooks'
-import { GrailSubmit } from '@tinygrail/ui'
+import { GrailInput, GrailSubmit } from '@tinygrail/ui'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../../types'
@@ -55,15 +55,12 @@ function Amount() {
         )}
       </View>
       <View style={styles.row}>
-        <View style={styles.fill}>
-          <Input
-            style={styles.field}
-            keyboardType='numeric'
-            value={String(Math.floor(amount))}
-            clearButtonMode='never'
-            onChangeText={$.changeAmount}
-          />
-        </View>
+        <GrailInput
+          style={styles.fill}
+          keyboardType='numeric'
+          value={String(Math.floor(amount))}
+          onChangeText={$.changeAmount}
+        />
         <View style={styles.submitWidth}>
           <GrailSubmit
             title={isSale ? '出售' : '献祭'}

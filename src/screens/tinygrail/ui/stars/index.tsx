@@ -7,11 +7,12 @@
 import Svg, { G, Path } from 'react-native-svg'
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
+import { stl } from '@utils'
 import { SYMBOLS } from './ds'
 
 import type { Props } from './types'
 
-function Stars({ style, value = 0, size = 11, maxWidth }: Props) {
+function Stars({ style, value = 0, size = 11 }: Props) {
   let remaining = Math.floor(Number(value))
   if (!Number.isFinite(remaining) || remaining < 1) return null
 
@@ -25,14 +26,14 @@ function Stars({ style, value = 0, size = 11, maxWidth }: Props) {
   const edge = _.isDark ? '#ffcf7e' : '#aa6823'
   return (
     <Svg
-      style={style}
-      width={Math.min(size * symbols.length, maxWidth ?? Infinity)}
+      style={stl({ flexShrink: 0 }, style)}
+      width={size * symbols.length}
       height={size}
       viewBox={`0 0 ${24 * symbols.length} 24`}
       accessibilityLabel={`${value} 星`}
     >
-      {symbols.map(({ unit, outline, light, jewel, color }, index) => (
-        <G key={`${unit}-${index}`} transform={`translate(${index * 24} 0)`}>
+      {symbols.map(({ unit, outline, light, jewel, color, fit }, index) => (
+        <G key={`${unit}-${index}`} transform={`translate(${index * 24} 0) ${fit}`}>
           <Path
             d={outline}
             fill='#f9bc4a'

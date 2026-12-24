@@ -15,12 +15,23 @@ import { memoStyles } from './styles'
 
 import type { StyleProp, ViewStyle } from 'react-native'
 
-function OrbitMark({ style }: { style?: StyleProp<ViewStyle> }) {
+function OrbitMark({
+  color,
+  size = 9,
+  style
+}: {
+  color?: string
+  size?: number
+  style?: StyleProp<ViewStyle>
+}) {
   const styles = memoStyles()
   return (
-    <View style={stl(styles.indicator, style)} pointerEvents='none'>
-      <Svg width={9} height={9} viewBox='0 0 12 12'>
-        <Path d={STAR_PATH} fill={styles.crystal.color} />
+    <View
+      style={stl(styles.indicator, { width: size, height: size }, style)}
+      pointerEvents='none'
+    >
+      <Svg width={size} height={size} viewBox='0 0 12 12'>
+        <Path d={STAR_PATH} fill={color ?? styles.crystal.color} />
         <Path d={STAR_FACET_PATH} fill={styles.facet.color} fillOpacity={styles.facet.opacity} />
       </Svg>
     </View>

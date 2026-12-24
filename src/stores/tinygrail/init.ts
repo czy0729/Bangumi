@@ -33,6 +33,7 @@ import type {
   TinygrailUserItem,
   TinygrailUserLogs,
   TinygrailValhallCharaModel,
+  TinygrailWealth,
   UserId
 } from '@types'
 import type { TinygrailState } from './types'
@@ -143,6 +144,15 @@ export const INIT_RICH: Record<TinygrailRichSort, ListEmpty<TinygrailRichItem>> 
   '1/100': LIST_EMPTY as ListEmpty<TinygrailRichItem>
 }
 
+export const INIT_WEALTH: TinygrailWealth = {
+  updated: '',
+  maxDividend: 0,
+  mine: null,
+  funds: null,
+  list: [],
+  _loaded: 0
+}
+
 export const INIT_KLINE_ITEM: TinygrailKline = {
   id: 0,
   data: []
@@ -240,6 +250,12 @@ export const STATE: TinygrailState = {
   /** 番市首富 */
   rich: {
     ...INIT_RICH
+  },
+
+  /** 财富榜 */
+  wealth: {
+    assets: INIT_WEALTH,
+    dividend: INIT_WEALTH
   },
 
   /** K线 */

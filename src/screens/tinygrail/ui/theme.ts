@@ -68,12 +68,6 @@ export const NARROW_WIDTH = 375
 export const ROW_AVATAR_SIZE = 48
 export const ROW_LINE_MIN_HEIGHT = ROW_AVATAR_SIZE / 2
 
-/** 星级行最大宽度 */
-export const STARS_MAX_WIDTH = {
-  wide: 60,
-  narrow: 40
-} as const
-
 /** 数量滑条下方的说明与数值 */
 export const SLIDER_CAPTION = { size: 12, lineHeight: 18 } as const
 
@@ -113,6 +107,12 @@ export const COLOR_TAB = ['#c45178', '#f5a9bf'] as const
 /** 页面灰衬底色对 (白天 / 夜间) */
 export const PAGE_BG = ['#e9edf3', '#0e1924'] as const
 
+/** 圣殿封面未加载 / 缺图托底色 (浅色, 深色) */
+export const COLOR_TEMPLE_PLACEHOLDER = ['#ffffff', '#22314a'] as const
+
+/** 圣殿封面深色骨架扫光色 (同色系低对比, 不用全局亮灰高光) */
+export const TEMPLE_COVER_SHIMMER_DARK: [string, string, string] = ['#22314a', '#2e4263', '#22314a']
+
 /** 卡片底色 (浅色, 深色) */
 export const COLOR_CARD = ['#ffffff', '#162234'] as const
 
@@ -129,10 +129,10 @@ export const COLOR_USER_STATUS = {
 
 /** 升级进度条暖金配色 (浅色, 深色) */
 export const COLOR_UPGRADE = {
-  body: COLOR_ACCENT,
-  tip: ['#d69434', '#ffe5a9'],
-  diamond: ['#ffe1a0', COLOR_ACCENT[0]],
-  opacity: 0.2
+  body: ['#f6be4a', '#f6be4a'],
+  tip: ['#fbd778', '#fbd778'],
+  diamond: ['#ffffff', '#ffffff'],
+  opacity: 0.28
 } as const
 
 /** 页头右上角图标按钮尺寸与字形视觉补偿 */
@@ -152,12 +152,22 @@ export const HEADER_ICON = {
     'md-info-outline': 21,
     'md-refresh': 19,
     'md-more-horiz': 22,
-    'md-more-vert': 22
+    'md-more-vert': 22,
+    'md-radio-button-on': 16
   } as Record<string, number>
 } as const
 
 /** 资金色块填充色 (浅色, 深色) */
-export const COLOR_FUND_BAR = ['#f5a623', '#ffce80'] as const
+export const COLOR_FUND_BAR = ['#f6be4a', '#f6be4a'] as const
+
+/** 规范板块色 (浅色, 深色同色): 献祭琥珀金 / 通天塔星辰蓝 / 精炼水晶紫 / 道具翡翠绿 / 竞拍珊瑚红 */
+export const COLOR_SECTION = {
+  amber: ['#f6be4a', '#f6be4a'],
+  blue: ['#5b9ef8', '#5b9ef8'],
+  violet: ['#a985f5', '#a985f5'],
+  jade: ['#34c3a5', '#34c3a5'],
+  coral: ['#f28d80', '#f28d80']
+} as const
 
 /** 已注资身份微光: 左上琥珀金渐隐至全透明, 露出原底色 */
 export const COLOR_FUND_GLOW = {
