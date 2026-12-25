@@ -368,6 +368,9 @@ export type TinygrailTopWeekHistoryItem = {
   /** 头像 */
   avatar: string
 
+  /** 塔图封面 */
+  cover?: string
+
   /** 额外数值 */
   extra: number
 
@@ -400,6 +403,9 @@ export type TinygrailTopWeekItem = {
 
   /** 头像 */
   avatar: string
+
+  /** 塔图封面 */
+  cover?: string
 
   /** 额外数值 */
   extra: number

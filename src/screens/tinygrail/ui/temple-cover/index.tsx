@@ -142,6 +142,7 @@ function TempleCover({
   framed = false,
   level,
   refine,
+  tone,
   radius = 0,
   fallback,
   style,
@@ -209,7 +210,7 @@ function TempleCover({
   if (framed) {
     return (
       <View style={boxStyle}>
-        <TempleFrame level={level} refine={refine}>
+        <TempleFrame level={level} refine={refine} tone={tone}>
           {content}
         </TempleFrame>
       </View>

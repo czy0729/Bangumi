@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-03-05 04:16:51
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-24 00:00:00
+ * @Last Modified time: 2026-12-25 09:50:00
  *
  * 圣殿外框
  */
@@ -11,21 +11,23 @@ import { observer } from 'mobx-react'
 import { LinearGradient, Text } from '@components'
 import { stl } from '@utils'
 import { METALS } from './ds'
-import { frameGradient } from './utils'
+import { TONE_METALS, frameGradient } from './utils'
 import { memoStyles } from './styles'
 
 import type { FrameProps } from './types'
 
-function TempleFrame({ level, refine, children }: FrameProps) {
+function TempleFrame({ level, refine, tone, children }: FrameProps) {
   const styles = memoStyles()
   const platinum = refine >= 25
-  const metal = platinum
-    ? METALS.pearl
-    : level >= 3
-    ? METALS.violet
-    : level === 2
-    ? METALS.gold
-    : METALS.silver
+  const metal = tone
+    ? TONE_METALS[tone]
+    : platinum
+      ? METALS.pearl
+      : level >= 3
+        ? METALS.violet
+        : level === 2
+          ? METALS.gold
+          : METALS.silver
   const { edge, enamel, ink } = metal
   return (
     <LinearGradient

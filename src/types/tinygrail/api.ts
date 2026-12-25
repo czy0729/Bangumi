@@ -699,6 +699,9 @@ export type TinygrailTopWeekItemRaw = {
   /** 头像 */
   Avatar: string
 
+  /** 塔图封面（历史接口可能为空） */
+  Cover?: string
+
   /** 额外数值 */
   Extra: number
 

@@ -116,6 +116,12 @@ export const COLOR_TEMPLE_PLACEHOLDER = ['#ffffff', '#22314a'] as const
 /** 圣殿封面深色骨架扫光色 (同色系低对比, 不用全局亮灰高光) */
 export const TEMPLE_COVER_SHIMMER_DARK: [string, string, string] = ['#22314a', '#2e4263', '#22314a']
 
+/** 圣殿封面底部暗渐变遮罩 (日夜同色) */
+export const COVER_SHADE_GRADIENT = ['#101b3200', '#101b32dc'] as const
+
+/** 封面遮罩文字色 */
+export const COVER_SHADE_TEXT = '#ffffff'
+
 /** 卡片底色 (浅色, 深色) */
 export const COLOR_CARD = ['#ffffff', '#162234'] as const
 

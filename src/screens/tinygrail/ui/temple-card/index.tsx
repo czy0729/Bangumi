@@ -14,6 +14,7 @@ import { useNavigation } from '@utils/hooks'
 import TinygrailAvatar from '@tinygrail/_/avatar'
 import Progress from '@tinygrail/_/progress'
 import TempleCover from '../temple-cover'
+import { COVER_SHADE_GRADIENT } from '../theme'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
@@ -50,7 +51,7 @@ function TempleCard({
       >
         <LinearGradient
           style={styles.shade}
-          colors={['#101b3200', '#101b32dc']}
+          colors={COVER_SHADE_GRADIENT}
           pointerEvents='none'
           hue={false}
         />

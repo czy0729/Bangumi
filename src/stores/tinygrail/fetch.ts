@@ -838,6 +838,7 @@ export default class Fetch extends Computed {
               return {
                 assets: item.Assets,
                 avatar: item.Avatar,
+                cover: item.Cover || '',
                 extra: item.Extra,
                 extraChange: item.Extra - lastItem.extra,
                 id: item.CharacterId,
@@ -881,6 +882,7 @@ export default class Fetch extends Computed {
         const list = mapItems(Value.Items, {
           assets: 'Assets',
           avatar: 'Avatar',
+          cover: 'Cover',
           extra: 'Extra',
           id: 'CharacterId',
           level: 'CharacterLevel',

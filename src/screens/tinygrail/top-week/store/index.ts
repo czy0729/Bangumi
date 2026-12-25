@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2025-07-26 21:40:53
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-06-16 01:55:38
+ * @Last Modified time: 2026-12-25 09:30:00
  */
 import { getTimestamp, postTask } from '@utils'
 import Action from './action'
@@ -24,6 +24,6 @@ export default class ScreenTinygrailTopWeek extends Action {
     postTask(() => {
       this.fetchAuction()
     })
-    return this.fetchTopWeek()
+    return this.loadList()
   }
 }
