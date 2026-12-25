@@ -24,5 +24,7 @@ export const memoStyles = _.memoStyles(() => ({
   },
   enamel: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   ink: { color: SEAL_COLOR.ink },
+  green: { backgroundColor: _.colorBid },
+  greenInk: { color: _.colorTinygrailTradeInk },
   trade: { height: CONTROL.field, borderRadius: RADIUS.md }
 }))

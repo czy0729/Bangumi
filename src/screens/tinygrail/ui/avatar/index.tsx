@@ -63,7 +63,10 @@ function GrailAvatar({
       borderWidth={favorite ? 2 : 0}
       borderColor={favorite ? '#ffc107' : 'transparent'}
       errorToHide
+      skeleton={false}
       skeletonType='tinygrail'
+      placeholder={false}
+      fadeDuration={0}
     />
   )
   const label = accessibilityLabel ?? (name ? `${name}头像` : undefined)

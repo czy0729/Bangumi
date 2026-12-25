@@ -2,31 +2,28 @@
  * @Author: czy0729
  * @Date: 2026-12-20 22:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-22 00:00:00
+ * @Last Modified time: 2026-12-25 07:00:00
  *
  * 资产重组单页概览与折叠操作区
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { LinearGradient } from '@components'
 import { _, useStore } from '@stores'
 import { useMount, useStableFn } from '@utils/hooks'
 import TinygrailScrollView from '@tinygrail/_/scroll-view'
-import { Details, GrailSectionNav } from '@tinygrail/ui'
+import { Details, GrailFoldCard, GrailSectionNav, pageStyles } from '@tinygrail/ui'
 import { SECTIONS } from '../../ds'
 import AuctionList from '../auction-list'
 import Info from '../info'
 import { TOOLS } from './ds'
 import { useAnchors, useSummary } from './hooks'
-import ToolHeader from './tool-header'
-import { headerGradient, memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { ToolTitle } from './types'
 
 function Feature() {
   const { $ } = useStore<Ctx>()
-  const styles = memoStyles()
+  const { scroll, section } = pageStyles()
   const { current, connect, locate, measure, onScroll, onScrollBeginDrag, onMomentumScrollEnd } =
     useAnchors()
   const { summaries } = useSummary()
@@ -52,42 +49,35 @@ function Feature() {
       />
       <TinygrailScrollView
         forwardRef={connect}
-        style={styles.scroll}
+        style={scroll}
         contentContainerStyle={_.container.bottom}
         onRefresh={$.refreshAll}
         onScroll={onScroll}
         onScrollBeginDrag={onScrollBeginDrag}
         onMomentumScrollEnd={onMomentumScrollEnd}
       >
-        <View style={styles.section}>
+        <View style={section}>
           <Info />
         </View>
         {TOOLS.map(tool => {
           const { title, Panel } = tool
           const expanded = tool.expanded($)
           return (
-            <View key={title} style={styles.section} onLayout={event => measure(title, event)}>
-              <View style={styles.card}>
-                <LinearGradient {...headerGradient(expanded)}>
-                  <ToolHeader
-                    title={title}
-                    summary={summaries[title]}
-                    expanded={expanded}
-                    onPress={toggleTool}
-                  />
-                </LinearGradient>
-                {expanded && (
-                  <View style={styles.panel}>
-                    <Panel />
-                    {title === '竞拍' && (
-                      <Details title='上周竞拍公示'>
-                        <AuctionList />
-                      </Details>
-                    )}
-                  </View>
-                )}
-              </View>
-            </View>
+            <GrailFoldCard
+              key={title}
+              title={title}
+              summary={summaries[title]}
+              expanded={expanded}
+              onPress={() => toggleTool(title)}
+              onLayout={event => measure(title, event)}
+            >
+              <Panel />
+              {title === '竞拍' && (
+                <Details title='上周竞拍公示'>
+                  <AuctionList />
+                </Details>
+              )}
+            </GrailFoldCard>
           )
         })}
       </TinygrailScrollView>

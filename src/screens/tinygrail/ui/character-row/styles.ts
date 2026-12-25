@@ -12,14 +12,12 @@ import { quoteStyles } from '../quote'
 import {
   BADGE,
   COLOR_ACCENT,
-  COLOR_LINE,
   COLOR_SECONDARY,
   NARROW_WIDTH,
   ROW_LINE_MIN_HEIGHT,
   SPACE
 } from '../theme'
 import {
-  DIVIDEND_DIVIDER,
   FLUCTUATION_MIN_WIDTH,
   GEMS_OFFSET_X,
   MENU_VISUAL_GAP,
@@ -128,11 +126,6 @@ export const memoStyles = _.memoStyles(() => {
     starsBox: { height: ROW_METRIC_HEIGHT, justifyContent: 'center' },
     dividendGroup: { ...flexStyle({ align: 'center' }), flexShrink: 1, gap: SPACE.inline },
     dividendValue: { ...numbers, flexShrink: 1, color: muted },
-    dividendDivider: {
-      ...DIVIDEND_DIVIDER,
-      flexShrink: 0,
-      backgroundColor: _.select(...COLOR_LINE)
-    },
     dividendSub: { ...numbers, flexShrink: 1, color: muted },
     auctioning: { ...badge, color: gold, backgroundColor: _.select(...ROW_COLORS.starMetric) },
     success: { ...badge, color: _.colorBid, backgroundColor: _.colorDepthBid },

@@ -20,11 +20,24 @@ export { default as RowAvatar } from './avatar'
 
 function Row(props: RowProps) {
   const styles = memoStyles()
-  const { editing, selected, hero, onPress, title, right, menu, meta, status, details, style } = props
+  const {
+    editing,
+    selected,
+    hero,
+    heroColor,
+    onPress,
+    title,
+    right,
+    menu,
+    meta,
+    status,
+    details,
+    style
+  } = props
   const showHero = !!hero && !(editing && selected)
   return (
     <View style={stl(styles.row, editing && selected && styles.selected, style)}>
-      {showHero && <FundGlow />}
+      {showHero && <FundGlow color={heroColor} />}
       <RowAvatar {...props} />
       <View style={styles.body}>
         <View style={styles.line}>

@@ -7,66 +7,80 @@
  * ICO 发行指标与升级目标
  */
 import { View } from 'react-native'
-import Svg, { Path } from 'react-native-svg'
 import { observer } from 'mobx-react'
 import { Flex, Text } from '@components'
 import { _ } from '@stores'
 import { stl } from '@utils'
-import { STAR_FACET_PATH, STAR_PATH } from '../../mark'
-import { COLOR_ACCENT, COLOR_FUND_BAR, FACET, ICON } from '../../theme'
+import { getLevelBackground } from '../../level-color'
+import Level from '../../level'
 import { ELLIPSIS, LABEL, VALUE } from '../ds'
-import IcoProgress from '../progress'
+import GrailBar from '../../bar'
 import { memoStyles } from './styles'
 
 import type { IcoFacts } from '../types'
 
 function CardFacts(props: IcoFacts) {
   const styles = memoStyles()
-  const { users, highlight, price, amount, nextLevel } = props
+  const { users, highlight, price, amount, level, listingLevel } = props
   return (
     <View style={styles.content}>
       <Flex style={styles.metrics} align='center'>
         <Flex style={styles.metric} direction='column' align='center'>
-          <Text style={styles.label} {...LABEL} align='center'>
+          <Text style={styles.metricLabel} {...LABEL} align='center'>
             参与人数
           </Text>
-          <Text style={highlight ? styles.gold : styles.value} {...VALUE} {...ELLIPSIS} align='center'>
+          <Text
+            style={stl(styles.metricValue, highlight && styles.gold)}
+            {...VALUE}
+            {...ELLIPSIS}
+            align='center'
+          >
             {users}
           </Text>
         </Flex>
         <View style={styles.divider} />
         <Flex style={styles.metric} direction='column' align='center'>
-          <Text style={styles.label} {...LABEL} align='center'>
+          <Text style={styles.metricLabel} {...LABEL} align='center'>
             预计发行价
           </Text>
-          <Text style={styles.value} {...VALUE} {...ELLIPSIS} align='center'>
+          <Text style={styles.metricValue} {...VALUE} {...ELLIPSIS} align='center'>
             {price}
           </Text>
         </Flex>
         <View style={styles.divider} />
         <Flex style={styles.metric} direction='column' align='center'>
-          <Text style={styles.label} {...LABEL} align='center'>
+          <Text style={styles.metricLabel} {...LABEL} align='center'>
             预计股数
           </Text>
-          <Text style={styles.value} {...VALUE} {...ELLIPSIS} align='center'>
+          <Text style={styles.metricValue} {...VALUE} {...ELLIPSIS} align='center'>
             {amount}
           </Text>
         </Flex>
       </Flex>
       <Flex style={styles.upgrade} align='center'>
         <View style={styles.levelBlock}>
-          <Flex style={styles.caption} justify='center'>
-            <Svg width={ICON.xs} height={ICON.xs} viewBox='0 0 12 12'>
-              <Path d={STAR_PATH} fill={_.select(...COLOR_ACCENT)} />
-              <Path d={STAR_FACET_PATH} fill={FACET.color} opacity={_.select(...FACET.opacity)} />
-            </Svg>
-            <Text style={styles.gold} {...LABEL}>
-              升至
+          <Flex style={styles.levelLine} justify='between'>
+            <Text style={styles.label} {...LABEL} numberOfLines={1}>
+              ICO等级
             </Text>
+            <Level value={level} size={LABEL.size} lineHeight={LABEL.lineHeight} />
           </Flex>
-          <Text style={styles.gold} size={16} lineHeight={LABEL.lineHeight} align='center' bold>
-            Lv{nextLevel}
-          </Text>
+          <Flex style={styles.levelLine} justify='between'>
+            <Text style={styles.label} {...LABEL} numberOfLines={1}>
+              上市等级
+            </Text>
+            {listingLevel ? (
+              <Level
+                value={listingLevel}
+                size={LABEL.size}
+                lineHeight={LABEL.lineHeight}
+              />
+            ) : (
+              <Text style={styles.value} {...LABEL} numberOfLines={1}>
+                —
+              </Text>
+            )}
+          </Flex>
         </View>
         <View style={styles.goals}>
           <Flex style={styles.line} align='center'>
@@ -74,7 +88,7 @@ function CardFacts(props: IcoFacts) {
               {props.fundTarget}
             </Text>
             <View style={styles.barWrap}>
-              <IcoProgress percent={props.fundPercent} color={_.select(...COLOR_FUND_BAR)} />
+              <GrailBar percent={props.fundPercent} color={getLevelBackground(level)} />
             </View>
             <Text style={styles.gap} {...LABEL} {...ELLIPSIS} adjustsFontSizeToFit>
               {props.fundGap}
@@ -85,7 +99,7 @@ function CardFacts(props: IcoFacts) {
               {props.userTarget}
             </Text>
             <View style={styles.barWrap}>
-              <IcoProgress percent={props.userPercent} color={_.colorTinygrailPrimary} />
+              <GrailBar percent={props.userPercent} color={_.colorTinygrailPrimary} />
             </View>
             <Text
               style={stl(styles.gap, highlight && styles.gold)}

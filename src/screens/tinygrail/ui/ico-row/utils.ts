@@ -6,7 +6,7 @@
  *
  * ICO 榜单条目指标计算
  */
-import { calculateICO, decimal, formatNumber, toFixed } from '@utils'
+import { calculateICO, calculateListingLevel, decimal, formatNumber, toFixed } from '@utils'
 import { getTinygrailEndTime } from '@utils/app/tinygrail'
 
 import type { IcoFacts, Props } from './types'
@@ -30,8 +30,8 @@ export function formatCountdown(end: string | undefined, now: number) {
 }
 
 function progressPercent(value: number, target: number) {
-  const raw = Number(toFixed(target > 0 ? (value / target) * 100 : 0, 0)) || 0
-  return Math.max(0, Math.min(100, raw))
+  if (target <= 0) return 0
+  return Math.max(0, Math.round((value / target) * 100))
 }
 
 export function icoFacts(props: Props): IcoFacts {
@@ -45,12 +45,12 @@ export function icoFacts(props: Props): IcoFacts {
   const hasInvested = Number.isFinite(Number(props.invested)) && Number(props.invested) > 0
   return {
     level,
+    listingLevel: calculateListingLevel(amount),
     invested: hasInvested ? `₵${decimal(Number(props.invested))}` : '',
     raised: hasFunds ? `₵${decimal(total)}` : '—',
     users: hasUsers ? `${users} 人` : '—',
     highlight: hasUsers && userGap > 0 && userGap <= 2,
-    nextLevel: level + 1,
-    price: hasFunds ? `₵${toFixed(Math.max(0, price), 2)}` : '—',
+    price: hasFunds ? `₵${toFixed(Math.max(price, 10), 2)}` : '—',
     amount: formatNumber(amount, 0),
     fundTarget: `₵${decimal(next)}`,
     fundGap: !hasFunds ? '—' : fundGap > 0 ? `差 ₵${decimal(fundGap)}` : '资金已达标',

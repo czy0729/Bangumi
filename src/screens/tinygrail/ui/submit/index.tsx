@@ -17,8 +17,18 @@ import { memoStyles } from './styles'
 
 import type { SubmitProps } from './types'
 
-function GrailSubmit({ title, direction, loading, style, onPress }: SubmitProps) {
+function GrailSubmit({
+  title,
+  direction,
+  loading,
+  showIcon = true,
+  tone = 'gold',
+  style,
+  onPress
+}: SubmitProps) {
   const styles = memoStyles()
+  const isGreen = tone === 'green'
+  const showSeal = !isGreen && showIcon
   if (direction) {
     return (
       <Button
@@ -35,38 +45,35 @@ function GrailSubmit({ title, direction, loading, style, onPress }: SubmitProps)
   }
   return (
     <Touchable
-      style={stl(styles.submit, style)}
+      style={stl(styles.submit, isGreen && styles.green, style)}
       accessibilityRole='button'
       accessibilityLabel={title}
       accessibilityState={{ busy: !!loading }}
       disabled={loading}
       onPress={onPress}
     >
-      <LinearGradient
-        style={styles.enamel}
-        pointerEvents='none'
-        colors={_.isDark ? ENAMEL_GRADIENT.dark : ENAMEL_GRADIENT.light}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        hue={false}
-      />
+      {!isGreen && (
+        <LinearGradient
+          style={styles.enamel}
+          pointerEvents='none'
+          colors={_.isDark ? ENAMEL_GRADIENT.dark : ENAMEL_GRADIENT.light}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          hue={false}
+        />
+      )}
       {loading ? (
-        <ActivityIndicator color={styles.ink.color} />
+        <ActivityIndicator color={isGreen ? styles.greenInk.color : styles.ink.color} />
       ) : (
         <>
-          <Svg width={18} height={18} viewBox='0 0 24 24' pointerEvents='none'>
-            <Circle
-              cx={12}
-              cy={12}
-              r={9}
-              fill='none'
-              stroke={SEAL_COLOR.ink}
-              strokeWidth={1.3}
-            />
-            <Path d='M12 0 15 9 24 12 15 15 12 24 9 15 0 12 9 9Z' fill={SEAL_COLOR.ink} />
-            <Path d='M12 7 15 12 12 17 9 12Z' fill={SEAL_COLOR.light} />
-          </Svg>
-          <Text style={styles.ink} size={15} align='center' bold>
+          {showSeal && (
+            <Svg width={18} height={18} viewBox='0 0 24 24' pointerEvents='none'>
+              <Circle cx={12} cy={12} r={9} fill='none' stroke={SEAL_COLOR.ink} strokeWidth={1.3} />
+              <Path d='M12 0 15 9 24 12 15 15 12 24 9 15 0 12 9 9Z' fill={SEAL_COLOR.ink} />
+              <Path d='M12 7 15 12 12 17 9 12Z' fill={SEAL_COLOR.light} />
+            </Svg>
+          )}
+          <Text style={isGreen ? styles.greenInk : styles.ink} size={15} align='center' bold>
             {title}
           </Text>
         </>

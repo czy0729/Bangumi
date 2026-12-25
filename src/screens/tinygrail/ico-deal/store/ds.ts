@@ -2,20 +2,23 @@
  * @Author: czy0729
  * @Date: 2023-12-17 04:52:44
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-07 06:34:40
+ * @Last Modified time: 2026-12-25 04:50:00
  */
 import type { Loaded } from '@types'
 
-export const EXCLUDE_STATE = {
-  step: 0
-}
-
 export const STATE = {
-  ...EXCLUDE_STATE,
-  loading: false,
+  step: 0,
 
-  /** 只能是整数 */
+  /** 参与者展开 */
+  showParticipants: true,
+  loading: false,
+  loadingMore: false,
+
+  /** 提交用整数金额 */
   amount: 5000,
+
+  /** 输入框文本草稿 */
+  amountText: '5000',
 
   /** 页面初始化完成 */
   _loaded: 0 as Loaded

@@ -30,7 +30,7 @@ export const memoStyles = _.memoStyles(() => {
       width: '100%',
       maxWidth: section.maxWidth,
       alignSelf: 'center',
-      paddingTop: SPACE.inline,
+      paddingTop: 0,
       paddingBottom: _.bottom,
       backgroundColor: _.colorTinygrailContainer
     }

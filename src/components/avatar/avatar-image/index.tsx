@@ -26,6 +26,8 @@ function AvatarImage({
   borderWidth,
   placeholder,
   errorToHide,
+  fadeDuration,
+  cachePolicy,
   style
 }: Props) {
   const key = typeof src === 'string' ? src : 'avatar'
@@ -39,7 +41,9 @@ function AvatarImage({
     border,
     borderWidth,
     placeholder,
-    errorToHide
+    errorToHide,
+    fadeDuration,
+    cachePolicy
   }
 
   if (radius) {

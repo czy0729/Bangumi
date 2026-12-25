@@ -52,7 +52,9 @@ export function getTinygrailEndTime(end?: string): number {
   const offsetMinutes = -new Date().getTimezoneOffset()
   const sign = offsetMinutes >= 0 ? '+' : '-'
   const abs = Math.abs(offsetMinutes)
-  const suffix = `${sign}${String(Math.floor(abs / 60)).padStart(2, '0')}:${String(abs % 60).padStart(2, '0')}`
+  const suffix = `${sign}${String(Math.floor(abs / 60)).padStart(2, '0')}:${String(
+    abs % 60
+  ).padStart(2, '0')}`
   const normalized = /(?:Z|[+-]\d{2}:?\d{2})$/.test(value) ? value : `${value}${suffix}`
   const target = new Date(normalized).getTime()
   return Number.isFinite(target) ? target : 0
@@ -119,6 +121,7 @@ export function calculateFutureICO(
 ) {
   // 计算当前等级
   const current = calculateICO(ico)
+  const currentTotal = ico.total ?? 0
 
   // 模拟升级到目标等级
   const targetLevel = current.level + step
@@ -130,15 +133,24 @@ export function calculateFutureICO(
     targetNext += Math.pow(l + 1, 2) * 100000
   }
 
+  // 到达目标等级时资金不低于目标阈值, 发行价按该资金与目标发行量重算
+  const targetTotal = Math.max(currentTotal, targetNext)
+
   // 计算目标等级的数据
   return {
     level: targetLevel,
     next: targetNext,
-    price: (ico.total - 500000) / targetAmount,
+    price: (targetTotal - 500000) / targetAmount,
     amount: targetAmount,
     nextUser: (targetLevel + 1) * 5 + 10,
     users: (targetLevel + 1) * 5 + 10 - (ico.Users ?? ico.users ?? 0)
   }
+}
+
+/** 计算上市等级, 与网页脚本 `floor(log(预计发行量 / 7500) / log(1.3) + 1)` 一致 */
+export function calculateListingLevel(amount: number = 0) {
+  if (!Number.isFinite(amount) || amount <= 0) return 0
+  return Math.max(0, Math.floor(Math.log(amount / 7500) / Math.log(1.3) + 1))
 }
 
 /** 计算当前角色距离升级的数据 */

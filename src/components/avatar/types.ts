@@ -44,6 +44,8 @@ export type Props = WithViewStyles<
       | 'skeleton'
       | 'skeletonType'
       | 'errorToHide'
+      | 'fadeDuration'
+      | 'cachePolicy'
     > & {
       /** 用户 ID, 存在则允许点击进入用户空间 */
       userId?: UserId

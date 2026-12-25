@@ -21,6 +21,7 @@ import {
   SORT_XX,
   SORT_XZL
 } from '@tinygrail/_/utils'
+import InlineDivider from '../divider'
 import { useItemPress } from '../hooks'
 import Level from '../level'
 import Popover from '../popover'
@@ -182,7 +183,7 @@ function CharacterRow(props: Props) {
           </Text>
           {dividend.sub && (
             <>
-              <View style={styles.dividendDivider} pointerEvents='none' />
+              <InlineDivider />
               <Text style={styles.dividendSub} {...CAPTION} numberOfLines={1}>
                 {dividend.sub}
               </Text>

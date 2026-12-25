@@ -15,6 +15,12 @@ export type SubmitProps = Pick<ButtonProps, 'style'> & {
   /** 买入或卖出方向，其他操作留空 */
   direction?: 'bid' | 'ask'
 
+  /** 是否显示契约印章图标 */
+  showIcon?: boolean
+
+  /** 外观: gold 契约印章 (默认) / green 实心绿色操作 */
+  tone?: 'gold' | 'green'
+
   /** 加载状态 */
   loading?: boolean
 

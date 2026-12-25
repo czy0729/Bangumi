@@ -13,14 +13,14 @@ import { useInsets } from '@utils/hooks'
 import type { Loaded } from '@types'
 import type { Props } from './types'
 
-function TinygrailPage({ loading, header = true, children }: Props) {
+function TinygrailPage({ loading, header = true, style, children }: Props) {
   const { $ } = useStore<{ $: { state?: { _loaded?: Loaded } } }>()
 
   const { headerStyle } = useInsets()
 
   return (
     <Page
-      style={stl(_.container.tinygrail, header && headerStyle)}
+      style={stl(_.container.tinygrail, header && headerStyle, style)}
       loaded={$?.state?._loaded}
       loadingColor={_.colorTinygrailText}
       loading={loading}

@@ -5,9 +5,11 @@
  * @Last Modified time: 2026-04-09 09:26:01
  */
 import type { PropsWithChildren } from 'react'
+import type { StyleProp, ViewStyle } from 'react-native'
 import type { PageProps } from '@components'
 
 export type Props = PropsWithChildren<{
   loading?: PageProps['loading']
   header?: boolean
+  style?: StyleProp<ViewStyle>
 }>

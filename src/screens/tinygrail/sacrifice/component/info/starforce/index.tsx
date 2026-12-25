@@ -8,9 +8,9 @@
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Text, Touchable } from '@components'
 import { useStore } from '@stores'
-import { appNavigate, HTMLDecode } from '@utils'
+import { HTMLDecode } from '@utils'
+import { GrailExternalLink } from '@tinygrail/ui'
 import { memoStyles } from '../styles'
 
 import type { Ctx } from '../../../types'
@@ -21,24 +21,20 @@ function Starforce() {
   return (
     <View style={styles.links}>
       {!!($.subjectName && $.subjectHref) && (
-        <Touchable style={styles.link} onPress={() => appNavigate($.subjectHref, navigation)}>
-          <Text style={styles.silver} size={12} numberOfLines={1} underline>
-            {HTMLDecode($.subjectName)}
-          </Text>
-        </Touchable>
+        <GrailExternalLink
+          style={styles.link}
+          navigation={navigation}
+          href={$.subjectHref}
+          title={HTMLDecode($.subjectName)}
+        />
       )}
       {!!$.subjectCast && (
-        <Touchable
+        <GrailExternalLink
           style={styles.link}
-          disabled={!$.subjectCast.href}
-          onPress={() => {
-            if ($.subjectCast.href) appNavigate($.subjectCast.href, navigation)
-          }}
-        >
-          <Text style={styles.silver} size={12} numberOfLines={1} underline={!!$.subjectCast.href}>
-            CV · {HTMLDecode($.subjectCast.name)}
-          </Text>
-        </Touchable>
+          navigation={navigation}
+          href={$.subjectCast.href}
+          title={`CV · ${HTMLDecode($.subjectCast.name)}`}
+        />
       )}
     </View>
   )

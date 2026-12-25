@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-23
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-24
+ * @Last Modified time: 2026-12-25 08:54:47
  *
  * 小圣杯统一圣殿封面: 外框、缺图回退、大图查看与瘦长原图顶部对齐铺满
  */
@@ -43,8 +43,8 @@ type CoverImageProps = {
 /** 骨架托底常驻至图片原生淡入结束后移除 */
 const SKELETON_HOLD_MS = IMAGE_FADE_DURATION + 100
 
-/** 瘦长判定阈值: 按宽度铺满后图片高度超过可视框 12% 以上才启用顶部对齐 */
-const TALL_OVERFLOW_RATIO = 1.12
+/** 瘦长判定阈值: 原图高宽比大于等于 1.8 才加高画布并启用顶部对齐 */
+const MIN_TALL_RATIO = 1.8
 
 /** 按图片地址缓存原图高宽比 (来自图片自身 onLoad 事件, 不发额外请求) */
 const ratioCache = new Map<string, number>()
@@ -113,6 +113,7 @@ function CoverImage({
         radius={radius}
         resizeMode='cover'
         skeleton={false}
+        placeholder={false}
         imageViewer={imageViewer}
         imageViewerSrc={imageViewerSrc || src}
         event={event}
@@ -135,6 +136,7 @@ function CoverImage({
 
 function TempleCover({
   cover,
+  size = 480,
   width,
   height,
   framed = false,
@@ -152,18 +154,18 @@ function TempleCover({
 }: Props) {
   const styles = memoStyles()
   const [, setLoadTick] = useState(0)
+  const ratioRef = useRef<{ src: string; ratio: number } | null>(null)
   const boxStyle = stl(styles.box, framed && styles.framedBox, style, { width, height })
 
   let content: ReactNode
   if (cover) {
-    const src = tinygrailOSS(cover, 480)
+    const src = tinygrailOSS(cover, size)
     const inset = framed ? FRAME * 2 : 0
     const innerW = width - inset
     const visibleH = height - inset
     // 比例缓存来自 Image 自身的 onLoad; 未命中阈值时 innerH 恒等于 visibleH 保持原 cover
-    const ratio = ratioCache.get(src)
-    const innerH =
-      ratio && innerW * ratio > visibleH * TALL_OVERFLOW_RATIO ? innerW * ratio : visibleH
+    const ratio = (ratioRef.current?.src === src && ratioRef.current.ratio) || ratioCache.get(src)
+    const innerH = ratio && ratio >= MIN_TALL_RATIO ? innerW * ratio : visibleH
     content = (
       <>
         <CoverImage
@@ -180,11 +182,16 @@ function TempleCover({
           onPress={onPress}
           onLongPress={onLongPress}
           onRatio={r => {
-            if (ratioCache.has(src)) return
-            if (ratioCache.size > 500) ratioCache.clear()
-            ratioCache.set(src, r)
-            // 仅瘦长图需要加高画布时才更新, 普通图完全不触发二次渲染
-            if (innerW * r > visibleH * TALL_OVERFLOW_RATIO) setLoadTick(t => t + 1)
+            ratioRef.current = { src, ratio: r }
+            if (!ratioCache.has(src)) {
+              if (ratioCache.size >= 500) {
+                const oldest = ratioCache.keys().next().value as string | undefined
+                if (oldest !== undefined) ratioCache.delete(oldest)
+              }
+              ratioCache.set(src, r)
+            }
+            // 同一封面的其他实例可能已写入缓存, 但本实例首帧未命中比率, 仍需自身重渲染
+            if (r >= MIN_TALL_RATIO && ratio !== r) setLoadTick(t => t + 1)
           }}
         />
         {children}

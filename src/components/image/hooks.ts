@@ -135,10 +135,9 @@ export function useImageLoader(props: ImageProps, headers: Record<string, string
   const inViewVisible = useInViewVisible()
 
   const [state, setState] = useState<State>(() => ({
-    // iOS 的 expo-image 自带缓存, 不需要等待 preCache; 同步给 uri 可省掉挂载后的一次渲染。
-    // Android 仍保留 preGetLocalCache / 本地路径逻辑, Web 原本就是同步地址。
+    // 远程字符串地址首帧同步, Android 挂载后 effect 中的本地缓存路径与之一致
     uri:
-      inViewVisible && (WEB || (IOS && !props.textOnly && typeof src === 'string'))
+      inViewVisible && (WEB || (!props.textOnly && typeof src === 'string'))
         ? fixImageProtocol(src)
         : undefined,
     width: 0,

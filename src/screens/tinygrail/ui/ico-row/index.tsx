@@ -18,10 +18,11 @@ import Level from '../level'
 import Rank from '../rank'
 import GrailRow, { RowAvatar } from '../row'
 import Stars from '../stars'
-import { BADGE, BADGE_CAPTION, COLOR_FUND_BAR, NARROW_WIDTH } from '../theme'
+import { getLevelBackground } from '../level-color'
+import { BADGE, BADGE_CAPTION, NARROW_WIDTH } from '../theme'
 import CardFacts from './card-facts'
 import Countdown from './countdown'
-import IcoProgress from './progress'
+import GrailBar from '../bar'
 import { details, icoFacts } from './utils'
 import { ELLIPSIS, LABEL, PROGRESS_WIDTH } from './ds'
 import { memoStyles } from './styles'
@@ -39,6 +40,7 @@ function IcoRow(props: Props) {
   const narrow = _.window.width < NARROW_WIDTH
   const barWidth = narrow ? PROGRESS_WIDTH.narrow : PROGRESS_WIDTH.wide
   const facts = icoFacts(props)
+  const barColor = getLevelBackground(facts.level)
   const rankValue = props.index != null ? props.index + 1 : props.rank || undefined
   const extra = tinygrailStore.state._stockPreview ? details(props) : []
   const elStars = <Stars value={stars} size={11} />
@@ -104,11 +106,7 @@ function IcoRow(props: Props) {
   )
   const elProgress = (
     <Flex style={[styles.progressRow, { width: barWidth }]} align='center'>
-      <IcoProgress
-        style={styles.progressFlex}
-        percent={facts.fundPercent}
-        color={_.select(...COLOR_FUND_BAR)}
-      />
+      <GrailBar style={styles.progressFlex} percent={facts.fundPercent} color={barColor} />
       <Text
         style={styles.progressLabel}
         size={BADGE.size}
@@ -117,7 +115,7 @@ function IcoRow(props: Props) {
         align='right'
         bold
       >
-        {`Lv${facts.nextLevel}·${facts.fundPercent}%`}
+        {`lv${facts.level}·${facts.fundPercent}%`}
       </Text>
     </Flex>
   )
@@ -126,7 +124,7 @@ function IcoRow(props: Props) {
     const invested = !!facts.invested && !(editing && selected)
     return (
       <View style={stl(styles.card, editing && selected && styles.selected)}>
-        {invested && <FundGlow />}
+        {invested && <FundGlow color={barColor} />}
         <View style={styles.cardHead}>
           <RowAvatar
             id={id}
@@ -162,9 +160,9 @@ function IcoRow(props: Props) {
                 </Flex>
               </Touchable>
               {!!facts.invested && (
-                <GrailBadge tone='blue' style={styles.badgeNoShrink}>
+                <Text style={styles.invested} {...LABEL} {...ELLIPSIS} bold>
                   {`注资 ${facts.invested}`}
-                </GrailBadge>
+                </Text>
               )}
             </View>
           </View>
@@ -197,6 +195,7 @@ function IcoRow(props: Props) {
       editing={editing}
       selected={selected}
       hero={!!facts.invested}
+      heroColor={barColor}
       onPress={onPress}
       title={elTitle}
       right={<Countdown end={end} />}

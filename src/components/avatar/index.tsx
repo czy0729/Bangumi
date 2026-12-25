@@ -38,6 +38,8 @@ export const Avatar = observer(
     skeleton,
     skeletonType,
     errorToHide,
+    fadeDuration,
+    cachePolicy,
     event = FROZEN_OBJECT,
     params = FROZEN_OBJECT,
     onPress,
@@ -89,6 +91,8 @@ export const Avatar = observer(
         borderWidth={borderWidth}
         placeholder={placeholder}
         errorToHide={errorToHide}
+        fadeDuration={fadeDuration}
+        cachePolicy={cachePolicy}
         style={mergeStyle}
       />
     )

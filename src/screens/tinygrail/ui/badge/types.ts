@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-23
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-23 23:45:00
+ * @Last Modified time: 2026-12-25 12:00:00
  *
  * 数值徽标类型
  */
@@ -14,6 +14,9 @@ export type Props = {
   tone?: BadgeTone
   size?: number
   lineHeight?: number
-  children: string
+  children?: string
+
+  /** 多段值, 用行内分隔条隔开 */
+  items?: string[]
   style?: StyleProp<TextStyle>
 }

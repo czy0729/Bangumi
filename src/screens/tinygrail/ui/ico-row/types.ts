@@ -11,11 +11,11 @@ import type { EventType, Id, TinygrailItem } from '@types'
 /** ICO 条目派生展示指标 */
 export type IcoFacts = {
   level: number
+  listingLevel: number
   invested: string
   raised: string
   users: string
   highlight: boolean
-  nextLevel: number
   price: string
   amount: string
   fundTarget: string

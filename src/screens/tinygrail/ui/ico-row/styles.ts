@@ -13,6 +13,7 @@ import { cardStyle } from '../surface'
 import {
   BADGE_CAPTION,
   COLOR_ACCENT,
+  COLOR_BADGE,
   COLOR_SECONDARY,
   COLOR_SELECTED,
   NARROW_WIDTH,
@@ -45,6 +46,13 @@ export const memoStyles = _.memoStyles(() => {
     raisedGroup: { ...flexStyle(), flexShrink: 1, minWidth: 0, gap: SPACE.row },
     raised: { ...flexStyle({ align: 'baseline' }), gap: SPACE.inline, flexShrink: 1, minWidth: 0 },
     amount: { ...numbers, color: gold, flexShrink: 1 },
+    invested: {
+      ...numbers,
+      color: _.select(...COLOR_BADGE.blue.color),
+      flexShrink: 0,
+      position: 'relative',
+      top: -1
+    },
     content: { paddingTop: SPACE.block },
     name: { flexShrink: 1, minWidth: 0 },
     badgeRight: { flexShrink: 0, marginRight: SPACE.inline },
@@ -59,7 +67,7 @@ export const memoStyles = _.memoStyles(() => {
       transform: [{ translateY: PROGRESS_SHIFT_Y }]
     },
     progressFlex: { flex: 1, minWidth: 0 },
-    progressLabel: { ...numbers, color: gold, flexShrink: 0 },
+    progressLabel: { ...numbers, color: _.select(...COLOR_SECONDARY), flexShrink: 0 },
     details: {
       ...flexStyle({ wrap: 'wrap' }),
       columnGap: SPACE.row,

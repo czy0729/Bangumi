@@ -8,7 +8,7 @@
  */
 import type { ReactNode } from 'react'
 import type { StyleProp, ViewStyle } from 'react-native'
-import type { EventType, Id } from '@types'
+import type { ColorValue, EventType, Id } from '@types'
 
 export type RowAvatarProps = {
   id: Id
@@ -31,5 +31,6 @@ export type RowProps = RowAvatarProps & {
   details?: string[]
   /** 本人已注资身份微光底 */
   hero?: boolean
+  heroColor?: ColorValue
   style?: StyleProp<ViewStyle>
 }

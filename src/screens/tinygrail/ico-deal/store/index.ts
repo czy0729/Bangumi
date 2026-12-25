@@ -19,6 +19,7 @@ export default class ScreenTinygrailICODeal extends Action {
 
     if (needFetch) return this.refresh()
 
+    this.fetchInvested()
     return true
   }
 }

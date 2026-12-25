@@ -81,6 +81,7 @@ import {
   calculateFutureICO,
   calculateFutureLevel,
   calculateICO,
+  calculateListingLevel,
   fixedSubjectInfo,
   formatPlaytime,
   formatTime,
@@ -192,14 +193,34 @@ describe('calculateICO', () => {
 })
 
 describe('calculateFutureICO', () => {
-  it('step=1 计算下一级', () => {
+  it('step=1 按目标等级阈值与发行量重算', () => {
     const result = calculateFutureICO({ users: 20, total: 1000000 }, 1)
-    expect(result.level).toBeGreaterThan(0)
+    expect(result.level).toBe(3)
+    expect(result.next).toBe(3500000)
+    expect(result.amount).toBe(25000)
+    expect(result.price).toBe(120)
   })
 
   it('默认 step=1', () => {
     const result = calculateFutureICO({ users: 20, total: 1000000 })
     expect(result).toHaveProperty('level')
+  })
+
+  it('当前资金已高于目标阈值时沿用当前资金', () => {
+    const result = calculateFutureICO({ users: 15, total: 5000000 }, 1)
+    expect(result.level).toBe(2)
+    expect(result.next).toBe(1900000)
+    expect(result.price).toBe((5000000 - 500000) / 17500)
+  })
+})
+
+describe('calculateListingLevel', () => {
+  it('按预计发行量计算上市等级并下限归零', () => {
+    expect(calculateListingLevel(0)).toBe(0)
+    expect(calculateListingLevel(2500)).toBe(0)
+    expect(calculateListingLevel(7500)).toBe(1)
+    expect(calculateListingLevel(10000)).toBe(2)
+    expect(calculateListingLevel(17500)).toBe(4)
   })
 })
 

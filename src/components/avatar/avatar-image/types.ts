@@ -16,6 +16,8 @@ export type Props = Pick<
   | 'borderWidth'
   | 'placeholder'
   | 'errorToHide'
+  | 'fadeDuration'
+  | 'cachePolicy'
 > & {
   /** 大小 */
   size: number

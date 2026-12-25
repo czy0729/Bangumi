@@ -89,6 +89,9 @@ export const FRAME_RADIUS = 16
 /** 辅助文字色 (浅色, 深色) */
 export const COLOR_SECONDARY = ['#596575', '#a6b4c9'] as const
 
+/** 主卡次级文字色 (浅色, 深色) */
+export const COLOR_HERO_SILVER = ['#596575', '#cad5e4'] as const
+
 /** 操作强调色 (浅色, 深色) */
 export const COLOR_ACCENT = ['#915200', '#ffce80'] as const
 
@@ -167,12 +170,6 @@ export const COLOR_SECTION = {
   violet: ['#a985f5', '#a985f5'],
   jade: ['#34c3a5', '#34c3a5'],
   coral: ['#f28d80', '#f28d80']
-} as const
-
-/** 已注资身份微光: 左上琥珀金渐隐至全透明, 露出原底色 */
-export const COLOR_FUND_GLOW = {
-  light: ['#f5a62326', '#f5a62310', '#f5a62300'],
-  dark: ['#ffce8024', '#ffce800c', '#ffce8000']
 } as const
 
 /** 等级背景固定色值 (其余档位取主题 bid/primary/warning/main/ask) */

@@ -10,9 +10,6 @@ export const LABEL = { size: 11, lineHeight: 16 } as const
 export const VALUE = { size: 14, lineHeight: 20, bold: true } as const
 export const ELLIPSIS = { numberOfLines: 1 } as const
 
-/** 进度条轨道高度 */
-export const TRACK_HEIGHT = 4
-
 /** 卡片升级目标区左右固定列宽 (保证两条进度条等长对齐) */
 export const GOAL_COLUMN = {
   target: 68,

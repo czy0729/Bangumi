@@ -33,13 +33,6 @@ export const MENU_VISUAL_GAP = 12
 /** 状态图标水平视觉校正 */
 export const GEMS_OFFSET_X = 3
 
-/** 股息双值分隔条尺寸 */
-export const DIVIDEND_DIVIDER = {
-  width: 2,
-  height: 8,
-  borderRadius: 1
-} as const
-
 /** 条目配色 (浅色, 深色) */
 export const ROW_COLORS = {
   outline: ['#aabbd1', '#92abc9'],
