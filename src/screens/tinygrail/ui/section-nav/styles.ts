@@ -37,10 +37,7 @@ export const memoStyles = _.memoStyles(() => {
       height: MARK_SIZE
     },
     navDivider: {
-      width: _.hairlineWidth,
-      height: 18,
-      marginHorizontal: SPACE.inline,
-      backgroundColor: line
+      marginHorizontal: SPACE.inline
     }
   }
 })

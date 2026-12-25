@@ -7,6 +7,7 @@
  * 页内分区导航参数
  */
 import type { Animated } from 'react-native'
+import type { ViewStyle } from '@types'
 
 export type SectionNavMode = 'scroll' | 'equal'
 
@@ -34,6 +35,12 @@ export type SectionNavProps<T extends string> = {
 
   /** 最大宽度 */
   maxWidth?: number
+
+  /** 分区项容器样式 (紧凑标签可收紧水平内边距) */
+  tabStyle?: ViewStyle
+
+  /** 分区标题字号, 不传用默认 15 */
+  labelSize?: number
 
   /** 选择分区 */
   onSelect: (section: T) => void

@@ -31,7 +31,6 @@ export const memoStyles = _.memoStyles(() => {
     titleRow: { ...flexStyle(), gap: SPACE.row },
     metrics: { ...flexStyle(), gap: SPACE.block },
     metric: { flex: 1, gap: SPACE.micro },
-    sep: { width: _.hairlineWidth, height: 28, backgroundColor: line },
     table: { paddingTop: SPACE.inline },
     tr: { ...flexStyle(), minHeight: 28, gap: SPACE.inline },
     label: { width: 56 },

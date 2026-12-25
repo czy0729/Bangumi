@@ -18,6 +18,9 @@ export type Props = {
   /** 自定义容器样式 */
   style?: ViewStyle
 
+  /** 标题字号, 不传用默认 15; 紧凑分区可传更小字号并自适应收窄 */
+  labelSize?: number
+
   /** 是否选中 */
   selected: boolean
 

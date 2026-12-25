@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-24 23:50:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-25 01:20:00
+ * @Last Modified time: 2026-12-26 12:00:00
  *
  * 番市首富列表样式
  */
@@ -14,12 +14,12 @@ export const memoStyles = _.memoStyles(() => {
   const { section } = pageStyles()
   return {
     listScroll: { flex: 1, backgroundColor: _.select(...PAGE_BG) },
-    loading: { flex: 1, backgroundColor: _.colorTinygrailContainer },
+    loading: { flex: 1, backgroundColor: _.select(...PAGE_BG) },
     failed: {
       ...flexStyle({ direction: 'column', justify: 'center' }),
       flex: 1,
       alignItems: 'center',
-      backgroundColor: _.colorTinygrailContainer
+      backgroundColor: _.select(...PAGE_BG)
     },
     failedText: {
       color: _.select(...COLOR_SECONDARY)
@@ -27,7 +27,7 @@ export const memoStyles = _.memoStyles(() => {
     empty: {
       paddingVertical: SPACE.huge,
       alignItems: 'center',
-      backgroundColor: _.colorTinygrailContainer
+      backgroundColor: _.select(...PAGE_BG)
     },
     listContent: {
       width: '100%',

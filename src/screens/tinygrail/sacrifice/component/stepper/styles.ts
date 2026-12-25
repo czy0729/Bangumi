@@ -8,7 +8,7 @@
  */
 import { _ } from '@stores'
 import { flexStyle } from '@components'
-import { COLOR_LINE, CONTROL } from '@tinygrail/ui'
+import { CONTROL } from '@tinygrail/ui'
 
 export const memoStyles = _.memoStyles(() => {
   const plusWidth = 2
@@ -22,7 +22,6 @@ export const memoStyles = _.memoStyles(() => {
       width: CONTROL.touch,
       height: CONTROL.field
     },
-    split: { width: _.hairlineWidth, height: 20, backgroundColor: _.select(...COLOR_LINE) },
     minus: { width: 14, height: 2, backgroundColor: _.colorTinygrailPlain },
     plus: {
       position: 'absolute',

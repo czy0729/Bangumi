@@ -2,16 +2,16 @@
  * @Author: czy0729
  * @Date: 2026-12-22 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-22 07:47:51
+ * @Last Modified time: 2026-12-26 06:20:00
  *
- * 持仓排序条样式
+ * 横向排序条样式
  */
 import { _ } from '@stores'
 import { flexStyle } from '@components'
-import { COLOR_SECONDARY, COLOR_WASH, CONTROL, SPACE } from '../../theme'
+import { COLOR_SECONDARY, COLOR_WASH, CONTROL, SPACE } from '../theme'
 
 export const memoStyles = _.memoStyles(() => ({
-  strip: { flex: 1, height: CONTROL.touch },
+  strip: { height: CONTROL.touch },
   content: { paddingRight: _._wind },
   touch: {
     ...flexStyle({ direction: 'column', justify: 'center' }),

@@ -2,13 +2,15 @@
  * @Author: czy0729
  * @Date: 2026-12-25 10:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-25 03:35:00
+ * @Last Modified time: 2026-12-26 12:00:00
  *
  * 财富榜排名规则与参考价说明
  */
+import { useState } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Text } from '@components'
+import { GrailFoldCard } from '@tinygrail/ui'
 import { memoStyles } from './styles'
 
 type Section = {
@@ -76,25 +78,31 @@ const SECTIONS: Section[] = [
 
 function Rules() {
   const styles = memoStyles()
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})
   return (
-    <View style={styles.rulesWrap}>
+    <>
       {SECTIONS.map(section => (
-        <View key={section.title} style={styles.section}>
-          <View style={styles.rulesSection}>
-            <Text style={styles.rulesTitle} size={14} lineHeight={20} bold>
-              {section.title}
-            </Text>
-            <View style={styles.rulesBody}>
-              {section.lines.map(line => (
-                <Text key={line} style={styles.rulesText} size={12} lineHeight={20}>
-                  {line}
-                </Text>
-              ))}
-            </View>
+        <GrailFoldCard
+          key={section.title}
+          title={section.title}
+          expanded={!collapsed[section.title]}
+          onPress={() => {
+            setCollapsed(prev => ({
+              ...prev,
+              [section.title]: !prev[section.title]
+            }))
+          }}
+        >
+          <View style={styles.rulesBody}>
+            {section.lines.map(line => (
+              <Text key={line} style={styles.rulesText} size={12} lineHeight={20}>
+                {line}
+              </Text>
+            ))}
           </View>
-        </View>
+        </GrailFoldCard>
       ))}
-    </View>
+    </>
   )
 }
 

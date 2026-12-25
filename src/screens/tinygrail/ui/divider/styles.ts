@@ -8,11 +8,16 @@
  */
 import { _ } from '@stores'
 import { COLOR_LINE } from '../theme'
-import { INLINE_DIVIDER } from './ds'
+import { INLINE_DIVIDER, VERTICAL_DIVIDER } from './ds'
 
 export const memoStyles = _.memoStyles(() => ({
   divider: {
     ...INLINE_DIVIDER,
+    flexShrink: 0,
+    backgroundColor: _.select(...COLOR_LINE)
+  },
+  vertical: {
+    ...VERTICAL_DIVIDER,
     flexShrink: 0,
     backgroundColor: _.select(...COLOR_LINE)
   }

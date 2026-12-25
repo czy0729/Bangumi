@@ -16,8 +16,9 @@ import { scrollToX, stl } from '@utils'
 import { useStableFn } from '@utils/hooks'
 import { FROZEN_FN, SCROLL_VIEW_RESET_PROPS } from '@constants'
 import GrailChip from '../chip'
+import GrailDivider from '../divider/vertical'
 import { ICON, SPACE } from '../theme'
-import SortStrip from './sort-strip'
+import SortStrip from '../sort-strip'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
@@ -91,7 +92,7 @@ function GrailToolBar({
       </Popover>
       {!!data.length && accent && (
         <>
-          <View style={styles.divider} />
+          <GrailDivider style={styles.divider} />
           <SortStrip
             data={data}
             sort={sort}

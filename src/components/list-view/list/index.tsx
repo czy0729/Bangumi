@@ -38,8 +38,8 @@ function List<ItemT>({
     ref: connectRef,
     removeClippedSubviews: true,
     overScrollMode: 'always',
-    alwaysBounceHorizontal: false,
-    alwaysBounceVertical: false,
+    alwaysBounceHorizontal: other.alwaysBounceHorizontal ?? false,
+    alwaysBounceVertical: other.alwaysBounceVertical ?? false,
     legacyImplementation: false
   } as BaseProps<ItemT>
 

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-25 10:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-25 01:35:00
+ * @Last Modified time: 2026-12-26 12:00:00
  *
  * 番市首富明细与规则面板样式
  */
@@ -14,11 +14,10 @@ import {
   COLOR_SECONDARY,
   CONTROL,
   ICON,
-  NARROW_WIDTH,
   PAGE_BG,
-  RADIUS,
   SPACE,
-  cardStyle
+  cardStyle,
+  pageStyles
 } from '@tinygrail/ui'
 
 export const memoStyles = _.memoStyles(() => ({
@@ -37,29 +36,18 @@ export const memoStyles = _.memoStyles(() => ({
   },
   scroll: { flex: 1 },
   scrollContent: {
-    width: '100%',
-    maxWidth: 600,
-    alignSelf: 'center',
-    gap: SPACE.block,
-    padding: _.window.width < NARROW_WIDTH ? SPACE.block : SPACE.page,
-    paddingBottom: SPACE.huge
+    paddingBottom: _.bottom
   },
-  section: {
-    ...cardStyle(),
-    gap: SPACE.row,
-    padding: SPACE.page,
-    borderRadius: RADIUS.lg
+  section: pageStyles().section,
+  card: cardStyle(),
+  panel: {
+    padding: SPACE.block,
+    gap: SPACE.row
   },
   playerHead: { ...flexStyle(), gap: SPACE.block },
   playerInfo: { flex: 1, minWidth: 0, gap: SPACE.micro },
   playerName: { color: _.colorTinygrailPlain },
   playerRank: {
-    color: _.select(...COLOR_SECONDARY),
-    fontVariant: ['tabular-nums'] as ['tabular-nums']
-  },
-  sectionHead: { ...flexStyle({ justify: 'between' }), gap: SPACE.row },
-  sectionTitle: { color: _.colorTinygrailPlain },
-  sectionRank: {
     color: _.select(...COLOR_SECONDARY),
     fontVariant: ['tabular-nums'] as ['tabular-nums']
   },
@@ -107,11 +95,6 @@ export const memoStyles = _.memoStyles(() => ({
     borderTopColor: _.select(...COLOR_LINE)
   },
   taxItem: { flex: 1, minWidth: 0, gap: SPACE.micro },
-  taxDivider: {
-    width: _.hairlineWidth,
-    height: CONTROL.chip,
-    backgroundColor: _.select(...COLOR_LINE)
-  },
   taxValue: {
     color: _.colorTinygrailPlain,
     fontVariant: ['tabular-nums'] as ['tabular-nums']
@@ -143,9 +126,6 @@ export const memoStyles = _.memoStyles(() => ({
     color: _.select(...COLOR_SECONDARY),
     fontVariant: ['tabular-nums'] as ['tabular-nums']
   },
-  rulesWrap: { gap: SPACE.block },
-  rulesSection: { gap: SPACE.row },
   rulesBody: { gap: SPACE.row },
-  rulesTitle: { color: _.colorTinygrailPlain },
   rulesText: { color: _.select(...COLOR_SECONDARY) }
 }))

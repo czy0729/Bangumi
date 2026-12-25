@@ -9,6 +9,7 @@ import { observer } from 'mobx-react'
 import { Flex, Input, Touchable } from '@components'
 import { _, useStore } from '@stores'
 import { stl } from '@utils'
+import { GrailDivider } from '@tinygrail/ui'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../../types'
@@ -38,7 +39,7 @@ function Stepper({ style }) {
           <View style={styles.minus} />
         </Flex>
       </Touchable>
-      <View style={styles.split} />
+      <GrailDivider />
       <Touchable onPress={$.stepPlus}>
         <Flex style={styles.step} justify='center'>
           <View style={styles.minus} />

@@ -16,6 +16,7 @@ export const STATE = {
   detail: null as WealthDetail | null,
   rulesVisible: false,
   locatePending: false,
+  locateTarget: '',
   errors: {} as Partial<Record<TinygrailWealthSort, boolean>>,
   _loaded: false as Loaded
 }

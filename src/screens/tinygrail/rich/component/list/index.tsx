@@ -15,7 +15,7 @@ import { _, useStore } from '@stores'
 import { info } from '@utils'
 import { useStableFn } from '@utils/hooks'
 import { TINYGRAIL_LIST_PROPS } from '@tinygrail/_/ds'
-import { RICH_LIST_LIMIT } from '../../ds'
+import { RICH_ITEM_ESTIMATE_HEIGHT, RICH_LIST_LIMIT } from '../../ds'
 import { formatUpdated, wealthSort } from '../../utils'
 import Item from '../item'
 import Overview from '../overview'
@@ -123,32 +123,35 @@ function List({ id }: Props) {
   const handleRefreshHeader = useCallback(() => $.fetchWealth(sort), [$, sort])
 
   const handleLocate = useCallback(() => {
-    const mine = wealth.mine
+    const assetsWealth = $.wealth('assets')
+    const dividendWealth = $.wealth('dividend')
+    const board = wealth.mine ? wealth : assetsWealth.mine ? assetsWealth : dividendWealth
+    const mine = board.mine
     if (!mine) {
       info('暂无个人排名')
       return
     }
-    const mode = id === 'dividend' ? 'dividend' : 'assets'
+    const boardMode = board === dividendWealth ? 'dividend' : 'assets'
     const index = sourceList.findIndex(item => String(item.userId) === String(mine.userId))
     if (index < 0) {
-      $.openDetail(mine, mode, wealth.updated, wealth.funds)
+      $.openDetail(mine, boardMode, board.updated, board.funds)
       return
     }
     setListLimit(limit => Math.max(limit, index + 1))
     setPendingScroll({
       userId: String(mine.userId)
     })
-  }, [$, id, sourceList, wealth.funds, wealth.mine, wealth.updated])
+  }, [$, sourceList, wealth])
 
-  const pageKey = $.key($.state.page)
   const locatePending = $.state.locatePending
+  const locateTarget = $.state.locateTarget
   const locateRef = useRef(handleLocate)
   locateRef.current = handleLocate
   useEffect(() => {
-    if (!locatePending || pageKey !== id || !wealth._loaded) return
+    if (!locatePending || locateTarget !== id || !wealth._loaded) return
     $.consumeLocate()
     locateRef.current()
-  }, [$, id, locatePending, pageKey, wealth._loaded])
+  }, [$, id, locatePending, locateTarget, wealth._loaded])
 
   const handleShowRules = useCallback(() => $.showRules(), [$])
 
@@ -209,6 +212,7 @@ function List({ id }: Props) {
       forwardRef={handleRef}
       keyExtractor={keyExtractor}
       limit={listLimit}
+      estimatedItemHeight={RICH_ITEM_ESTIMATE_HEIGHT}
       onPage={handlePage}
       style={styles.listScroll}
       contentContainerStyle={styles.listContent}
@@ -229,7 +233,7 @@ function List({ id }: Props) {
       onHeaderRefresh={handleRefreshHeader}
       onScrollToIndexFailed={info => {
         scrollToOffsetRef.current?.({
-          offset: info.averageItemLength * Math.max(0, info.index - 1),
+          offset: RICH_ITEM_ESTIMATE_HEIGHT * Math.max(0, info.index - 1),
           animated: false
         })
       }}

@@ -2,20 +2,13 @@
  * @Author: czy0729
  * @Date: 2026-12-25 10:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-25 01:35:00
+ * @Last Modified time: 2026-12-26 12:00:00
  *
  * 番市首富个人总览样式
  */
 import { _ } from '@stores'
 import { flexStyle } from '@components'
-import {
-  COLOR_SECONDARY,
-  NARROW_WIDTH,
-  RADIUS,
-  SPACE,
-  cardStyle,
-  heroStyles
-} from '@tinygrail/ui'
+import { COLOR_SECONDARY, NARROW_WIDTH, SPACE, cardStyle, heroStyles } from '@tinygrail/ui'
 
 export const memoStyles = _.memoStyles(() => {
   const narrow = _.window.width < NARROW_WIDTH
@@ -55,14 +48,9 @@ export const memoStyles = _.memoStyles(() => {
     metric: { flex: 1, minWidth: 0, gap: SPACE.micro },
     metricLabel: { ...flexStyle(), gap: SPACE.inline },
     metricValue: { fontVariant: ['tabular-nums'] as ['tabular-nums'] },
-    loginWrap: {
-      paddingHorizontal: narrow ? SPACE.block : SPACE.page,
-      paddingTop: SPACE.page
-    },
     loginBox: {
       ...cardStyle(),
-      padding: SPACE.block,
-      borderRadius: RADIUS.lg
+      padding: SPACE.block
     },
     loginText: { color: _.select(...COLOR_SECONDARY) }
   }

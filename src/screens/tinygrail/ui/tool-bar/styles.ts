@@ -13,10 +13,7 @@ export const memoStyles = _.memoStyles(() => {
     filterTouch: { height: CONTROL.touch, justifyContent: 'center' },
     filterChip: { backgroundColor: _.select(...COLOR_WASH) },
     divider: {
-      width: _.hairlineWidth,
-      height: 14,
-      marginHorizontal: SPACE.row,
-      backgroundColor: line
+      marginHorizontal: SPACE.row
     },
     container: {
       paddingLeft: _.sm,

@@ -83,14 +83,16 @@ export default class Action extends Fetch {
 
   locate = () => {
     this.setState({
-      locatePending: true
+      locatePending: true,
+      locateTarget: this.key(this.state.page)
     })
   }
 
   consumeLocate = () => {
     if (!this.state.locatePending) return
     this.setState({
-      locatePending: false
+      locatePending: false,
+      locateTarget: ''
     })
   }
 

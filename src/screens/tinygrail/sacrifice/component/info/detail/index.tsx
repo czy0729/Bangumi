@@ -12,6 +12,7 @@ import { Text } from '@components'
 import { _, useStore } from '@stores'
 import { formatNumber, toFixed } from '@utils'
 import TinygrailProgress from '@tinygrail/_/progress'
+import { GrailDivider } from '@tinygrail/ui'
 import { memoStyles } from '../styles'
 
 import type { Ctx } from '../../../types'
@@ -114,7 +115,7 @@ function Detail() {
   const styles = memoStyles()
   return (
     <View style={styles.quote}>
-      <View style={styles.rule} />
+      <GrailDivider />
       {[
         ['发行价', `₵${toFixed(Number($.issuePrice || 0), 1)}`],
         ['市值', formatNumber($.marketValue, 0, $.short)],

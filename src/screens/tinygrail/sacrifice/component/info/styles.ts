@@ -9,7 +9,6 @@
 import { flexStyle } from '@components'
 import { _ } from '@stores'
 import {
-  COLOR_LINE,
   COLOR_SECONDARY,
   FRAME_RADIUS,
   SPACE,
@@ -28,7 +27,6 @@ export const COVER = {
 
 export const memoStyles = _.memoStyles(() => {
   const narrow = _.window.width < 375
-  const line = _.select(...COLOR_LINE)
   const onHero = _.isDark ? '#ffffff' : _.colorTinygrailPlain
   return {
     ...heroStyles(),
@@ -81,7 +79,6 @@ export const memoStyles = _.memoStyles(() => {
     price: { gap: SPACE.inline },
     quote: { ...flexStyle(), flex: 1, minWidth: 186, gap: SPACE.inline },
     metric: { flex: 1, gap: SPACE.inline },
-    rule: { width: _.hairlineWidth, height: 24, backgroundColor: line },
     secondary: { color: _.select(...COLOR_SECONDARY) }
   }
 })

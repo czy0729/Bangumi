@@ -11,3 +11,10 @@ export const INLINE_DIVIDER = {
   height: 8,
   borderRadius: 1
 } as const
+
+/** 竖分隔线: 圆角短条, 高度与相邻文字一致 */
+export const VERTICAL_DIVIDER = {
+  width: 2,
+  height: 14,
+  borderRadius: 1
+} as const

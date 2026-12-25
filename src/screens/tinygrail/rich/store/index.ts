@@ -2,12 +2,13 @@
  * @Author: czy0729
  * @Date: 2025-07-08 16:13:18
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-25 10:00:00
+ * @Last Modified time: 2026-12-26 16:30:00
  *
  * 番市首富页面 store
  */
 import { tinygrailStore } from '@stores'
 import { getTimestamp } from '@utils'
+import { RICH_SORT } from '../ds'
 import { wealthSort } from '../utils'
 import Action from './action'
 import { NAMESPACE } from './ds'
@@ -22,6 +23,7 @@ export default class ScreenTinygrailRich extends Action {
       detail: null,
       rulesVisible: false,
       locatePending: false,
+      locateTarget: '',
       errors: {}
     })
 
@@ -33,6 +35,11 @@ export default class ScreenTinygrailRich extends Action {
     })
 
     if (needFetch) this.fetchWealth(sort)
+
+    const rich = tinygrailStore.rich(RICH_SORT)
+    if (!rich._loaded || current - Number(rich._loaded) > 60) {
+      tinygrailStore.fetchRich(RICH_SORT)
+    }
 
     return true
   }

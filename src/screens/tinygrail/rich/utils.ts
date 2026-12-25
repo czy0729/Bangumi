@@ -124,6 +124,6 @@ export function formatUpdated(updated: string) {
 }
 
 export function rankChange(lastIndex: number, rank: number) {
-  if (!lastIndex || !rank || rank <= 0) return null
-  return lastIndex - rank
+  if (!rank || rank <= 0) return null
+  return (Number(lastIndex) || 0) - rank
 }

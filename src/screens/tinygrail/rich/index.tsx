@@ -2,13 +2,14 @@
  * @Author: czy0729
  * @Date: 2019-09-16 19:29:11
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-25 10:00:00
+ * @Last Modified time: 2026-12-26 15:00:00
  *
  * 番市首富
  */
 import { observer } from 'mobx-react'
 import { Component, Page } from '@components'
-import { StoreContext } from '@stores'
+import { _, StoreContext } from '@stores'
+import { stl } from '@utils'
 import Detail from './component/detail'
 import Tabs from './component/tabs'
 import Header from './header'
@@ -24,7 +25,7 @@ function TinygrailRich(props: NavigationProps) {
   return (
     <Component id='screen-tinygrail-rich'>
       <StoreContext.Provider value={id}>
-        <Page style={styles.page}>
+        <Page style={stl(_.container.tinygrail, styles.page)}>
           <Tabs />
         </Page>
         <Detail />

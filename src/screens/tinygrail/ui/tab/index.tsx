@@ -15,7 +15,16 @@ import { memoStyles } from './styles'
 
 import type { Props } from './types'
 
-function Tab({ label, count, style, selected, showIndicator = true, disabled, onPress }: Props) {
+function Tab({
+  label,
+  count,
+  style,
+  labelSize,
+  selected,
+  showIndicator = true,
+  disabled,
+  onPress
+}: Props) {
   const styles = memoStyles()
   return (
     <Touchable
@@ -26,7 +35,14 @@ function Tab({ label, count, style, selected, showIndicator = true, disabled, on
       onPress={onPress}
     >
       <Flex style={styles.labelWrap} justify='center'>
-        <Text style={!selected && styles.secondary} type='tinygrailPlain' size={15} bold={selected}>
+        <Text
+          style={!selected && styles.secondary}
+          type='tinygrailPlain'
+          size={labelSize ?? 15}
+          bold={selected}
+          numberOfLines={1}
+          adjustsFontSizeToFit={!!labelSize}
+        >
           {label}
         </Text>
         {!!count && (

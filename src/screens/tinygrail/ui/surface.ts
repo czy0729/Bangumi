@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-22 10:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-22 10:00:00
+ * @Last Modified time: 2026-12-26 17:00:00
  *
  * 小圣杯页面与主卡共享样式
  */
@@ -12,6 +12,7 @@ import {
   BADGE,
   COLOR_CARD,
   COLOR_HERO_SILVER,
+  HERO_BLUE_GRADIENT,
   HERO_CARD_GRADIENT,
   HERO_GRADIENT,
   HERO_RAINBOW_GRADIENT,
@@ -41,6 +42,15 @@ export function pageBgColor() {
 export function heroGradient(refine: number = 0) {
   const palette = refine >= 25 ? HERO_RAINBOW_GRADIENT : HERO_CARD_GRADIENT
   return { ...HERO_GRADIENT, colors: _.isDark ? palette.dark : palette.light }
+}
+
+/** 番市首富主卡蓝色横向渐变 */
+export function heroBlueGradient() {
+  return {
+    ...HERO_GRADIENT,
+    colors: _.isDark ? HERO_BLUE_GRADIENT.dark : HERO_BLUE_GRADIENT.light,
+    end: { x: 1, y: 0 }
+  }
 }
 
 /** 卡片底色、圆角与裁切 */

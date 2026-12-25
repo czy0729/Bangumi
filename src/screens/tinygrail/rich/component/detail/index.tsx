@@ -14,7 +14,14 @@ import { Text } from '@components'
 import { useStore, userStore } from '@stores'
 import { t } from '@utils/fetch'
 import TinygrailAvatar from '@tinygrail/_/avatar'
-import { GrailChip, GrailNavigation, GrailWealthBar, ROW_AVATAR_SIZE } from '@tinygrail/ui'
+import {
+  GrailChip,
+  GrailDivider,
+  GrailFoldCard,
+  GrailNavigation,
+  GrailWealthBar,
+  ROW_AVATAR_SIZE
+} from '@tinygrail/ui'
 import { formatUpdated, fullAmount, wealthParts } from '../../utils'
 import { DETAIL_TABS } from '../../ds'
 import { EVENT } from '../item/ds'
@@ -40,6 +47,7 @@ function Detail() {
   const { detail, rulesVisible } = $.state
   const [fundsOpen, setFundsOpen] = useState(false)
   const [lots, setLots] = useState<LotsState | null>(null)
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})
   const detailKey = detail ? `${detail.item.userId}-${detail.mode}-${detail.updated}` : ''
   const detailIsMe = !!(
     detail &&
@@ -76,6 +84,7 @@ function Detail() {
 
   useEffect(() => {
     setFundsOpen(false)
+    setCollapsed({})
     lotsRequestRef.current += 1
     if (detailIsMe) {
       loadLots('stocks', 1)
@@ -83,6 +92,13 @@ function Detail() {
     }
     setLots(null)
   }, [detailKey, detailIsMe, loadLots])
+
+  const toggleSection = (key: string) => {
+    setCollapsed(prev => ({
+      ...prev,
+      [key]: !prev[key]
+    }))
+  }
 
   const toggleLots = (kind: LotsKind) => {
     if (lots && lots.kind === kind) {
@@ -137,15 +153,12 @@ function Detail() {
     const isMe = detailIsMe
     const parts = wealthParts('assets', item)
     return (
-      <View style={styles.section}>
-        <View style={styles.sectionHead}>
-          <Text style={styles.sectionTitle} size={16} lineHeight={22} bold>
-            总资产
-          </Text>
-          <Text style={styles.sectionRank} size={12} lineHeight={18}>
-            资产排名 {item.assetRank > 0 ? `第 ${item.assetRank} 名` : '未上榜'}
-          </Text>
-        </View>
+      <GrailFoldCard
+        title='总资产'
+        summary={`资产排名 ${item.assetRank > 0 ? `第 ${item.assetRank} 名` : '未上榜'}`}
+        expanded={!collapsed.assets}
+        onPress={() => toggleSection('assets')}
+      >
         <Text style={styles.big} size={22} lineHeight={28} bold numberOfLines={1}>
           ₵{fullAmount(item.assets)}
         </Text>
@@ -214,7 +227,7 @@ function Detail() {
             )
           })}
         </View>
-      </View>
+      </GrailFoldCard>
     )
   }
 
@@ -223,15 +236,12 @@ function Detail() {
     const { item } = detail
     const parts = wealthParts('dividend', item)
     return (
-      <View style={styles.section}>
-        <View style={styles.sectionHead}>
-          <Text style={styles.sectionTitle} size={16} lineHeight={22} bold>
-            税前周股息
-          </Text>
-          <Text style={styles.sectionRank} size={12} lineHeight={18}>
-            股息排名 {item.dividendRank > 0 ? `第 ${item.dividendRank} 名` : '未上榜'}
-          </Text>
-        </View>
+      <GrailFoldCard
+        title='税前周股息'
+        summary={`股息排名 ${item.dividendRank > 0 ? `第 ${item.dividendRank} 名` : '未上榜'}`}
+        expanded={!collapsed.dividend}
+        onPress={() => toggleSection('dividend')}
+      >
         <Text style={styles.big} size={22} lineHeight={28} bold numberOfLines={1}>
           ₵{fullAmount(item.share)}
         </Text>
@@ -257,7 +267,7 @@ function Detail() {
               ₵{fullAmount(item.tax)}
             </Text>
           </View>
-          <View style={styles.taxDivider} />
+          <GrailDivider />
           <View style={styles.taxItem}>
             <Text style={styles.desc} size={11} lineHeight={16}>
               预计税后收入
@@ -267,7 +277,7 @@ function Detail() {
             </Text>
           </View>
         </View>
-      </View>
+      </GrailFoldCard>
     )
   }
 
@@ -276,30 +286,34 @@ function Detail() {
     body = (
       <>
         <View style={styles.section}>
-          <View style={styles.playerHead}>
-            <TinygrailAvatar
-              navigation={navigation}
-              src={detail.item.avatar}
-              size={ROW_AVATAR_SIZE}
-              userId={detail.item.userId}
-              name={detail.item.nickname}
-              event={EVENT}
-            />
-            <View style={styles.playerInfo}>
-              <Text style={styles.playerName} size={16} lineHeight={22} bold numberOfLines={1}>
-                {detail.item.nickname || detail.item.userId}
-              </Text>
-              <Text style={styles.playerRank} size={12} lineHeight={18} numberOfLines={1}>
-                资产 {detail.item.assetRank > 0 ? `#${detail.item.assetRank}` : '—'} · 股息{' '}
-                {detail.item.dividendRank > 0 ? `#${detail.item.dividendRank}` : '—'}
-              </Text>
+          <View style={styles.card}>
+            <View style={styles.panel}>
+              <View style={styles.playerHead}>
+                <TinygrailAvatar
+                  navigation={navigation}
+                  src={detail.item.avatar}
+                  size={ROW_AVATAR_SIZE}
+                  userId={detail.item.userId}
+                  name={detail.item.nickname}
+                  event={EVENT}
+                />
+                <View style={styles.playerInfo}>
+                  <Text style={styles.playerName} size={16} lineHeight={22} bold numberOfLines={1}>
+                    {detail.item.nickname || detail.item.userId}
+                  </Text>
+                  <Text style={styles.playerRank} size={12} lineHeight={18} numberOfLines={1}>
+                    资产 {detail.item.assetRank > 0 ? `#${detail.item.assetRank}` : '—'} · 股息{' '}
+                    {detail.item.dividendRank > 0 ? `#${detail.item.dividendRank}` : '—'}
+                  </Text>
+                </View>
+                <GrailChip
+                  title='玩家主页'
+                  onPress={() =>
+                    handleOpenProfile(detail.item.userId, detail.item.nickname)
+                  }
+                />
+              </View>
             </View>
-            <GrailChip
-              title='玩家主页'
-              onPress={() =>
-                handleOpenProfile(detail.item.userId, detail.item.nickname)
-              }
-            />
           </View>
         </View>
         {detail.mode === 'dividend' ? (
@@ -313,9 +327,11 @@ function Detail() {
             {renderDividend()}
           </>
         )}
-        <Text style={styles.footerText} size={11} lineHeight={16} align='center'>
-          更新于 {formatUpdated(detail.updated)}
-        </Text>
+        <View style={styles.section}>
+          <Text style={styles.footerText} size={11} lineHeight={16} align='center'>
+            更新于 {formatUpdated(detail.updated)}
+          </Text>
+        </View>
       </>
     )
   }

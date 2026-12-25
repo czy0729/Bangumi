@@ -2,9 +2,9 @@
  * @Author: czy0729
  * @Date: 2026-12-22 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-22 07:47:51
+ * @Last Modified time: 2026-12-26 06:20:00
  *
- * 持仓横向排序条
+ * 横向排序条 (两侧渐隐遮罩 + 选中项自动露出)
  */
 import { ScrollView, View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
@@ -13,9 +13,9 @@ import { Flex, MaskGradient, Text, Touchable } from '@components'
 import { useMask } from '@components/scroll-view/mask'
 import { _ } from '@stores'
 import { SCROLL_VIEW_RESET_PROPS } from '@constants'
-import GrailChip from '../../chip'
-import { useReveal } from '../../hooks'
-import { ICON, SPACE } from '../../theme'
+import GrailChip from '../chip'
+import { useReveal } from '../hooks'
+import { ICON, SPACE } from '../theme'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'

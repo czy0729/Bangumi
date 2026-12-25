@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-20 21:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-24 00:00:00
+ * @Last Modified time: 2026-12-26 17:00:00
  *
  * 小圣杯 UI 设计常量
  */
@@ -213,6 +213,12 @@ export const RAINBOW = ['#bfefff', '#fffdf2', '#c4abff', '#ffceda', '#fff6c0', '
 export const HERO_CARD_GRADIENT = {
   light: ['#dde7fd', '#fafbff', '#fdf1d9'],
   dark: ['#202e47', '#19263b', '#383443']
+} as const
+
+/** 番市首富主卡蓝色横向渐变 (浅色, 深色同蓝系) */
+export const HERO_BLUE_GRADIENT = {
+  light: ['#dde7fd', '#eaf3ff'],
+  dark: ['#202e47', '#24384c']
 } as const
 
 /** 精炼 25 及以上主卡虹彩渐变 (浅色, 深色) */

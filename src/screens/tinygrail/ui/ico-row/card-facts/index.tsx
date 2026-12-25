@@ -13,6 +13,7 @@ import { _ } from '@stores'
 import { stl } from '@utils'
 import { getLevelBackground } from '../../level-color'
 import Level from '../../level'
+import GrailDivider from '../../divider/vertical'
 import { ELLIPSIS, LABEL, VALUE } from '../ds'
 import GrailBar from '../../bar'
 import { memoStyles } from './styles'
@@ -38,7 +39,7 @@ function CardFacts(props: IcoFacts) {
             {users}
           </Text>
         </Flex>
-        <View style={styles.divider} />
+        <GrailDivider />
         <Flex style={styles.metric} direction='column' align='center'>
           <Text style={styles.metricLabel} {...LABEL} align='center'>
             预计发行价
@@ -47,7 +48,7 @@ function CardFacts(props: IcoFacts) {
             {price}
           </Text>
         </Flex>
-        <View style={styles.divider} />
+        <GrailDivider />
         <Flex style={styles.metric} direction='column' align='center'>
           <Text style={styles.metricLabel} {...LABEL} align='center'>
             预计股数

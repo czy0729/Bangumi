@@ -12,6 +12,7 @@ import { observer } from 'mobx-react'
 import { Flex } from '@components'
 import { stl } from '@utils'
 import Tab from '../tab'
+import GrailDivider from '../divider/vertical'
 import OrbitMark from '../tab/orbit-mark'
 import { useReveal } from '../hooks'
 import { memoStyles } from './styles'
@@ -25,6 +26,7 @@ function ScrollNavComponent<T extends string>({
   counts,
   dividerBefore,
   maxWidth = 600,
+  labelSize,
   onSelect
 }: SectionNavProps<T>) {
   const styles = memoStyles()
@@ -43,10 +45,11 @@ function ScrollNavComponent<T extends string>({
         const selected = current === section
         return (
           <Flex key={section} onLayout={event => onItemLayout(section, event, selected)}>
-            {dividerBefore?.includes(section) && <View style={styles.navDivider} />}
+            {dividerBefore?.includes(section) && <GrailDivider style={styles.navDivider} />}
             <Tab
               label={labels?.[section] ?? section}
               count={counts?.[section]}
+              labelSize={labelSize}
               selected={selected}
               onPress={() => onSelect(section)}
             />
@@ -66,6 +69,8 @@ function EqualNavComponent<T extends string>({
   counts,
   maxWidth = 600,
   indicatorPosition,
+  tabStyle,
+  labelSize,
   onSelect
 }: SectionNavProps<T>) {
   const styles = memoStyles()
@@ -87,6 +92,8 @@ function EqualNavComponent<T extends string>({
           <Tab
             label={labels?.[section] ?? section}
             count={counts?.[section]}
+            style={tabStyle}
+            labelSize={labelSize}
             selected={current === section}
             showIndicator={!indicatorPosition}
             onPress={() => onSelect(section)}

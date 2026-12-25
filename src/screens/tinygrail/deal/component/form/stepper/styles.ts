@@ -28,12 +28,6 @@ export const memoStyles = _.memoStyles(() => ({
     borderLeftWidth: 1,
     borderLeftColor: _.select(_.colorTinygrailBorder, _.colorTinygrailIcon)
   },
-  split: {
-    width: 1,
-    height: 14,
-    backgroundColor: _.select(_.colorTinygrailBorder, _.colorTinygrailIcon),
-    opacity: 0.8
-  },
   minus: {
     width: 14,
     height: 1,

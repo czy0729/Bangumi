@@ -2,14 +2,14 @@
  * @Author: czy0729
  * @Date: 2022-11-09 06:50:39
  * @Last Modified by: czy0729
- * @Last Modified time: 2022-11-09 06:54:28
+ * @Last Modified time: 2026-12-26 06:00:00
  */
 import { _ } from '@stores'
+import { LABEL_SEGMENT_WIDTH } from './ds'
 
 export const styles = _.create({
   segment: {
-    width: _.r(96),
-    height: _.r(28),
-    marginRight: _.sm
+    flexShrink: 0,
+    width: LABEL_SEGMENT_WIDTH
   }
 })

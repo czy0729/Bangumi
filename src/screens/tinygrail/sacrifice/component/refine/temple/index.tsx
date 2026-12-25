@@ -16,7 +16,7 @@ import { useMount } from '@utils/hooks'
 import TinygrailProgress from '@tinygrail/_/progress'
 import Rank from '@tinygrail/_/rank'
 import { calculateRate, calculateTempleRate, decimal } from '@tinygrail/_/utils'
-import { TempleCover } from '@tinygrail/ui'
+import { GrailDivider, TempleCover } from '@tinygrail/ui'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../../types'
@@ -85,7 +85,7 @@ export const Temple = observer(function Temple() {
               {toFixed(calculateRate($.rate, $.rank, $.stars), 1)}
             </Text>
           </View>
-          <View style={styles.sep} />
+          <GrailDivider />
           <View style={styles.metric}>
             <Text style={styles.secondary} size={11} lineHeight={15}>
               圣殿股息

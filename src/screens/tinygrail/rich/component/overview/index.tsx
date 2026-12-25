@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-25 10:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-25 01:35:00
+ * @Last Modified time: 2026-12-26 12:00:00
  *
  * 番市首富个人资产 / 股息总览 (参考资产重组主卡两层)
  */
@@ -14,7 +14,7 @@ import {
   GrailOrbitMark,
   GrailWealthBar,
   ROW_AVATAR_SIZE,
-  heroGradient
+  heroBlueGradient
 } from '@tinygrail/ui'
 import TinygrailAvatar from '@tinygrail/_/avatar'
 import { WEALTH_STAR_SIZE } from '../../ds'
@@ -36,10 +36,11 @@ function Overview({ tabKey }: Props) {
   const assetsWealth = $.wealth('assets')
   const dividendWealth = $.wealth('dividend')
   const board = wealth.mine ? wealth : assetsWealth.mine ? assetsWealth : dividendWealth
+  const boardMode: WealthMetric = board === dividendWealth ? 'dividend' : 'assets'
   const mine = board.mine
   if (!mine) {
     return (
-      <View style={styles.loginWrap}>
+      <View style={styles.wrap}>
         <View style={styles.loginBox}>
           <Text style={styles.loginText} size={12} lineHeight={18}>
             登录后可查看我的资产和排名
@@ -52,7 +53,7 @@ function Overview({ tabKey }: Props) {
   const parts = wealthParts(metric, mine)
   const total = metric === 'dividend' ? mine.share : mine.assets
   const rank = metric === 'dividend' ? mine.dividendRank : mine.assetRank
-  const gradient = heroGradient()
+  const gradient = heroBlueGradient()
 
   return (
     <View style={styles.wrap}>
@@ -71,6 +72,7 @@ function Overview({ tabKey }: Props) {
               size={ROW_AVATAR_SIZE}
               userId={mine.userId}
               name={mine.nickname}
+              last={$.lastActive(mine.userId)}
               event={EVENT}
             />
             <View style={styles.identity}>
@@ -83,7 +85,7 @@ function Overview({ tabKey }: Props) {
             </View>
             <Touchable
               style={styles.link}
-              onPress={() => $.openDetail(mine, metric, board.updated, board.funds)}
+              onPress={() => $.openDetail(mine, boardMode, board.updated, board.funds)}
             >
               <Text style={styles.value} size={12} lineHeight={18} bold>
                 计算明细
@@ -107,7 +109,7 @@ function Overview({ tabKey }: Props) {
                 {rank > 0 ? `第 ${rank} 名` : '未上榜'}
               </Text>
               {metric === 'assets' && rank > 0 && (
-                <Movement lastIndex={mine.lastIndex} rank={mine.assetRank} />
+                <Movement base={mine.lastIndex} rank={mine.assetRank} />
               )}
             </View>
           </View>

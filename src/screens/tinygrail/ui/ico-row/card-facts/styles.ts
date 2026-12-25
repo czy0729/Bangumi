@@ -9,7 +9,7 @@
 import { _ } from '@stores'
 import { flexStyle } from '@components'
 import { computedLineHeight } from '@components/text/utils'
-import { COLOR_ACCENT, COLOR_LINE, COLOR_SECONDARY, COLOR_WASH, RADIUS, SPACE } from '../../theme'
+import { COLOR_ACCENT, COLOR_SECONDARY, COLOR_WASH, RADIUS, SPACE } from '../../theme'
 import { GOAL_COLUMN, LABEL } from '../ds'
 
 export const memoStyles = _.memoStyles(() => {
@@ -32,7 +32,6 @@ export const memoStyles = _.memoStyles(() => {
       lineHeight: 20,
       minHeight: 0
     },
-    divider: { width: 1, height: SPACE.wide, backgroundColor: _.select(...COLOR_LINE) },
     label: { color: _.select(...COLOR_SECONDARY) },
     gold: { ...numbers, color: gold },
     value: { ...numbers, color: _.colorTinygrailPlain },

@@ -11,7 +11,7 @@ import { observer } from 'mobx-react'
 import { Touchable } from '@components'
 import { tinygrailStore, useStore } from '@stores'
 import { stl } from '@utils'
-import { GrailInput } from '@tinygrail/ui'
+import { GrailDivider, GrailInput } from '@tinygrail/ui'
 import { memoStyles } from './styles'
 
 import type { WithViewStyles } from '@types'
@@ -41,7 +41,7 @@ function Stepper({ style }: WithViewStyles) {
       >
         <View style={styles.minus} />
       </Touchable>
-      <View style={styles.split} />
+      <GrailDivider />
       <Touchable
         style={styles.step}
         accessibilityLabel='提高出价'
