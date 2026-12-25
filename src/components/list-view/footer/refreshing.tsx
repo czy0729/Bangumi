@@ -13,12 +13,18 @@ import { memoStyles } from './styles'
 import type { FooterRefreshingProps } from './types'
 
 /** 列表底部加载中 footer */
-function FooterRefreshing({ text, page, pageTotal, textType = 'sub' }: FooterRefreshingProps) {
+function FooterRefreshing({
+  text,
+  page,
+  pageTotal,
+  textType = 'sub',
+  color
+}: FooterRefreshingProps) {
   const styles = memoStyles()
 
   return (
     <Flex style={styles.noMore} justify='center' direction='column'>
-      <ActivityIndicator size='small' />
+      <ActivityIndicator size='small' color={color} />
       <Text style={styles.textMt} type={textType} align='center' size={12} lineHeight={16}>
         {text}
         {page && pageTotal && pageTotal != 100 ? ` ${Number(page) + 1} / ${pageTotal}` : ''}

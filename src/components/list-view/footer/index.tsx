@@ -27,6 +27,7 @@ function Footer({
   footerNoMoreDataComponent,
   footerRefreshingComponent,
   footerRefreshingText,
+  footerLoadingColor,
   footerTextType,
   page,
   pageTotal,
@@ -65,6 +66,7 @@ function Footer({
             page={page}
             pageTotal={pageTotal}
             textType={footerTextType}
+            color={footerLoadingColor}
           />
         )
       )

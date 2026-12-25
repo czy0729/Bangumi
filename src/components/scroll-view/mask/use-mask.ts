@@ -17,7 +17,7 @@ import { getMaskColors } from './utils'
 import type { LayoutChangeEvent, NativeSyntheticEvent, NativeScrollEvent } from 'react-native'
 
 /** 水平滚动遮罩 hook */
-export function useMask(color: readonly [string, string, string]) {
+export function useMask(color: readonly [string, string, string], middleAlpha: number = 0.06) {
   const scrollX = useSharedValue(0)
   const contentWidth = useSharedValue(0)
   const containerWidth = useSharedValue(0)
@@ -71,7 +71,7 @@ export function useMask(color: readonly [string, string, string]) {
    *  - 值不变时 rgb 字符串不变, useMemo 不重算 → 引用保持稳定, memo(MaskGradient) 的优化依然有效
    * */
   const rgb = (color || _.colorPlainRaw).join()
-  const maskColors = useMemo(() => getMaskColors(rgb), [rgb])
+  const maskColors = useMemo(() => getMaskColors(rgb, middleAlpha), [rgb, middleAlpha])
 
   return {
     leftMaskStyle,

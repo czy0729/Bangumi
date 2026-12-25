@@ -30,6 +30,7 @@ export type UseRenderFooterOptions<ItemT> = {
   | 'footerFailureText'
   | 'footerNoMoreDataComponent'
   | 'footerRefreshingText'
+  | 'footerLoadingColor'
   | 'footerTextType'
   | 'showMesume'
 >

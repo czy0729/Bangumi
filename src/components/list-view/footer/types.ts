@@ -37,6 +37,9 @@ export type FooterProps = {
   /** 底部文本的主题色类型 */
   footerTextType?: TextProps['type']
 
+  /** 底部加载菊花颜色 */
+  footerLoadingColor?: string
+
   /** 当前页码 */
   page?: number
 
@@ -96,6 +99,9 @@ export type FooterRefreshingProps = {
 
   /** 文本类型 */
   textType?: TextProps['type']
+
+  /** 加载菊花颜色 */
+  color?: string
 }
 
 /** RandomText 组件属性 */

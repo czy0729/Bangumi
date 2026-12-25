@@ -72,9 +72,9 @@ export function metric(item: Props) {
     case SORT_XX.value:
       return `${stars ?? '—'} 星`
     case SORT_XZL.value:
-      return `星之力 ${starForces == null ? '—' : formatNumber(starForces, 0)}`
+      return `${starForces == null ? '—' : formatNumber(starForces, 0)}`
     case SORT_ZHXZL.value:
-      return `转化星之力 ${userStarForces == null ? '—' : formatNumber(userStarForces, 0)}`
+      return `${userStarForces == null ? '—' : formatNumber(userStarForces, 0)}`
     case SORT_JLDJ.value:
       return `精炼 ${refine == null ? '—' : formatNumber(refine, 0)}`
     case SORT_CCJZ.value:

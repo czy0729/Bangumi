@@ -12,6 +12,7 @@ import { LinearGradient, Text, Touchable } from '@components'
 import { alert, stl, titleCase } from '@utils'
 import { toneGradient } from '@tinygrail/ui'
 import { getRankFrameTone, getRankRewardMessage } from '../../../utils'
+import { GRADIENT_END, GRADIENT_END_RAINBOW, RAINBOW_MARK } from './ds'
 import { memoStyles } from './styles'
 
 import type { ComponentType, ReactElement, ReactNode } from 'react'
@@ -27,7 +28,8 @@ const MaskedView = MaskedViewBase as unknown as ComponentType<MaskedViewProps>
 
 function RankMark({ rank, size }: Props) {
   const styles = memoStyles()
-  const colors = toneGradient(getRankFrameTone(rank))
+  const tone = getRankFrameTone(rank)
+  const colors = tone === 'rainbow' ? RAINBOW_MARK : toneGradient(tone)
   const text = `${rank} `
   const textStyle = stl(styles.text, styles[`text${titleCase(size)}`])
 
@@ -45,7 +47,7 @@ function RankMark({ rank, size }: Props) {
         <LinearGradient
           colors={colors}
           start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
+          end={tone === 'rainbow' ? GRADIENT_END_RAINBOW : GRADIENT_END}
           hue={false}
         >
           <Text overrideStyle={stl(textStyle, styles.hidden)}>{text}</Text>

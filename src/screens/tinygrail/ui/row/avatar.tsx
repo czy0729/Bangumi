@@ -22,7 +22,7 @@ import type { RowAvatarProps } from './types'
 
 function RowAvatar(item: RowAvatarProps) {
   const styles = memoStyles()
-  const { id, monoId, icon, name, event, selected, editing, type } = item
+  const { id, monoId, icon, name, event, selected, editing, type, onAvatarPress } = item
   const isTrade = type === 'bid' || type === 'asks' || type === 'auction'
   const charaId: Id = monoId || id
   const favorite: boolean = !!tinygrailStore.collected(isTrade ? charaId : id)
@@ -35,6 +35,7 @@ function RowAvatar(item: RowAvatarProps) {
         name={name || ''}
         event={event}
         size={ROW_AVATAR_SIZE}
+        onPress={onAvatarPress}
         hideFavoriteBorder
       />
       {!!favorite && (

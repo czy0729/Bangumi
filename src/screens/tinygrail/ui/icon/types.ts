@@ -17,4 +17,7 @@ export type Props = WithViewStyles<{
   hideFavoriteBorder?: boolean
 
   event?: EventType
+
+  /** 覆盖默认条目跳转 */
+  onPress?: () => void
 }>

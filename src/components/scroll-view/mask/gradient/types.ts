@@ -10,18 +10,21 @@ import type { MaskStyle } from '../types'
 import type { ViewStyle } from '@types'
 
 export type MaskGradientProps = {
-  /** 定位样式 (左/右) */
+  /** 定位样式 (上/下/左/右) */
   positionStyle: ViewStyle
 
   /** 动画样式 */
   animatedStyle: MaskStyle
 
-  /** 渐变颜色 [左, 中, 右] */
+  /** 渐变颜色 [起点, 中间, 终点] */
   colors: MaskColors
 
-  /** 遮罩宽度 */
-  width: number
+  /** 横向遮罩宽度 */
+  width?: number
 
-  /** 是否反向渐变 (右侧镜像淡出) */
+  /** 纵向遮罩高度 */
+  height?: number
+
+  /** 是否反向渐变 */
   reverse?: boolean
 }

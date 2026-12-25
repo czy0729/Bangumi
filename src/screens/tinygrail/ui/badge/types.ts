@@ -6,6 +6,7 @@
  *
  * 数值徽标类型
  */
+import type { ReactNode } from 'react'
 import type { StyleProp, TextStyle } from 'react-native'
 
 export type BadgeTone = 'neutral' | 'gold' | 'blue' | 'share' | 'asset' | 'danger'
@@ -14,7 +15,9 @@ export type Props = {
   tone?: BadgeTone
   size?: number
   lineHeight?: number
-  children?: string
+  children?: ReactNode
+  /** 前置图标 */
+  icon?: ReactNode
 
   /** 多段值, 用行内分隔条隔开 */
   items?: string[]

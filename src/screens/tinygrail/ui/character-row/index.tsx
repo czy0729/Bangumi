@@ -9,7 +9,7 @@
 import { useState } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Text } from '@components'
+import { Flex, Text } from '@components'
 import { IconTouchable } from '@_'
 import { _, tinygrailStore } from '@stores'
 import { confirm, decimal, formatNumber, HTMLDecode, stl, toFixed } from '@utils'
@@ -20,7 +20,8 @@ import {
   SORT_MWCS,
   SORT_PM,
   SORT_XX,
-  SORT_XZL
+  SORT_XZL,
+  SORT_ZHXZL
 } from '@tinygrail/_/utils'
 import GrailBadge from '../badge'
 import InlineDivider from '../divider'
@@ -30,9 +31,10 @@ import Popover from '../popover'
 import Rank from '../rank'
 import { GEMS } from '../rank/ds'
 import GrailRow from '../row'
+import GrailStarForce from '../star-force'
 import Stars from '../stars'
 import Status from '../status'
-import { BADGE_CAPTION as CAPTION, ICON } from '../theme'
+import { BADGE, BADGE_CAPTION as CAPTION, ICON } from '../theme'
 import { dividendParts, metric } from './utils'
 import { memoStyles } from './styles'
 import { AUCTION_STATE, MSG_CONFIRM_CANCEL } from './ds'
@@ -57,8 +59,7 @@ function CharacterRow(props: Props) {
   const auction = props.auction ?? (isValhall ? tinygrailStore.auctionStatus(charaId) : null)
   const total = props.total || 0
   const fantasyAmount = Number(props.userAmount) || 0
-  const shareRatio =
-    isFantasy && total > 0 ? `${toFixed((fantasyAmount / total) * 100, 2)}%` : '—'
+  const shareRatio = isFantasy && total > 0 ? `${toFixed((fantasyAmount / total) * 100, 2)}%` : '—'
   const onPress = useItemPress(props)
   const name = HTMLDecode(props.name || `#${charaId}`)
   const rank = props.rank || props.topWeekRank
@@ -66,6 +67,10 @@ function CharacterRow(props: Props) {
   const gem = GEMS[Number(rankValue) - 1]
   const goldRank = Number(rankValue) > 3 && Number(rankValue) <= 500
   const starMetric = sort === SORT_XX.value || sort === SORT_XZL.value
+  const starForceMetric = sort === SORT_XZL.value || sort === SORT_ZHXZL.value
+  const starForcePrefix = sort === SORT_ZHXZL.value ? '转化' : ''
+  const metricStyle = starMetric ? styles.starMetric : styles.neutralMetric
+  const metricLabelStyle = starMetric ? styles.starMetricLabel : styles.neutralMetricLabel
   const level = props.cLevel ?? props.level
   const assets = props.assets ?? props.sacrifices
   const sortText = metric(props)
@@ -74,8 +79,7 @@ function CharacterRow(props: Props) {
   const fluctuationStyle =
     fluctuation < 0 ? styles.danger : fluctuation > 0 ? styles.success : styles.plain
   const quantity = isAuction ? props.amount : isFantasy ? props.userAmount : state
-  const showQuantity =
-    isAuction || isFantasy || quantity != null || sort === SORT_CGS.value
+  const showQuantity = isAuction || isFantasy || quantity != null || sort === SORT_CGS.value
   const quantityStyle =
     isTrade && !isAuction
       ? quantity
@@ -164,13 +168,23 @@ function CharacterRow(props: Props) {
     <>
       {!!sortText && (
         <View>
-          <Text
-            style={stl(styles.sortValue, starMetric ? styles.starMetric : styles.neutralMetric)}
-            {...CAPTION}
-            bold
-          >
-            {sortText}
-          </Text>
+          {starForceMetric ? (
+            <Flex style={[styles.sortMetric, metricStyle]}>
+              {!!starForcePrefix && (
+                <Text style={[styles.sortMetricText, metricLabelStyle]} {...CAPTION} bold>
+                  {starForcePrefix}
+                </Text>
+              )}
+              <GrailStarForce size={BADGE.iconSize} />
+              <Text style={[styles.sortMetricText, metricLabelStyle]} {...CAPTION} bold>
+                {sortText}
+              </Text>
+            </Flex>
+          ) : (
+            <Text style={stl(styles.sortValue, metricStyle)} {...CAPTION} bold>
+              {sortText}
+            </Text>
+          )}
           <View style={starMetric ? styles.goldOutline : styles.outline} pointerEvents='none' />
         </View>
       )}
@@ -179,7 +193,11 @@ function CharacterRow(props: Props) {
           <Text style={quantityStyle} {...CAPTION} bold>
             {quantity == null
               ? '—'
-              : `${isValhall || isFantasy ? decimal(Number(quantity) || 0) : formatNumber(quantity, 0)} 股`}
+              : `${
+                  isValhall || isFantasy
+                    ? decimal(Number(quantity) || 0)
+                    : formatNumber(quantity, 0)
+                } 股`}
           </Text>
           {quantityOutline && <View style={quantityOutline} pointerEvents='none' />}
         </View>

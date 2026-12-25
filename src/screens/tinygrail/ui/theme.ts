@@ -43,7 +43,8 @@ export const BADGE = {
   lineHeight: 13,
   minWidth: 16,
   paddingHorizontal: SPACE.inline,
-  borderRadius: 5
+  borderRadius: 5,
+  iconSize: 10
 } as const
 
 /** 徽标内文字排版参数 */

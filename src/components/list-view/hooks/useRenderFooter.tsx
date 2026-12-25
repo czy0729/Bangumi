@@ -22,6 +22,7 @@ export function useRenderFooter<ItemT>(options: UseRenderFooterOptions<ItemT>) {
     footerFailureText,
     footerNoMoreDataComponent,
     footerRefreshingText,
+    footerLoadingColor,
     footerTextType,
     showMesume
   } = options
@@ -37,6 +38,7 @@ export function useRenderFooter<ItemT>(options: UseRenderFooterOptions<ItemT>) {
         footerFailureText={footerFailureText}
         footerNoMoreDataComponent={footerNoMoreDataComponent}
         footerRefreshingText={footerRefreshingText}
+        footerLoadingColor={footerLoadingColor}
         footerTextType={footerTextType}
         page={pagination?.page}
         pageTotal={pagination?.pageTotal}
@@ -52,6 +54,7 @@ export function useRenderFooter<ItemT>(options: UseRenderFooterOptions<ItemT>) {
     footerFailureText,
     footerNoMoreDataComponent,
     footerRefreshingText,
+    footerLoadingColor,
     footerTextType,
     showMesume
   ])

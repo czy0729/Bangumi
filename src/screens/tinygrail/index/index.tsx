@@ -8,7 +8,7 @@ import { observer } from 'mobx-react'
 import { Component } from '@components/component'
 import { StoreContext } from '@stores'
 import TinygrailPage from '@tinygrail/_/page'
-import TinygrailStarsLogs from '@tinygrail/_/stars-logs'
+import { GrailStarsLogs } from '@tinygrail/ui'
 import Footer from './component/footer'
 import Menus from './component/menus'
 import Scroll from './component/scroll'
@@ -28,7 +28,7 @@ function Tinygrail(props: NavigationProps) {
             <Menus />
             <Footer />
           </Scroll>
-          <TinygrailStarsLogs
+          <GrailStarsLogs
             navigation={navigation}
             show={$.state.show}
             onToggle={$.onToggleLogs}

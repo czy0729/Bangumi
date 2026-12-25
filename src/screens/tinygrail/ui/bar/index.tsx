@@ -6,7 +6,7 @@
  *
  * 小圣杯切面细进度条 (纯色 4px 尖角切面轨道)
  */
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import { observer } from 'mobx-react'
@@ -17,15 +17,18 @@ import { COLOR_LINE, FACET } from '../theme'
 import { TRACK_HEIGHT } from './ds'
 import { memoStyles } from './styles'
 
+import type { LayoutChangeEvent } from 'react-native'
 import type { Props } from './types'
 
-function GrailBar({ percent, color, style }: Props) {
+function GrailBar({ percent, color, vertical = false, thickness = TRACK_HEIGHT, style }: Props) {
   const styles = memoStyles()
-  const [trackWidth, setTrackWidth] = useState(0)
-  const barHeight = TRACK_HEIGHT
+  const [layout, setLayout] = useState({ width: 0, height: 0 })
+  const barHeight = vertical ? thickness : TRACK_HEIGHT
+  const length = vertical ? layout.height : layout.width
+  const resolvedLength = length || (vertical ? 0 : 320)
   const capWidth = Math.round(barHeight / 2)
   const step = barHeight * 2
-  const count = Math.ceil((trackWidth || 320) / step) + 1
+  const count = Math.ceil(resolvedLength / step) + 1
   const diamonds = useMemo(() => {
     const r = barHeight / 2
     return Array.from({ length: count }, (_, i) => {
@@ -35,16 +38,18 @@ function GrailBar({ percent, color, style }: Props) {
   }, [barHeight, count, step])
   const value = Math.max(0, Math.min(100, percent))
   const isFull = value >= 100
-  const maxWidth = trackWidth > 0 && !isFull ? trackWidth - barHeight : undefined
+  const maxLength = resolvedLength > 0 && !isFull ? resolvedLength - barHeight : undefined
   const track = _.select(...COLOR_LINE)
   const facetOpacity = _.select(...FACET.opacity)
   const facet = { fill: FACET.color, fillOpacity: facetOpacity }
 
-  return (
-    <View
-      style={stl(styles.progress, style)}
-      onLayout={event => setTrackWidth(event.nativeEvent.layout.width)}
-    >
+  const handleLayout = useCallback((event: LayoutChangeEvent) => {
+    const { width, height } = event.nativeEvent.layout
+    setLayout(prev => (prev.width === width && prev.height === height ? prev : { width, height }))
+  }, [])
+
+  const content = (
+    <>
       <Svg width={capWidth} height={barHeight} viewBox='0 0 2 4' preserveAspectRatio='none'>
         <Path d={BAR.left} fill={track} />
       </Svg>
@@ -54,13 +59,17 @@ function GrailBar({ percent, color, style }: Props) {
       </Svg>
       {value > 0 && (
         <View
-          style={stl(styles.fill, { width: `${value}%` as const, minWidth: barHeight, maxWidth })}
+          style={stl(styles.fill, {
+            width: `${value}%` as const,
+            minWidth: barHeight,
+            maxWidth: maxLength
+          })}
         >
           <Svg width={capWidth} height={barHeight} viewBox='0 0 2 4' preserveAspectRatio='none'>
             <Path d={BAR.left} fill={color} />
             <Path d={BAR.leftFacet} {...facet} />
           </Svg>
-          <View style={stl(styles.body, { backgroundColor: color })}>
+          <View style={stl(styles.body, { height: barHeight, backgroundColor: color })}>
             <Svg width='100%' height={barHeight}>
               <Path d={diamonds} fill={FACET.color} fillOpacity={facetOpacity} />
             </Svg>
@@ -80,6 +89,39 @@ function GrailBar({ percent, color, style }: Props) {
           </Svg>
         </View>
       )}
+    </>
+  )
+
+  if (vertical) {
+    return (
+      <View
+        style={stl({ width: thickness }, style)}
+        onLayout={handleLayout}
+      >
+        {!!length && (
+          <View
+            style={[
+              styles.progress,
+              styles.rotated,
+              {
+                width: length,
+                height: barHeight,
+                left: (thickness - length) / 2,
+                top: (length - barHeight) / 2,
+                transform: [{ rotate: '-90deg' }]
+              }
+            ]}
+          >
+            {content}
+          </View>
+        )}
+      </View>
+    )
+  }
+
+  return (
+    <View style={stl(styles.progress, style)} onLayout={handleLayout}>
+      {content}
     </View>
   )
 }

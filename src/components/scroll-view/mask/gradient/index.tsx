@@ -8,7 +8,7 @@ import { memo, useMemo } from 'react'
 import Animated from 'react-native-reanimated'
 import { LinearGradient } from '../../../linear-gradient'
 import { _ } from '@stores'
-import { GRADIENT_DIRECTION } from './ds'
+import { GRADIENT_DIRECTION, GRADIENT_DIRECTION_VERTICAL } from './ds'
 
 import type { MaskGradientProps } from './types'
 
@@ -18,8 +18,10 @@ function MaskGradient({
   animatedStyle,
   colors,
   width,
+  height,
   reverse = false
 }: MaskGradientProps) {
+  const vertical = height !== undefined
   const [start, middle, end] = colors
 
   // 解构重排得到可变元组, 满足 LinearGradient.colors 的 readonly 元组类型
@@ -28,13 +30,17 @@ function MaskGradient({
     [start, middle, end, reverse]
   )
   const style = useMemo(
-    () => [positionStyle, animatedStyle, { width }],
-    [positionStyle, animatedStyle, width]
+    () => [positionStyle, animatedStyle, vertical ? { height } : { width }],
+    [positionStyle, animatedStyle, vertical, width, height]
   )
 
   return (
     <Animated.View style={style} pointerEvents='none'>
-      <LinearGradient style={_.absoluteFill} colors={resolvedColors} {...GRADIENT_DIRECTION} />
+      <LinearGradient
+        style={_.absoluteFill}
+        colors={resolvedColors}
+        {...(vertical ? GRADIENT_DIRECTION_VERTICAL : GRADIENT_DIRECTION)}
+      />
     </Animated.View>
   )
 }

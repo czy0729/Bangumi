@@ -101,6 +101,9 @@ export type Props<ItemT = unknown> = Override<
     /** 底部文字样式，透传给 Text 的 type */
     footerTextType?: TextProps['type']
 
+    /** 底部加载菊花颜色 (不传取默认) */
+    footerLoadingColor?: string
+
     /** 是否显示底部组件 */
     showFooter?: boolean
 

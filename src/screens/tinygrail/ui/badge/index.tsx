@@ -24,6 +24,7 @@ function Badge({
   size = BADGE.size,
   lineHeight = BADGE.lineHeight,
   children,
+  icon,
   items,
   style
 }: Props) {
@@ -62,11 +63,22 @@ function Badge({
     )
   }
 
+  const label = children !== undefined && children !== null && children !== '' && (
+    <Text style={labelStyle} size={size} numberOfLines={1} bold>
+      {children}
+    </Text>
+  )
+
   return (
     <View style={container}>
-      <Text style={labelStyle} size={size} numberOfLines={1} bold>
-        {children}
-      </Text>
+      {icon ? (
+        <Flex style={styles.group} align='center'>
+          {icon}
+          {label}
+        </Flex>
+      ) : (
+        label
+      )}
     </View>
   )
 }

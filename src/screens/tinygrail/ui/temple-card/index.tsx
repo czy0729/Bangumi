@@ -49,31 +49,32 @@ function TempleCard({
           level={level}
           refine={refine}
           event={event}
-        />
-        <LinearGradient
-          style={styles.shade}
-          colors={COVER_SHADE_GRADIENT}
-          pointerEvents='none'
-          hue={false}
-        />
-        <View style={styles.owner} pointerEvents='box-none'>
-          {!!avatar && (
-            <TinygrailAvatar
-              navigation={navigation}
-              src={avatar}
-              size={20}
-              userId={ownerUserId || ownerName}
-              name={ownerName}
-              last={lastActive}
-              event={event}
-            />
-          )}
-          {!!ownerName && (
-            <Text style={styles.name} size={11} lineHeight={16} bold numberOfLines={1}>
-              {ownerName}
-            </Text>
-          )}
-        </View>
+        >
+          <LinearGradient
+            style={styles.shade}
+            colors={COVER_SHADE_GRADIENT}
+            pointerEvents='none'
+            hue={false}
+          />
+          <View style={styles.owner} pointerEvents='box-none'>
+            {!!avatar && (
+              <TinygrailAvatar
+                navigation={navigation}
+                src={avatar}
+                size={20}
+                userId={ownerUserId || ownerName}
+                name={ownerName}
+                last={lastActive}
+                event={event}
+              />
+            )}
+            {!!ownerName && (
+              <Text style={styles.name} size={11} lineHeight={16} bold numberOfLines={1}>
+                {ownerName}
+              </Text>
+            )}
+          </View>
+        </TempleCover>
       </View>
       <Progress
         style={styles.progress}

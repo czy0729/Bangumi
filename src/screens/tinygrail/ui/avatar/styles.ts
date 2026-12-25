@@ -8,13 +8,13 @@
  */
 import { _ } from '@stores'
 import { flexStyle } from '@components'
-import { COLOR_LINE } from '../theme'
+import { COLOR_LINE, COLOR_TEMPLE_PLACEHOLDER } from '../theme'
 
 export const memoStyles = _.memoStyles(() => ({
   avatar: {
     ...flexStyle({ direction: 'column', justify: 'center' }),
     overflow: 'hidden',
-    backgroundColor: '#253650',
+    backgroundColor: _.select(...COLOR_TEMPLE_PLACEHOLDER),
     borderWidth: 1,
     borderColor: _.select(...COLOR_LINE)
   }

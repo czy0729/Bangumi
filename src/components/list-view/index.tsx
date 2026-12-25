@@ -70,6 +70,7 @@ const ListViewComponent = forwardRef(function ListViewComponent<ItemT>(
     footerFailureText = DEFAULT_PROPS.footerFailureText,
     footerNoMoreDataComponent,
     footerRefreshingText = DEFAULT_PROPS.footerRefreshingText,
+    footerLoadingColor,
     footerTextType = DEFAULT_PROPS.footerTextType,
     ...restProps
   } = props
@@ -125,6 +126,7 @@ const ListViewComponent = forwardRef(function ListViewComponent<ItemT>(
     footerFailureText,
     footerNoMoreDataComponent,
     footerRefreshingText,
+    footerLoadingColor,
     footerTextType,
     showMesume
   })

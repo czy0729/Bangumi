@@ -28,5 +28,8 @@ export const TINYGRAIL_LIST_PROPS = {
   style: _.container.flex,
   contentContainerStyle: _.container.bottom,
   refreshControlProps,
-  footerTextType: 'tinygrailText'
+  footerTextType: 'tinygrailText',
+  get footerLoadingColor() {
+    return _.colorTinygrailText
+  }
 } as const

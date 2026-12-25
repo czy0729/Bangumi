@@ -19,6 +19,9 @@ export type RowAvatarProps = {
   event?: EventType
   editing?: boolean
   selected?: boolean
+
+  /** 自定义头像点击行为，不传则使用默认条目跳转 */
+  onAvatarPress?: () => void
 }
 
 export type RowProps = RowAvatarProps & {

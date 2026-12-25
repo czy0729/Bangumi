@@ -16,5 +16,11 @@ export type Props = {
   /** 填充色 */
   color: ColorValue
 
+  /** 垂直显示 (自底向上) */
+  vertical?: boolean
+
+  /** 粗细, 垂直时为宽度, 默认 TRACK_HEIGHT */
+  thickness?: number
+
   style?: StyleProp<ViewStyle>
 }

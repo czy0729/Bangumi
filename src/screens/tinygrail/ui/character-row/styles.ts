@@ -86,6 +86,15 @@ export const memoStyles = _.memoStyles(() => {
     crown: { ...badge, flexShrink: 0, marginLeft: SPACE.inline, color: gold },
     crownCompact: { marginLeft: 0, paddingHorizontal: 0 },
     sortValue: { ...badge, flexShrink: 0 },
+    sortMetric: {
+      flexShrink: 0,
+      height: ROW_METRIC_HEIGHT,
+      paddingHorizontal: BADGE.paddingHorizontal,
+      borderRadius: BADGE.borderRadius,
+      overflow: 'hidden',
+      gap: SPACE.micro
+    },
+    sortMetricText: { ...numbers, lineHeight: ROW_METRIC_HEIGHT },
     quantity: { flexShrink: 1, minWidth: 0 },
     price: { ...numbers, color: _.colorTinygrailPlain },
     priceSlot: { alignItems: 'flex-end', marginRight: contentGap - PRICE_RIGHT_INSET },
@@ -117,7 +126,9 @@ export const memoStyles = _.memoStyles(() => {
     },
     emptyShares: { ...badge, color: muted },
     starMetric: { color: gold, backgroundColor: _.select(...ROW_COLORS.starMetric) },
+    starMetricLabel: { color: gold },
     neutralMetric: { color: muted, backgroundColor: _.select(...ROW_COLORS.neutralMetric) },
+    neutralMetricLabel: { color: muted },
     asset: {
       ...badge,
       color: _.select(...ROW_COLORS.asset.color),

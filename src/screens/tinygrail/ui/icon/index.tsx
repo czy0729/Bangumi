@@ -14,11 +14,26 @@ import GrailAvatar from '../avatar'
 
 import type { Props } from './types'
 
-function Icon({ style, id, monoId, name, icon, size, hideFavoriteBorder, event }: Props) {
+function Icon({
+  style,
+  id,
+  monoId,
+  name,
+  icon,
+  size,
+  hideFavoriteBorder,
+  event,
+  onPress
+}: Props) {
   const navigation = useNavigation()
   const favorite = !hideFavoriteBorder && tinygrailStore.collected(id) > 0
 
   const handlePress = useCallback(() => {
+    if (onPress) {
+      onPress()
+      return
+    }
+
     navigation.push('Mono', {
       monoId: `character/${toCharacterId(monoId || id)}`,
       _name: name
@@ -31,7 +46,7 @@ function Icon({ style, id, monoId, name, icon, size, hideFavoriteBorder, event }
         ...event.data
       })
     }
-  }, [event, id, monoId, name, navigation])
+  }, [event, id, monoId, name, navigation, onPress])
 
   return (
     <GrailAvatar

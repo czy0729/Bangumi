@@ -10,3 +10,8 @@ export const GRADIENT_DIRECTION = {
   start: { x: 0, y: 0 },
   end: { x: 1, y: 0 }
 } as const
+
+export const GRADIENT_DIRECTION_VERTICAL = {
+  start: { x: 0, y: 0 },
+  end: { x: 0, y: 1 }
+} as const

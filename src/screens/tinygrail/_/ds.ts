@@ -31,5 +31,8 @@ export const TINYGRAIL_LIST_PROPS = {
     titleColor: _.colorTinygrailText,
     tintColor: _.colorTinygrailText
   },
-  footerTextType: 'tinygrailText'
+  footerTextType: 'tinygrailText',
+  get footerLoadingColor() {
+    return _.colorTinygrailText
+  }
 } as const

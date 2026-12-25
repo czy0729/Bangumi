@@ -10,7 +10,7 @@ import { observer } from 'mobx-react'
 import { Component } from '@components'
 import { StoreContext } from '@stores'
 import TinygrailPage from '@tinygrail/_/page'
-import TinygrailStarsLogs from '@tinygrail/_/stars-logs'
+import { GrailStarsLogs } from '@tinygrail/ui'
 import BandNav from './component/band-nav'
 import List from './component/list'
 import ToolBar from './component/tool-bar'
@@ -32,7 +32,7 @@ function TinygrailStar(props: NavigationProps) {
           <BandNav />
           <ToolBar />
           <List />
-          <TinygrailStarsLogs
+          <GrailStarsLogs
             navigation={navigation}
             show={$.state.showLogs}
             onToggle={$.onToggleLogs}

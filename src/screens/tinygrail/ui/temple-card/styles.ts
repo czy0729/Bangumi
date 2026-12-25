@@ -8,7 +8,9 @@
  */
 import { _ } from '@stores'
 import { flexStyle } from '@components'
-import { COLOR_SECONDARY, FRAME, FRAME_RADIUS, SPACE } from '../theme'
+import { COLOR_SECONDARY, FRAME_RADIUS, SPACE } from '../theme'
+
+const SHADE_HEIGHT = 48
 
 export const memoStyles = _.memoStyles(() => ({
   cover: {
@@ -21,15 +23,15 @@ export const memoStyles = _.memoStyles(() => ({
     left: 0,
     right: 0,
     bottom: 0,
-    height: 48 + FRAME
+    height: SHADE_HEIGHT
   },
   owner: {
     ...flexStyle(),
     position: 'absolute',
     zIndex: 101,
-    left: FRAME + SPACE.row,
-    right: FRAME + SPACE.row,
-    bottom: FRAME + SPACE.row,
+    left: SPACE.row,
+    right: SPACE.row,
+    bottom: SPACE.row,
     gap: SPACE.inline
   },
   name: { color: '#ffffff', flex: 1 },

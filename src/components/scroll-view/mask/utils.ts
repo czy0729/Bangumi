@@ -29,6 +29,6 @@ export function getMaskWidthValue(maskWidth: number, options: MaskWidthOptions):
  *  - 入参是 RGB 原始值字符串 (如 '255, 255, 255'), 由调用方 join 得到;
  *    调用方按这个"值"做依赖, 主题切换后才会可靠地重算 (见 use-mask)
  * */
-export function getMaskColors(rgb: string): [string, string, string] {
-  return [`rgba(${rgb}, 1)`, `rgba(${rgb}, 0.06)`, `rgba(${rgb}, 0)`]
+export function getMaskColors(rgb: string, middleAlpha: number = 0.06): [string, string, string] {
+  return [`rgba(${rgb}, 1)`, `rgba(${rgb}, ${middleAlpha})`, `rgba(${rgb}, 0)`]
 }
