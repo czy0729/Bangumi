@@ -44,20 +44,35 @@ export function formatTime(time: string | number | Date) {
   return `${day}d ago`
 }
 
-/** ICO 结束时间戳 (毫秒), 无时区后缀按设备本地时区解析, 无法解析返回 0 */
+const END_TIME_CACHE = new Map<string, number>()
+const END_TIME_CACHE_LIMIT = 500
+
+/** ICO 结束时间戳 (毫秒), 无时区后缀按设备本地时区解析, 按字符串缓存, 无法解析返回 0 */
 export function getTinygrailEndTime(end?: string): number {
   if (!end) return 0
+  const cached = END_TIME_CACHE.get(end)
+  if (cached !== undefined) return cached
+
   const value = end.trim()
-  if (!value) return 0
-  const offsetMinutes = -new Date().getTimezoneOffset()
-  const sign = offsetMinutes >= 0 ? '+' : '-'
-  const abs = Math.abs(offsetMinutes)
-  const suffix = `${sign}${String(Math.floor(abs / 60)).padStart(2, '0')}:${String(
-    abs % 60
-  ).padStart(2, '0')}`
-  const normalized = /(?:Z|[+-]\d{2}:?\d{2})$/.test(value) ? value : `${value}${suffix}`
-  const target = new Date(normalized).getTime()
-  return Number.isFinite(target) ? target : 0
+  let target = 0
+  if (value) {
+    const offsetMinutes = -new Date().getTimezoneOffset()
+    const sign = offsetMinutes >= 0 ? '+' : '-'
+    const abs = Math.abs(offsetMinutes)
+    const suffix = `${sign}${String(Math.floor(abs / 60)).padStart(2, '0')}:${String(
+      abs % 60
+    ).padStart(2, '0')}`
+    const normalized = /(?:Z|[+-]\d{2}:?\d{2})$/.test(value) ? value : `${value}${suffix}`
+    const timestamp = new Date(normalized).getTime()
+    target = Number.isFinite(timestamp) ? timestamp : 0
+  }
+
+  if (END_TIME_CACHE.size >= END_TIME_CACHE_LIMIT) {
+    const oldest = END_TIME_CACHE.keys().next().value as string | undefined
+    if (oldest !== undefined) END_TIME_CACHE.delete(oldest)
+  }
+  END_TIME_CACHE.set(end, target)
+  return target
 }
 
 /**

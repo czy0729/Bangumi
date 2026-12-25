@@ -122,7 +122,7 @@ export default {
   '人物直达.删除历史': 'TSearch.deleteHistory',
   '人物直达.搜索': 'TSearch.doSearch',
 
-  T最近圣殿: 'TTemples',
+  '最近圣殿.标签页切换': 'TTemples.tabsChange',
   '最近圣殿.跳转': 'TTemples.to',
 
   TK线: 'TTrade',

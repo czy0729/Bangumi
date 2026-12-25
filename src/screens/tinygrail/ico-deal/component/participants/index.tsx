@@ -41,7 +41,10 @@ function Participants({ expanded, onToggle }: Props) {
   const userGap = nextUser - users
   const remain = users > list.length ? users - list.length : 0
   const canLoadMore =
-    !!list.length && list.length % PARTICIPANT_PAGE_SIZE === 0 && (!users || list.length < users)
+    !!list.length &&
+    !$.state.participantsDone &&
+    list.length % PARTICIPANT_PAGE_SIZE === 0 &&
+    (!users || list.length < users)
 
   return (
     <GrailFoldCard
@@ -85,7 +88,7 @@ function Participants({ expanded, onToggle }: Props) {
 
             return (
               <GrailMemberItem
-                key={item.name || index}
+                key={item.id}
                 navigation={navigation}
                 avatar={item.avatar}
                 userId={item.name}

@@ -41,6 +41,7 @@ function GrailToolBar({
     () => [
       `全部 (${sum})`,
       ...Object.keys(levelMap)
+        .filter(lv => /^\d+$/.test(lv))
         .reverse()
         .map(lv => `${lv === '0' ? 'ST' : `lv${lv}`} (${levelMap[lv]})`)
     ],

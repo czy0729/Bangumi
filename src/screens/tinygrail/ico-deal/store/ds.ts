@@ -14,6 +14,9 @@ export const STATE = {
   loading: false,
   loadingMore: false,
 
+  /** 参与者已加载完所有页 (含空页/不足一页) */
+  participantsDone: false,
+
   /** 提交用整数金额 */
   amount: 5000,
 

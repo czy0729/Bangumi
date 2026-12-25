@@ -134,18 +134,27 @@ export function useImageLoader(props: ImageProps, headers: Record<string, string
   /** InView keepMounted 场景: 不可见时不发起下载, 等 context 翻转 (单向上翻) 后由下方 effect 接管 */
   const inViewVisible = useInViewVisible()
 
-  const [state, setState] = useState<State>(() => ({
-    // 远程字符串地址首帧同步, Android 挂载后 effect 中的本地缓存路径与之一致
-    uri:
-      inViewVisible && (WEB || (!props.textOnly && typeof src === 'string'))
-        ? fixImageProtocol(src)
-        : undefined,
-    width: 0,
-    height: 0,
-    loaded: false,
-    animFinished: false,
-    error: false
-  }))
+  const [state, setState] = useState<State>(() => {
+    // 首帧同步地址: 可见且可缓存时先查本地缓存, 未命中再落到远程地址
+    let uri: State['uri']
+    if (inViewVisible) {
+      if (WEB) {
+        uri = fixImageProtocol(src)
+      } else if (!props.textOnly && typeof src === 'string') {
+        const remoteUri = fixImageProtocol(src)
+        uri = props.cache ? getLocalCacheStatic(remoteUri)?.path || remoteUri : remoteUri
+      }
+    }
+
+    return {
+      uri,
+      width: 0,
+      height: 0,
+      loaded: false,
+      animFinished: false,
+      error: false
+    }
+  })
 
   /** loaded 只通知 Skeleton, 不再写入 Image state */
   const loadStoreRef = useRef<ImageLoadStore | null>(null)

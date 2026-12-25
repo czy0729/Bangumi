@@ -302,13 +302,18 @@ export default class Action extends Fetch {
       if (amount !== undefined) data.amount = amount
       if (isTemple !== undefined) data.isTemple = isTemple
 
-      const { State, Value, Message } = await tinygrailStore.doMagic(data)
+      const result = await tinygrailStore.doMagic(data)
       feedback()
       t('资产重组.使用道具', {
         type: title,
         monoId: this.monoId,
         toMonoId
       })
+      if (!result) {
+        info('操作失败，或授权状态已过期')
+        return false
+      }
+      const { State, Value, Message } = result
 
       if (State === 0) {
         alert(

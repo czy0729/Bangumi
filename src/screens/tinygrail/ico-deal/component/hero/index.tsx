@@ -34,10 +34,10 @@ import {
   ICON,
   NARROW_WIDTH,
   RADIUS,
-  SPACE,
-  useNow
+  SPACE
 } from '@tinygrail/ui'
-import { formatCountdown, progressPercent } from '../../utils'
+import { progressPercent } from '../../utils'
+import Countdown from './countdown'
 import { HERO_COVER, HERO_TEXT } from './ds'
 import { memoStyles } from './styles'
 
@@ -46,7 +46,6 @@ import type { Ctx } from '../../types'
 function Hero() {
   const { $, navigation } = useStore<Ctx>()
   const styles = memoStyles()
-  const now = useNow()
 
   const { icon, monoId, name, total = 0, end = '', bonus, type } = $.chara
   const { next, level, price, amount } = calculateICO($.chara)
@@ -107,8 +106,6 @@ function Hero() {
   const narrow = _.window.width < NARROW_WIDTH
   const coverWidth = narrow ? HERO_COVER.narrowWidth : HERO_COVER.width
   const coverHeight = narrow ? HERO_COVER.narrowHeight : HERO_COVER.height
-  const countdown = formatCountdown(end, now)
-  const ended = countdown === '已结束'
 
   const rawName = HTMLDecode(name || '')
   const displayName = rawName || '—'
@@ -197,26 +194,7 @@ function Hero() {
         )}
       </View>
 
-      <Flex style={styles.clockRow}>
-        {!ended && (
-          <Text
-            style={styles.secondary}
-            size={HERO_TEXT.value.size}
-            lineHeight={HERO_TEXT.value.lineHeight}
-          >
-            剩余时间:
-          </Text>
-        )}
-        <Text
-          style={ended ? styles.ended : styles.countdown}
-          size={HERO_TEXT.value.size}
-          lineHeight={HERO_TEXT.value.lineHeight}
-          numberOfLines={1}
-          bold={!ended}
-        >
-          {countdown}
-        </Text>
-      </Flex>
+      <Countdown end={end} />
 
       <Flex style={styles.badgeRow}>
         <GrailBadge

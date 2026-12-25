@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-23 03:55:00
  */
-import { useCallback } from 'react'
+import { useCallback, useMemo, useRef } from 'react'
 import { observer } from 'mobx-react'
 import { Button, Flex, Iconfont, Touchable } from '@components'
 import { Popover } from '@_'
@@ -16,15 +16,29 @@ import { memoStyles } from './styles'
 import type { Ctx } from '../../types'
 
 const MENU = ['每周分红', '每日签到', '节日福利', '圣杯广场', '重新授权']
+const BONUS_TITLES = ['每周分红', '每日签到', '节日福利']
+
+function isBonus(title: string) {
+  return BONUS_TITLES.includes(title)
+}
 
 function Btns() {
   const { $, navigation } = useStore<Ctx>()
   const styles = memoStyles()
+  const { _loaded } = $.assets
+  const { checkingAccount, loading, loadingBonus } = $.state
+  const menuData = useMemo(() => {
+    if (!_loaded || checkingAccount || loading) return ['圣杯广场']
+    return loadingBonus ? MENU.filter(item => !isBonus(item)) : MENU
+  }, [_loaded, checkingAccount, loading, loadingBonus])
+  const selectingRef = useRef(false)
   const handleSelect = useCallback(
     (title: string) => {
+      if (selectingRef.current || (isBonus(title) && $.state.loadingBonus)) return
+      selectingRef.current = true
       setTimeout(() => {
-        const isBonus = title === '每周分红' || title === '每日签到' || title === '节日福利'
-        if (isBonus && $.state.loadingBonus) return
+        selectingRef.current = false
+        if (isBonus(title) && $.state.loadingBonus) return
         if (title === '每周分红') {
           if (tinygrailStore.checkAuth()) {
             confirm('确定领取每周分红？ (每周日0点刷新)', $.doGetBonusWeek)
@@ -53,12 +67,7 @@ function Btns() {
           <Iconfont name='md-search' color={_.colorTinygrailPlain} size={20} />
         </Flex>
       </Touchable>
-      <Popover
-        data={
-          $.assets._loaded && !$.state.checkingAccount && !$.state.loading ? MENU : ['圣杯广场']
-        }
-        onSelect={handleSelect}
-      >
+      <Popover data={menuData} onSelect={handleSelect}>
         <Flex style={styles.btn} justify='center'>
           <Iconfont name='md-menu' color={_.colorTinygrailPlain} size={20} />
         </Flex>

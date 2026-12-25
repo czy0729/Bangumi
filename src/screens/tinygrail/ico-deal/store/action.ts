@@ -13,26 +13,71 @@ import { parseAmountInput } from '../utils'
 import Computed from './computed'
 
 export default class Action extends Computed {
-  fetchInitial = (refresh = false) => {
-    return tinygrailStore.fetchInitial(this.chara.id || this.monoId, refresh)
+  participantsSeq = 0
+
+  participantsRefreshing = false
+
+  fetchInitial = async (refresh = false) => {
+    const seq = ++this.participantsSeq
+    if (refresh) {
+      this.participantsRefreshing = true
+      this.setState({
+        loadingMore: false,
+        participantsDone: false
+      })
+    }
+
+    try {
+      const result = await tinygrailStore.fetchInitial(this.chara.id || this.monoId, refresh)
+      if (seq !== this.participantsSeq) return result
+
+      if (refresh) {
+        this.setState({
+          participantsDone: (result?.list?.length || 0) < PARTICIPANT_PAGE_SIZE
+        })
+      }
+      return result
+    } finally {
+      if (refresh && seq === this.participantsSeq) this.participantsRefreshing = false
+    }
   }
 
   fetchMoreInitial = async () => {
-    const { loadingMore } = this.state
-    const { list } = this.initial
-    if (loadingMore || !list.length || list.length % PARTICIPANT_PAGE_SIZE !== 0) return
+    const { loadingMore, participantsDone } = this.state
+    const { list, _loaded } = this.initial
+    const users = this.chara?.users || 0
+    if (
+      loadingMore ||
+      this.participantsRefreshing ||
+      participantsDone ||
+      !list.length ||
+      list.length % PARTICIPANT_PAGE_SIZE !== 0 ||
+      (users && list.length >= users)
+    ) {
+      return
+    }
 
+    const seq = ++this.participantsSeq
+    const beforeLength = list.length
     this.setState({ loadingMore: true })
     try {
-      await this.fetchInitial()
+      const result = await tinygrailStore.fetchInitial(this.chara.id || this.monoId)
+      if (seq !== this.participantsSeq) return
+
+      // 请求失败时 store 不更新 _loaded, 保留加载更多供重试
+      if (!result?._loaded || result._loaded === _loaded) return
+
+      const added = (result.list?.length || 0) - beforeLength
+      if (added < PARTICIPANT_PAGE_SIZE) {
+        this.setState({ participantsDone: true })
+      }
     } finally {
-      this.setState({ loadingMore: false })
+      if (seq === this.participantsSeq) this.setState({ loadingMore: false })
     }
   }
 
   fetchInvested = async (refresh: boolean = false) => {
-    if (!tinygrailStore.hash) await tinygrailStore.init('hash')
-    const hash = tinygrailStore.hash
+    const hash = await tinygrailStore.ensureHash()
     if (!hash) return
 
     const { _loaded } = tinygrailStore.charaAssets(hash)

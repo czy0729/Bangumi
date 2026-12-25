@@ -17,8 +17,7 @@ export default class Fetch extends Computed {
   }
 
   fetchInvested = async (refresh: boolean = false) => {
-    if (!tinygrailStore.hash) await tinygrailStore.init('hash')
-    const hash = tinygrailStore.hash
+    const hash = await tinygrailStore.ensureHash()
     if (!hash) return
 
     const { _loaded } = tinygrailStore.charaAssets(hash) as { _loaded?: number }

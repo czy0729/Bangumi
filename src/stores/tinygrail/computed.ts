@@ -27,6 +27,7 @@ import type {
   MonoId,
   StoreConstructor,
   TinygrailBoardMember,
+  TinygrailInitialItem,
   TinygrailItem,
   TinygrailMyTemple,
   TinygrailRedPacketLogItem,
@@ -47,15 +48,7 @@ export default class Computed extends State implements StoreConstructor<typeof S
 
   /** ICO 参与者 */
   initial = computedFn((monoId: MonoId | Id) => {
-    return (this.state.initial[monoId] || LIST_EMPTY) as ListEmpty<{
-      amount: number
-      begin: string
-      end: string
-      name: string
-      avatar: string
-      nickName: string
-      lastIndex: string
-    }>
+    return (this.state.initial[monoId] || LIST_EMPTY) as ListEmpty<TinygrailInitialItem>
   })
 
   /** 董事会 */

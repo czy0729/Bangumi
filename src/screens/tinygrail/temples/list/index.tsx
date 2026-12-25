@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-23
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-24 00:00:00
+ * @Last Modified time: 2026-12-25 11:53:30
  *
  * 精炼天梯三列圣殿网格 (精炼排行单页本地分页, 最新圣殿网络分页, 共用卡片 UI)
  */
@@ -18,7 +18,6 @@ import { Rank, SPACE, TempleCard } from '@tinygrail/ui'
 import { EVENT } from '../ds'
 import { memoStyles } from './styles'
 
-import type { ListEmpty } from '@types'
 import type { Ctx, ListProps, TempleGridItem } from '../types'
 
 /** 精炼排行单页 100 条按 24 条一批本地放出 (3 列整除 = 每次 8 整行) */
@@ -129,7 +128,12 @@ function List({ tab }: ListProps) {
           numColumns={3}
           style={styles.list}
           contentContainerStyle={styles.grid}
-          data={listData as unknown as ListEmpty<TempleGridItem>}
+          data={{
+            list: items,
+            pagination: listData.pagination,
+            _loaded: listData._loaded,
+            _filter: listData._filter
+          }}
           renderItem={renderItem}
           ListEmptyComponent={emptyView}
           onHeaderRefresh={handleHeaderRefresh}

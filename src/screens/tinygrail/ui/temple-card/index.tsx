@@ -40,15 +40,16 @@ function TempleCard({
   const styles = memoStyles()
   return (
     <View style={stl({ width }, style)}>
-      <TempleCover
-        cover={cover}
-        width={width}
-        height={Math.ceil((width * 4) / 3)}
-        framed
-        level={level}
-        refine={refine}
-        event={event}
-      >
+      <View style={styles.cover}>
+        <TempleCover
+          cover={cover}
+          width={width}
+          height={Math.ceil((width * 4) / 3)}
+          framed
+          level={level}
+          refine={refine}
+          event={event}
+        />
         <LinearGradient
           style={styles.shade}
           colors={COVER_SHADE_GRADIENT}
@@ -73,7 +74,7 @@ function TempleCard({
             </Text>
           )}
         </View>
-      </TempleCover>
+      </View>
       <Progress
         style={styles.progress}
         assets={assets}

@@ -113,7 +113,7 @@ export default class Action extends Fetch {
       State: number
     }
 
-    if (data.State !== 0) {
+    if (!data || data.State !== 0) {
       info('启动ICO失败')
       return
     }

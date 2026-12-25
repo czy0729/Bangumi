@@ -33,7 +33,10 @@ function Overview({ tabKey }: Props) {
   const metric: WealthMetric = tabKey === 'dividend' ? 'dividend' : 'assets'
 
   const wealth = $.wealth(wealthSort(tabKey))
-  const mine = wealth.mine ?? $.wealth('assets').mine ?? $.wealth('dividend').mine
+  const assetsWealth = $.wealth('assets')
+  const dividendWealth = $.wealth('dividend')
+  const board = wealth.mine ? wealth : assetsWealth.mine ? assetsWealth : dividendWealth
+  const mine = board.mine
   if (!mine) {
     return (
       <View style={styles.loginWrap}>
@@ -80,7 +83,7 @@ function Overview({ tabKey }: Props) {
             </View>
             <Touchable
               style={styles.link}
-              onPress={() => $.openDetail(mine, metric, wealth.updated, wealth.funds)}
+              onPress={() => $.openDetail(mine, metric, board.updated, board.funds)}
             >
               <Text style={styles.value} size={12} lineHeight={18} bold>
                 计算明细

@@ -45,7 +45,7 @@ export default class ScreenTinygrailTemples extends store<typeof STATE> {
     if (page === this.state.page) return
     const tab = TABS[page]
     if (!tab) return
-    t('T最近圣殿', { action: '切换标签', page })
+    t('最近圣殿.标签页切换', { page })
     this.setState({ page })
     if (!this.getTabList(tab.key)._loaded) this.fetchTab(tab.key)
   }

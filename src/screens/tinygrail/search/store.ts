@@ -107,11 +107,12 @@ export default class ScreenTinygrailSearch extends store<typeof STATE> {
   }
 
   doSearchQuery = async (keyword: string) => {
-    const { data } = await tinygrailStore.doSearch({
+    const result = await tinygrailStore.doSearch({
       keyword
     })
+    const data = result?.data
 
-    if (data.State !== 0) {
+    if (!data || data.State !== 0) {
       info('查询失败，请重试')
       return false
     }

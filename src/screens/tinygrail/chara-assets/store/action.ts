@@ -205,13 +205,13 @@ export default class Action extends Fetch {
         const errorIds = []
         for (const id of ids) {
           try {
-            const { State } = await tinygrailStore.doSacrifice({
+            const result = await tinygrailStore.doSacrifice({
               monoId: id,
               amount: editingIds[id],
               isSale
             })
 
-            if (State === 1) {
+            if (!result || result.State === 1) {
               errorIds.push(id)
             } else {
               successIds.push(id)
@@ -372,8 +372,13 @@ export default class Action extends Fetch {
       if (amount !== undefined) data.amount = amount
       if (isTemple !== undefined) data.isTemple = isTemple
 
-      const { State, Value, Message } = await tinygrailStore.doMagic(data)
+      const result = await tinygrailStore.doMagic(data)
       feedback()
+      if (!result) {
+        info('操作失败，或授权状态已过期')
+        return false
+      }
+      const { State, Value, Message } = result
 
       if (State === 0) {
         alert(

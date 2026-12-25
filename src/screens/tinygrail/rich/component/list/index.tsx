@@ -51,7 +51,9 @@ function List({ id }: Props) {
   const sort = wealthSort(id)
   const wealth = $.wealth(sort)
   const failed = !!$.state.errors[sort]
-  const [pendingScroll, setPendingScroll] = useState<number | null>(null)
+  const [pendingScroll, setPendingScroll] = useState<{
+    userId: string
+  } | null>(null)
   const [listLimit, setListLimit] = useState(RICH_LIST_LIMIT)
   const [renderedList, setRenderedList] = useState<TinygrailWealthItem[]>([])
   const handlePage = useStableFn((next: TinygrailWealthItem[]) => {
@@ -127,16 +129,15 @@ function List({ id }: Props) {
       return
     }
     const mode = id === 'dividend' ? 'dividend' : 'assets'
-    const rank = mode === 'dividend' ? mine.dividendRank : mine.assetRank
-    if (!rank || rank > 100) {
+    const index = sourceList.findIndex(item => String(item.userId) === String(mine.userId))
+    if (index < 0) {
       $.openDetail(mine, mode, wealth.updated, wealth.funds)
       return
     }
-    const index = sourceList.findIndex(item => item.userId === mine.userId)
-    if (index >= 0) {
-      setListLimit(limit => Math.max(limit, index + 1))
-      setPendingScroll(index)
-    }
+    setListLimit(limit => Math.max(limit, index + 1))
+    setPendingScroll({
+      userId: String(mine.userId)
+    })
   }, [$, id, sourceList, wealth.funds, wealth.mine, wealth.updated])
 
   const pageKey = $.key($.state.page)
@@ -152,17 +153,22 @@ function List({ id }: Props) {
   const handleShowRules = useCallback(() => $.showRules(), [$])
 
   useEffect(() => {
-    if (pendingScroll === null) return
-    const target = list[pendingScroll]
+    if (!pendingScroll) return
+    const index = list.findIndex(item => String(item.userId) === pendingScroll.userId)
+    if (index < 0) {
+      setPendingScroll(null)
+      return
+    }
     if (
-      renderedList.length <= pendingScroll ||
-      renderedList[pendingScroll]?.userId !== target?.userId
+      renderedList.length <= index ||
+      String(renderedList[index]?.userId) !== pendingScroll.userId
     ) {
+      setListLimit(limit => Math.max(limit, index + 1))
       return
     }
 
     scrollToIndexRef.current?.({
-      index: pendingScroll,
+      index,
       viewPosition: 0.5,
       animated: true
     })
@@ -210,7 +216,10 @@ function List({ id }: Props) {
       renderItem={handleRenderItem}
       ListHeaderComponent={<ListHeader tabKey={id} onRules={handleShowRules} />}
       ListFooterComponent={
-        list.length && renderedList.length >= list.length ? (
+        list.length &&
+        renderedList.length > 0 &&
+        String(renderedList[renderedList.length - 1]?.userId) ===
+          String(list[list.length - 1]?.userId) ? (
           <Text style={styles.footerText} size={11} lineHeight={16} align='center'>
             更新于 {formatUpdated(wealth.updated)}
           </Text>

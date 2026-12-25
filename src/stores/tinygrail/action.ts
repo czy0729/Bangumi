@@ -352,7 +352,7 @@ export default class Action extends Fetch {
   /** 买入 */
   doBid = async ({ monoId, price, amount, isIce }): Promise<boolean> => {
     const result = await this.request(API_TINYGRAIL_BID(monoId, price, amount, isIce), true)
-    if (result.data.State === 0) {
+    if (result?.data?.State === 0) {
       return true
     }
     return false
@@ -361,14 +361,14 @@ export default class Action extends Fetch {
   /** 卖出 */
   doAsk = async ({ monoId, price, amount, isIce }): Promise<boolean> => {
     const result = await this.request(API_TINYGRAIL_ASK(monoId, price, amount, isIce), true)
-    if (result.data.State === 0) return true
+    if (result?.data?.State === 0) return true
     return false
   }
 
   /** 取消买入 */
   doCancelBid = async ({ id }): Promise<boolean> => {
     const result = await this.request(API_TINYGRAIL_CANCEL_BID(id), true)
-    if (result.data.State === 0) {
+    if (result?.data?.State === 0) {
       return true
     }
     return false
@@ -377,7 +377,7 @@ export default class Action extends Fetch {
   /** 取消卖出 */
   doCancelAsk = async ({ id }): Promise<boolean> => {
     const result = await this.request(API_TINYGRAIL_CANCEL_ASK(id), true)
-    if (result.data.State === 0) {
+    if (result?.data?.State === 0) {
       return true
     }
     return false
@@ -386,28 +386,36 @@ export default class Action extends Fetch {
   /** 参与 ICO */
   doJoin = async ({ id, amount }): Promise<boolean> => {
     const result = await this.request(API_TINYGRAIL_JOIN(id, amount), true)
-    if (result.data.State === 0) {
+    if (result?.data?.State === 0) {
       return true
     }
     return false
   }
 
   /** 资产重组 */
-  doSacrifice = async ({ monoId, amount, isSale }): Promise<TinygrailResponse<unknown>> => {
-    const { data } = await this.request(API_TINYGRAIL_SACRIFICE(monoId, amount, isSale), true)
-    return data
+  doSacrifice = async ({
+    monoId,
+    amount,
+    isSale
+  }): Promise<TinygrailResponse<unknown> | undefined> => {
+    const result = await this.request(API_TINYGRAIL_SACRIFICE(monoId, amount, isSale), true)
+    return result?.data
   }
 
   /** 拍卖 */
-  doAuction = async ({ monoId, price, amount }): Promise<TinygrailResponse<unknown>> => {
-    const { data } = await this.request(API_TINYGRAIL_AUCTION(monoId, price, amount), true)
-    return data
+  doAuction = async ({
+    monoId,
+    price,
+    amount
+  }): Promise<TinygrailResponse<unknown> | undefined> => {
+    const result = await this.request(API_TINYGRAIL_AUCTION(monoId, price, amount), true)
+    return result?.data
   }
 
   /** 取消拍卖 */
-  doAuctionCancel = async ({ id }): Promise<TinygrailResponse<unknown>> => {
-    const { data } = await this.request(API_TINYGRAIL_AUCTION_CANCEL(id), true)
-    return data
+  doAuctionCancel = async ({ id }): Promise<TinygrailResponse<unknown> | undefined> => {
+    const result = await this.request(API_TINYGRAIL_AUCTION_CANCEL(id), true)
+    return result?.data
   }
 
   /** 圣殿对战大厅 */
@@ -573,21 +581,21 @@ export default class Action extends Fetch {
   }
 
   /** 每周分红 */
-  doBonus = async (): Promise<TinygrailResponse<string>> => {
-    const { data } = await this.request<string>(API_TINYGRAIL_BONUS(), true)
-    return data
+  doBonus = async (): Promise<TinygrailResponse<string> | undefined> => {
+    const result = await this.request<string>(API_TINYGRAIL_BONUS(), true)
+    return result?.data
   }
 
   /** 每日签到 */
-  doBonusDaily = async (): Promise<TinygrailResponse<string>> => {
-    const { data } = await this.request<string>(API_TINYGRAIL_BONUS_DAILY(), true)
-    return data
+  doBonusDaily = async (): Promise<TinygrailResponse<string> | undefined> => {
+    const result = await this.request<string>(API_TINYGRAIL_BONUS_DAILY(), true)
+    return result?.data
   }
 
   /** 节日福利 */
-  doBonusHoliday = async (): Promise<TinygrailResponse<string>> => {
-    const { data } = await this.request<string>(API_TINYGRAIL_BONUS_HOLIDAY(), true)
-    return data
+  doBonusHoliday = async (): Promise<TinygrailResponse<string> | undefined> => {
+    const result = await this.request<string>(API_TINYGRAIL_BONUS_HOLIDAY(), true)
+    return result?.data
   }
 
   /** 发红包 */
@@ -595,9 +603,12 @@ export default class Action extends Fetch {
     userId: UserId,
     amount: number = 10000,
     message: string = ''
-  ): Promise<TinygrailResponse<string>> => {
-    const { data } = await this.request<string>(API_TINYGRAIL_SEND_RED_PACKET(userId, amount, message), true)
-    return data
+  ): Promise<TinygrailResponse<string> | undefined> => {
+    const result = await this.request<string>(
+      API_TINYGRAIL_SEND_RED_PACKET(userId, amount, message),
+      true
+    )
+    return result?.data
   }
 
   /** 使用道具 */
@@ -613,34 +624,39 @@ export default class Action extends Fetch {
     toMonoId?: Id
     amount?: number
     isTemple?: boolean
-  }): Promise<TinygrailResponse<TinygrailMagicValue>> => {
-    const { data } = await this.request<TinygrailMagicValue>(
+  }): Promise<TinygrailResponse<TinygrailMagicValue> | undefined> => {
+    const result = await this.request<TinygrailMagicValue>(
       API_TINYGRAIL_MAGIC(monoId, type, toMonoId, amount, isTemple),
       true
     )
-    return data
+    return result?.data
   }
 
   /** 查询 */
-  doSearch = ({ keyword }): Promise<{ data: TinygrailResponse<TinygrailSearchItem[]> }> =>
+  doSearch = ({
+    keyword
+  }): Promise<{ data: TinygrailResponse<TinygrailSearchItem[]> } | undefined> =>
     this.request(API_TINYGRAIL_SEARCH(keyword), true)
 
   /** Link */
-  doLink = async ({ monoId, toMonoId }): Promise<TinygrailResponse<unknown>> => {
-    const { data } = await this.request(API_TINYGRAIL_LINK(monoId, toMonoId), true)
-    return data
+  doLink = async ({ monoId, toMonoId }): Promise<TinygrailResponse<unknown> | undefined> => {
+    const result = await this.request(API_TINYGRAIL_LINK(monoId, toMonoId), true)
+    return result?.data
   }
 
   /** 启动 ICO */
-  doICO = async ({ monoId }): Promise<TinygrailResponse<unknown>> => {
-    const { data } = await this.request(API_TINYGRAIL_INIT(monoId), true)
-    return data
+  doICO = async ({ monoId }): Promise<TinygrailResponse<unknown> | undefined> => {
+    const result = await this.request(API_TINYGRAIL_INIT(monoId), true)
+    return result?.data
   }
 
   /** 灌注星之力 */
-  doStarForces = async ({ monoId, amount }): Promise<TinygrailResponse<unknown>> => {
-    const { data } = await this.request(API_TINYGRAIL_CHARA_STAR(monoId, amount), true)
-    return data
+  doStarForces = async ({
+    monoId,
+    amount
+  }): Promise<TinygrailResponse<unknown> | undefined> => {
+    const result = await this.request(API_TINYGRAIL_CHARA_STAR(monoId, amount), true)
+    return result?.data
   }
 
   /** 改变圣殿塔图 */
@@ -659,12 +675,12 @@ export default class Action extends Fetch {
         API_TINYGRAIL_OSS_SIGNATURE(hash),
         true
       )
-      const { State, Value } = signatureResponse.data
-      if (State !== 0) {
+      if (!signatureResponse?.data || signatureResponse.data.State !== 0) {
         if (hide) hide()
         info('获取 OSS 签名失败')
         return false
       }
+      const { Value } = signatureResponse.data
 
       const ossUrl = `https://tinygrail.oss-cn-hangzhou.aliyuncs.com/cover/${hash}.jpg`
       const uploadResponse = await fetch(ossUrl, {

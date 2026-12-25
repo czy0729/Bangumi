@@ -206,11 +206,16 @@ export default class Action extends Fetch {
       this.setState({
         loadingBonus: true
       })
-      const { State, Value, Message } = await tinygrailStore.doBonus()
+      const result = await tinygrailStore.doBonus()
       this.setState({
         loadingBonus: false
       })
       feedback()
+      if (!result) {
+        info('操作失败，或授权状态已过期')
+        return
+      }
+      const { State, Value, Message } = result
 
       if (State === 0) {
         info(Value)
@@ -240,11 +245,16 @@ export default class Action extends Fetch {
       this.setState({
         loadingBonus: true
       })
-      const { State, Value, Message } = await tinygrailStore.doBonusDaily()
+      const result = await tinygrailStore.doBonusDaily()
       this.setState({
         loadingBonus: false
       })
       feedback()
+      if (!result) {
+        info('操作失败，或授权状态已过期')
+        return
+      }
+      const { State, Value, Message } = result
 
       if (State === 0) {
         info(Value)
@@ -274,11 +284,16 @@ export default class Action extends Fetch {
       this.setState({
         loadingBonus: true
       })
-      const { State, Value, Message } = await tinygrailStore.doBonusHoliday()
+      const result = await tinygrailStore.doBonusHoliday()
       this.setState({
         loadingBonus: false
       })
       feedback()
+      if (!result) {
+        info('操作失败，或授权状态已过期')
+        return
+      }
+      const { State, Value, Message } = result
 
       if (State === 0) {
         info(Value)
@@ -300,8 +315,13 @@ export default class Action extends Fetch {
     confirm(
       '是否给作者发送10000cc?',
       async () => {
-        const { State, Value, Message } = await tinygrailStore.doSendRedPacket('sukaretto', 10000)
+        const result = await tinygrailStore.doSendRedPacket('sukaretto', 10000)
         feedback()
+        if (!result) {
+          info('操作失败，或授权状态已过期')
+          return
+        }
+        const { State, Value, Message } = result
 
         if (State === 0) {
           info(Value)

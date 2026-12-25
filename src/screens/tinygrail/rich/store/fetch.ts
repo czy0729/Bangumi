@@ -13,8 +13,11 @@ import Computed from './computed'
 import type { TinygrailWealthSort } from '@types'
 
 export default class Fetch extends Computed {
+  wealthSeq: Partial<Record<TinygrailWealthSort, number>> = {}
+
   /** 财富榜 */
   fetchWealth = async (sort: TinygrailWealthSort) => {
+    const seq = (this.wealthSeq[sort] = (this.wealthSeq[sort] || 0) + 1)
     const hadData = !!this.wealth(sort)._loaded
     this.setState({
       errors: {
@@ -24,6 +27,7 @@ export default class Fetch extends Computed {
     })
     try {
       const data = await tinygrailStore.fetchWealth(sort)
+      if (seq !== this.wealthSeq[sort]) return undefined
       if (!data?._loaded) {
         this.setState({
           errors: {
@@ -35,6 +39,7 @@ export default class Fetch extends Computed {
       }
       return data ?? undefined
     } catch {
+      if (seq !== this.wealthSeq[sort]) return undefined
       this.setState({
         errors: {
           ...this.state.errors,
