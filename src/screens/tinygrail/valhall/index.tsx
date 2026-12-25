@@ -2,42 +2,30 @@
  * @Author: czy0729
  * @Date: 2019-11-29 21:55:12
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-12-17 15:59:32
+ * @Last Modified time: 2026-12-25 14:10:00
  */
 import { observer } from 'mobx-react'
 import { Component } from '@components'
 import { StoreContext } from '@stores'
 import TinygrailHeader from '@tinygrail/_/header'
-import TinygrailIconGo from '@tinygrail/_/icon-go'
 import TinygrailPage from '@tinygrail/_/page'
-import TinygrailToolBar from '@tinygrail/_/tool-bar'
-import { SORT_DS } from '@tinygrail/overview/ds'
+import Tabs from './tabs'
 import { useTinygrailValhallPage } from './hooks'
-import List from './list'
 import { HM } from './ds'
 
 import type { NavigationProps } from '@types'
 
 /** 英灵殿 */
 function TinygrailValhall(props: NavigationProps) {
-  const { id, $ } = useTinygrailValhallPage(props)
+  const { id } = useTinygrailValhallPage(props)
 
   return (
     <Component id='screen-tinygrail-valhall'>
       <StoreContext.Provider value={id}>
-        <TinygrailPage>
-          <TinygrailToolBar
-            data={SORT_DS}
-            level={$.state.level}
-            levelMap={$.levelMap}
-            sort={$.state.sort}
-            direction={$.state.direction}
-            onLevelSelect={$.onLevelSelect}
-            onSortPress={$.onSortPress}
-          />
-          <List />
+        <TinygrailPage header={false}>
+          <Tabs />
         </TinygrailPage>
-        <TinygrailHeader title='英灵殿' hm={HM} headerRight={() => <TinygrailIconGo $={$} />} />
+        <TinygrailHeader title='英灵殿' hm={HM} go />
       </StoreContext.Provider>
     </Component>
   )

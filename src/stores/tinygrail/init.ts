@@ -119,6 +119,9 @@ export const INIT_CHARACTERS_ITEM: TinygrailItem = {
   /** 若角色当前是 ICO 状态, 返回当前参与 ICO 人数 */
   users: 0,
 
+  /** 当前用户持有数 */
+  userAmount: 0,
+
   /** 献祭数目 */
   sa: 0,
 

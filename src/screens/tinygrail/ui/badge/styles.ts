@@ -15,15 +15,14 @@ import { badgeBaseStyle } from '../surface'
 export const memoStyles = _.memoStyles(() => {
   const danger = quoteStyles().danger
   return {
-    badge: { ...badgeBaseStyle(), borderRadius: BADGE.borderRadius },
     pill: {
+      ...flexStyle({ justify: 'center' }),
+      ...badgeBaseStyle(),
       flexShrink: 1,
-      paddingHorizontal: BADGE.paddingHorizontal,
-      overflow: 'hidden',
       borderRadius: BADGE.borderRadius
     },
     group: { ...flexStyle({ align: 'center' }), flexShrink: 1, gap: SPACE.inline },
-    label: { flexShrink: 1, fontVariant: ['tabular-nums'] },
+    label: { flexShrink: 1, lineHeight: undefined, fontVariant: ['tabular-nums'] },
     neutral: { color: _.select(...COLOR_BADGE.neutral.color) },
     neutralBg: { backgroundColor: _.select(...COLOR_BADGE.neutral.backgroundColor) },
     gold: { color: _.select(...COLOR_BADGE.gold.color) },

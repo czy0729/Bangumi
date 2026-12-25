@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-23 12:58:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-25 00:13:12
+ * @Last Modified time: 2026-12-25 14:35:00
  *
  * 角色条目样式
  */
@@ -123,7 +123,13 @@ export const memoStyles = _.memoStyles(() => {
       color: _.select(...ROW_COLORS.asset.color),
       backgroundColor: _.select(...ROW_COLORS.asset.backgroundColor)
     },
-    starsBox: { height: ROW_METRIC_HEIGHT, justifyContent: 'center' },
+    starsBox: {
+      flex: 1,
+      minWidth: 0,
+      height: ROW_METRIC_HEIGHT,
+      justifyContent: 'center',
+      overflow: 'hidden'
+    },
     dividendGroup: { ...flexStyle({ align: 'center' }), flexShrink: 1, gap: SPACE.inline },
     dividendValue: { ...numbers, flexShrink: 1, color: muted },
     dividendSub: { ...numbers, flexShrink: 1, color: muted },

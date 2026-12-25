@@ -7,16 +7,17 @@
  * 小圣杯数值徽标
  */
 import { Fragment } from 'react'
-import { View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, Text } from '@components'
+import { computedLineHeight } from '@components/text/utils'
 import { stl } from '@utils'
 import InlineDivider from '../divider'
 import { BADGE } from '../theme'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
-import type { StyleProp, ViewStyle } from 'react-native'
+import type { StyleProp, TextStyle, ViewStyle } from 'react-native'
 
 function Badge({
   tone = 'neutral',
@@ -35,21 +36,23 @@ function Badge({
     asset: styles.assetBg,
     danger: styles.dangerBg
   }[tone]
+  const { color, ...containerStyle } = (StyleSheet.flatten(style) || {}) as TextStyle
+  const labelStyle = stl(styles.label, styles[tone], color && { color })
+  const container = stl(
+    styles.pill,
+    { height: computedLineHeight(size, lineHeight) },
+    background,
+    containerStyle as ViewStyle
+  ) as StyleProp<ViewStyle>
 
   if (items?.length) {
     return (
-      <View style={stl(styles.pill, background, style as StyleProp<ViewStyle>)}>
+      <View style={container}>
         <Flex style={styles.group}>
           {items.map((item, index) => (
             <Fragment key={`${index}-${item}`}>
               {!!index && <InlineDivider />}
-              <Text
-                style={stl(styles.label, styles[tone])}
-                size={size}
-                lineHeight={lineHeight}
-                numberOfLines={1}
-                bold
-              >
+              <Text style={labelStyle} size={size} numberOfLines={1} bold>
                 {item}
               </Text>
             </Fragment>
@@ -60,15 +63,11 @@ function Badge({
   }
 
   return (
-    <Text
-      style={stl(styles.badge, styles[tone], background, style)}
-      size={size}
-      lineHeight={lineHeight}
-      numberOfLines={1}
-      bold
-    >
-      {children}
-    </Text>
+    <View style={container}>
+      <Text style={labelStyle} size={size} numberOfLines={1} bold>
+        {children}
+      </Text>
+    </View>
   )
 }
 

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-24 03:14:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-24 03:14:00
+ * @Last Modified time: 2026-12-25 14:35:00
  *
  * 小圣杯接口原始数据类型 (服务端 PascalCase)
  */
@@ -129,7 +129,7 @@ export type TinygrailCharacter = {
   /** 用户持有总数（未使用） */
   UserTotal: number
 
-  /** 用户持有数（未使用） */
+  /** 用户持有数 */
   UserAmount: number
 }
 
@@ -933,7 +933,7 @@ export type TinygrailAuctionStatusItem = {
   /** 竞拍人数 */
   State: number
 
-  /** 拍卖类型 */
+  /** 竞拍股数 */
   Type: number
 }
 

@@ -100,7 +100,8 @@ describe('top-week utils', () => {
     expect(lg.height).toBe(Math.round(lg.width * (4 / 3)))
     expect(lg.shadeHeight).toBeGreaterThanOrEqual(30)
     expect(cell.itemHeight).toBeGreaterThan(cell.height)
-    expect(cell.badgeHeight).toBeGreaterThan(lg.badgeHeight)
+    expect(md.badgeHeight).toBe(lg.badgeHeight)
+    expect(cell.badgeHeight).toBe(lg.badgeHeight)
   })
 
   it('getRewardShares 与权益文案保持原口径', () => {

@@ -14,4 +14,7 @@ export type Props = WithViewStyles<{
 
   /** 单个图标尺寸 */
   size?: number
+
+  /** 可用宽度, 超出时末位以省略号收尾 */
+  width?: number
 }>

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-24 03:14:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-24 03:14:00
+ * @Last Modified time: 2026-12-25 14:35:00
  *
  * 小圣杯客户端领域模型 (camelCase, store 输出与 UI 消费)
  */
@@ -815,7 +815,7 @@ export type TinygrailAuctionStatusModel = {
   /** 竞拍人数 */
   state: number
 
-  /** 拍卖类型 */
+  /** 竞拍股数 */
   type: number
 
   /** 加载时间 */

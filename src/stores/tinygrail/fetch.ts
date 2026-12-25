@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2023-04-26 14:38:09
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 20:00:00
+ * @Last Modified time: 2026-12-25 14:25:00
  */
 import { toJS } from 'mobx'
 import { getTimestamp, HTMLDecode, info, lastDate, toFixed } from '@utils'
@@ -134,6 +134,14 @@ export default class Fetch extends Computed {
   charaAssetsRequestSeq: Partial<Record<string, number>> = {}
 
   _hashTask: Promise<string> | null = null
+
+  _fantasyLoaded = false
+
+  _fantasyRequest: Promise<ListEmpty<TinygrailItem>> | null = null
+
+  _fantasySeq = 0
+
+  _valhallRequest: Promise<ListEmpty<TinygrailItem>> | null = null
 
   /** 更新人物头像缓存 */
   updateIconsCache = (data: Record<Id, string>) => {
@@ -680,134 +688,175 @@ export default class Fetch extends Computed {
    * 英灵殿
    *  - 20210306 optimize, 更新全局角色基本数据
    */
-  fetchValhallList = async () => {
+  fetchValhallList = () => {
     const key = 'valhallList'
-    const result = await this.request<TinygrailPaged<TinygrailCharacter>>(API_TINYGRAIL_VALHALL_LIST(1, 1600))
-    if (result?.data?.State === 0) {
-      const keys = [
-        'asks',
-        'bids',
-        'bonus',
-        'change',
-        'current',
-        'fluctuation',
-        'icon',
-        'id',
-        'lastOrder',
-        'level',
-        'marketValue',
-        'name',
-        'price',
-        'rank',
-        'rate',
-        'starForces',
-        'stars',
-        'state',
-        'total'
-      ]
-      const iconsCache = {}
-      const characters = {}
-      const data = {
-        list: result.data.Value.Items.map(item => {
-          const character: any = toCharacter(item, keys)
-          const { bonus, current, fluctuation, icon, id, level, rank, rate, sacrifices, stars } =
-            character
+    if (this._valhallRequest) return this._valhallRequest
+    const request = (async () => {
+      try {
+        const result = await this.request<TinygrailPaged<TinygrailCharacter>>(
+          API_TINYGRAIL_VALHALL_LIST(1, TINYGRAIL_ASSETS_LIMIT)
+        )
+        if (result?.data?.State === 0) {
+          const keys = [
+            'asks',
+            'bids',
+            'bonus',
+            'change',
+            'crown',
+            'current',
+            'fluctuation',
+            'icon',
+            'id',
+            'lastOrder',
+            'level',
+            'listedDate',
+            'marketValue',
+            'name',
+            'price',
+            'rank',
+            'rate',
+            'starForces',
+            'stars',
+            'state',
+            'total'
+          ]
+          const iconsCache = {}
+          const characters = {}
+          const data = {
+            list: result.data.Value.Items.map(item => {
+              const character: any = toCharacter(item, keys)
+              const { bonus, current, fluctuation, icon, id, level, rank, rate, sacrifices, stars } =
+                character
 
-          if (icon) iconsCache[id] = icon
-          characters[id] = {
-            ...this.characters(id),
-            bonus,
-            current,
-            fluctuation,
-            icon,
-            id,
-            level,
-            rank,
-            rate,
-            sacrifices,
-            stars
+              if (icon) iconsCache[id] = icon
+              characters[id] = {
+                ...this.characters(id),
+                bonus,
+                current,
+                fluctuation,
+                icon,
+                id,
+                level,
+                rank,
+                rate,
+                sacrifices,
+                stars
+              }
+
+              return character
+            }),
+            pagination: paginationOnePage,
+            _loaded: getTimestamp()
           }
 
-          return character
-        }),
-        pagination: paginationOnePage,
-        _loaded: getTimestamp()
+          this.updateCharacters(characters)
+          this.setState({
+            [key]: data
+          })
+          this.save(key)
+          if (Object.keys(iconsCache).length) this.updateIconsCache(iconsCache)
+          await this.fetchAuctionStatusList(result.data.Value.Items.map(item => item.Id))
+        }
+      } finally {
+        this._valhallRequest = null
       }
-
-      this.updateCharacters(characters)
-      this.setState({
-        [key]: data
-      })
-      this.save(key)
-    }
-
-    return Promise.resolve(this.state[key])
+      return this.state[key]
+    })()
+    this._valhallRequest = request
+    return request
   }
 
-  /** 幻想乡 (逻辑同英灵殿) */
-  fetchFantasyList = async () => {
+  /** 幻想乡 (单次 1000 条, 每次冷启动只自动拉取一次, 下拉刷新可强制更新) */
+  fetchFantasyList = (force = false) => {
     const key = 'fantasy'
-    const result = await this.request<TinygrailPaged<TinygrailCharacter>>(API_TINYGRAIL_FANTASY_LIST())
-    if (result?.data?.State === 0) {
-      const keys = [
-        'asks',
-        'bids',
-        'bonus',
-        'change',
-        'current',
-        'fluctuation',
-        'icon',
-        'id',
-        'lastOrder',
-        'level',
-        'marketValue',
-        'name',
-        'price',
-        'rank',
-        'rate',
-        'starForces',
-        'stars',
-        'state',
-        'total',
-        'userAmount'
-      ]
-      const iconsCache = {}
-      const characters = {}
-      const data = {
-        list: result.data.Value.Items.map(item => {
-          const character: any = toCharacter(item, keys)
-          const { bonus, current, fluctuation, icon, id, level, rank, rate, sacrifices, stars } =
-            character
-
-          if (icon) iconsCache[id] = icon
-          characters[id] = {
-            ...this.characters(id),
-            bonus,
-            current,
-            fluctuation,
-            icon,
-            id,
-            level,
-            rank,
-            rate,
-            sacrifices,
-            stars
-          }
-
-          return character
-        }),
-        pagination: paginationOnePage,
-        _loaded: getTimestamp()
-      }
-
-      this.updateCharacters(characters)
-      this.setState({
-        [key]: data
-      })
-      this.save(key)
+    if (this._fantasyRequest) return this._fantasyRequest
+    if (!force && this._fantasyLoaded && this.state[key]._loaded) {
+      return Promise.resolve(this.state[key])
     }
 
-    return Promise.resolve(this.state[key])
+    const cookie = this.cookie
+    const seq = ++this._fantasySeq
+    const request = (async () => {
+      this._fantasyLoaded = true
+      let loaded = false
+      try {
+        const result = await this.request<TinygrailPaged<TinygrailCharacter>>(
+          API_TINYGRAIL_FANTASY_LIST(1, TINYGRAIL_ASSETS_LIMIT)
+        )
+        if (result?.data?.State !== 0 || cookie !== this.cookie || seq !== this._fantasySeq) {
+          return this.state[key]
+        }
+
+        const keys = [
+          'asks',
+          'bids',
+          'bonus',
+          'change',
+          'crown',
+          'current',
+          'fluctuation',
+          'icon',
+          'id',
+          'lastOrder',
+          'level',
+          'listedDate',
+          'marketValue',
+          'name',
+          'price',
+          'rank',
+          'rate',
+          'starForces',
+          'stars',
+          'state',
+          'total',
+          'userAmount'
+        ]
+        const iconsCache = {}
+        const characters = {}
+        const data = {
+          list: result.data.Value.Items.map(item => {
+            const character: any = toCharacter(item, keys)
+            const { bonus, current, fluctuation, icon, id, level, rank, rate, sacrifices, stars } =
+              character
+
+            if (icon) iconsCache[id] = icon
+            characters[id] = {
+              ...this.characters(id),
+              bonus,
+              current,
+              fluctuation,
+              icon,
+              id,
+              level,
+              rank,
+              rate,
+              sacrifices,
+              stars
+            }
+
+            return character
+          }),
+          pagination: paginationOnePage,
+          _loaded: getTimestamp()
+        }
+
+        this.updateCharacters(characters)
+        this.setState({
+          [key]: data
+        })
+        this.save(key)
+        if (Object.keys(iconsCache).length) this.updateIconsCache(iconsCache)
+        loaded = true
+        return this.state[key]
+      } finally {
+        if (seq === this._fantasySeq) {
+          if (!loaded) this._fantasyLoaded = false
+          this._fantasyRequest = null
+        }
+      }
+    })()
+    this._fantasyRequest = request
+    return request
   }
 
   /** 我的道具 */
@@ -1229,10 +1278,49 @@ export default class Fetch extends Computed {
     const key = 'auctionStatus'
     this.setState({
       [key]: {
+        ...this.state[key],
         [monoId]: data
       }
     })
     return data
+  }
+
+  /** 批量当前拍卖状态 */
+  fetchAuctionStatusList = async (ids: Id[] = []) => {
+    const key = 'auctionStatus'
+    if (!ids.length || !this.cookie) return this.state[key]
+
+    const updates: Record<Id, TinygrailAuctionStatusModel> = {}
+    const chunks: Id[][] = []
+    for (let i = 0; i < ids.length; i += 100) {
+      chunks.push(ids.slice(i, i + 100))
+    }
+    await Promise.all(
+      chunks.map(async chunk => {
+        const result = await this.request<TinygrailAuctionStatusItem[]>(
+          API_TINYGRAIL_AUCTION_STATUS(),
+          true,
+          chunk
+        )
+        if (result?.data?.State === 0 && Array.isArray(result.data.Value)) {
+          const loaded = getTimestamp()
+          result.data.Value.forEach(item => {
+            updates[item.CharacterId] = {
+              state: item.State,
+              type: item.Type,
+              _loaded: loaded
+            }
+          })
+        }
+      })
+    )
+    this.setState({
+      [key]: {
+        ...this.state[key],
+        ...updates
+      }
+    })
+    return this.state[key]
   }
 
   /** 我的持仓 (这个接口只显示有流动股的角色) */

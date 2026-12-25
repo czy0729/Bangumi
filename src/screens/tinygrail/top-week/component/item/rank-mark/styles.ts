@@ -19,7 +19,8 @@ export const memoStyles = _.memoStyles(() => ({
     zIndex: 2
   },
   rankShift: {
-    right: RANK_MARK.rightShifted
+    right: RANK_MARK.rightShifted,
+    alignItems: 'flex-end'
   },
   text: {
     fontFamily: IOS ? 'Avenir' : undefined,

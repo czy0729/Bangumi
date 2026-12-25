@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-05-22 14:04:11
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 16:15:43
+ * @Last Modified time: 2026-12-25 14:25:00
  *
  * 小圣杯
  *  - https://bgm.tv/dev/app/1143
@@ -60,11 +60,11 @@ export const API_TINYGRAIL_LIST = (
 ) => `${API_HOST_TINYGRAIL}/api/chara/${type}/${page}/${limit}`
 
 /** 英灵殿 */
-export const API_TINYGRAIL_VALHALL_LIST = (page: number, limit: number = 20) =>
+export const API_TINYGRAIL_VALHALL_LIST = (page: number, limit: number = TINYGRAIL_ASSETS_LIMIT) =>
   `${API_HOST_TINYGRAIL}/api/chara/user/chara/tinygrail/${page}/${limit}`
 
 /** 幻想乡 */
-export const API_TINYGRAIL_FANTASY_LIST = (page: number = 1, limit: number = 100) =>
+export const API_TINYGRAIL_FANTASY_LIST = (page: number = 1, limit: number = TINYGRAIL_ASSETS_LIMIT) =>
   `${API_HOST_TINYGRAIL}/api/chara/user/chara/blueleaf/${page}/${limit}`
 
 /** 精炼排行 */

@@ -2,16 +2,17 @@
  * @Author: czy0729
  * @Date: 2026-12-23 12:58:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-24 00:00:00
+ * @Last Modified time: 2026-12-25 14:35:00
  *
- * 角色条目: 人物名册与委托共用
+ * 角色条目: 人物名册、委托与榜单共用
  */
+import { useState } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Text } from '@components'
 import { IconTouchable } from '@_'
 import { _, tinygrailStore } from '@stores'
-import { confirm, formatNumber, HTMLDecode, stl, toFixed } from '@utils'
+import { confirm, decimal, formatNumber, HTMLDecode, stl, toFixed } from '@utils'
 import {
   SORT_CGS,
   SORT_DJ,
@@ -21,6 +22,7 @@ import {
   SORT_XX,
   SORT_XZL
 } from '@tinygrail/_/utils'
+import GrailBadge from '../badge'
 import InlineDivider from '../divider'
 import { useItemPress } from '../hooks'
 import Level from '../level'
@@ -42,13 +44,21 @@ export type { Props as CharacterRowProps } from './types'
 
 function CharacterRow(props: Props) {
   const styles = memoStyles()
+  const [starsWidth, setStarsWidth] = useState(0)
   const { id, monoId, type, sort, state, stars, crown, event, showMenu, onAuctionCancel } = props
   const isAuction = type === 'auction'
   const isBid = type === 'bid'
   const isAsks = type === 'asks'
   const isTrade = isBid || isAsks || isAuction
+  const isValhall = type === 'valhall'
+  const isFantasy = type === 'fantasy'
   const editing = !!props.editing
   const charaId = monoId || id
+  const auction = props.auction ?? (isValhall ? tinygrailStore.auctionStatus(charaId) : null)
+  const total = props.total || 0
+  const fantasyAmount = Number(props.userAmount) || 0
+  const shareRatio =
+    isFantasy && total > 0 ? `${toFixed((fantasyAmount / total) * 100, 2)}%` : '—'
   const onPress = useItemPress(props)
   const name = HTMLDecode(props.name || `#${charaId}`)
   const rank = props.rank || props.topWeekRank
@@ -63,8 +73,9 @@ function CharacterRow(props: Props) {
   const fluctuation = Number(props.fluctuation) || 0
   const fluctuationStyle =
     fluctuation < 0 ? styles.danger : fluctuation > 0 ? styles.success : styles.plain
-  const quantity = isAuction ? props.amount : state
-  const showQuantity = isAuction || quantity != null || sort === SORT_CGS.value
+  const quantity = isAuction ? props.amount : isFantasy ? props.userAmount : state
+  const showQuantity =
+    isAuction || isFantasy || quantity != null || sort === SORT_CGS.value
   const quantityStyle =
     isTrade && !isAuction
       ? quantity
@@ -166,17 +177,40 @@ function CharacterRow(props: Props) {
       {showQuantity && (
         <View style={styles.quantity}>
           <Text style={quantityStyle} {...CAPTION} bold>
-            {quantity == null ? '—' : formatNumber(quantity, 0)} 股
+            {quantity == null
+              ? '—'
+              : `${isValhall || isFantasy ? decimal(Number(quantity) || 0) : formatNumber(quantity, 0)} 股`}
           </Text>
           {quantityOutline && <View style={quantityOutline} pointerEvents='none' />}
         </View>
+      )}
+      {isValhall && (
+        <GrailBadge tone='gold' size={CAPTION.size} lineHeight={CAPTION.lineHeight}>
+          {`₵${props.price == null ? '—' : toFixed(props.price, 1)}`}
+        </GrailBadge>
+      )}
+      {isValhall && (
+        <GrailBadge
+          tone='blue'
+          size={CAPTION.size}
+          lineHeight={CAPTION.lineHeight}
+          items={[
+            `${formatNumber(auction?.state ?? 0, 0)}人`,
+            `${decimal(Number(auction?.type) || 0)}股`
+          ]}
+        />
+      )}
+      {isFantasy && (
+        <GrailBadge tone='blue' size={CAPTION.size} lineHeight={CAPTION.lineHeight}>
+          {`持股占比 ${shareRatio}`}
+        </GrailBadge>
       )}
       {(!!assets || (assets === 0 && !!props.sacrifices)) && (
         <Text style={styles.asset} {...CAPTION} bold>
           {formatNumber(assets, 0)} 塔
         </Text>
       )}
-      {dividend && (
+      {!isValhall && !isFantasy && dividend && (
         <View style={styles.dividendGroup}>
           <Text style={styles.dividendValue} {...CAPTION} numberOfLines={1}>
             {dividend.main}
@@ -191,8 +225,11 @@ function CharacterRow(props: Props) {
           )}
         </View>
       )}
-      <View style={styles.starsBox}>
-        <Stars value={stars} size={11} />
+      <View
+        style={styles.starsBox}
+        onLayout={event => setStarsWidth(event.nativeEvent.layout.width)}
+      >
+        <Stars value={stars} size={11} width={starsWidth || undefined} />
       </View>
     </>
   )

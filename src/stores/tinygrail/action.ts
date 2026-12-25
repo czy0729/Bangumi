@@ -45,6 +45,7 @@ import {
   API_TINYGRAIL_SACRIFICE,
   API_TINYGRAIL_SEARCH,
   API_TINYGRAIL_SEND_RED_PACKET,
+  LIST_EMPTY,
   SDK
 } from '@constants'
 import systemStore from '../system'
@@ -133,6 +134,10 @@ export default class Action extends Fetch {
   }
 
   updateCookie = (cookie: string) => {
+    this._fantasyLoaded = false
+    this._fantasyRequest = null
+    this._fantasySeq += 1
+    this.clearState('fantasy', LIST_EMPTY)
     this.setState({
       cookie
     })

@@ -6,6 +6,9 @@
  *
  * 星级图标定义
  */
+/** 星数超出上限时的省略符号 */
+export const MORE_PATH = 'M4 10 7 13 4 16 1 13Z M12 10 15 13 12 16 9 13Z M20 10 23 13 20 16 17 13Z'
+
 export const SYMBOLS = [
   {
     unit: 125,

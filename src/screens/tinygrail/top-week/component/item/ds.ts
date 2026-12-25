@@ -4,6 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-25 13:00:00
  */
+import { computedLineHeight } from '@components/text/utils'
 import { BADGE, SPACE } from '../../../ui/theme'
 
 export const COVER_ASPECT = 4 / 3
@@ -39,11 +40,13 @@ export const SHADE_FONT_SIZE = {
   xs: 11
 } as const
 
-/** 徽标区高度: 33% 小格预留两行, 其余单行 */
+const BADGE_PILL_HEIGHT = computedLineHeight(BADGE.size, BADGE.lineHeight)
+
+/** 徽标区单行高度, 多行时由内容撑开 */
 export const BADGE_AREA_HEIGHT = {
-  lg: BADGE.lineHeight,
-  md: BADGE.lineHeight,
-  cell: BADGE.lineHeight * 2 + SPACE.inline
+  lg: BADGE_PILL_HEIGHT,
+  md: BADGE_PILL_HEIGHT,
+  cell: BADGE_PILL_HEIGHT
 } as const
 
 /** 封面以下信息区高度 (不含卡片内边距) */

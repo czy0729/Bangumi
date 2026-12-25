@@ -82,7 +82,7 @@ function Item({
       }}
     >
       <Flex
-        style={stl(styles.item, { height: coverLayout.itemHeight })}
+        style={stl(styles.item, { minHeight: coverLayout.itemHeight })}
         direction='column'
         justify='center'
         align='center'
@@ -128,7 +128,7 @@ function Item({
           <View style={styles.nameTouch}>
             <View style={styles.nameLine}>
               <Text
-                style={styles.name}
+                style={stl(styles.name, { maxWidth: coverLayout.width * 1.2 })}
                 type='tinygrailPlain'
                 size={textSize}
                 lineHeight={textSize + 2}
@@ -147,15 +147,13 @@ function Item({
             </View>
           </View>
 
-          <View style={stl(styles.badgeLine, { height: coverLayout.badgeHeight })}>
+          <View style={stl(styles.badgeLine, { minHeight: coverLayout.badgeHeight })}>
             {showPeople && <GrailBadge>{`${formatNumber(people, 0)}人`}</GrailBadge>}
             {showAvg && <GrailBadge tone='gold'>{`₵${avgText}`}</GrailBadge>}
             {!!rankChangeBadge && (
               <GrailBadge
                 tone={rankChangeBadge.tone}
                 style={rankChangeBadge.style}
-                size={BADGE.size}
-                lineHeight={BADGE.lineHeight}
               >
                 {rankChangeBadge.text}
               </GrailBadge>

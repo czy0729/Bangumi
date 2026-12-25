@@ -27,7 +27,7 @@ export type TinygrailPaged<T> = {
   /** 当前页码（未使用） */
   CurrentPage: number
 
-  /** 总页数（未使用） */
+  /** 总页数 */
   TotalPages: number
 
   /** 总条数 */
