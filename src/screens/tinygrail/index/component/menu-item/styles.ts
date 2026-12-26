@@ -30,11 +30,8 @@ export const memoStyles = _.memoStyles(() => {
       position: 'absolute',
       top: 0,
       bottom: 0,
-      right: -SPACE.row,
-      justifyContent: 'center'
-    },
-    watermarkIcon: {
-      color: _.colorTinygrailPrimary,
+      right: SPACE.inline,
+      justifyContent: 'center',
       opacity: _.select(0.13, 0.18)
     }
   }

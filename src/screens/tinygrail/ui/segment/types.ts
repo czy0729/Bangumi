@@ -18,6 +18,9 @@ export type Props = WithViewStyles<{
   /** 当前选中值 */
   value: string
 
+  /** 选中文字颜色，默认暖金 */
+  activeColor?: string
+
   /** 尺寸档, 默认 default */
   size?: SegmentSize
 

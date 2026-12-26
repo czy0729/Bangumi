@@ -2,30 +2,45 @@
  * @Author: czy0729
  * @Date: 2022-11-08 20:35:16
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-12-28 07:09:57
+ * @Last Modified time: 2026-12-27 10:00:00
  */
 import { _ } from '@stores'
-import { quoteStyles } from '@tinygrail/ui'
+import { BADGE, COLOR_CARD, SPACE, quoteStyles } from '@tinygrail/ui'
+import { badgeBaseStyle } from '@tinygrail/ui/surface'
 
 export const memoStyles = _.memoStyles(() => ({
-  dark: {
-    backgroundColor: _.colorTinygrailContainer
+  background: {
+    backgroundColor: _.select(...COLOR_CARD)
   },
   container: {
-    paddingVertical: _.sm,
-    paddingHorizontal: _._wind
+    paddingHorizontal: _._wind,
+    paddingVertical: SPACE.micro
   },
   back: {
-    marginLeft: -8
+    marginLeft: -SPACE.row
   },
-  avatar: {
-    marginHorizontal: _.xs
+  row: {
+    flex: 1,
+    minWidth: 0,
+    paddingHorizontal: 0,
+    paddingVertical: 0,
+    backgroundColor: 'transparent'
   },
-  fluctuation: {
-    paddingHorizontal: 6,
-    paddingBottom: 0.5,
-    borderRadius: 2,
-    overflow: 'hidden'
+  name: {
+    flexShrink: 1,
+    minWidth: 0
+  },
+  level: {
+    marginLeft: SPACE.inline,
+    flexShrink: 0
+  },
+  quote: {
+    ...badgeBaseStyle(),
+    flexShrink: 0,
+    borderRadius: BADGE.borderRadius
+  },
+  id: {
+    flexShrink: 0
   },
   ...quoteStyles()
 }))

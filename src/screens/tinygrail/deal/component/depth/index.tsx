@@ -2,179 +2,171 @@
  * @Author: czy0729
  * @Date: 2019-09-11 15:01:45
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-02-07 12:56:04
+ * @Last Modified time: 2026-12-27 10:00:00
  */
+import { useState } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Flex, Text, Touchable } from '@components'
+import { Flex, LinearGradient, Text, Touchable } from '@components'
 import { _, useStore } from '@stores'
-import { formatNumber, toFixed } from '@utils'
-import { memoStyles } from './styles'
+import { formatNumber, stl, toFixed } from '@utils'
+import { useStableFn } from '@utils/hooks'
+import { GrailOrbitMark, Status } from '@tinygrail/ui'
+import { memoStyles as commonStyles } from '../../styles'
+import { DEPTH_LEVELS, barGradient, styles } from './styles'
 
-import type { TextType } from '@components'
 import type { Ctx } from '../../types'
+import type { BarProps, LevelProps, Props } from './types'
 
-/** 深度图 */
-function Depth() {
+export const QuantityBar = observer(function QuantityBar({
+  side,
+  width,
+  color,
+  pressed
+}: BarProps) {
+  const ui = commonStyles()
+  if (!(width > 0)) return null
+
+  const tint = color ?? _.select('rgb(100, 108, 120)', 'rgb(175, 184, 196)')
+  return (
+    <View style={stl(styles.bar, { width: `${width}%` })} pointerEvents='none'>
+      <LinearGradient {...barGradient(tint)} style={stl(styles.fill, pressed && styles.pressed)} />
+      <View
+        style={stl(styles.cut, side === 'bid' ? styles.bidCut : styles.askCut, {
+          borderLeftColor: ui.page.backgroundColor
+        })}
+      />
+    </View>
+  )
+})
+
+const Level = observer(function Level({ side, price, amount, width, isMine }: LevelProps) {
   const { $ } = useStore<Ctx>()
+  const [pressed, setPressed] = useState(false)
+  const ui = commonStyles()
+  const color = side === 'bid' ? _.colorBid : _.colorAsk
+  const value = toFixed(price, 2)
+  const onPressIn = useStableFn(() => setPressed(true))
+  const onPressOut = useStableFn(() => setPressed(false))
+  const onPress = useStableFn(() => $.changeValue(value, amount))
 
+  return (
+    <View style={styles.level}>
+      {isMine && <GrailOrbitMark style={styles.mark} color={color} />}
+      <Touchable
+        style={styles.row}
+        withoutFeedback
+        onPressIn={onPressIn}
+        onPressOut={onPressOut}
+        onPress={onPress}
+      >
+        <QuantityBar side={side} width={width} color={color} pressed={pressed} />
+        <Flex.Item>
+          <Text style={ui.number} type={side} size={12} lineHeight={16}>
+            {value}
+          </Text>
+        </Flex.Item>
+        <Text style={ui.number} type='tinygrailText' size={12} lineHeight={16}>
+          {formatNumber(amount, 0)}
+        </Text>
+      </Touchable>
+    </View>
+  )
+})
+
+/** 五档盘口 */
+function Depth({ side }: Props) {
+  const { $ } = useStore<Ctx>()
   const { asks = [], bids = [], _loaded } = $.depth
   if (!_loaded) return null
 
-  const styles = memoStyles()
-
-  const { current, fluctuation } = $.chara
-  const { bids: userBids, asks: userAsks } = $.userLogs
-  let color: TextType = 'tinygrailPlain'
-  if (fluctuation > 0) {
-    color = 'bid'
-  } else if (fluctuation < 0) {
-    color = 'ask'
-  }
-
-  let bidsLow = 0
-  let bidsHigh = 0
-  let bidsAmount = 0
-  bids.forEach(item => {
-    if (!bidsLow || item.price < bidsLow) bidsLow = item.price
-    if (!bidsHigh || item.price > bidsHigh) bidsHigh = item.price
-    bidsAmount += item.amount
+  const isBid = side === 'bid'
+  const orders = isBid ? $.userLogs.bids : $.userLogs.asks
+  const source = isBid ? bids : asks
+  // 冰山挂单优先，最优价紧邻现价。
+  const sorted = source.slice().sort((a, b) => {
+    if (!a.price || !b.price) return Number(!b.price) - Number(!a.price)
+    return isBid ? b.price - a.price : a.price - b.price
   })
+  // 卖盘深度分母在总量上另计五档外的挂单量。
+  const denominator = sorted.reduce((sum, item, index) => {
+    return sum + (!isBid && index >= DEPTH_LEVELS ? item.amount * 2 : item.amount)
+  }, 0)
+  let cumulative = 0
+  const rows = sorted.slice(0, DEPTH_LEVELS).map((item, index) => {
+    cumulative += item.amount
+    const width = denominator > 0 ? (cumulative / denominator) * 100 : 0
+    const rounded = toFixed(item.price, 0)
+    const isMine = orders.some(order => toFixed(order.price, 0) === rounded)
 
-  let asksLow = 0
-  let asksHigh = 0
-  let asksAmount = 0
-  asks.forEach(item => {
-    if (!asksLow || item.price < asksHigh) asksLow = item.price
-    if (!asksHigh || item.price > asksLow) asksHigh = item.price
-    asksAmount += item.amount
+    return (
+      <Level
+        key={`${item.price}-${index}`}
+        side={side}
+        price={item.price}
+        amount={item.amount}
+        width={width}
+        isMine={isMine}
+      />
+    )
   })
-
-  let calculateBids = 0
-  let calculateAsks = 0
-  let filterCalculateAsks = 0
 
   return (
-    <View style={styles.container}>
-      <Flex style={styles.header}>
-        <Flex.Item>
+    <>
+      {!isBid && (
+        <Flex style={styles.header} justify='between'>
           <Text type='tinygrailText' size={11}>
             价格
           </Text>
-        </Flex.Item>
-        <Text type='tinygrailText' size={11}>
-          数量
-        </Text>
+          <Status id={$.monoId} showMenu gems />
+          <Text type='tinygrailText' size={11}>
+            数量
+          </Text>
+        </Flex>
+      )}
+      <Flex
+        style={styles.list}
+        direction='column'
+        align='stretch'
+        justify={isBid ? 'start' : 'end'}
+      >
+        {isBid ? rows : rows.reverse()}
       </Flex>
-      <View style={_.mt.sm}>
-        <Flex style={styles.list} direction='column' justify='end'>
-          {asks
-            // 冰山挂单永远显示, 0优先, 之后小的优先
-            .slice()
-            .sort((a, b) => (a.price || -10000000) - (b.price || -10000000))
-            .filter((item, index) => {
-              if (index < 5) return true
-
-              filterCalculateAsks += item.amount
-              return false
-            })
-            .reverse()
-            .map((item, index) => {
-              const price = toFixed(item.price, 0)
-              const isMyOrder = userAsks.findIndex(i => price === toFixed(i.price, 0)) !== -1
-              const width =
-                ((asksAmount - filterCalculateAsks - calculateAsks) /
-                  (asksAmount + filterCalculateAsks)) *
-                100
-              calculateAsks += item.amount
-              return (
-                <Touchable
-                  key={index}
-                  style={styles.block}
-                  onPress={() => $.changeValue(toFixed(item.price, 2), item.amount)}
-                >
-                  <Flex style={styles.item}>
-                    {isMyOrder && <View style={styles.dotAsk} />}
-                    <Flex.Item>
-                      <Text style={_.ml.sm} type='ask' size={12}>
-                        {toFixed(item.price, 2)}
-                      </Text>
-                    </Flex.Item>
-                    <Text style={_.mr.wind} type='tinygrailText' size={12}>
-                      {formatNumber(item.amount, 0)}
-                    </Text>
-                    <View
-                      style={[
-                        styles.depthAsks,
-                        {
-                          width: `${width}%`
-                        }
-                      ]}
-                    />
-                  </Flex>
-                </Touchable>
-              )
-            })}
-        </Flex>
-        <Flex style={styles.current}>
-          <Flex.Item>
-            <Touchable
-              style={styles.currentPrice}
-              onPress={() => $.changeValue(toFixed(current, 2))}
-            >
-              <Text type={color} size={18} bold>
-                {toFixed(current, 2)}{' '}
-              </Text>
-            </Touchable>
-          </Flex.Item>
-          {!!$.issuePrice && (
-            <Text type='tinygrailText' size={10}>
-              发行价 {toFixed($.issuePrice, 0)}
-            </Text>
-          )}
-        </Flex>
-        <View style={styles.list}>
-          {bids
-            // 0优先, 之后大的优先
-            .slice()
-            .sort((a, b) => (b.price || 10000000) - (a.price || 10000000))
-            .filter((_item, index) => index < 5)
-            .map((item, index) => {
-              const price = toFixed(item.price, 0)
-              const isMyOrder = userBids.findIndex(i => price === toFixed(i.price, 0)) !== -1
-              calculateBids += item.amount
-              return (
-                <Touchable
-                  key={index}
-                  style={styles.block}
-                  onPress={() => $.changeValue(toFixed(item.price, 2), item.amount)}
-                >
-                  <Flex style={styles.item}>
-                    {isMyOrder && <View style={styles.dotBid} />}
-                    <Flex.Item>
-                      <Text style={_.ml.sm} type='bid' size={12}>
-                        {toFixed(item.price, 2)}
-                      </Text>
-                    </Flex.Item>
-                    <Text style={_.mr.wind} type='tinygrailText' size={12}>
-                      {formatNumber(item.amount, 0)}
-                    </Text>
-                    <View
-                      style={[
-                        styles.depthBids,
-                        {
-                          width: `${(calculateBids / bidsAmount) * 100}%`
-                        }
-                      ]}
-                    />
-                  </Flex>
-                </Touchable>
-              )
-            })}
-        </View>
-      </View>
-    </View>
+    </>
   )
 }
+
+/** 现价与发行价 */
+export const Current = observer(function Current() {
+  const { $ } = useStore<Ctx>()
+  if (!$.depth._loaded) return null
+
+  const ui = commonStyles()
+  const { current, fluctuation } = $.chara
+  const color = fluctuation > 0 ? 'bid' : fluctuation < 0 ? 'ask' : 'tinygrailPlain'
+
+  return (
+    <Flex justify='between'>
+      <Touchable style={styles.current} onPress={() => $.changeValue(toFixed(current, 2))}>
+        <Text
+          style={ui.number}
+          type={color}
+          size={18}
+          lineHeight={22}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          bold
+        >
+          {toFixed(current, 2)}
+        </Text>
+      </Touchable>
+      {!!$.issuePrice && (
+        <Text style={ui.number} type='tinygrailText' size={10}>
+          发行价 {toFixed($.issuePrice, 0)}
+        </Text>
+      )}
+    </Flex>
+  )
+})
 
 export default observer(Depth)

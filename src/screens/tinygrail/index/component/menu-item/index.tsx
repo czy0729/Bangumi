@@ -6,10 +6,11 @@
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Iconfont, Text, Touchable } from '@components'
+import { Text, Touchable } from '@components'
+import { _ } from '@stores'
 import { t } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
-import { GrailCountBadge } from '@tinygrail/ui'
+import { GrailCountBadge, GrailGlyph } from '@tinygrail/ui'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
@@ -49,7 +50,7 @@ function MenuItem(props: Props) {
       accessibilityLabel={title}
     >
       <View style={styles.watermark} pointerEvents='none' accessible={false}>
-        <Iconfont style={styles.watermarkIcon} name={props.icon} size={40} />
+        <GrailGlyph name={props.icon} size={40} color={_.colorTinygrailPrimary} />
       </View>
       <Text
         type='tinygrailPlain'

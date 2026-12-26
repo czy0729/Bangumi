@@ -2,18 +2,15 @@
  * @Author: czy0729
  * @Date: 2024-12-28 06:16:52
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-02-07 13:01:29
+ * @Last Modified time: 2026-12-27 10:00:00
  */
-import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Flex } from '@components'
-import { _, useStore } from '@stores'
+import { useStore } from '@stores'
 import ScrollView from '@tinygrail/_/scroll-view'
-import Depth from '../depth'
 import Form from '../form'
 import Logs from '../logs'
 import Records from '../records'
-import { memoStyles } from './styles'
+import { contentStyle } from './styles'
 
 import type { Ctx } from '../../types'
 
@@ -21,18 +18,9 @@ import type { Ctx } from '../../types'
 function Scroll() {
   const { $ } = useStore<Ctx>()
 
-  const styles = memoStyles()
-
   return (
-    <ScrollView contentContainerStyle={_.container.bottom} onRefresh={$.refresh}>
-      <Flex style={styles.form} align='start'>
-        <Flex.Item>
-          <Form />
-        </Flex.Item>
-        <View style={styles.depth}>
-          <Depth />
-        </View>
-      </Flex>
+    <ScrollView contentContainerStyle={contentStyle()} onRefresh={$.refresh}>
+      <Form />
       <Logs />
       <Records />
     </ScrollView>

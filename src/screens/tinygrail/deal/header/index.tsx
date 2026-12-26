@@ -2,144 +2,100 @@
  * @Author: czy0729
  * @Date: 2019-09-10 20:58:38
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-21 06:35:57
+ * @Last Modified time: 2026-12-27 10:00:00
  */
 import { observer } from 'mobx-react'
 import { Flex, Text } from '@components'
-import { IconBack, IconTouchable, StatusBarPlaceholder } from '@_'
+import { IconBack, StatusBarPlaceholder } from '@_'
 import { _, useStore } from '@stores'
-import { toFixed } from '@utils'
+import { getVisualLength, HTMLDecode, stl, toFixed } from '@utils'
 import { t } from '@utils/fetch'
-import Rank from '@tinygrail/_/rank'
-import { calculateRate } from '@tinygrail/_/utils'
-import { GrailAvatar } from '@tinygrail/ui'
+import { useStableFn } from '@utils/hooks'
+import {
+  BADGE_CAPTION,
+  GrailBadge,
+  GrailHeaderIcon,
+  GrailKlineButton,
+  GrailRow,
+  Level,
+  Rank
+} from '@tinygrail/ui'
+import { dividendParts } from '@tinygrail/ui/character-row/utils'
 import { memoStyles } from './styles'
 
-import type { ViewStyle } from '@types'
 import type { Ctx } from '../types'
 
 /** 头部信息 */
 function Header() {
   const { $, navigation } = useStore<Ctx>()
-
   const styles = memoStyles()
+  const { icon, fluctuation = 0, rate, level, rank, stars, st } = $.chara
+  const name = HTMLDecode($.chara.name || '')
+  const quote = fluctuation < 0 ? styles.danger : fluctuation > 0 ? styles.success : styles.plain
+  const dividend = dividendParts({ id: $.monoId, rate, rank, stars }, false)
 
-  const { icon, name = '', fluctuation, rate, level, rank, stars } = $.chara
-  let fluctuationText = ''
-  if (fluctuation > 0) {
-    fluctuationText = `+${toFixed(fluctuation, 2)}%`
-  } else if (fluctuation < 0) {
-    fluctuationText = `${toFixed(fluctuation, 2)}%`
-  } else {
-    fluctuationText = '0.00%'
-  }
+  const handleMono = useStableFn(() => {
+    navigation.push('Mono', { monoId: `character/${$.monoId}`, _name: name })
+    t('交易.跳转', { to: 'Mono', monoId: $.monoId })
+  })
 
-  const fluctuationStyle: ViewStyle[] = [styles.fluctuation, _.ml.sm]
-  if (fluctuation < 0) {
-    fluctuationStyle.push(styles.danger)
-  } else if (fluctuation > 0) {
-    fluctuationStyle.push(styles.success)
-  } else {
-    fluctuationStyle.push(styles.plain)
-  }
+  const handleSacrifice = useStableFn(() => {
+    const { form, monoId } = $.params
+    if (form === 'sacrifice') navigation.goBack()
+    else navigation.push('TinygrailSacrifice', { monoId, form: 'deal' })
+    t('交易.跳转', { to: 'TinygrailSacrifice', monoId: $.monoId })
+  })
+
+  const handleKline = useStableFn(() => {
+    t('交易.跳转', { to: 'GrailKlineModal', monoId: $.monoId })
+  })
 
   return (
     <>
-      <StatusBarPlaceholder style={styles.dark} />
+      <StatusBarPlaceholder style={styles.background} />
       <Flex style={styles.container}>
-        <Flex.Item>
-          <Flex>
-            <IconBack style={styles.back} navigation={navigation} color={_.colorTinygrailPlain} />
-            {!!icon && (
-              <GrailAvatar
-                style={styles.avatar}
-                icon={icon}
-                size={36}
-                name={name}
-                onPress={() => {
-                  navigation.push('Mono', {
-                    monoId: `character/${$.monoId}`,
-                    _name: name
-                  })
-
-                  t('交易.跳转', {
-                    to: 'Mono',
-                    monoId: $.monoId
-                  })
-                }}
-              />
-            )}
-            <Flex.Item style={_.ml.sm}>
-              <Flex>
-                <Rank value={rank} />
-                <Text
-                  type='tinygrailPlain'
-                  size={name.length > 12 ? 11 : name.length > 8 ? 12 : 13}
-                  numberOfLines={1}
-                  lineHeight={13}
-                  bold
-                  shrink
-                >
-                  {name}
-                </Text>
-                <Text style={_.ml.xs} type='ask' size={11} bold lineHeight={13}>
-                  lv{level}
-                </Text>
-                <Text style={fluctuationStyle} size={10} lineHeight={14} align='center' bold>
-                  {fluctuationText}
-                </Text>
-              </Flex>
-              <Text style={_.mt.xs} type='tinygrailText' size={10} bold>
-                #{$.monoId} / +{toFixed(rate, 1)} (
-                {Number(toFixed(calculateRate(rate, rank, stars), 1))})
+        <IconBack style={styles.back} navigation={navigation} color={_.colorTinygrailPlain} />
+        <GrailRow
+          style={styles.row}
+          id={$.monoId}
+          icon={icon}
+          name={name}
+          onAvatarPress={handleMono}
+          title={
+            <>
+              <Rank value={rank} size={BADGE_CAPTION.size} lineHeight={BADGE_CAPTION.lineHeight} />
+              <Text
+                style={styles.name}
+                type='tinygrailPlain'
+                size={getVisualLength(name) > 10 ? 12 : 13}
+                lineHeight={15}
+                numberOfLines={1}
+                bold
+              >
+                {name}
               </Text>
-            </Flex.Item>
-          </Flex>
-        </Flex.Item>
-        <Flex style={_.mr._sm}>
-          <IconTouchable
-            name='md-workspaces-outline'
-            color={_.colorTinygrailPlain}
-            onPress={() => {
-              t('交易.跳转', {
-                to: 'TinygrailSacrifice',
-                monoId: $.monoId
-              })
-
-              const { form, monoId } = $.params
-              if (form === 'sacrifice') {
-                navigation.goBack()
-                return
-              }
-
-              navigation.push('TinygrailSacrifice', {
-                monoId,
-                form: 'deal'
-              })
-            }}
-          />
-          <IconTouchable
-            name='md-waterfall-chart'
-            color={_.colorTinygrailPlain}
-            onPress={() => {
-              t('交易.跳转', {
-                to: 'TinygrailTrade',
-                monoId: $.monoId
-              })
-
-              const { form, monoId } = $.params
-              if (form === 'trade') {
-                navigation.goBack()
-                return
-              }
-
-              navigation.push('TinygrailTrade', {
-                monoId,
-                form: 'deal'
-              })
-            }}
-          />
-        </Flex>
+              <Level style={styles.level} value={level} st={st} />
+            </>
+          }
+          right={
+            <Text style={stl(styles.quote, quote)} {...BADGE_CAPTION} bold>
+              {`${fluctuation > 0 ? '+' : ''}${toFixed(fluctuation, 2)}%`}
+            </Text>
+          }
+          meta={
+            <>
+              <GrailBadge style={styles.id}>{`#${$.monoId}`}</GrailBadge>
+              {dividend && (
+                <GrailBadge
+                  tone='gold'
+                  items={dividend.sub ? [dividend.main, dividend.sub] : [dividend.main]}
+                />
+              )}
+            </>
+          }
+        />
+        <GrailHeaderIcon name='sacrifice' onPress={handleSacrifice} />
+        <GrailKlineButton id={$.monoId} name={name} last onOpen={handleKline} />
       </Flex>
     </>
   )

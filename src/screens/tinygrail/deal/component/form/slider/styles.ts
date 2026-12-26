@@ -1,43 +1,25 @@
 /*
  * @Author: czy0729
  * @Date: 2024-12-28 11:12:26
- * @Last Modified by:   czy0729
- * @Last Modified time: 2024-12-28 11:12:26
+ * @Last Modified by: czy0729
+ * @Last Modified time: 2026-12-27 10:00:00
  */
 import { _ } from '@stores'
+import { CONTROL, SPACE } from '@tinygrail/ui'
 
-export const memoStyles = _.memoStyles(() => ({
-  inputWrap: {
-    paddingLeft: 4,
-    marginTop: -3,
-    borderColor: _.select(_.colorTinygrailBorder, _.colorTinygrailIcon),
-    borderWidth: 1
-  },
-  input: {
-    paddingLeft: _.sm,
-    height: 34,
-    color: _.colorTinygrailPlain,
-    backgroundColor: 'transparent',
-    borderWidth: 0,
-    borderRadius: 0
-  },
-  placeholder: {
-    position: 'absolute',
-    zIndex: 100,
-    top: 9,
-    right: 12
-  },
-  balance: {
-    marginTop: 16
-  },
-  slider: {
-    minHeight: 44,
-    marginTop: _.sm
-  },
-  sliderWrap: {
-    width: '100%'
-  },
+export const styles = _.create({
   max: {
-    paddingVertical: _.sm
+    width: CONTROL.touch,
+    height: CONTROL.touch,
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  range: {
+    marginRight: CONTROL.touch,
+    paddingHorizontal: SPACE.row
+  },
+  total: {
+    gap: SPACE.inline,
+    minHeight: CONTROL.touch
   }
-}))
+})

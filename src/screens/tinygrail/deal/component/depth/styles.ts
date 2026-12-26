@@ -2,64 +2,61 @@
  * @Author: czy0729
  * @Date: 2022-11-08 20:32:35
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-04-13 19:44:27
+ * @Last Modified time: 2026-12-27 10:00:00
  */
+import { flexStyle } from '@components'
 import { _ } from '@stores'
+import { CONTROL, SPACE } from '@tinygrail/ui'
+import { cutStyles, ROW_HEIGHT } from '../../styles'
 
-export const memoStyles = _.memoStyles(() => ({
-  container: {
-    paddingVertical: _.sm
-  },
+export const DEPTH_LEVELS = 5
+const BAR_HEIGHT = ROW_HEIGHT - SPACE.micro
+
+export function barGradient(color: string) {
+  const fade = (alpha: number) => color.replace('rgb(', 'rgba(').replace(')', `, ${alpha})`)
+  return {
+    colors: [fade(_.isDark ? 0.32 : 0.24), fade(_.isDark ? 0.1 : 0.07)],
+    start: { x: 0, y: 0 },
+    end: { x: 1, y: 0 },
+    hue: false
+  } as const
+}
+
+export const styles = _.create({
   header: {
-    paddingLeft: _.sm,
-    paddingRight: _.wind
+    minHeight: ROW_HEIGHT
   },
   list: {
-    minHeight: 128
+    flexGrow: 1,
+    minHeight: ROW_HEIGHT * DEPTH_LEVELS
   },
   current: {
-    paddingVertical: _.sm,
-    paddingHorizontal: _.sm
+    flexShrink: 1,
+    minHeight: CONTROL.touch,
+    justifyContent: 'center',
+    marginRight: SPACE.inline
   },
-  currentPrice: {
-    marginLeft: -4
+  level: {
+    justifyContent: 'center'
   },
-  block: {
-    width: '100%',
-    marginVertical: -_.hairlineWidth
+  row: {
+    ...flexStyle(),
+    minHeight: ROW_HEIGHT
   },
-  item: {
-    width: '100%',
-    paddingVertical: 5
-  },
-  depthBids: {
+  mark: {
     position: 'absolute',
-    zIndex: -1,
-    top: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: _.colorDepthBid
+    left: -SPACE.block
   },
-  depthAsks: {
+  bar: {
     position: 'absolute',
-    zIndex: -1,
-    top: 0,
     right: 0,
-    bottom: 0,
-    backgroundColor: _.colorDepthAsk
+    height: BAR_HEIGHT,
+    overflow: 'hidden'
   },
-  dotBid: {
-    width: 5,
-    height: 5,
-    marginLeft: -5,
-    borderRadius: 5,
-    backgroundColor: _.colorBid
+  fill: {
+    flex: 1,
+    opacity: 0.62
   },
-  dotAsk: {
-    width: 5,
-    height: 5,
-    marginLeft: -5,
-    borderRadius: 5,
-    backgroundColor: _.colorAsk
-  }
-}))
+  pressed: { opacity: 1 },
+  ...cutStyles(BAR_HEIGHT)
+})

@@ -11,6 +11,7 @@ import { Popover } from '@_'
 import { _, tinygrailStore, useStore } from '@stores'
 import { confirm } from '@utils'
 import { t } from '@utils/fetch'
+import { GrailHeaderIcon } from '@tinygrail/ui'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
@@ -72,15 +73,7 @@ function Btns() {
           <Iconfont name='md-menu' color={_.colorTinygrailPlain} size={20} />
         </Flex>
       </Popover>
-      <Touchable
-        accessibilityRole='button'
-        accessibilityLabel='星之力日志'
-        onPress={$.onToggleLogs}
-      >
-        <Flex style={styles.btn} justify='center'>
-          <Iconfont name='md-menu-open' color={_.colorTinygrailPlain} size={20} />
-        </Flex>
-      </Touchable>
+      <GrailHeaderIcon name='starLogs' style={styles.btn} onPress={$.onToggleLogs} />
     </>
   )
 }

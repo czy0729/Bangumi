@@ -155,6 +155,10 @@ export const HEADER_ICON = {
   trailingGap: SPACE.micro,
   /** 同名义 size 下字形墨迹差异补偿: 偏小轮廓放大、实心方块收小 */
   sizes: {
+    sacrifice: 22,
+    kline: 22,
+    deal: 22,
+    starLogs: 22,
     'md-grid-view': 18,
     'md-menu': 21,
     'md-menu-open': 21,

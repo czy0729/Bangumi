@@ -8,7 +8,6 @@ import { tinygrailStore } from '@stores'
 import { confirm, feedback, info, toFixed } from '@utils'
 import { queue, t } from '@utils/fetch'
 import Computed from './computed'
-import { NAMESPACE } from './ds'
 
 export default class Action extends Computed {
   private _prev: string | number = 0
@@ -130,22 +129,8 @@ export default class Action extends Computed {
     })
   }
 
-  /** 切换冰山委托 */
-  switchIsIce = () => {
-    const value = !this.state.isIce
-    this.setState({
-      isIce: value
-    })
-    this.saveStorage(NAMESPACE)
-
-    t('交易.切换冰山', {
-      monoId: this.monoId,
-      isIce: value
-    })
-  }
-
   /** 挂单 */
-  doSubmit = () => {
+  doSubmit = (isIce: boolean) => {
     const { value, amount } = this.state
     if (!amount) {
       info('数量不能 0')
@@ -157,24 +142,31 @@ export default class Action extends Computed {
       return
     }
 
-    if (this.isBid && Number(value) * amount > 20000) {
+    const { isBid } = this
+    const submit = () => this.doSubmitConfirm(isBid, isIce, value, amount)
+    if (isBid && Number(value) * amount > 20000) {
       confirm(
-        `金额较大，当前买入 ${amount}股 * ${value}，确定？`,
-        this.doSubmitConfirm,
+        `金额较大，当前${isIce ? '冰山' : ''}买入 ${amount}股 * ${value}，确定？`,
+        submit,
         '小圣杯助手'
       )
       return
     }
 
-    this.doSubmitConfirm()
+    submit()
   }
 
   /** 挂单 */
-  doSubmitConfirm = async () => {
-    const { value, amount, isIce } = this.state
+  private doSubmitConfirm = async (
+    isBid: boolean,
+    isIce: boolean,
+    value: string | number,
+    amount: number
+  ) => {
+    if (this.state.loading) return
     t('交易.挂单', {
       monoId: this.monoId,
-      type: this.isBid ? 'bid' : 'asks'
+      type: isBid ? 'bid' : 'asks'
     })
 
     this.setState({
@@ -183,10 +175,10 @@ export default class Action extends Computed {
 
     // 拆单
     const splits = splitAmount(amount)
-    let result: any
+    let result: unknown
 
     for (const item of splits) {
-      result = await tinygrailStore[this.isBid ? 'doBid' : 'doAsk']({
+      result = await tinygrailStore[isBid ? 'doBid' : 'doAsk']({
         monoId: this.monoId,
         price: value,
         amount: item,

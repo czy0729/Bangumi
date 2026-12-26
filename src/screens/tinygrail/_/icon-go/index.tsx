@@ -5,9 +5,10 @@
  * @Last Modified time: 2026-04-09 09:24:24
  */
 import { observer } from 'mobx-react'
-import { Flex, Iconfont, Text } from '@components'
+import { Flex, Text } from '@components'
 import { Popover } from '@_'
 import { _ } from '@stores'
+import { GrailGlyph } from '@tinygrail/ui'
 import { DATA, HIT_SLOP } from './ds'
 import { styles } from './styles'
 
@@ -17,7 +18,7 @@ function IconGo({ $ }) {
   return (
     <Popover style={styles.touch} data={DATA} hitSlop={HIT_SLOP} onSelect={$.onSelectGo}>
       <Flex>
-        <Iconfont name='md-read-more' size={24} color={_.colorTinygrailPlain} />
+        <GrailGlyph name='listGo' size={24} />
         <Text style={_.ml.xs} type='tinygrailPlain' size={13} bold>
           {go}
         </Text>

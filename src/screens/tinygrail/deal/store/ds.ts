@@ -4,13 +4,11 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2024-12-27 09:10:35
  */
-import { COMPONENT } from '../ds'
-
-export const NAMESPACE = `Screen${COMPONENT}` as const
+import type { Loaded } from '@types'
 
 export const DEFAULT_TYPE = 'bid'
 
-export const EXCLUDE_STATE = {
+export const STATE = {
   /** 买卖类型 */
   type: DEFAULT_TYPE,
 
@@ -24,13 +22,7 @@ export const EXCLUDE_STATE = {
   expand: false,
 
   /** 是否请求中 */
-  loading: false
-}
+  loading: false,
 
-export const STATE = {
-  ...EXCLUDE_STATE,
-
-  /** 是否冰山委托 */
-  isIce: false,
-  _loaded: false
+  _loaded: false as Loaded
 }

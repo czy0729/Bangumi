@@ -5,11 +5,12 @@
  * @Last Modified time: 2025-07-02 16:24:17
  */
 import { observer } from 'mobx-react'
-import { Flex, Iconfont } from '@components'
+import { Flex } from '@components'
 import { IconTouchable, Popover } from '@_'
 import { _, tinygrailStore } from '@stores'
 import { t } from '@utils/fetch'
 import TinygrailIconGo from '@tinygrail/_/icon-go'
+import { GrailGlyph } from '@tinygrail/ui'
 import {
   DATA,
   DATA_ICO,
@@ -111,7 +112,7 @@ function Right({ $ }: Ctx) {
             }
           }}
         >
-          <Iconfont name='md-menu-open' color={_.colorTinygrailPlain} />
+          <GrailGlyph name='batch' size={22} />
         </Popover>
       )}
     </Flex>

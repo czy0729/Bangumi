@@ -15,8 +15,9 @@ import { memoStyles } from './styles'
 
 import type { Props } from './types'
 
-function GrailSegment({ options, value, onChange, size = 'default', style }: Props) {
+function GrailSegment({ options, value, activeColor, onChange, size = 'default', style }: Props) {
   const styles = memoStyles()
+  const selectedText = activeColor ? { color: activeColor } : styles.accent
   const isMini = size === 'mini'
   const fontSize = isMini ? MINI_FONT_SIZE : DEFAULT_FONT_SIZE
 
@@ -40,7 +41,7 @@ function GrailSegment({ options, value, onChange, size = 'default', style }: Pro
             }}
           >
             <Text
-              style={active ? styles.accent : styles.secondary}
+              style={active ? selectedText : styles.secondary}
               type='tinygrailPlain'
               size={fontSize}
               bold={active}

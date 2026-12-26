@@ -1,45 +1,53 @@
 /*
  * @Author: czy0729
  * @Date: 2024-12-28 11:14:00
- * @Last Modified by:   czy0729
- * @Last Modified time: 2024-12-28 11:14:00
+ * @Last Modified by: czy0729
+ * @Last Modified time: 2026-12-27 10:00:00
  */
+import { flexStyle } from '@components'
 import { _ } from '@stores'
+import { COLOR_LINE, COLOR_WASH, CONTROL, RADIUS, SPACE } from '@tinygrail/ui'
+
+const SIGN_SIZE = 12
 
 export const memoStyles = _.memoStyles(() => ({
-  stepper: {
-    paddingLeft: 4,
-    borderColor: _.select(_.colorTinygrailBorder, _.colorTinygrailIcon),
-    borderWidth: 1
+  field: {
+    backgroundColor: _.select(...COLOR_WASH),
+    borderRadius: RADIUS.sm,
+    overflow: 'hidden'
   },
   input: {
-    paddingLeft: _.sm,
-    height: 34,
-    color: _.colorTinygrailPlain,
-    backgroundColor: 'transparent',
-    borderWidth: 0,
-    borderRadius: 0
+    height: CONTROL.small,
+    paddingHorizontal: SPACE.row,
+    backgroundColor: 'transparent'
+  },
+  inputText: {
+    fontSize: 14
+  },
+  divider: {
+    height: _.hairlineWidth,
+    marginHorizontal: SPACE.row,
+    backgroundColor: _.select(...COLOR_LINE)
+  },
+  unit: {
+    width: CONTROL.small
   },
   step: {
-    width: 36,
-    height: 32
-  },
-  stepMinus: {
-    borderLeftWidth: 1,
-    borderLeftColor: _.select(_.colorTinygrailBorder, _.colorTinygrailIcon)
+    ...flexStyle({ justify: 'center' }),
+    width: CONTROL.small,
+    height: CONTROL.small
   },
   minus: {
-    width: 14,
+    width: SIGN_SIZE,
     height: 1,
-    backgroundColor: _.colorTinygrailText
+    backgroundColor: _.colorTinygrailPlain
   },
   plus: {
     position: 'absolute',
-    zIndex: 1,
-    top: 9,
-    left: 17,
+    top: (CONTROL.small - SIGN_SIZE) / 2,
+    left: (CONTROL.small - 1) / 2,
     width: 1,
-    height: 14,
-    backgroundColor: _.colorTinygrailText
+    height: SIGN_SIZE,
+    backgroundColor: _.colorTinygrailPlain
   }
 }))

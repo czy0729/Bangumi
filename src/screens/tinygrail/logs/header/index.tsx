@@ -8,10 +8,11 @@
  */
 import { useCallback } from 'react'
 import { observer } from 'mobx-react'
-import { Flex, Iconfont, Text } from '@components'
+import { Flex, Text } from '@components'
 import { Popover } from '@_'
-import { _, useStore } from '@stores'
+import { useStore } from '@stores'
 import TinygrailHeader from '@tinygrail/_/header'
+import { GrailGlyph } from '@tinygrail/ui'
 import { HM } from '../ds'
 import { GO_DATA, ICON_GO_SIZE } from './ds'
 import { styles } from './styles'
@@ -25,7 +26,7 @@ function Header() {
     () => (
       <Popover style={styles.touch} data={GO_DATA} value={go} onSelect={$.onSelectGo}>
         <Flex align='center'>
-          <Iconfont name='md-read-more' size={ICON_GO_SIZE} color={_.colorTinygrailPlain} />
+          <GrailGlyph name='listGo' size={ICON_GO_SIZE} />
           <Text style={styles.label} type='tinygrailPlain' size={13} bold>
             {go}
           </Text>

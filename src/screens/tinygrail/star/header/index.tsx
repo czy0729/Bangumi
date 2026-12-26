@@ -18,7 +18,7 @@ function Header() {
   const { onToggleLogs } = $
 
   const headerRight = useCallback(
-    () => <GrailHeaderIcon name='md-menu-open' last onPress={onToggleLogs} />,
+    () => <GrailHeaderIcon name='starLogs' last onPress={onToggleLogs} />,
     [onToggleLogs]
   )
 

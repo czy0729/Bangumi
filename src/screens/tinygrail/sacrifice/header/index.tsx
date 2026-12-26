@@ -13,7 +13,7 @@ import { _, useStore } from '@stores'
 import { copy, getVisualLength, open } from '@utils'
 import { t } from '@utils/fetch'
 import { useStableFn } from '@utils/hooks'
-import { SPACE } from '@tinygrail/ui'
+import { GrailHeaderIcon, SPACE } from '@tinygrail/ui'
 import Avatar from '../component/info/avatar'
 import { HEADER_TITLE_RIGHT, memoStyles } from './styles'
 
@@ -132,9 +132,7 @@ function Header({ onBackPress }: Props) {
   })
   const handleHeaderRight = useStableFn(() => (
     <View style={styles.right}>
-      <Touchable style={styles.button} accessibilityLabel='交易' onPress={handleDeal}>
-        <Iconfont name='md-attach-money' size={21} color={_.colorTinygrailPlain} />
-      </Touchable>
+      <GrailHeaderIcon name='deal' style={styles.button} onPress={handleDeal} />
       <Popover data={MENU} onSelect={handleMenu}>
         <View style={styles.button}>
           <Iconfont name='md-menu' size={21} color={_.colorTinygrailPlain} />

@@ -5,3 +5,5 @@
  * @Last Modified time: 2024-12-28 05:45:42
  */
 export const COMPONENT = 'TinygrailDeal'
+
+export const COMPACT_HEIGHT = 720

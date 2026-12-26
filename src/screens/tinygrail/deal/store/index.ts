@@ -6,7 +6,7 @@
  */
 import { getTimestamp } from '@utils'
 import Action from './action'
-import { DEFAULT_TYPE, EXCLUDE_STATE, NAMESPACE } from './ds'
+import { DEFAULT_TYPE, STATE } from './ds'
 
 export default class ScreenTinygrailDeal extends Action {
   init = async () => {
@@ -14,11 +14,9 @@ export default class ScreenTinygrailDeal extends Action {
     const current = getTimestamp()
     const needFetch = !_loaded || current - Number(_loaded) > 60
 
-    const state = await this.getStorage(NAMESPACE)
     const { type = DEFAULT_TYPE } = this.params
     this.setState({
-      ...state,
-      ...EXCLUDE_STATE,
+      ...STATE,
       type,
       _loaded: needFetch ? current : _loaded
     })

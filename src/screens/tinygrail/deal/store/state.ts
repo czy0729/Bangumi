@@ -6,7 +6,7 @@
  */
 import { observable } from 'mobx'
 import Store from '@utils/store'
-import { EXCLUDE_STATE, NAMESPACE, STATE } from './ds'
+import { STATE } from './ds'
 
 import type { Params } from '../types'
 
@@ -14,8 +14,4 @@ export default class State extends Store<typeof STATE> {
   params: Params
 
   state = observable(STATE)
-
-  save = () => {
-    return this.saveStorage(NAMESPACE, EXCLUDE_STATE)
-  }
 }

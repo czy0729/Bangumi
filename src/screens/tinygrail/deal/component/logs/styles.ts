@@ -1,24 +1,28 @@
 /*
  * @Author: czy0729
  * @Date: 2022-11-08 20:39:55
- * @Last Modified by:   czy0729
- * @Last Modified time: 2022-11-08 20:39:55
+ * @Last Modified by: czy0729
+ * @Last Modified time: 2026-12-27 10:00:00
  */
+import { flexStyle } from '@components'
 import { _ } from '@stores'
+import { CONTROL, SPACE } from '@tinygrail/ui'
 
-export const memoStyles = _.memoStyles(() => ({
-  container: {
-    minHeight: 120,
-    paddingVertical: _.md,
-    paddingHorizontal: _.wind,
-    borderTopWidth: _.sm,
-    borderTopColor: _.colorTinygrailBg
+export const styles = _.create({
+  cancelAll: {
+    marginLeft: 'auto',
+    paddingLeft: SPACE.row,
+    paddingVertical: SPACE.inline
   },
-  item: {
-    width: '100%'
+  row: {
+    minHeight: CONTROL.chip
+  },
+  price: {
+    gap: SPACE.inline
   },
   cancel: {
-    paddingVertical: _.sm,
-    paddingLeft: _.sm
+    ...flexStyle({ justify: 'end' }),
+    width: CONTROL.chip,
+    height: CONTROL.chip
   }
-}))
+})

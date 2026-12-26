@@ -4,7 +4,8 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-02-07 08:00:24
  */
-import type { IconfontNames, Paths } from '@types'
+import type { Paths } from '@types'
+import type { GrailGlyphName } from '@tinygrail/ui'
 
 export type Destination = {
   title: string
@@ -13,4 +14,4 @@ export type Destination = {
 
 export type TradeType = 'bid' | 'asks' | 'auction'
 
-export type Tool = Destination & { icon: IconfontNames }
+export type Tool = Destination & { icon: GrailGlyphName }

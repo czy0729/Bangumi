@@ -2,142 +2,102 @@
  * @Author: czy0729
  * @Date: 2019-09-12 19:58:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-02-07 21:41:09
+ * @Last Modified time: 2026-12-27 10:00:00
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, Text, Touchable } from '@components'
-import { _, useStore } from '@stores'
+import { useStore } from '@stores'
 import { formatNumber, getTimestamp, info, lastDate } from '@utils'
 import { t } from '@utils/fetch'
-import { memoStyles } from './styles'
+import { useStableFn } from '@utils/hooks'
+import { GrailBadge, GrailMoreLink } from '@tinygrail/ui'
+import { memoStyles as commonStyles } from '../../styles'
+import { QuantityBar } from '../depth'
+import { RECORD_LIMIT, RECORD_SIDES } from './ds'
+import { styles } from './styles'
 
+import type { TinygrailOrderRecord } from '@types'
 import type { Ctx } from '../../types'
-
-const LIMIT = 10
 
 /** 交易记录 */
 function Records() {
   const { $ } = useStore<Ctx>()
-
-  const styles = memoStyles()
-
+  const ui = commonStyles()
   const { expand } = $.state
   const { bidHistory, askHistory } = $.userLogs
-  const needShowExpand = bidHistory.length > LIMIT || askHistory.length > LIMIT
+  const needShowExpand = bidHistory.length > RECORD_LIMIT || askHistory.length > RECORD_LIMIT
 
-  const sliceList = list => list.filter((_item, index) => expand || index < LIMIT)
-
-  const getText = (
-    item,
-    {
-      typeMap,
-      sign
-    }: {
-      typeMap: Record<number, string>
-      sign: '+' | '-'
-    }
-  ) => {
+  const handleInfo = useStableFn((item: TinygrailOrderRecord, sign: string) => {
     const total = item.price * item.amount
-
-    if (typeMap[item.type]) return typeMap[item.type]
-    if (item.price) return `${sign}${formatNumber(total, 2, $.short)}`
-    return lastDate(getTimestamp(String(item.time).replace('T', ' ')))
-  }
-
-  const renderList = (
-    list,
-    {
-      title,
-      titleType,
-      typeMap,
-      sign
-    }: {
-      title: string
-      titleType: any
-      typeMap: Record<number, string>
-      sign: '+' | '-'
-    }
-  ) => (
-    <Flex.Item>
-      <Text style={_.mb.sm} type={titleType} size={16}>
-        {title}
-      </Text>
-
-      {list.length === 0 && <Text type='tinygrailText'>-</Text>}
-
-      {sliceList(list).map((item, index) => {
-        const total = item.price * item.amount
-        const text = getText(item, { typeMap, sign })
-
-        return (
-          <Touchable
-            key={index}
-            style={styles.item}
-            onPress={() => {
-              let text = String(item.time).replace('T', ' ')
-              text += ` · ${lastDate(getTimestamp(item.time))}`
-              if (total) text += ` (${sign}${formatNumber(total, 2, $.short)})`
-              info(text)
-
-              t('交易.显示时间', {
-                monoId: $.monoId
-              })
-            }}
-          >
-            <Flex>
-              <Flex.Item>
-                <Text type='tinygrailPlain' size={12}>
-                  {formatNumber(item.price)} /{' '}
-                  <Text type='tinygrailText' size={12}>
-                    {formatNumber(item.amount, 0)}
-                  </Text>
-                </Text>
-              </Flex.Item>
-              <Text type='tinygrailText' size={12}>
-                {text}
-              </Text>
-            </Flex>
-          </Touchable>
-        )
-      })}
-    </Flex.Item>
-  )
+    let text = String(item.time).replace('T', ' ')
+    text += ` · ${lastDate(getTimestamp(item.time))}`
+    if (total) text += ` (${sign}${formatNumber(total, 2, $.short)})`
+    info(text)
+    t('交易.显示时间', { monoId: $.monoId })
+  })
 
   return (
-    <View style={styles.container}>
-      <Flex align='start'>
-        {renderList(bidHistory, {
-          title: '买入记录',
-          titleType: 'bid',
-          sign: '-',
-          typeMap: {
-            5: '刮刮乐',
-            4: '竞拍',
-            3: '道标'
-          }
-        })}
-
-        <View style={_.ml.md} />
-
-        {renderList(askHistory, {
-          title: '卖出记录',
-          titleType: 'ask',
-          sign: '+',
-          typeMap: {
-            5: '刮刮乐',
-            3: '道标',
-            2: '献祭'
-          }
+    <View style={ui.section}>
+      <Flex style={ui.columns} align='start'>
+        {RECORD_SIDES.map(({ key, title, sign, typeMap }) => {
+          const source = key === 'bid' ? bidHistory : askHistory
+          const maxAmount = source.reduce((max, item) => Math.max(max, item.amount), 0)
+          const list = expand ? source : source.slice(0, RECORD_LIMIT)
+          return (
+            <View key={key} style={key === 'bid' ? ui.left : ui.right}>
+              <Flex style={ui.heading}>
+                <Text type={key} size={13} lineHeight={18} bold>
+                  {title}
+                </Text>
+              </Flex>
+              {!list.length && (
+                <Text type='tinygrailText' size={12} lineHeight={20}>
+                  暂无记录
+                </Text>
+              )}
+              {list.map((item, index) => {
+                const tag = item.type != null && typeMap[item.type]
+                return (
+                  <Touchable
+                    key={`${item.id}-${index}`}
+                    style={styles.row}
+                    accessibilityRole='button'
+                    onPress={() => handleInfo(item, sign)}
+                  >
+                    <QuantityBar
+                      side={key}
+                      width={maxAmount > 0 ? (item.amount / maxAmount) * 100 : 0}
+                    />
+                    <Text style={ui.number} type='tinygrailPlain' size={11} lineHeight={16}>
+                      {formatNumber(item.price)}
+                      <Text type='tinygrailText' size={11} lineHeight={16}>
+                        {` / ${formatNumber(item.amount, 0)}`}
+                      </Text>
+                    </Text>
+                    {tag ? (
+                      <GrailBadge>{tag}</GrailBadge>
+                    ) : (
+                      <Text
+                        style={ui.number}
+                        type={item.price ? key : 'tinygrailText'}
+                        size={11}
+                        lineHeight={16}
+                      >
+                        {item.price
+                          ? `${sign}${formatNumber(item.price * item.amount, 2, $.short)}`
+                          : lastDate(getTimestamp(String(item.time).replace('T', ' ')))}
+                      </Text>
+                    )}
+                  </Touchable>
+                )
+              })}
+            </View>
+          )
         })}
       </Flex>
-
       {needShowExpand && (
-        <Touchable style={styles.expand} onPress={$.toggleExpand}>
-          <Text type='warning' align='center'>
-            {expand ? '收起' : '展开'}
-          </Text>
-        </Touchable>
+        <GrailMoreLink title={expand ? '收起' : '展开'} onPress={$.toggleExpand} />
       )}
     </View>
   )
