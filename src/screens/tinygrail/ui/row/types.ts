@@ -26,6 +26,10 @@ export type RowAvatarProps = {
 
 export type RowProps = RowAvatarProps & {
   onPress?: () => void
+  /** meta 区点击行为，不传则复用 onPress */
+  onMetaPress?: () => void
+  /** 不渲染头像槽位 */
+  hideAvatar?: boolean
   title?: ReactNode
   right?: ReactNode
   menu?: ReactNode

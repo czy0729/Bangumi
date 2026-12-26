@@ -2,97 +2,123 @@
  * @Author: czy0729
  * @Date: 2019-09-19 00:42:30
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-02-06 14:57:13
+ * @Last Modified time: 2026-12-26 22:00:00
+ *
+ * 资金日志行
  */
-import { View } from 'react-native'
+import { useEffect, useRef } from 'react'
 import { observer } from 'mobx-react'
 import { Flex, Iconfont, Text, Touchable } from '@components'
 import { _, systemStore, useStore } from '@stores'
 import { formatNumber } from '@utils'
+import { useNavigation } from '@utils/hooks'
 import TinygrailStatus from '@tinygrail/_/status'
 import { tinygrailLastDate } from '@tinygrail/_/utils'
-import { TABS } from '../../ds'
-import Avatar from './avatar'
+import { GrailRow } from '@tinygrail/ui'
 import Change from './change'
-import { calculatePricePerShare, getOnPress, insertNewlineBeforeSecondBracket } from './utils'
+import Description from './description'
+import { getOnPress } from './utils'
 import { ITEMS } from './ds'
 import { memoStyles } from './styles'
 
-import type { MonoId } from '@types'
+import type { Id } from '@types'
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
-function Item({ balance, desc = '', change, time, charaId }: Props) {
-  const { $, navigation } = useStore<Ctx>()
+function Item({ balance, desc = '', change, amount = 0, time, charaId }: Props) {
+  const { $ } = useStore<Ctx>()
+  const navigation = useNavigation()
+  const { go } = $.state
+  const linkPressedRef = useRef(false)
+  const linkTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   const styles = memoStyles()
-
-  const { page } = $.state
-  if (TABS[page].title === '道具') {
-    const { itemsType } = $.state
-    if (itemsType && itemsType !== '全部' && !desc.includes(itemsType)) return null
-  }
-
-  let id = charaId
-  let icons: string
-  let handlePress: () => void
+  let id: Id = charaId
+  let handlePress: (() => void) | undefined
 
   if (ITEMS.some(item => desc.includes(item))) {
-    // 这些类型有 charaId
-    icons = $.icons(charaId)
-    handlePress = getOnPress(charaId, $.state.go, navigation)
+    handlePress = getOnPress(charaId, go, navigation)
   } else {
-    // 竞拍、ICO 根据 #id
     const match = desc.match(/#\d+/g)
     if (match) {
-      const charaId = match[0].replace('#', '') as MonoId
-      if (charaId) {
-        id = charaId
-        icons = $.icons(charaId)
-        handlePress = getOnPress(charaId, $.state.go, navigation)
+      const nextId = match[0].replace('#', '')
+      if (nextId) {
+        id = nextId
+        handlePress = getOnPress(nextId, go, navigation)
       }
     }
   }
 
-  const perShare = calculatePricePerShare(desc, change)
+  useEffect(() => {
+    return () => {
+      if (linkTimerRef.current) clearTimeout(linkTimerRef.current)
+    }
+  }, [])
+  const handleDescriptionLinkPress = () => {
+    linkPressedRef.current = true
+    if (linkTimerRef.current) clearTimeout(linkTimerRef.current)
+    linkTimerRef.current = setTimeout(() => {
+      linkPressedRef.current = false
+    }, 100)
+  }
+  const handleMetaPress = handlePress
+    ? () => {
+        if (linkPressedRef.current) return
 
-  const elPress = (
-    <Flex>
-      <Change desc={desc} change={change} />
-      <Iconfont name='md-navigate-next' color={_.colorTinygrailText} />
+        handlePress()
+      }
+    : undefined
+
+  const elChange = (
+    <Flex style={styles.change} align='center'>
+      <Change desc={desc} change={change} amount={amount} />
+      {!!handlePress && (
+        <Iconfont name='md-navigate-next' size={18} color={_.colorTinygrailText} />
+      )}
     </Flex>
   )
 
   return (
-    <Flex style={styles.container}>
-      <Flex.Item style={styles.content}>
-        <Text type='tinygrailPlain' size={15} bold>
-          {formatNumber(balance, 2, systemStore.setting.xsbShort)}{' '}
-          <Text type='tinygrailText' size={12} lineHeight={15}>
-            {' '}
+    <GrailRow
+      hideAvatar
+      id={id}
+      monoId={id}
+      onPress={handlePress}
+      onMetaPress={handleMetaPress}
+      title={
+        <Flex style={styles.head} align='center'>
+          <Text
+            style={styles.balance}
+            type='tinygrailPlain'
+            size={15}
+            lineHeight={20}
+            bold
+            numberOfLines={1}
+          >
+            {formatNumber(balance, 2, systemStore.setting.xsbShort)}
+          </Text>
+          <Text
+            style={styles.time}
+            type='tinygrailText'
+            size={12}
+            lineHeight={16}
+            shrink
+            numberOfLines={1}
+          >
             {tinygrailLastDate(time)}
           </Text>
-        </Text>
-        <Flex style={_.mt.sm}>
-          <Avatar charaId={charaId} icons={icons} onPress={handlePress} />
-          <Flex.Item>
-            <Text type='tinygrailPlain' size={12} lineHeight={14}>
-              {insertNewlineBeforeSecondBracket(desc)}
-            </Text>
-            {!!perShare && (
-              <Text type='tinygrailText' size={12} lineHeight={14}>
-                {perShare}
-              </Text>
-            )}
-          </Flex.Item>
         </Flex>
-      </Flex.Item>
-
-      <View style={_.mr._sm}>
-        {handlePress ? <Touchable onPress={handlePress}>{elPress}</Touchable> : elPress}
-        <TinygrailStatus style={styles.status} id={id} showMenu />
-      </View>
-    </Flex>
+      }
+      right={handlePress ? <Touchable onPress={handlePress}>{elChange}</Touchable> : elChange}
+      meta={
+        <Description desc={desc} relatedId={charaId} onLinkPress={handleDescriptionLinkPress} />
+      }
+      status={
+        <Flex style={styles.status} align='center'>
+          <TinygrailStatus id={id} showMenu gems />
+        </Flex>
+      }
+    />
   )
 }
 

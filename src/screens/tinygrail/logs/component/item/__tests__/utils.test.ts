@@ -4,54 +4,97 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-04 05:36:35
  *
- * 验证资金日志条目: 长描述换行、成交均价计算与跳转目标映射
+ * 验证资金日志条目: 描述解析与跳转目标映射
  */
 jest.mock('@utils/fetch', () => ({
   t: jest.fn()
 }))
 
 import { t } from '@utils/fetch'
-import { calculatePricePerShare, getOnPress, insertNewlineBeforeSecondBracket } from '../utils'
+import {
+  collectCharacterIds,
+  getDuelLogText,
+  getMonoOnPress,
+  getOnPress,
+  parseCharacterSegments
+} from '../utils'
 
 const mockT = t as jest.Mock
 
-describe('insertNewlineBeforeSecondBracket', () => {
-  it('第二个「前插入换行', () => {
-    expect(insertNewlineBeforeSecondBracket('「a」「b」')).toBe('「a」\n「b」')
+describe('getDuelLogText', () => {
+  it('移除圣殿对战请求号', () => {
+    expect(getDuelLogText(`圣殿对战购票 ${'a'.repeat(32)} #12`, 1)).toBe('圣殿对战购票 #12')
+    expect(getDuelLogText(`圣殿对战超时退款 ${'b'.repeat(32)}`, 1)).toBe('圣殿对战超时退款')
   })
 
-  it('不足两个「时原样返回', () => {
-    expect(insertNewlineBeforeSecondBracket('「a」b')).toBe('「a」b')
-    expect(insertNewlineBeforeSecondBracket('纯文本')).toBe('纯文本')
+  it('充能日志补全被消耗角色', () => {
+    expect(getDuelLogText('圣殿对战充能 #12', 34)).toBe('圣殿对战充能 #34 → #12')
+    expect(getDuelLogText('圣殿对战充能 #12', 0)).toBe('圣殿对战充能 #12')
+    expect(getDuelLogText('圣殿对战充能 #34 → #12', 34)).toBe('圣殿对战充能 #34 → #12')
   })
 
-  it('超长描述不处理', () => {
-    const text = `${'「a」'.repeat(15)}`
-    expect(insertNewlineBeforeSecondBracket(text)).toBe(text)
-  })
-
-  it('长度恰好 40 时不处理', () => {
-    const text = `${'「a」'.repeat(13)}x`
-    expect(text).toHaveLength(40)
-    expect(insertNewlineBeforeSecondBracket(text)).toBe(text)
+  it('非圣殿对战原样返回', () => {
+    expect(getDuelLogText('卖出 #12', 34)).toBe('卖出 #12')
   })
 })
 
-describe('calculatePricePerShare', () => {
-  it('按股数计算成交均价', () => {
-    expect(calculatePricePerShare('成交 46股', 92)).toBe('成交均价 ₵2.00')
+describe('parseCharacterSegments', () => {
+  it('按 #id 拆分文本', () => {
+    expect(parseCharacterSegments('圣殿对战充能 #34 → #12')).toEqual([
+      { text: '圣殿对战充能 ' },
+      { text: '#34', id: '34' },
+      { text: ' → ' },
+      { text: '#12', id: '12' }
+    ])
   })
 
-  it('非成交描述返回空串', () => {
-    expect(calculatePricePerShare('挂单', 100)).toBe('')
+  it('没有角色链接时返回整段文本', () => {
+    expect(parseCharacterSegments('卖出「a」')).toEqual([{ text: '卖出「a」' }])
   })
 
-  it('缺少股数返回空串', () => {
-    expect(calculatePricePerShare('成交', 100)).toBe('')
+  it('带出 #id 后的角色名', () => {
+    expect(parseCharacterSegments('使用 #12「测试角色」')).toEqual([
+      { text: '使用 ' },
+      { text: '#12「测试角色」', id: '12', name: '测试角色' }
+    ])
+  })
+})
+
+describe('collectCharacterIds', () => {
+  it('收集所有描述中的角色 Id 并去重', () => {
+    expect(
+      collectCharacterIds([
+        { desc: `圣殿对战购票 ${'a'.repeat(32)} #12`, charaId: 1 },
+        { desc: '圣殿对战充能 #12', charaId: 34 },
+        { desc: '卖出 #99', charaId: 99 }
+      ])
+    ).toEqual([12, 34, 99])
   })
 
-  it('0 股返回空串, 与其它失败分支一致', () => {
-    expect(calculatePricePerShare('成交 0股', 100)).toBe('')
+  it('描述无 #id 的买卖日志回退关联角色', () => {
+    expect(
+      collectCharacterIds([{ desc: '买入 10股', charaId: 5 }, { desc: '分红', charaId: 6 }])
+    ).toEqual([5])
+  })
+})
+
+describe('getMonoOnPress', () => {
+  it('跳转人物页并带角色名', () => {
+    const navigation = { push: jest.fn() } as unknown as Parameters<typeof getOnPress>[2]
+    getMonoOnPress('12', '「测试角色」', navigation)()
+
+    expect(navigation.push).toHaveBeenCalledWith('Mono', {
+      monoId: 'character/12',
+      _name: '「测试角色」'
+    })
+    expect(mockT).toHaveBeenCalledWith('资金日志.跳转', { to: 'Mono', monoId: '12' })
+  })
+
+  it('无角色名时不传 _name', () => {
+    const navigation = { push: jest.fn() } as unknown as Parameters<typeof getOnPress>[2]
+    getMonoOnPress('12', '', navigation)()
+
+    expect(navigation.push).toHaveBeenCalledWith('Mono', { monoId: 'character/12' })
   })
 })
 

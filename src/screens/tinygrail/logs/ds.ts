@@ -18,8 +18,8 @@ export const TABS = [
     key: 'items'
   },
   {
-    title: '刮刮乐',
-    key: 'lottery'
+    title: '圣殿',
+    key: 'temple'
   },
   {
     title: 'ICO',
@@ -36,10 +36,6 @@ export const TABS = [
   {
     title: '竞拍',
     key: 'auction'
-  },
-  {
-    title: '圣殿',
-    key: 'temple'
   },
   {
     title: '分红',

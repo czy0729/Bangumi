@@ -2,23 +2,33 @@
  * @Author: czy0729
  * @Date: 2022-11-09 05:50:34
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-08-29 06:58:55
+ * @Last Modified time: 2026-12-26 22:00:00
+ *
+ * 资金日志行样式
  */
 import { _ } from '@stores'
+import { COLOR_SECONDARY, SPACE } from '@tinygrail/ui'
 
 export const memoStyles = _.memoStyles(() => ({
-  container: {
-    paddingHorizontal: _.wind,
-    backgroundColor: _.colorTinygrailContainer
+  head: {
+    flex: 1,
+    minWidth: 0,
+    gap: SPACE.inline
   },
-  content: {
-    paddingVertical: _.md,
-    paddingRight: _.sm
+  change: {
+    marginLeft: SPACE.block
+  },
+  balance: {
+    flexShrink: 1,
+    fontVariant: ['tabular-nums'] as ['tabular-nums']
+  },
+  time: {
+    flexShrink: 0,
+    color: _.select(...COLOR_SECONDARY),
+    fontVariant: ['tabular-nums'] as ['tabular-nums']
   },
   status: {
-    position: 'absolute',
-    zIndex: 1,
-    right: 0,
-    bottom: -22
+    alignSelf: 'center',
+    paddingLeft: SPACE.inline
   }
 }))

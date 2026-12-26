@@ -902,6 +902,9 @@ export type TinygrailBalanceModel = {
   /** 变动金额 */
   change: number
 
+  /** 变动股数 */
+  amount: number
+
   /** 记录时间 */
   time: string
 

@@ -25,7 +25,9 @@ function Row(props: RowProps) {
     selected,
     hero,
     heroColor,
+    hideAvatar,
     onPress,
+    onMetaPress,
     title,
     right,
     menu,
@@ -38,7 +40,7 @@ function Row(props: RowProps) {
   return (
     <View style={stl(styles.row, editing && selected && styles.selected, style)}>
       {showHero && <FundGlow color={heroColor} />}
-      <RowAvatar {...props} />
+      {!hideAvatar && <RowAvatar {...props} />}
       <View style={styles.body}>
         <View style={styles.line}>
           <Touchable style={styles.title} onPress={onPress} withoutFeedback={editing}>
@@ -48,7 +50,7 @@ function Row(props: RowProps) {
           {!!menu && <View style={styles.menu}>{menu}</View>}
         </View>
         <View style={styles.line}>
-          <Touchable style={styles.meta} onPress={onPress} withoutFeedback={editing}>
+          <Touchable style={styles.meta} onPress={onMetaPress || onPress} withoutFeedback={editing}>
             {meta}
           </Touchable>
           {status}
