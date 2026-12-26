@@ -23,4 +23,17 @@ export type ItemUseParams = {
   toMonoId: Id
   amount: number
   isTemple: boolean
+  isDownSacrifices?: boolean
+}
+
+/** 道具主题色档位 */
+export type ItemAccentKey = 'violet' | 'blue' | 'amber' | 'coral' | 'jade'
+
+/** 道具卡面展示元数据 */
+export type ItemMeta = {
+  /** 功能短标签 */
+  tag: string
+
+  /** 主题色档位 */
+  accent: ItemAccentKey
 }

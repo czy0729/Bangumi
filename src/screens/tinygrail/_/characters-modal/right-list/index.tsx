@@ -2,29 +2,36 @@
  * @Author: czy0729
  * @Date: 2025-05-02 17:28:51
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-05-04 18:22:42
+ * @Last Modified time: 2026-12-27 08:35:00
  */
-import { useCallback, useMemo } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { observer } from 'mobx-react'
-import { Flex } from '@components'
-import { _ } from '@stores'
-import { formatNumber, toFixed } from '@utils'
-import { calculateRate } from '../../utils'
+import { formatNumber } from '@utils'
+import { GrailSearchToggle, GrailToolBar } from '@tinygrail/ui'
 import Item from '../item'
-import LevelFilter from '../level-filter'
 import List from '../list'
-import SearchInput from '../search-input'
 import { cover, lv } from '../utils'
+import { styles } from './styles'
 
 import type { PickItem } from '../types'
 import type { Props } from './types'
 
+const SORT_DATA = [
+  { label: '价格', value: 'price' },
+  { label: '性价比', value: 'value' }
+] as const
+
+const NO_SORT = []
+
 function RightList({
   source,
+  variant,
+  characterFocus = 'dividend',
+  searchable = true,
   text,
   filter,
   selected,
-  isStarBreak,
+  isDimmed,
   sortType,
   onFilter,
   onChangeText,
@@ -32,6 +39,19 @@ function RightList({
   onSubmitEditing,
   onToggleSort
 }: Props) {
+  const [searchOpen, setSearchOpen] = useState(false)
+
+  const levelMap = useMemo(() => {
+    const map: Record<string, number> = {}
+    try {
+      ;(source?.list || []).forEach(item => {
+        const level = String(lv(item))
+        map[level] = (map[level] || 0) + 1
+      })
+    } catch {}
+    return map
+  }, [source])
+
   const memoData = useMemo(() => {
     if (!source?.list?.length) return source
 
@@ -45,69 +65,95 @@ function RightList({
     }
 
     return { ...source, list }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filter, sortType, source._loaded, source.list.length])
+  }, [filter, sortType, source])
 
   const handleRenderItem = useCallback(
-    ({ item }: { item: PickItem }) => {
-      const result = []
-      if (item.assets && item.assets !== item.sacrifices) {
-        result.push(`${formatNumber(item.assets, 0)} (${formatNumber(item.sacrifices, 0)})`)
-      } else if (item.sacrifices) {
-        result.push(formatNumber(item.sacrifices, 0))
-      }
-      if (item.current) result.push(`₵${formatNumber(item.current, 0)}`)
-      if (item.userAmount) result.push(formatNumber(item.userAmount, 0))
-      if (item.rate) {
-        result.push(
-          `+${toFixed(item.rate, 1)} (${toFixed(
-            calculateRate(item.rate, item.rank, item.stars),
-            1
-          )})`
+    (item: PickItem, cardWidth: number) => {
+      if (variant === 'character') {
+        return (
+          <Item
+            mode='character'
+            type='bid'
+            src={cover(item)}
+            level={lv(item)}
+            name={item.name}
+            focus={
+              characterFocus === 'starForce'
+                ? 'starForce'
+                : characterFocus === 'fantasy'
+                ? 'stock'
+                : 'dividend'
+            }
+            extra={
+              characterFocus === 'fantasy'
+                ? `幻想乡 ${formatNumber(item.userAmount || 0, 0)} 股`
+                : undefined
+            }
+            assets={item.assets}
+            sacrifices={item.sacrifices}
+            selected={selected?.id === item.id}
+            dimmed={!!isDimmed?.(item)}
+            refine={item.refine}
+            item={item}
+            onPress={onSelect}
+          />
         )
       }
 
+      const gap = (item.sacrifices || 0) - (item.assets || 0)
       return (
         <Item
-          type={isStarBreak ? 'ask' : 'bid'}
-          id={item.id}
+          width={cardWidth}
+          type='bid'
           src={cover(item)}
           level={lv(item)}
           name={item.name}
-          extra={result.join(' / ')}
+          extra={gap > 0 ? `缺 ${formatNumber(gap, 0)}` : undefined}
           assets={item.assets}
           sacrifices={item.sacrifices}
-          rank={item.rank}
-          disabled={selected?.id !== item.id}
+          selected={selected?.id === item.id}
+          dimmed={!!isDimmed?.(item)}
           refine={item.refine}
           item={item}
           onPress={onSelect}
         />
       )
     },
-    [isStarBreak, onSelect, selected?.id]
+    [characterFocus, isDimmed, onSelect, selected?.id, variant]
   )
 
   return (
     <>
-      <Flex style={_.ml.xs}>
-        <LevelFilter
-          source={source}
-          value={filter}
-          sortType={sortType}
-          onSelect={onFilter}
-          onToggleSort={onToggleSort}
-        />
-        <Flex.Item style={_.ml.sm}>
-          <SearchInput
-            placeholder='目标'
-            value={text}
-            onChangeText={onChangeText}
-            onSubmitEditing={onSubmitEditing}
-          />
-        </Flex.Item>
-      </Flex>
-      <List data={memoData} renderItem={handleRenderItem} />
+      <GrailToolBar
+        style={styles.toolbar}
+        variant='accent'
+        data={searchable && (searchOpen || !!text) ? NO_SORT : SORT_DATA}
+        level={filter}
+        levelMap={levelMap}
+        sort={sortType || ''}
+        direction={sortType ? 'down' : ''}
+        sortInMenu
+        onLevelSelect={onFilter}
+        onSortPress={onToggleSort}
+        renderRight={
+          searchable ? (
+            <GrailSearchToggle
+              expanded={searchOpen}
+              value={text}
+              placeholder={variant === 'character' ? '搜索角色/ID' : '搜索圣殿'}
+              onExpand={() => setSearchOpen(true)}
+              onCollapse={() => setSearchOpen(false)}
+              onChangeText={onChangeText}
+              onSubmitEditing={onSubmitEditing}
+            />
+          ) : undefined
+        }
+      />
+      <List
+        variant={variant === 'character' ? 'row' : 'grid'}
+        data={memoData}
+        renderItem={handleRenderItem}
+      />
     </>
   )
 }

@@ -2,14 +2,13 @@
  * @Author: czy0729
  * @Date: 2026-12-25 10:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-25 03:30:00
+ * @Last Modified time: 2026-12-27 00:35:00
  *
  * 小圣杯统一输入框样式
  */
 import { _ } from '@stores'
 import { flexStyle } from '@components'
 import {
-  COLOR_FIELD,
   COLOR_LINE,
   COLOR_SECONDARY,
   COLOR_WASH,
@@ -31,11 +30,11 @@ export const memoStyles = _.memoStyles(() => ({
     ...flexStyle(),
     height: CONTROL.chip,
     paddingHorizontal: SPACE.row,
-    backgroundColor: _.select(...COLOR_FIELD),
+    backgroundColor: _.select(...COLOR_WASH),
     borderWidth: 1,
     borderColor: _.select(...COLOR_LINE),
     borderRadius: RADIUS.sm,
-    gap: SPACE.row
+    gap: SPACE.inline
   },
   inputWrap: {
     flex: 1,
@@ -44,16 +43,20 @@ export const memoStyles = _.memoStyles(() => ({
     justifyContent: 'center'
   },
   fieldInput: {
-    padding: 0,
+    paddingHorizontal: 0,
+    paddingVertical: 0,
     borderWidth: 0,
+    borderRadius: 0,
     backgroundColor: 'transparent',
     color: _.colorTinygrailPlain,
     fontSize: 16,
     fontVariant: ['tabular-nums'] as ['tabular-nums']
   },
   searchInput: {
-    padding: 0,
+    paddingHorizontal: 0,
+    paddingVertical: 0,
     borderWidth: 0,
+    borderRadius: 0,
     backgroundColor: 'transparent',
     color: _.colorTinygrailPlain,
     fontSize: 13

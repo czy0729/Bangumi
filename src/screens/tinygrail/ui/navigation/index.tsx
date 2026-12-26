@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-20 21:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-21 00:00:00
+ * @Last Modified time: 2026-12-27 02:30:00
  *
  * 全屏功能切换导航
  */
@@ -21,6 +21,7 @@ function GrailNavigation<T extends string>({
   current,
   onSelect,
   onBack,
+  close,
   disabled,
   maxWidth = 600,
   firstTitle,
@@ -29,8 +30,18 @@ function GrailNavigation<T extends string>({
   const styles = memoStyles()
   return (
     <Flex style={stl(styles.nav, { maxWidth })}>
-      <Touchable style={styles.back} accessibilityLabel='返回' disabled={disabled} onPress={onBack}>
-        <Iconfont name='md-arrow-back' size={22} color={_.colorTinygrailPlain} />
+      <Touchable
+        style={styles.back}
+        hitSlop={{ top: 24, right: 16, bottom: 16, left: 16 }}
+        accessibilityLabel={close ? '关闭' : '返回'}
+        disabled={disabled}
+        onPress={onBack}
+      >
+        <Iconfont
+          name={close ? 'md-close' : 'md-arrow-back'}
+          size={22}
+          color={_.colorTinygrailPlain}
+        />
       </Touchable>
       {sections.map((section, index) => (
         <Tab

@@ -289,7 +289,7 @@ export default class Action extends Fetch {
   }
 
   /** 使用道具 */
-  doUse = async ({ title, monoId, toMonoId, amount, isTemple }: any) => {
+  doUse = async ({ title, monoId, toMonoId, amount, isTemple, isDownSacrifices }: any) => {
     try {
       const type = ITEMS_TYPE[title]
       if (!type) return false
@@ -301,6 +301,7 @@ export default class Action extends Fetch {
       if (toMonoId) data.toMonoId = toMonoId
       if (amount !== undefined) data.amount = amount
       if (isTemple !== undefined) data.isTemple = isTemple
+      if (isDownSacrifices !== undefined) data.isDownSacrifices = isDownSacrifices
 
       const result = await tinygrailStore.doMagic(data)
       feedback()
@@ -327,9 +328,11 @@ export default class Action extends Fetch {
         )
 
         tinygrailStore.fetchUserLogs(monoId || this.monoId)
-        if (title === '星光碎片') {
-          tinygrailStore.batchUpdateTemplesByIds([monoId || this.monoId, toMonoId])
-        }
+        await tinygrailStore.batchUpdateTemplesByIds(
+          title === '星光碎片'
+            ? [monoId || this.monoId, toMonoId].filter(Boolean)
+            : [monoId || this.monoId]
+        )
 
         return tinygrailStore.batchUpdateMyCharaAssetsByIds(
           [monoId || this.monoId, toMonoId].filter(item => !!item)

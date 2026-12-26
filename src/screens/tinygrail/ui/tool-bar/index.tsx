@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2019-10-03 21:22:29
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-22 07:47:51
+ * @Last Modified time: 2026-12-26 13:56:28
  *
  * 小圣杯工具栏: 等级筛选与排序选项
  */
@@ -31,25 +31,39 @@ function GrailToolBar({
   level,
   levelMap = {},
   direction,
+  sortInMenu,
   renderLeft,
+  renderRight,
   onSortPress = FROZEN_FN,
   onSortLongPress = FROZEN_FN,
   onLevelSelect = FROZEN_FN
 }: Props) {
   const sum = Object.keys(levelMap).reduce((total, level) => total + levelMap[level], 0)
 
-  const memoDS = useMemo(
-    () => [
-      `全部 (${sum})`,
-      ...Object.keys(levelMap)
-        .filter(lv => /^\d+$/.test(lv))
-        .reverse()
-        .map(lv => `${lv === '0' ? 'ST' : `lv${lv}`} (${levelMap[lv]})`)
-    ],
-    [levelMap, sum]
-  )
+  const memoDS = useMemo(() => {
+    const list = [`全部 (${sum})`]
+    if (sortInMenu) {
+      data.forEach(item => {
+        list.push(`${item.label}降序${sort === item.value ? ' ✓' : ''}`)
+      })
+    }
+    Object.keys(levelMap)
+      .filter(lv => /^\d+$/.test(lv))
+      .reverse()
+      .forEach(lv => {
+        list.push(`${lv === '0' ? 'ST' : `lv${lv}`} (${levelMap[lv]})`)
+      })
+    return list
+  }, [data, levelMap, sort, sortInMenu, sum])
 
   const handleSelect = useStableFn((title: string) => {
+    if (sortInMenu) {
+      const sortItem = data.find(item => title.startsWith(`${item.label}降序`))
+      if (sortItem) {
+        onSortPress(sortItem.value)
+        return
+      }
+    }
     const lv = title.split(' ')[0]
     onLevelSelect(lv === '全部' ? '' : lv === 'ST' ? '0' : lv.replace('lv', ''))
   })
@@ -69,7 +83,8 @@ function GrailToolBar({
             <GrailChip
               style={styles.filterChip}
               title={label}
-              active={!!level}
+              active={!!level || (!!sortInMenu && !!sort)}
+              icon={sortInMenu && sort ? 'md-sort' : undefined}
               count={!!level && !!count ? count : undefined}
               suffixIcon='md-keyboard-arrow-down'
               suffixIconSize={ICON.md}
@@ -90,7 +105,8 @@ function GrailToolBar({
           </Flex>
         )}
       </Popover>
-      {!!data.length && accent && (
+      {renderRight}
+      {!!data.length && accent && !sortInMenu && (
         <>
           <GrailDivider style={styles.divider} />
           <SortStrip

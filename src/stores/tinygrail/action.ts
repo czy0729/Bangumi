@@ -44,6 +44,7 @@ import {
   API_TINYGRAIL_REFINE_V2,
   API_TINYGRAIL_SACRIFICE,
   API_TINYGRAIL_SEARCH,
+  API_TINYGRAIL_SEARCH_CHARACTER,
   API_TINYGRAIL_SEND_RED_PACKET,
   LIST_EMPTY,
   SDK
@@ -66,6 +67,7 @@ import type {
   RefinePanel,
   RefinePayload,
   RefineRequest,
+  TinygrailCharacterSearchItem,
   TinygrailMagicType,
   TinygrailMagicValue,
   TinygrailOssSignature,
@@ -622,16 +624,18 @@ export default class Action extends Fetch {
     type,
     toMonoId,
     amount,
-    isTemple
+    isTemple,
+    isDownSacrifices
   }: {
     monoId?: Id
     type?: TinygrailMagicType
     toMonoId?: Id
     amount?: number
     isTemple?: boolean
+    isDownSacrifices?: boolean
   }): Promise<TinygrailResponse<TinygrailMagicValue> | undefined> => {
     const result = await this.request<TinygrailMagicValue>(
-      API_TINYGRAIL_MAGIC(monoId, type, toMonoId, amount, isTemple),
+      API_TINYGRAIL_MAGIC(monoId, type, toMonoId, amount, isTemple, isDownSacrifices),
       true
     )
     return result?.data
@@ -642,6 +646,12 @@ export default class Action extends Fetch {
     keyword
   }): Promise<{ data: TinygrailResponse<TinygrailSearchItem[]> } | undefined> =>
     this.request(API_TINYGRAIL_SEARCH(keyword), true)
+
+  /** 搜索角色 */
+  doSearchCharacter = ({
+    keyword
+  }): Promise<{ data: TinygrailResponse<TinygrailCharacterSearchItem[]> } | undefined> =>
+    this.request(API_TINYGRAIL_SEARCH_CHARACTER(keyword))
 
   /** Link */
   doLink = async ({ monoId, toMonoId }): Promise<TinygrailResponse<unknown> | undefined> => {

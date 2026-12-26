@@ -6,7 +6,7 @@
  *
  * 宝石滑条
  */
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { View } from 'react-native'
 import Svg, { Circle, G, Path, Rect } from 'react-native-svg'
 import { observer } from 'mobx-react'
@@ -40,6 +40,10 @@ function GrailSlider({ label, value, min = 0, max, step = 1, color, onChange }: 
   const styles = memoStyles()
   const [width, setWidth] = useState(0)
   const [active, setActive] = useState(false)
+  const [revision, setRevision] = useState(0)
+  const draggingRef = useRef(false)
+  const emittedRef = useRef<number | null>(null)
+  const syncRef = useRef({ value: 0, limit: 0, min: 0, disabled: false })
   const disabled = !canSlide(max, min)
   const limit = disabled ? min : max
   const current = Math.min(limit, Math.max(min, Number(value) || 0))
@@ -48,9 +52,29 @@ function GrailSlider({ label, value, min = 0, max, step = 1, color, onChange }: 
   const x = INSET + length * ratio
   const accent = disabled ? styles.tick.color : color
 
+  useEffect(() => {
+    const prev = syncRef.current
+    if (
+      prev.value === current &&
+      prev.limit === limit &&
+      prev.min === min &&
+      prev.disabled === disabled
+    ) {
+      return
+    }
+    syncRef.current = { value: current, limit, min, disabled }
+    if (draggingRef.current) return
+    if (current === emittedRef.current) {
+      emittedRef.current = null
+      return
+    }
+    setRevision(value => value + 1)
+  }, [current, disabled, limit, min])
+
   return (
     <View style={styles.root} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
       <Slider
+        key={revision}
         style={styles.control}
         accessibilityLabel={label}
         accessibilityValue={{ min, max: limit, now: current }}
@@ -62,9 +86,17 @@ function GrailSlider({ label, value, min = 0, max, step = 1, color, onChange }: 
         minimumTrackTintColor='transparent'
         maximumTrackTintColor='transparent'
         thumbTintColor='transparent'
-        onSlidingStart={() => setActive(true)}
-        onChange={onChange}
+        onSlidingStart={() => {
+          draggingRef.current = true
+          setActive(true)
+        }}
+        onChange={next => {
+          emittedRef.current = next
+          onChange(next)
+        }}
         onAfterChange={next => {
+          draggingRef.current = false
+          emittedRef.current = next ?? null
           setActive(false)
           if (!disabled && next != null && next !== current) onChange(next)
         }}

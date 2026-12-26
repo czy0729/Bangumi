@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-20 21:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-22 00:00:00
+ * @Last Modified time: 2026-12-27 01:50:00
  *
  * 提交按钮样式
  */
@@ -26,5 +26,15 @@ export const memoStyles = _.memoStyles(() => ({
   ink: { color: SEAL_COLOR.ink },
   green: { backgroundColor: _.colorBid },
   greenInk: { color: _.colorTinygrailTradeInk },
-  trade: { height: CONTROL.field, borderRadius: RADIUS.md }
+  trade: {
+    ...flexStyle({ justify: 'center' }),
+    width: '100%',
+    height: CONTROL.field,
+    paddingHorizontal: SPACE.row,
+    borderRadius: RADIUS.md,
+    gap: SPACE.inline
+  },
+  bid: { backgroundColor: _.colorBid },
+  ask: { backgroundColor: _.colorAsk },
+  tradeInk: { color: _.colorTinygrailTradeInk }
 }))

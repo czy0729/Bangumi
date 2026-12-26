@@ -2,20 +2,66 @@
  * @Author: czy0729
  * @Date: 2022-01-25 15:50:15
  * @Last Modified by: czy0729
- * @Last Modified time: 2022-03-07 21:25:59
+ * @Last Modified time: 2026-12-27 02:30:00
  */
 import { useEffect } from 'react'
 import { BackHandler } from 'react-native'
+import useLatest from './useLatest'
+
+import type { NativeEventSubscription } from 'react-native'
+
+type BackEntry = {
+  id: number
+  handler: () => boolean
+}
+
+const entries: BackEntry[] = []
+let seq = 0
+let subscription: NativeEventSubscription | null = null
+
+/** 多个监听共存时按激活顺序后进先出，只让当前最上层监听消费返回键 */
+function subscribe() {
+  if (subscription || !entries.length) return
+
+  subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+    for (let i = entries.length - 1; i >= 0; i -= 1) {
+      if (entries[i].handler()) return true
+    }
+
+    return false
+  })
+}
+
+function clean() {
+  if (entries.length || !subscription) return
+
+  subscription.remove()
+  subscription = null
+}
 
 /**
  * 自定义 Hook，用于处理物理返回键事件。
  *
  * @param handler 处理返回键按下事件的回调函数，返回`true`时阻止默认行为，返回`false`时允许默认行为。
+ * @param enabled 是否激活监听；激活时排到栈顶，确保当前打开的浮层优先响应返回键。
  */
-export default function useBackHandler(handler: () => boolean): void {
-  useEffect(() => {
-    const subscription = BackHandler.addEventListener('hardwareBackPress', handler)
+export default function useBackHandler(handler: () => boolean, enabled: boolean = true): void {
+  const handlerRef = useLatest(handler)
 
-    return () => subscription.remove()
-  }, [handler])
+  useEffect(() => {
+    if (!enabled) return
+
+    const entry: BackEntry = {
+      id: ++seq,
+      handler: () => handlerRef.current()
+    }
+    entries.push(entry)
+    subscribe()
+
+    return () => {
+      const index = entries.findIndex(item => item.id === entry.id)
+      if (index !== -1) entries.splice(index, 1)
+      clean()
+    }
+  }, [enabled, handlerRef])
 }

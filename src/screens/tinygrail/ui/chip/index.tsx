@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-22 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-22 07:47:51
+ * @Last Modified time: 2026-12-26 13:57:37
  *
  * 小圣杯统一筛选/排序/操作标签
  */
@@ -17,6 +17,7 @@ import type { Props } from './types'
 function GrailChip({
   title,
   active = false,
+  tone = 'default',
   icon,
   suffixIcon,
   suffixIconSize = ICON.sm,
@@ -32,24 +33,32 @@ function GrailChip({
   onLongPress
 }: Props) {
   const styles = memoStyles()
-  const color = active ? styles.activeText.color : styles.secondary.color
+  const danger = active && tone === 'danger'
+  const color = active
+    ? (danger ? styles.activeDangerText.color : styles.activeText.color)
+    : styles.secondary.color
   const hasTrailing = !!suffix || !!suffixIcon
   const contentStyle = stl(
     styles.chip,
     !!icon && styles.chipLeading,
     hasTrailing && styles.chipTrailing,
-    active && styles.active,
+    active && (danger ? styles.activeDanger : styles.active),
     disabled && styles.disabled,
     style
   )
   const content = (
     <>
       {!!icon && <Iconfont style={styles.icon} name={icon} size={ICON.sm} color={color} />}
-      <Text type='tinygrailPlain' style={active && styles.activeText} size={13} bold={active}>
+      <Text
+        type='tinygrailPlain'
+        style={active && (danger ? styles.activeDangerText : styles.activeText)}
+        size={13}
+        bold={active}
+      >
         {title}
       </Text>
       {!!count && (
-        <Text style={styles.secondary} size={11} lineHeight={13}>
+        <Text style={active ? styles.activeText : styles.secondary} size={11} lineHeight={13}>
           ({count})
         </Text>
       )}

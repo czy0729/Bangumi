@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-23
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-25 08:54:47
+ * @Last Modified time: 2026-12-26 13:48:32
  *
  * 小圣杯统一圣殿封面: 外框、缺图回退、大图查看与瘦长原图顶部对齐铺满
  */
@@ -14,6 +14,7 @@ import { IMAGE_FADE_DURATION } from '@components/image/ds'
 import { _ } from '@stores'
 import { stl, tinygrailOSS } from '@utils'
 import TempleFrame from '../temple-frame'
+import { FRAME_COMPACT_SIZE } from '../temple-frame/ds'
 import { FRAME, TEMPLE_COVER_SHIMMER_DARK } from '../theme'
 import { memoStyles } from './styles'
 
@@ -210,7 +211,12 @@ function TempleCover({
   if (framed) {
     return (
       <View style={boxStyle}>
-        <TempleFrame level={level} refine={refine} tone={tone}>
+        <TempleFrame
+          level={level}
+          refine={refine}
+          tone={tone}
+          compact={Math.min(width, height) <= FRAME_COMPACT_SIZE}
+        >
           {content}
         </TempleFrame>
       </View>

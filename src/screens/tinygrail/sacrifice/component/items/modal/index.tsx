@@ -14,22 +14,26 @@ import type { Props } from './types'
 function Modal({ title, visible, onClose }: Props) {
   const { $ } = useStore<Ctx>()
 
+  const myTemple = $.myTemple
   const item = {
-    assets: $.myTemple.assets || 0,
+    assets: myTemple.assets || 0,
+    cover: myTemple.cover || $.icon,
     icon: $.icon,
     id: $.id,
     level: $.level,
     name: $.name,
     rank: $.rank,
     rate: $.rate,
-    sacrifices: $.userLogs.sacrifices || 0
+    refine: myTemple.refine || 0,
+    sacrifices: myTemple.sacrifices || $.userLogs.sacrifices || 0,
+    userStarForces: myTemple.userStarForces || 0
   }
 
   const passProps: {
     leftItem?: typeof item
     rightItem?: typeof item
   } = {}
-  if (['虚空道标', '闪光结晶', '鲤鱼之眼'].includes(title)) {
+  if (['混沌魔方', '虚空道标', '闪光结晶', '鲤鱼之眼'].includes(title)) {
     passProps.leftItem = item
   } else {
     passProps.rightItem = item

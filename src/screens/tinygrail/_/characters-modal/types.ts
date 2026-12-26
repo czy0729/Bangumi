@@ -10,6 +10,8 @@ import type { TinygrailItem } from '@types'
 export type PickItem = Partial<TinygrailItem>
 
 /** 道具选择弹窗 Props */
+export type ModalTab = (typeof import('./ds').MODAL_SECTIONS)[number]
+
 export type Props = {
   /** 道具名称 */
   title?: string

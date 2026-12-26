@@ -2,9 +2,10 @@
  * @Author: czy0729
  * @Date: 2024-04-02 11:00:27
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-01-14 10:05:24
+ * @Last Modified time: 2026-12-27 01:10:00
  */
 import { HOST } from '@constants'
+import { CONTROL, SPACE } from '@tinygrail/ui'
 
 export const NAMESPACE = 'TinygrailCompCharactersModal'
 
@@ -71,6 +72,7 @@ export const ITEMS_NOTIFY = {
       '　　　○　只能补已建成塔（献祭值≥500）',
       '　　　○　不能烧自己补自己',
       '　　　○　固定资产≥献祭值时无法使用',
+      '　●　降塔：改为消耗活股降低目标圣殿的固定资产上限',
       '适合：烧退市股补热门塔，或幻想乡循环利用（烧五星角色后刮回）'
     ],
     ai: true,
@@ -122,3 +124,15 @@ export const HIT_SLOP = {
   bottom: 6,
   left: 6
 } as const
+
+export const MODAL_SECTIONS = ['使用', '规则'] as const
+
+export const SHELL_MAX_WIDTH = 960
+
+/** 工具栏高度：胶囊上下各留 12，与列表上距对称 */
+export const TOOLBAR_HEIGHT = CONTROL.touch + SPACE.inline
+
+/** 塔卡网格间距与选中框向外扩展量（取间距中点） */
+export const GRID_GAP = SPACE.block
+export const GRID_SELECTION_EXTEND = GRID_GAP / 2
+

@@ -140,6 +140,9 @@ export type TinygrailItem = {
   /** 用户持有数 */
   userAmount?: number
 
+  /** 当前用户持股总数 */
+  userTotal?: number
+
   /** 我转换的星之力 */
   userStarForces?: number
 

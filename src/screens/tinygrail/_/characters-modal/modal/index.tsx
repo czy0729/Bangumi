@@ -2,30 +2,60 @@
  * @Author: czy0729
  * @Date: 2025-05-03 15:58:10
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-14 21:42:51
+ * @Last Modified time: 2026-12-27 02:50:00
  */
+import { View } from 'react-native'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { observer } from 'mobx-react'
-import { Modal as ModalComp } from '@components'
-import { stl } from '@utils'
-import Information from '../information'
+import { ModalView } from '@components/modal-view'
+import { FROZEN_FN } from '@constants'
+import { GrailNavigation } from '@tinygrail/ui'
+import { MODAL_SECTIONS, SHELL_MAX_WIDTH } from '../ds'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
-function Modal({ visible, title, focus, children, onClose }: Props) {
+
+function Modal({
+  visible,
+  title,
+  tab,
+  tabAction,
+  footer,
+  onTabChange,
+  onClose = FROZEN_FN,
+  children
+}: Props) {
   const styles = memoStyles()
+  const { bottom } = useSafeAreaInsets()
 
   return (
-    <ModalComp
-      style={stl(styles.modal, focus && styles.focus)}
-      visible={visible}
-      title={title}
+    <ModalView
+      visible={!!visible}
+      animationType='slide-up'
       focus={false}
-      type='tinygrailPlain'
-      right={<Information title={title} onClose={onClose} />}
+      maskClosable={false}
+      wrapStyle={styles.wrap}
+      style={styles.modal}
       onClose={onClose}
     >
-      {children}
-    </ModalComp>
+      <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
+        <GrailNavigation
+          sections={MODAL_SECTIONS}
+          firstTitle={title || '使用道具'}
+          current={tab}
+          maxWidth={SHELL_MAX_WIDTH}
+          close
+          onBack={onClose}
+          onSelect={onTabChange}
+        >
+          {!!tabAction && <View style={styles.tabAction}>{tabAction}</View>}
+        </GrailNavigation>
+        <View style={styles.body}>{children}</View>
+        {!!footer && (
+          <View style={[styles.footer, { paddingBottom: bottom }]}>{footer}</View>
+        )}
+      </SafeAreaView>
+    </ModalView>
   )
 }
 

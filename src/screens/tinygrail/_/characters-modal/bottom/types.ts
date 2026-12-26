@@ -2,12 +2,13 @@
  * @Author: czy0729
  * @Date: 2026-07-24 22:41:38
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-01 04:12:04
+ * @Last Modified time: 2026-12-26 13:52:07
  */
 import type { Props as ParentProps } from '../types'
-import type { Props as SearchInputProps } from '../search-input/types'
 
 export type Props = Pick<ParentProps, 'onSubmit'> & {
+  /** 道具名称 */
+  title?: string
   leftSelected?: ParentProps['leftItem']
   rightSelected?: ParentProps['rightItem']
   amount?: number
@@ -18,11 +19,14 @@ export type Props = Pick<ParentProps, 'onSubmit'> & {
   isGuidePost?: boolean
   isStarBreak?: boolean
   isStarDust?: boolean
-  isTemple?: boolean
+  isDownSacrifices?: boolean
+  maxAmount?: number
+  ratioText?: string
+  ratioWarning?: boolean
   hasRight?: boolean
   onCancelLeft?: () => void
   onCancelRight?: () => void
-  onFocus?: SearchInputProps['onFocus']
-  onBlur?: SearchInputProps['onBlur']
-  onChangeText?: (text: string) => void
+  onFilterLeft?: (value: string) => void
+  onFilterRight?: (value: string) => void
+  onChangeAmount?: (value: number) => void
 }

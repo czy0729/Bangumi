@@ -2,13 +2,13 @@
  * @Author: czy0729
  * @Date: 2024-03-05 04:21:11
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-24 00:00:00
+ * @Last Modified time: 2026-12-26 13:48:32
  *
  * 圣殿外框样式
  */
 import { _ } from '@stores'
 import { flexStyle } from '@components'
-import { COLOR_TEMPLE_PLACEHOLDER, FRAME, FRAME_RADIUS } from '../theme'
+import { COLOR_TEMPLE_PLACEHOLDER, FRAME, FRAME_RADIUS, RADIUS } from '../theme'
 
 export const memoStyles = _.memoStyles(() => ({
   frame: {
@@ -34,6 +34,20 @@ export const memoStyles = _.memoStyles(() => ({
     paddingRight: 8,
     paddingVertical: 3,
     borderBottomLeftRadius: 12,
+    borderLeftWidth: 1,
+    borderBottomWidth: 1,
+    overflow: 'hidden'
+  },
+  refineCompact: {
+    ...flexStyle(),
+    position: 'absolute',
+    zIndex: 100,
+    top: 0,
+    right: 0,
+    paddingLeft: 3,
+    paddingRight: 4,
+    paddingVertical: 1,
+    borderBottomLeftRadius: RADIUS.xs,
     borderLeftWidth: 1,
     borderBottomWidth: 1,
     overflow: 'hidden'

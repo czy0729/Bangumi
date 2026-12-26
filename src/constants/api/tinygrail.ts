@@ -316,10 +316,13 @@ export const API_TINYGRAIL_MAGIC = (
   type: TinygrailMagicType = 'chaos',
   toMonoId: Id,
   amount: number = 0,
-  isTemple: boolean = false
+  isTemple: boolean = false,
+  isDownSacrifices: boolean = false
 ) => {
   if (type === 'stardust') {
-    return `${API_HOST_TINYGRAIL}/api/magic/stardust/${monoId}/${toMonoId}/${amount}/${isTemple}`
+    return `${API_HOST_TINYGRAIL}/api/magic/${
+      isDownSacrifices ? 'stardust2' : 'stardust'
+    }/${monoId}/${toMonoId}/${amount}/${isTemple}`
   }
 
   return `${API_HOST_TINYGRAIL}/api/magic/${type}/${monoId}${toMonoId ? `/${toMonoId}` : ''}`
@@ -385,6 +388,10 @@ export const API_TINYGRAIL_DUEL_HISTORY = () => `${API_HOST_TINYGRAIL}/api/duel/
 /** 查询 */
 export const API_TINYGRAIL_SEARCH = (keyword: string) =>
   `${API_HOST_TINYGRAIL}/api/chara/search?keyword=${keyword}`
+
+/** 搜索角色（支持名称与角色 ID） */
+export const API_TINYGRAIL_SEARCH_CHARACTER = (keyword: string) =>
+  `${API_HOST_TINYGRAIL}/api/chara/search/character?keyword=${encodeURIComponent(keyword)}`
 
 /** 每周萌王 */
 export const API_TINYGRAIL_TOP_WEEK = () => `${API_HOST_TINYGRAIL}/api/chara/topweek`

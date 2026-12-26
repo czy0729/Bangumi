@@ -871,6 +871,45 @@ export type TinygrailSearchItem = {
   Level: number
 }
 
+/** 角色搜索项 */
+export type TinygrailCharacterSearchItem = {
+  /** 角色 Id */
+  Id?: number
+
+  /** 角色 Id（部分接口返回） */
+  CharacterId?: number
+
+  /** 角色名 */
+  Name: string
+
+  /** 图标 */
+  Icon?: string
+
+  /** 等级 */
+  Level: number
+
+  /** ST 等级 */
+  ZeroCount?: number
+
+  /** 星级 */
+  Stars?: number
+
+  /** 星之力 */
+  StarForces?: number
+
+  /** 当前用户持股总数 */
+  UserTotal?: number
+
+  /** 当前用户可用活股 */
+  UserAmount?: number
+
+  /** 当前用户固定资产上限 */
+  Sacrifices?: number
+
+  /** ICO 状态 */
+  ICO?: boolean
+}
+
 /** 我的买单 / 卖单项 */
 export type TinygrailOrderListItem = TinygrailCharacter & {
   /** 当前用户持股总数（未使用） */

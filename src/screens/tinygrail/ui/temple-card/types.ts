@@ -1,8 +1,8 @@
 /*
  * @Author: czy0729
- * @Date: 2026-12-23
+ * @Date: 2026-12-27
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-23
+ * @Last Modified time: 2026-12-27
  *
  * 圣殿网格卡片参数
  */
@@ -10,8 +10,11 @@ import type { ReactNode } from 'react'
 import type { EventType, WithViewStyles } from '@types'
 
 export type Props = WithViewStyles<{
-  /** 卡片宽度 (封面高度按 3:4 计算) */
+  /** 卡片宽度 (默认封面高度按 3:4 计算) */
   width: number
+
+  /** 封面使用 1:1 正方形 */
+  square?: boolean
 
   /** 圣殿封面原图地址 */
   cover?: string
@@ -45,4 +48,13 @@ export type Props = WithViewStyles<{
 
   /** 排序补充指标 */
   extra?: string
+
+  /** 排序补充指标字号 */
+  extraSize?: number
+
+  /** 是否开启封面大图查看 (传入 onPress 时强制关闭) */
+  imageViewer?: boolean
+
+  /** 点击整张卡片回调 */
+  onPress?: () => void
 }>

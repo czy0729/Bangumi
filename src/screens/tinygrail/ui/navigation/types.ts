@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-20 21:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-22 00:00:00
+ * @Last Modified time: 2026-12-27 02:50:00
  *
  * 全屏功能切换导航参数
  */
@@ -29,4 +29,7 @@ export type NavigationProps<T extends string> = PropsWithChildren<{
 
   /** 返回 */
   onBack: () => void
+
+  /** 关闭形态：左侧图标换成叉号 */
+  close?: boolean
 }>

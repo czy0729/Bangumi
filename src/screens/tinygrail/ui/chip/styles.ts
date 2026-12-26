@@ -41,6 +41,8 @@ export const memoStyles = _.memoStyles(() => ({
   },
   active: { borderColor: _.select(...COLOR_ACCENT) },
   activeText: { color: _.select(...COLOR_ACCENT) },
+  activeDanger: { borderColor: _.colorAsk },
+  activeDangerText: { color: _.colorAsk },
   secondary: { color: _.select(...COLOR_SECONDARY) },
   disabled: { opacity: 0.5 }
 }))

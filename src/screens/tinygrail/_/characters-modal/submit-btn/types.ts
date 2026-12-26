@@ -6,6 +6,8 @@
  */
 export type Props = {
   canSubmit?: boolean
+  isFishEye?: boolean
+  isStarBreak?: boolean
   loading?: boolean
   onSubmit?: (...args: unknown[]) => unknown
 }

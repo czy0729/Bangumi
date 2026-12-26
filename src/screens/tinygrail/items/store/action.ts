@@ -69,7 +69,7 @@ export default class Action extends Fetch {
     memo = true
   ) => {
     try {
-      const { title, monoId, toMonoId, amount, isTemple } = params
+      const { title, monoId, toMonoId, amount, isTemple, isDownSacrifices } = params
       const type = ITEMS_TYPE[title]
       if (!type) return false
 
@@ -89,6 +89,7 @@ export default class Action extends Fetch {
       if (toMonoId) data.toMonoId = toMonoId
       if (amount !== undefined) data.amount = amount
       if (isTemple !== undefined) data.isTemple = isTemple
+      if (isDownSacrifices !== undefined) data.isDownSacrifices = isDownSacrifices
 
       const result = await tinygrailStore.doMagic(data)
       feedback()
@@ -116,9 +117,9 @@ export default class Action extends Fetch {
         // if (title === '混沌魔方') this.pushLotteryLog(Value, leftItem)
 
         tinygrailStore.fetchUserLogs(monoId)
-        if (title === '星光碎片') {
-          tinygrailStore.batchUpdateTemplesByIds([monoId, toMonoId])
-        }
+        await tinygrailStore.batchUpdateTemplesByIds(
+          title === '星光碎片' ? [monoId, toMonoId].filter(Boolean) : [monoId]
+        )
 
         return tinygrailStore.batchUpdateMyCharaAssetsByIds(
           [monoId, toMonoId].filter(item => !!item)

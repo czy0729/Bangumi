@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-11-07 15:32:21
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-22 07:47:51
+ * @Last Modified time: 2026-12-26 13:56:28
  *
  * 小圣杯工具栏: 排序选项与分组选项 Props
  */
@@ -37,8 +37,14 @@ export type Props = WithViewStyles<{
   /** 排序方向 */
   direction?: '' | 'up' | 'down'
 
+  /** 排序选项合并进等级筛选弹层 */
+  sortInMenu?: boolean
+
   /** 左侧自定义内容 */
   renderLeft?: ReactNode
+
+  /** 等级筛选右侧自定义内容 */
+  renderRight?: ReactNode
 
   /** 切换排序 */
   onSortPress?: (value: string) => void

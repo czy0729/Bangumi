@@ -12,17 +12,19 @@ import List from './component/list'
 import Modal from './component/modal'
 import Header from './header'
 import { useTinygrailItemsPage } from './hooks'
+import { memoStyles } from './styles'
 
 import type { NavigationProps } from '@types'
 
 /** 我的道具 */
 function TinygrailItems(props: NavigationProps) {
   const { id } = useTinygrailItemsPage(props)
+  const styles = memoStyles()
 
   return (
     <Component id='screen-tinygrail-items'>
       <StoreContext.Provider value={id}>
-        <TinygrailPage>
+        <TinygrailPage style={styles.page}>
           <List />
           <Modal />
         </TinygrailPage>

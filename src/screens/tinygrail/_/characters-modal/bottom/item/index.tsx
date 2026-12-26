@@ -2,60 +2,40 @@
  * @Author: czy0729
  * @Date: 2020-07-03 15:08:59
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-24 23:03:25
+ * @Last Modified time: 2026-12-27 06:05:00
  */
+import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Flex, Text, Touchable } from '@components'
-import { _, tinygrailStore } from '@stores'
-import { feedback, queue } from '@utils'
-import { GrailAvatar } from '@tinygrail/ui'
+import { Text, Touchable } from '@components'
+import { CONTROL, GrailAvatar, Level } from '@tinygrail/ui'
 import TinygrailStatus from '../../../status'
+import { memoStyles } from './styles'
 
 import type { Props } from './types'
 
 function Item({ id = 0, src, name, level, change, type, onPress }: Props) {
+  const styles = memoStyles()
+
   return (
-    <Flex>
-      <GrailAvatar icon={src} size={32} name={name} onPress={onPress} />
-      <Flex.Item style={_.ml.sm}>
-        <Text type='tinygrailPlain' size={10} bold numberOfLines={1}>
-          <Text type='ask' size={10} bold>
-            lv{level}{' '}
-          </Text>
-          {name}
-        </Text>
-        <Flex style={_.mt.xs}>
-          <Text type={type} size={9}>
-            {change}
-          </Text>
-          {!!id && !!tinygrailStore.asksMap[id] && (
-            <Touchable
-              style={_.ml.xs}
-              onPress={async () => {
-                const data = await tinygrailStore.fetchUserLogs(id)
-                if (data?.asks?.length) {
-                  await queue(
-                    data.asks.map(
-                      item => () =>
-                        tinygrailStore.doCancelAsk({
-                          id: item.id
-                        })
-                    )
-                  )
-                  feedback()
-                  tinygrailStore.fetchAsks()
-                }
-              }}
-            >
-              <Text type='tinygrailText' size={9}>
-                [取消挂单]
-              </Text>
-            </Touchable>
-          )}
-        </Flex>
-      </Flex.Item>
-      {!!id && <TinygrailStatus style={_.mr.sm} id={id} />}
-    </Flex>
+    <View style={styles.root}>
+      <Touchable style={styles.main} onPress={onPress}>
+        <GrailAvatar icon={src} size={CONTROL.touch} name={name} />
+        <View style={styles.text}>
+          <View style={styles.nameLine}>
+            <Level value={level} size={10} lineHeight={14} />
+            <Text style={styles.name} size={11} lineHeight={15} bold numberOfLines={1}>
+              {name}
+            </Text>
+          </View>
+          <View style={styles.changeLine}>
+            <Text type={type} size={10} lineHeight={14} bold>
+              {change}
+            </Text>
+          </View>
+        </View>
+      </Touchable>
+      {!!id && <TinygrailStatus style={styles.status} id={id} showMenu gems />}
+    </View>
   )
 }
 
