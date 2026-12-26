@@ -51,8 +51,8 @@ const GrailInput: React.ForwardRefExoticComponent<
           value={value}
           onChangeText={onChangeText}
           placeholderTextColor={placeholderTextColor ?? styles.secondary.color}
-          selectionColor={_.colorTinygrailPrimary}
-          cursorColor={_.colorTinygrailPrimary}
+          selectionColor={rest.selectionColor ?? _.colorTinygrailPrimary}
+          cursorColor={rest.cursorColor ?? _.colorTinygrailPrimary}
           clearButtonMode='never'
         />
       </View>

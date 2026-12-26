@@ -4,12 +4,27 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-07 06:35:39
  */
-import type { Navigation } from '@types'
+import type { TinygrailCharacterSearchItem, WithNavigation } from '@types'
 import type Store from './store'
 
 export type StoreType = InstanceType<typeof Store>
 
-export type Ctx = {
+export type Ctx = WithNavigation<{
   $: StoreType
-  navigation?: Navigation
+}>
+
+export type SearchItem = TinygrailCharacterSearchItem & {
+  /** 归一化角色 ID */
+  id: number
+}
+
+export type HistoryEntryProps = {
+  /** 角色 ID */
+  id: string
+
+  /** 封面边长 */
+  width: number
+
+  /** 点击移除记录 */
+  editing: boolean
 }
