@@ -8,7 +8,6 @@ import { _ } from '@stores'
 
 export const styles = _.create({
   container: {
-    marginTop: -30,
     marginLeft: _.sm
   },
   extra: {

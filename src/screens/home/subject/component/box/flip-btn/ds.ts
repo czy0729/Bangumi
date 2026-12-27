@@ -7,7 +7,5 @@
 import { rc } from '@utils/dev'
 import { COMPONENT as PARENT } from '../ds'
 
-export { PERSPECTIVE, CONFIG as ANIMATED_CONFIG } from '@components/flip/ds'
-
 export const COMPONENT = rc(PARENT, 'FlipBtn')
 

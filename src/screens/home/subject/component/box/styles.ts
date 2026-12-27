@@ -16,10 +16,10 @@ export const memoStyles = _.memoStyles(() => ({
     height: 28
   },
   btn: {
-    marginTop: 8
+    marginTop: 22
   },
   bottom: {
-    marginTop: -_.select(44, 50) + _.sm
+    marginTop: _.sm
   },
   outdate: {
     paddingVertical: 6,

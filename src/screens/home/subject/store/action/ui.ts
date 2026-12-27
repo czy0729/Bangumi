@@ -214,15 +214,9 @@ export default class Ui extends Fetch {
 
   /** Box 状态按钮完全动画后, 需要设置关闭才能做下一次动画 */
   afterFlip = () => {
-    const { flipKey } = this.state
     this.setState({
       flip: false
     })
-    postTask(() => {
-      this.setState({
-        flipKey: flipKey + 1
-      })
-    }, 400)
   }
 
   /** Eps 状态按钮做动画前, 需要先设置开启 */

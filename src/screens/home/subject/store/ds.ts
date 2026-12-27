@@ -75,7 +75,6 @@ export const EXCLUDE_STATE = {
 
   /** Box 中按钮是否允许使用翻页动画 */
   flip: false,
-  flipKey: 0,
 
   /** Eps 中按钮是否允许使用翻页动画 */
   flipEps: false,

@@ -8,14 +8,16 @@ export type Props = {
   onPress: () => void
 }
 
-export type FlipBtnProps = {
+export type FlipBtnProps = Props & {
   animate: boolean
   btnText: string
   rating: number
   privacy: 0 | 1
   last: string
   onAnimated: () => void
-  onPress: () => void
 }
 
-export type BtnsProps = Pick<FlipBtnProps, 'btnText' | 'rating' | 'privacy' | 'last' | 'onPress'>
+export type BtnsProps = Pick<FlipBtnProps, 'btnText' | 'rating' | 'privacy' | 'last'> & {
+  /** 当前收藏状态的前景色 */
+  ink: string
+}

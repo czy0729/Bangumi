@@ -31,7 +31,6 @@ function FlipBtnWrap({ onPress }: Props) {
 
   return (
     <FlipBtn
-      key={String($.state.flipKey)}
       animate={$.state.flip}
       btnText={btnText}
       rating={rating}
