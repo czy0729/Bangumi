@@ -31,7 +31,7 @@ function Assets() {
           {title}
         </Text>
         <Text
-          style={primary ? styles.gold : styles.value}
+          style={primary ? styles.money : styles.value}
           align='center'
           size={22}
           lineHeight={23}
@@ -73,8 +73,8 @@ function Assets() {
       </Touchable>
       <View style={styles.actions}>
         <Touchable style={styles.action} onPress={$.doTest} accessibilityRole='button'>
-          <Iconfont name='md-calculate' size={16} color={styles.gold.color} />
-          <Text style={styles.gold} size={12} bold>
+          <Iconfont name='md-calculate' size={16} color={styles.money.color} />
+          <Text style={styles.money} size={12} bold>
             股息计算
           </Text>
         </Touchable>

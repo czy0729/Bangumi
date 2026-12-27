@@ -1,112 +1,83 @@
-import { observer } from 'mobx-react'
 /*
  * @Author: czy0729
  * @Date: 2019-11-21 23:37:31
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-03 23:23:44
+ * @Last Modified time: 2026-12-27 12:00:00
+ *
+ * 资产范围、指标与隐藏角色
  */
-import { Flex, Iconfont, Text } from '@components'
+import { observer } from 'mobx-react'
+import { Flex } from '@components'
 import { Popover } from '@_'
 import { _, useStore } from '@stores'
-import { stl, toFixed } from '@utils'
 import { t } from '@utils/fetch'
-import {
-  B,
-  M,
-  MODEL_TINYGRAIL_ASSETS_TYPE,
-  MODEL_TINYGRAIL_CALCULATE_TYPE,
-  TINYGRAIL_ASSETS_TYPE,
-  TINYGRAIL_CALCULATE_TEMPLE_TYPE,
-  TINYGRAIL_CALCULATE_TYPE
-} from '@constants'
+import { useStableFn } from '@utils/hooks'
+import { MODEL_TINYGRAIL_ASSETS_TYPE } from '@constants'
+import { GrailChip, GrailValueChip } from '@tinygrail/ui'
+import { LOW_VALUE, METRICS, SCOPES, TEMPLE_METRICS } from '../ds'
+import { formatMetric } from '../utils'
 import { memoStyles } from './styles'
 
-import type { ViewStyle } from '@types'
 import type { Ctx } from '../types'
 
-const TYPE_DATA = TINYGRAIL_ASSETS_TYPE.map(item => item.label)
-const CALCULATE_TYPE_DATA = TINYGRAIL_CALCULATE_TYPE.map(item => item.label)
-const CALCULATE_TEMPLE_TYPE_DATA = TINYGRAIL_CALCULATE_TEMPLE_TYPE.map(item => item.label)
-
-function ToolBar({ style }: { style?: ViewStyle }) {
+function ToolBar() {
   const { $ } = useStore<Ctx>()
-
   const styles = memoStyles()
-  const { type, calculateType, total = 0, filterItems } = $.state
-  const typeLabel = MODEL_TINYGRAIL_ASSETS_TYPE.getLabel(type)
-  const calculateTypeLabel = MODEL_TINYGRAIL_CALCULATE_TYPE.getLabel(calculateType)
-  let totalText
-  if (total > B) {
-    totalText = `${toFixed(total / B, 1)}亿`
-  } else if (total > M) {
-    totalText = `${toFixed(total / M, 1)}万`
-  } else {
-    totalText = toFixed(total || 0, 1)
-  }
+  const { calculateType, hideLow, quoting } = $.state
+  const { total, count, nodes, lowCount, missing } = $.summary
+  const hidden = $.hiddenItems
+  const filtered = hideLow || !!hidden.length
+  const hiddenCount = hidden.length + lowCount
+  const scope = MODEL_TINYGRAIL_ASSETS_TYPE.getLabel($.scope) || SCOPES[0]
+  const amount = total ? formatMetric(total, calculateType) : '—'
+  const label = calculateType === 'value' ? '估值' : calculateType === 'fluctuation' ? '绝对值合计' : '合计'
+  const status = quoting ? '更新行情中' : missing ? `${missing} 个缺价` : ''
+  const handleFilter = useStableFn((title: string, index: number) => {
+    if (index === 0) $.toggleLow()
+    else if (index === 1) $.restore()
+    else if (hidden[index - 2]) $.restore(hidden[index - 2].id)
+    t('资产分析.选择筛选', { title })
+  })
+
   return (
-    <Flex style={stl(styles.container, style)}>
-      <Flex.Item flex={0.8}>
-        <Popover data={TYPE_DATA} onSelect={title => $.onTypeSelect(title)}>
-          <Flex style={styles.item} justify='center'>
-            <Text type='warning'>{typeLabel || '范围'}</Text>
-            <Text style={_.ml.xs} type='warning' size={12}>
-              {$.charaAssets.length}
-            </Text>
-          </Flex>
+    <Flex style={styles.controls}>
+      {$.isValhall ? (
+        <GrailValueChip title='英灵殿' />
+      ) : (
+        <Popover data={SCOPES} value={scope} onSelect={$.onTypeSelect}>
+          <GrailChip style={styles.chip} title={scope} suffixIcon='md-keyboard-arrow-down' />
         </Popover>
-      </Flex.Item>
-      <Flex.Item>
-        <Popover
-          data={$.isTemple ? CALCULATE_TEMPLE_TYPE_DATA : CALCULATE_TYPE_DATA}
-          onSelect={title => $.onCalculateTypeSelect(title)}
-        >
-          <Flex style={styles.item} justify='center'>
-            <Text type='warning'>{calculateTypeLabel || '计算类型'}</Text>
-            <Text style={_.ml.xs} type='warning' size={12}>
-              {totalText}
-            </Text>
-          </Flex>
-        </Popover>
-      </Flex.Item>
-      <Flex.Item flex={0.8}>
-        <Popover
-          data={['重置', '隐藏低持仓', ...filterItems.map(item => `${item.name} #${item.id}`)]}
-          onSelect={title => {
-            t('资产分析.选择筛选', {
-              title
-            })
-
-            if (title === '重置') {
-              $.reset()
-              return
-            }
-
-            if (title === '隐藏低持仓') {
-              $.onHideLow()
-              return
-            }
-
-            const [name, id] = title.split(' #')
-            $.onToggleItem({
-              id: parseInt(id),
-              name
-            })
-          }}
-        >
-          <Flex style={styles.item} justify='center'>
-            <Iconfont
-              style={{
-                color: filterItems.length ? _.colorWarning : _.colorTinygrailText
-              }}
-              name='md-filter-list'
-              size={16}
-            />
-            <Text style={_.ml.sm} type={filterItems.length ? 'warning' : 'tinygrailText'}>
-              {filterItems.length || '-'}
-            </Text>
-          </Flex>
-        </Popover>
-      </Flex.Item>
+      )}
+      <Popover
+        data={$.scope === 'temple' ? TEMPLE_METRICS : METRICS}
+        value={$.metric}
+        onSelect={$.onCalculateTypeSelect}
+      >
+        <GrailChip style={styles.chip} title={$.metric} suffixIcon='md-keyboard-arrow-down' />
+      </Popover>
+      <GrailValueChip
+        style={styles.total}
+        title={calculateType === 'fluctuation' && total ? `绝对值 ${amount}` : amount}
+        accessibilityLabel={`${label} ${amount}`}
+      />
+      <Popover
+        title={[`角色筛选 · ${nodes.length + count} 个`, filtered && `已隐藏 ${hiddenCount} 个`, status]
+          .filter(Boolean)
+          .join(' · ')}
+        data={[
+          hideLow ? '显示低持仓' : `隐藏低持仓（低于 ₵${LOW_VALUE}）`,
+          '恢复全部',
+          ...hidden.map(item => `${item.name || ''} #${item.id}`)
+        ]}
+        onSelect={handleFilter}
+      >
+        <GrailChip
+          style={styles.chip}
+          title={filtered ? '已隐藏' : '筛选'}
+          count={filtered && _.window.width >= 390 ? hiddenCount : undefined}
+          suffixIcon='md-keyboard-arrow-down'
+        />
+      </Popover>
     </Flex>
   )
 }

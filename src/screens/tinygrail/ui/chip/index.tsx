@@ -98,4 +98,29 @@ function GrailChip({
   )
 }
 
+export const GrailValueChip = observer(function GrailValueChip({
+  title,
+  accessibilityLabel,
+  style
+}: Pick<Props, 'title' | 'accessibilityLabel' | 'style'>) {
+  const styles = memoStyles()
+  return (
+    <Flex style={stl(styles.value, style)} justify='center' pointerEvents='none'>
+      <Text
+        style={styles.valueText}
+        type='tinygrailPlain'
+        size={12}
+        lineHeight={16}
+        align='center'
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        accessibilityLabel={accessibilityLabel}
+        bold
+      >
+        {title}
+      </Text>
+    </Flex>
+  )
+})
+
 export default observer(GrailChip)

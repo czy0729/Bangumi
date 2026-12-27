@@ -2,124 +2,43 @@
  * @Author: czy0729
  * @Date: 2019-11-27 21:50:42
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-03-13 08:21:54
+ * @Last Modified time: 2026-12-27 12:00:00
+ *
+ * 首富树图头像
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Flex, Image, Text } from '@components'
-import { Popover } from '@_'
-import { _ } from '@stores'
-import { toFixed } from '@utils'
-import { B, M } from '@constants'
-import { memoStyles } from './styles'
+import { Avatar } from '@components'
+import { _, systemStore } from '@stores'
+import { tinygrailOSS } from '@utils'
+import { API_AVATAR, IMG_AVATAR_DEFAULT } from '@constants'
+import { RADIUS, ROW_AVATAR_SIZE } from '@tinygrail/ui'
+import { styles } from './styles'
 
-const area = _.window.width * _.window.height
+import type { PortraitProps } from '@tinygrail/ui/tree-map/types'
 
-function Item({ w, h, x, y, id, icon, name, price, percent, onPress, onLongPress }) {
-  const styles = memoStyles()
-  const ratio = (percent + 1) ** 2
-  const ratioHeight = (h / _.window.height) * 1.2
-  const showAvatar = !!icon && (w * h) / area > 0.012
-  const _percent = percent * 100
-  const textSize = Math.floor(8 * ratio)
-
-  let priceText: string
-  if (price > B) {
-    priceText = `${toFixed(price / B, 1)}亿`
-  } else if (price > M) {
-    priceText = `${toFixed(price / M, 1)}万`
-  } else {
-    priceText = toFixed(price, 1)
-  }
-
-  let backgroundColor = _.colorTinygrailContainer
-  if (!icon) {
-    backgroundColor = _.colorTinygrailBorder
-  }
-
+function Portrait({ avatarSize, avatar, name, id }: PortraitProps) {
+  const fallback = systemStore.setting.workerApiProxy ? IMG_AVATAR_DEFAULT : API_AVATAR(id)
+  const src = tinygrailOSS(avatar) || fallback
+  // Avatar 对小于 48 的尺寸会再次应用平板缩放。
+  const size = avatarSize < ROW_AVATAR_SIZE ? Math.floor(avatarSize / _.ratio) : avatarSize
   return (
-    <View
-      style={[
-        styles.item,
-        {
-          top: y,
-          left: x
-        }
-      ]}
-    >
-      <Popover
-        data={!id ? [] : [name, '资产分析', '隐藏']}
-        placement='auto'
-        onSelect={title => {
-          if (typeof onPress !== 'function') return
-
-          return onPress({
-            id,
-            name,
-            title
-          })
-        }}
-        onLongPress={() => {
-          if (typeof onLongPress !== 'function') return
-
-          return onLongPress({
-            id,
-            name
-          })
-        }}
-      >
-        <Flex
-          style={[
-            _.container.flex,
-            {
-              width: w,
-              height: h,
-              backgroundColor
-            }
-          ]}
-          direction='column'
-          justify='center'
-        >
-          {showAvatar && (
-            <Image
-              style={{
-                marginBottom: Math.floor(5.6 * ratio)
-              }}
-              src={icon}
-              size={Math.floor(ratioHeight * 240)}
-              height={Math.floor(ratioHeight * 240)}
-              radius={Math.floor(ratioHeight * 120)}
-              placeholder={false}
-              skeletonType='tinygrail'
-            />
-          )}
-          <Text
-            type='tinygrailPlain'
-            size={Math.floor(10 * ratio)}
-            numberOfLines={1}
-            bold
-            selectable={false}
-          >
-            {name}
-          </Text>
-          <Text
-            style={{
-              marginTop: Math.floor(3 * ratio)
-            }}
-            type='tinygrailText'
-            size={textSize}
-            numberOfLines={1}
-            selectable={false}
-          >
-            <Text type='tinygrailText' size={textSize} selectable={false}>
-              {priceText}
-            </Text>{' '}
-            / {toFixed(_percent, _percent < 0.1 ? 2 : 1)}%
-          </Text>
-        </Flex>
-      </Popover>
+    <View style={[styles.portrait, { height: avatarSize }]}>
+      <Avatar
+        key={String(src)}
+        src={src}
+        fallbackSrc={typeof fallback === 'string' && src !== fallback ? fallback : undefined}
+        userId={id}
+        name={name}
+        size={size}
+        round={systemStore.setting.tinygrailAvatarRound !== false}
+        radius={RADIUS.sm}
+        skeleton={false}
+        skeletonType='tinygrail'
+        fadeDuration={0}
+      />
     </View>
   )
 }
 
-export default observer(Item)
+export default observer(Portrait)

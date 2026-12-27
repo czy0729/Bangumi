@@ -136,14 +136,15 @@ export default {
   '资产分析.刷新': 'TTree.refresh',
   '资产分析.提醒': 'TTree.alert',
   '资产分析.人物菜单': 'TTree.onShowMenu',
-  '资产分析.长按隐藏': 'TTree.onLongPressHide',
+  '资产分析.隐藏': 'TTree.onHide',
 
   T前百首富: 'TTreeRich',
   '前百首富.刷新': 'TTreeRich.refresh',
+  '前百首富.跳转': 'TTreeRich.to',
   '前百首富.选择计算类型': 'TTreeRich.onCalculateTypeSelect',
   '前百首富.选择筛选': 'TTreeRich.onFilter',
   '前百首富.人物菜单': 'TTreeRich.onShowMenu',
-  '前百首富.长按隐藏': 'TTreeRich.onLongPressHide',
+  '前百首富.隐藏': 'TTreeRich.onHide',
 
   T英灵殿: 'TValhall',
   '英灵殿.跳转': 'TValhall.to',

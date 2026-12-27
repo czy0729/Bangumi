@@ -2,21 +2,21 @@
  * @Author: czy0729
  * @Date: 2019-11-20 22:23:54
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-03 23:23:04
+ * @Last Modified time: 2026-12-27 12:00:00
+ *
+ * 资产分析数据、范围与筛选
  */
-import { computed, observable, toJS } from 'mobx'
-import { _, tinygrailStore } from '@stores'
-import { info, tinygrailOSS, toFixed } from '@utils'
+import { computed, observable } from 'mobx'
+import { tinygrailStore } from '@stores'
+import { info } from '@utils'
 import { t } from '@utils/fetch'
 import store from '@utils/store'
-import treemap from '@utils/thirdParty/treemap'
-import { MODEL_TINYGRAIL_ASSETS_TYPE, MODEL_TINYGRAIL_CALCULATE_TYPE } from '@constants'
-import { HEADER_HEIGHT } from '@styles'
-import { VALHALL_PRICE } from '@tinygrail/_/ds'
-import { H_TOOL_BAR, NAMESPACE, STATE, TINYGRAIL_VALHALL_ID } from './ds'
+import { TINYGRAIL_ASSETS_TYPE, TINYGRAIL_CALCULATE_TYPE } from '@constants'
+import { EXCLUDE_STATE, NAMESPACE, STATE, TINYGRAIL_VALHALL_ID } from './ds'
+import { mergeHoldings, summarizeHoldings, validMetric } from './utils'
 
+import type { Id } from '@types'
 import type { Params } from './types'
-import type { TinygrailItem } from '@types'
 
 export default class ScreenTinygrailTree extends store<typeof STATE> {
   params: Params
@@ -24,383 +24,170 @@ export default class ScreenTinygrailTree extends store<typeof STATE> {
   state = observable(STATE)
 
   init = async () => {
+    const saved: unknown = await this.getStorage(NAMESPACE)
+    const options = saved && typeof saved === 'object' ? saved : {}
+    const scope = 'type' in options ? options.type : undefined
+    const type = TINYGRAIL_ASSETS_TYPE.find(item => item.value === scope)?.value ?? STATE.type
+    const metric = 'calculateType' in options ? options.calculateType : undefined
     this.setState({
-      ...((await this.getStorage(NAMESPACE)) || {}),
-      loading: false,
-      data: [],
-      total: 0,
-      filterItems: [],
+      type,
+      calculateType: validMetric(this.isValhall ? 'mono' : type, metric),
       _loaded: true
     })
+    await this.load(false)
+  }
 
-    if (this.charaAssets.length) {
-      this.generateTreeMap()
+  @computed get isValhall() {
+    return this.params.userName === TINYGRAIL_VALHALL_ID
+  }
+
+  @computed get scope() {
+    return this.isValhall ? 'mono' : this.state.type
+  }
+
+  @computed get metric() {
+    return TINYGRAIL_CALCULATE_TYPE.find(item => item.value === this.state.calculateType).label
+  }
+
+  @computed get holdings() {
+    const { stocks, temples } = this.state
+    return mergeHoldings(stocks, temples, this.isValhall)
+  }
+
+  private quotesPending = false
+
+  private loadPrices = async (force = false) => {
+    const { calculateType, hideLow, quoting } = this.state
+    if (this.scope === 'mono' || (calculateType !== 'value' && !hideLow)) return
+    if (quoting) {
+      this.quotesPending = true
       return
     }
+    const ids = this.holdings.filter(item => item.temple && item.price == null).map(item => item.id)
+    if (!ids.length) return
 
-    this.setState({
-      loading: true
-    })
-
-    await this.refresh()
-    this.generateTreeMap()
-    this.setState({
-      loading: false
-    })
-  }
-
-  // -------------------- fetch --------------------
-  refresh = () => {
-    return Promise.all([this.fetchCharaAssets(), this.fetchTemple()])
-  }
-
-  /** 用户资产概览信息 */
-  fetchCharaAssets = () => {
-    const { userName } = this.params
-    if (userName === TINYGRAIL_VALHALL_ID) return tinygrailStore.fetchValhallList()
-    return tinygrailStore.fetchCharaAll(userName)
-  }
-
-  /** 用户圣殿 */
-  fetchTemple = () => {
-    const { userName } = this.params
-    if (userName === TINYGRAIL_VALHALL_ID) return false
-    return tinygrailStore.fetchTemple(userName)
-  }
-
-  // -------------------- get --------------------
-  @computed get label() {
-    const { type } = this.state
-    return MODEL_TINYGRAIL_ASSETS_TYPE.getLabel(type)
-  }
-
-  @computed get isTemple() {
-    return this.label === '圣殿股'
-  }
-
-  @computed get charaAssets() {
-    const { userName } = this.params
-    if (userName === TINYGRAIL_VALHALL_ID) {
-      if (this.isTemple) return []
-      return tinygrailStore.valhallList.list
-    }
-
-    // 人物需要筛选掉没有股份的空气圣殿股
-    if (this.label === '流动股') {
-      return tinygrailStore.charaAll(userName).list
-    }
-
-    if (this.isTemple) {
-      return tinygrailStore.temple(userName).list
-    }
-
-    // [所有] 圣殿的信息计算完, 根据人物数据结构, 合并到里面
-    const temple = toJS(tinygrailStore.temple(userName).list)
-    const characters = toJS(tinygrailStore.charaAll(userName).list)
-    const _characters = characters.map(item => {
-      const index = temple.findIndex(i => i.id === item.id)
-      if (index !== -1) {
-        const data = {
-          ...temple[index],
-          ...item
-        }
-        temple.splice(index, 1)
-        return data
-      }
-      return item
-    })
-    return [..._characters, ...temple]
-  }
-
-  // -------------------- page --------------------
-  /** 生成 treemap 数据 */
-  generateTreeMap = () => {
+    this.setState({ quoting: true })
     try {
-      const list = this.charaAssets
-      if (!list.length) return
-
-      const { total = 0, currentTotal, filterCount, filterTotal, nodes } = this.calculate()
-      if (filterCount) {
-        // @ts-expect-error
-        nodes.push({
-          id: 0,
-          icon: '',
-          data: `其他${filterCount}个角色`,
-
-          // 其他的占比不会大于5%
-          weight: filterTotal / currentTotal > 0.05 ? currentTotal * 0.05 : filterTotal,
-          price: filterTotal,
-          percent: filterTotal / total
-        })
+      const pending = ids.filter(id => force || !tinygrailStore.characters(id).current)
+      if (pending.length) await tinygrailStore.fetchCharactersList(pending)
+      const prices = new Map<number, number>()
+      for (const id of ids) {
+        const { current } = tinygrailStore.characters(id)
+        if (current > 0) prices.set(id, current)
       }
-
-      const data = treemapSquarify(nodes).filter(item => !!item.percent)
       this.setState({
-        data,
-        total
-      })
-    } catch (error) {
-      info('渲染失败，请刷新')
-    }
-  }
-
-  /** 计算 */
-  calculate = () => {
-    const { calculateType, filterItems } = this.state
-    const list = this.charaAssets
-
-    // 总
-    const label = MODEL_TINYGRAIL_CALCULATE_TYPE.getLabel(calculateType)
-    const total = calculateTotal(list, label, this.isTemple) // 所有总值
-
-    // 过滤
-    const filterIdSet = new Set(filterItems.map(item => item.id))
-    const _list = list.filter(item => !filterIdSet.has(item.id))
-    const currentTotal = calculateTotal(_list, label, this.isTemple) // 过滤后总值
-
-    const filterRate = Math.max(0.0072 - filterIdSet.size * 0.0002, 0.005) // 过滤比例
-    let filterCount = 0 // 过滤的个数
-    let filterTotal = 0 // 过滤的总值
-    const nodes = _list
-      .filter(item => {
-        if (!currentTotal) return true
-
-        const value = calculateValue(item, label, this.isTemple) // 面积
-
-        // 面积除以当前总面积小于过滤比例, 需要隐藏区域
-        if (value / currentTotal < filterRate) {
-          filterCount += 1
-          filterTotal += value
-          return false
-        }
-        return true
-      })
-      .map(item => {
-        const value = calculateValue(item, label, this.isTemple)
-        return {
-          id: item.id,
-          icon: item.icon || item.cover,
-          data: item.name,
-          weight: value,
-          price: value,
-          percent: value / total,
-          fluctuation: item.fluctuation || 0
-        }
-      })
-
-    return {
-      total,
-      currentTotal,
-      filterCount,
-      filterTotal,
-      filterRate,
-      nodes
-    }
-  }
-
-  /** 重置 */
-  reset = () => {
-    this.setState({
-      filterItems: []
-    })
-    this.generateTreeMap()
-  }
-
-  /** 隐藏|显示角色 */
-  onToggleItem = ({ id, name }) => {
-    if (id === 0) return
-
-    const { filterItems } = this.state
-    const index = filterItems.findIndex(item => item.id === id)
-    this.setState({
-      filterItems:
-        index === -1
-          ? [...filterItems, { id, name }]
-          : filterItems.filter((_item, idx) => idx !== index)
-    })
-    this.generateTreeMap()
-
-    t('资产分析.长按隐藏', {
-      id
-    })
-  }
-
-  /** 选择范围 */
-  onTypeSelect = (type: any) => {
-    t('资产分析.选择范围', {
-      type
-    })
-
-    this.setState({
-      type: MODEL_TINYGRAIL_ASSETS_TYPE.getValue(type),
-      filterItems: []
-    })
-    this.generateTreeMap()
-    this.saveStorage(NAMESPACE)
-  }
-
-  /** 选择计算类型 */
-  onCalculateTypeSelect = (calculateType: any) => {
-    t('资产分析.选择计算类型', {
-      type: calculateType
-    })
-
-    this.setState({
-      calculateType: MODEL_TINYGRAIL_CALCULATE_TYPE.getValue(calculateType),
-      filterItems: []
-    })
-    this.generateTreeMap()
-    this.saveStorage(NAMESPACE)
-  }
-
-  /** 隐藏低持仓 */
-  onHideLow = () => {
-    this.setState({
-      filterItems: this.charaAssets.filter(item => calculateValue(item, '持仓价值') < 100)
-    })
-    this.generateTreeMap()
-  }
-}
-
-/** 计算列表的总值 */
-function calculateTotal(list: any[], label: string | boolean, isTemple: boolean = false) {
-  let total = 0
-  try {
-    list.forEach(item => {
-      total += calculateValue(item, label, isTemple)
-    })
-  } catch {}
-  return total
-}
-
-/** 计算单项的总值 (isTemple===false && item.sacrifices 为合并) */
-function calculateValue(
-  item: TinygrailItem,
-  label: string | boolean,
-  isTemple: boolean = false
-) {
-  let value = 0
-  try {
-    switch (label) {
-      case '持仓价值':
-        if (isTemple) {
-          value += item.sacrifices * (VALHALL_PRICE[item.id] || 10) * 0.5
-        } else if (item.sacrifices) {
-          // 所有, 合并
-          value +=
-            (item.state || 0) * (item.current || VALHALL_PRICE[item.id] || 10) +
-            item.sacrifices * (item.current || VALHALL_PRICE[item.id] || 10) * 0.5
-        } else {
-          value += item.state * item.current
-        }
-        break
-      case '周股息':
-        if (isTemple) {
-          value += (item.sacrifices || 0) * item.rate * (item.level + 1) * 0.3
-        } else if (item.sacrifices) {
-          // 所有, 合并
-          value +=
-            (item.state || 0) * item.rate + item.sacrifices * item.rate * (item.level + 1) * 0.3
-        } else {
-          value += (item.state || 0) * item.rate
-        }
-        break
-      case '股息':
-        value += item.rate
-        break
-      case '持股数':
-        if (isTemple) {
-          value += item.sacrifices * 0.5
-        } else if (item.sacrifices) {
-          // 所有, 合并
-          value += (item.state || 0) + item.sacrifices * 0.5
-        } else {
-          value += item.state
-        }
-        break
-      case '市场价':
-        // 圣殿算不出
-        value += item.marketValue || 0
-        break
-      case '发行量':
-        // 圣殿算不出
-        value += item.total || 0
-        break
-      case '当前价':
-        // 圣殿算不出
-        value += item.current || 0
-        break
-      case '交易量':
-        // 圣殿算不出
-        value += item.change || 0
-        break
-      case '当前涨跌':
-        // 圣殿算不出
-        value += Math.abs(item.fluctuation * 100 || 0)
-        break
-      case '新番奖励':
-        // 圣殿算不出
-        value += item.bonus || 0
-        break
-      default:
-        break
-    }
-  } catch {}
-  return value
-}
-
-/** treemap 加权计算 */
-function treemapSquarify(
-  nodes: {
-    id: any
-    icon: any
-    data: any
-    weight: number
-    price: number
-    percent: number
-    fluctuation: any
-  }[]
-) {
-  const data = []
-  try {
-    // @ts-expect-error
-    treemap.squarify(
-      {
-        frame: {
-          x: 0,
-          y: 0,
-          width: _.window.width,
-          height: _.window.height - HEADER_HEIGHT - H_TOOL_BAR
-        },
-        nodes
-      },
-      (
-        x: number,
-        y: number,
-        w: number,
-        h: number,
-        node: {
-          id: any
-          icon: string
-          data: any
-          price: any
-          percent: any
-          fluctuation: any
-        }
-      ) =>
-        data.push({
-          id: node.id,
-          icon: tinygrailOSS(node.icon),
-          name: node.data,
-          price: node.price,
-          percent: node.percent,
-          fluctuation: node.fluctuation,
-          x: parseFloat(toFixed(x, 3)),
-          y: parseFloat(toFixed(y, 3)),
-          w: parseFloat(toFixed(w, 3)),
-          h: parseFloat(toFixed(h, 3))
+        stocks: this.state.stocks.map(item => {
+          const current = prices.get(Number(item.id))
+          return current && !item.current ? { ...item, current } : item
+        }),
+        temples: this.state.temples.map(item => {
+          const current = prices.get(Number(item.id))
+          return current ? { ...item, current } : item
         })
-    )
-  } catch {}
-  return data
+      })
+    } finally {
+      this.setState({ quoting: false })
+      if (this.quotesPending) {
+        this.quotesPending = false
+        void this.loadPrices()
+      }
+    }
+  }
+
+  @computed get summary() {
+    const { calculateType, hidden, hideLow } = this.state
+    return summarizeHoldings(this.holdings, this.scope, calculateType, hidden, hideLow)
+  }
+
+  @computed get hiddenItems() {
+    const ids = new Set(this.state.hidden)
+    return this.holdings.filter(item => ids.has(item.id))
+  }
+
+  refresh = () => {
+    if (this.state.loading || this.state.quoting || !this.state._loaded) return
+    t('资产分析.刷新')
+    return this.load(true)
+  }
+
+  private load = async (force: boolean) => {
+    const user = this.params.userName || tinygrailStore.hash
+    const valhall = this.isValhall
+    const stocks = valhall ? tinygrailStore.valhallList : tinygrailStore.charaAll(user)
+    const temples = valhall ? undefined : tinygrailStore.temple(user)
+    const fetchStocks = force || !stocks._loaded
+    const fetchTemples = !valhall && (force || !temples._loaded)
+    this.setState({ loading: true, failed: false })
+    try {
+      const [nextStocks, nextTemples] = await Promise.all([
+        !fetchStocks
+          ? stocks
+          : valhall
+            ? tinygrailStore.fetchValhallList()
+            : tinygrailStore.fetchCharaAll(user),
+        fetchTemples ? tinygrailStore.fetchTemple(user) : temples
+      ])
+      // 圣殿和英灵殿请求失败时返回原缓存，成功时替换列表。
+      if (!nextStocks?._loaded || (valhall && fetchStocks && nextStocks.list === stocks.list)) {
+        throw new Error('持仓加载失败')
+      }
+      if (!valhall && (!nextTemples?._loaded || (fetchTemples && nextTemples.list === temples.list))) {
+        throw new Error('圣殿加载失败')
+      }
+      this.setState({ stocks: nextStocks.list, temples: nextTemples?.list ?? [] })
+      await this.loadPrices(force)
+      if (this.state.hidden.length) {
+        const ids = new Set(this.holdings.map(item => item.id))
+        this.setState({ hidden: this.state.hidden.filter(id => ids.has(id)) })
+      }
+    } catch {
+      this.setState({ failed: true })
+      if (this.holdings.length) info('刷新失败，已保留上次数据')
+    } finally {
+      this.setState({ loading: false })
+    }
+  }
+
+  hide = (id: Id) => {
+    const { hidden } = this.state
+    const key = Number(id)
+    if (!hidden.includes(key)) this.setState({ hidden: [...hidden, key] })
+  }
+
+  restore = (id?: number) => {
+    if (id == null) this.setState({ hidden: [], hideLow: false })
+    else this.setState({ hidden: this.state.hidden.filter(key => key !== id) })
+  }
+
+  toggleLow = () => {
+    this.setState({ hideLow: !this.state.hideLow })
+    if (!this.state.loading) void this.loadPrices()
+  }
+
+  private saveOptions = () => {
+    this.saveStorage(NAMESPACE, EXCLUDE_STATE)
+    if (!this.state.loading) void this.loadPrices()
+  }
+
+  onTypeSelect = (label: string) => {
+    const type = TINYGRAIL_ASSETS_TYPE.find(item => item.label === label)?.value
+    if (!type || this.isValhall || type === this.scope) return
+    t('资产分析.选择范围', { type: label })
+    this.setState({
+      type,
+      calculateType: validMetric(type, this.state.calculateType),
+      hidden: [],
+      hideLow: false
+    })
+    this.saveOptions()
+  }
+
+  onCalculateTypeSelect = (label: string) => {
+    const value = TINYGRAIL_CALCULATE_TYPE.find(item => item.label === label)?.value
+    if (!value || value === this.state.calculateType) return
+    if (validMetric(this.scope, value) !== value) return
+    t('资产分析.选择计算类型', { type: label })
+    this.setState({ calculateType: value, hidden: [], hideLow: false })
+    this.saveOptions()
+  }
 }

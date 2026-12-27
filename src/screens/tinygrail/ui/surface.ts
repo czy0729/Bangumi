@@ -11,6 +11,7 @@ import { _ } from '@stores'
 import {
   BADGE,
   COLOR_CARD,
+  COLOR_HERO_GOLD,
   COLOR_HERO_SILVER,
   HERO_BLUE_GRADIENT,
   HERO_CARD_GRADIENT,
@@ -82,6 +83,7 @@ export function heroStyles(): {
   asset: ViewStyle
   silver: TextStyle
   gold: TextStyle
+  money: TextStyle
   value: TextStyle
   number: TextStyle
 } {
@@ -90,7 +92,8 @@ export function heroStyles(): {
     assets: { ...flexStyle({ align: 'stretch' }), gap: SPACE.row, marginTop: SPACE.inline },
     asset: { flex: 1, gap: 0 },
     silver: { color: _.select(...COLOR_HERO_SILVER) },
-    gold: { color: _.isDark ? '#ffd6ae' : '#915200', fontVariant: ['tabular-nums'] },
+    gold: { color: _.select(...COLOR_HERO_GOLD), fontVariant: ['tabular-nums'] },
+    money: { color: _.colorTinygrailPlain, fontVariant: ['tabular-nums'] },
     value: { color: onHero, fontVariant: ['tabular-nums'] },
     number: { fontVariant: ['tabular-nums'] }
   }

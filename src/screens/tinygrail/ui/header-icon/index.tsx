@@ -27,7 +27,7 @@ function isGlyph(name: Props['name']): name is keyof typeof LABELS {
   return Object.prototype.hasOwnProperty.call(LABELS, name)
 }
 
-function HeaderIcon({ name, onPress, size, last, style }: Props) {
+function HeaderIcon({ name, onPress, size, last, style, accessibilityLabel }: Props) {
   const dimension = size ?? HEADER_ICON.sizes[name] ?? HEADER_ICON.size
   const custom = isGlyph(name)
 
@@ -35,7 +35,7 @@ function HeaderIcon({ name, onPress, size, last, style }: Props) {
     <Touchable
       style={stl(styles.button, last && styles.last, style)}
       accessibilityRole='button'
-      accessibilityLabel={custom ? LABELS[name] : undefined}
+      accessibilityLabel={accessibilityLabel ?? (custom ? LABELS[name] : undefined)}
       onPress={onPress}
     >
       {custom ? (

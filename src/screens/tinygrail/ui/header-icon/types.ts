@@ -13,6 +13,8 @@ export type Props = {
   name: IconfontNames | 'sacrifice' | 'kline' | 'deal' | 'starLogs'
   onPress: () => void
   size?: number
+  /** 无障碍标签 */
+  accessibilityLabel?: string
   /** 最右侧图标传入, 追加统一右端边距 */
   last?: boolean
   style?: StyleProp<ViewStyle>

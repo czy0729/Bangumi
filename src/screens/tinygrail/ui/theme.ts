@@ -96,6 +96,9 @@ export const COLOR_HERO_SILVER = ['#596575', '#cad5e4'] as const
 /** 操作强调色 (浅色, 深色) */
 export const COLOR_ACCENT = ['#915200', '#ffce80'] as const
 
+/** 首页主卡金色 (浅色, 深色) */
+export const COLOR_HERO_GOLD = ['#915200', '#ffd6ae'] as const
+
 /** 分割线色 (浅色, 深色) */
 export const COLOR_LINE = ['#dfe4eb', '#2a3a53'] as const
 

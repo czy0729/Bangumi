@@ -18,6 +18,9 @@ export type Props = WithViewStyles<{
   /** 头像边长 */
   size?: number
 
+  /** 内图按头像框实际尺寸显示 */
+  fixedSize?: boolean
+
   /** 是否已收藏（金色描边） */
   favorite?: boolean
 

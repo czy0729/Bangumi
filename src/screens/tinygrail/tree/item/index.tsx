@@ -2,159 +2,47 @@
  * @Author: czy0729
  * @Date: 2019-11-23 22:22:48
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-12-17 05:32:07
+ * @Last Modified time: 2026-12-27 12:00:00
+ *
+ * 角色头像与圣殿封面
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Flex, Image, Text } from '@components'
-import { Popover } from '@_'
-import { _ } from '@stores'
-import { toFixed } from '@utils'
-import { B, M } from '@constants'
+import { Text } from '@components'
+import { tinygrailStore, useStore } from '@stores'
+import { stl } from '@utils'
+import { GrailAvatar, RADIUS, TempleCover } from '@tinygrail/ui'
 import { memoStyles } from './styles'
 
-import type { TextType } from '@components'
+import type { PortraitProps } from '@tinygrail/ui/tree-map/types'
+import type { Ctx } from '../types'
 
-const area = _.window.width * _.window.height
-
-function Item({
-  w,
-  h,
-  x,
-  y,
-  id,
-  icon,
-  name,
-  price,
-  percent,
-  fluctuation,
-  label,
-  extra,
-  isTemple,
-  onPress,
-  onLongPress
-}) {
+function Portrait({ avatarSize: size, avatar, name, id }: PortraitProps) {
+  const { $ } = useStore<Ctx>()
   const styles = memoStyles()
-  const ratio = (percent + 1) ** 2
-  const ratioHeight = (h / _.window.height) * 1.2
-  const showAvatar = !!icon && (w * h) / area > 0.016
-  const _percent = percent * 100
-  const textSize = Math.floor(9 * ratio)
-
-  let priceText: string
-  if (price > B) {
-    priceText = `${toFixed(price / B, 1)}亿`
-  } else if (price > M) {
-    priceText = `${toFixed(price / M, 1)}万`
-  } else {
-    priceText = toFixed(price, 1)
-  }
-
-  let backgroundColor = _.colorTinygrailContainer
-  if (!icon) {
-    backgroundColor = _.colorTinygrailBorder
-  }
-
-  let left: string
-  let right: string
-  let textColor: TextType = 'tinygrailText'
-  if (label === '当前涨跌') {
-    right = '%'
-    if (fluctuation > 0) {
-      left = '+'
-      textColor = 'bid'
-    } else if (fluctuation < 0) {
-      left = '-'
-      textColor = 'ask'
-    }
-  }
-
+  const src = $.scope === 'temple' ? avatar : avatar || tinygrailStore.characters(id).icon
   return (
-    <View
-      style={[
-        styles.item,
-        {
-          top: y,
-          left: x
-        }
-      ]}
-    >
-      <Popover
-        data={!id ? [] : [name, 'K线', '买入', '卖出', '资产重组', '隐藏']}
-        placement='auto'
-        onSelect={title => {
-          if (typeof onPress !== 'function') return
-
-          return onPress({
-            id,
-            name,
-            title
-          })
-        }}
-        onLongPress={() => {
-          if (typeof onLongPress !== 'function') return
-
-          return onLongPress({
-            id,
-            name
-          })
-        }}
-      >
-        <Flex
-          style={[
-            _.container.flex,
-            {
-              width: w,
-              height: h,
-              backgroundColor
-            }
-          ]}
-          direction='column'
-          justify='center'
-        >
-          {showAvatar && (
-            <Image
-              style={{
-                marginBottom: Math.floor(5.6 * ratio)
-              }}
-              src={icon}
-              size={Math.floor(ratioHeight * 240)}
-              height={isTemple ? Math.floor(ratioHeight * 320) : Math.floor(ratioHeight * 240)}
-              radius={isTemple ? 4 : Math.floor(ratioHeight * 120)}
-              placeholder={false}
-              skeletonType='tinygrail'
-            />
-          )}
-          <Text
-            type='tinygrailPlain'
-            size={Math.min(Math.floor(11 * ratio), 15)}
-            numberOfLines={1}
-            bold
-            selectable={false}
-          >
-            {name}
+    <View style={[styles.portrait, { height: size }]}>
+      {!src ? (
+        <View style={stl(styles.fallback, { width: size, height: size })}>
+          <Text style={styles.initial} size={Math.floor(size / 2)} bold>
+            {Array.from(name)[0]}
           </Text>
-          <Text
-            style={{
-              marginTop: Math.floor(3 * ratio)
-            }}
-            type='tinygrailText'
-            size={Math.min(textSize, 14)}
-            numberOfLines={1}
-            selectable={false}
-          >
-            <Text type={textColor} size={Math.min(textSize, 14)} selectable={false}>
-              {extra}
-              {left}
-              {priceText}
-              {right}
-            </Text>{' '}
-            / {toFixed(_percent, _percent < 0.1 ? 2 : 1)}%
-          </Text>
-        </Flex>
-      </Popover>
+        </View>
+      ) : $.scope === 'temple' ? (
+        <TempleCover
+          cover={src}
+          width={Math.floor(size * 0.75)}
+          height={size}
+          size={120}
+          radius={RADIUS.xs}
+          imageViewer={false}
+        />
+      ) : (
+        <GrailAvatar icon={src} name={name} size={size} fixedSize />
+      )}
     </View>
   )
 }
 
-export default observer(Item)
+export default observer(Portrait)

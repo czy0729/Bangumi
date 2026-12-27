@@ -9,7 +9,7 @@
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Avatar, Touchable } from '@components'
-import { systemStore } from '@stores'
+import { _, systemStore } from '@stores'
 import { stl, tinygrailOSS } from '@utils'
 import { CDN_OSS_MAGMA_MONO } from '@utils/cdn'
 import { HOST_IMAGE } from '@constants'
@@ -23,6 +23,7 @@ function GrailAvatar({
   icon,
   name,
   size = 40,
+  fixedSize,
   favorite = false,
   onPress,
   onLongPress,
@@ -57,7 +58,7 @@ function GrailAvatar({
       key={src}
       src={src}
       name={name}
-      size={innerSize}
+      size={fixedSize && innerSize < 48 ? Math.floor(innerSize / _.ratio) : innerSize}
       radius={RADIUS.sm - 1}
       round={round}
       borderWidth={favorite ? 2 : 0}

@@ -2,54 +2,66 @@
  * @Author: czy0729
  * @Date: 2019-11-27 21:50:34
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-12-17 15:52:18
+ * @Last Modified time: 2026-12-27 12:00:00
+ *
+ * 前百首富
  */
+import { useCallback } from 'react'
+import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Component, Loading, Text } from '@components'
-import { IconHeader } from '@_'
+import { Activity, Component, HeaderV2 } from '@components'
 import { _, StoreContext } from '@stores'
-import TinygrailHeader from '@tinygrail/_/header'
+import { stl } from '@utils'
+import { useInsets } from '@utils/hooks'
 import TinygrailPage from '@tinygrail/_/page'
+import { GrailHeaderIcon } from '@tinygrail/ui'
 import Chart from './chart'
 import { useTinygrailTreeRichPage } from './hooks'
 import ToolBar from './tool-bar'
 import { HM } from './ds'
+import { memoStyles } from './styles'
 
 import type { NavigationProps } from '@types'
 
-/** 前百首富 */
 function TinygrailTreeRich(props: NavigationProps) {
-  const { id, $, refreshing, handleRefresh, handleShowMenu } = useTinygrailTreeRichPage(props)
+  const { id, $, handleMyAssets } = useTinygrailTreeRichPage(props)
+  const styles = memoStyles()
+  const { bottom } = useInsets()
+  const { loading } = $.state
+  const headerRight = useCallback(
+    () => (
+      <>
+        <GrailHeaderIcon
+          name='md-insert-chart-outlined'
+          accessibilityLabel='我的资产分析'
+          onPress={handleMyAssets}
+        />
+        {loading ? (
+          <View style={styles.refresh}>
+            <Activity color={_.colorTinygrailText} />
+          </View>
+        ) : (
+          <GrailHeaderIcon name='md-refresh' last onPress={$.refresh} />
+        )}
+      </>
+    ),
+    [$, handleMyAssets, loading, styles]
+  )
 
   return (
     <Component id='screen-tinygrail-tree-rich'>
       <StoreContext.Provider value={id}>
-        <TinygrailPage>
-          <ToolBar />
-          {$.state.loading ? (
-            <Loading style={_.container.tinygrail} color={_.colorTinygrailText} />
-          ) : (
-            <Chart data={$.state.data} onPress={handleShowMenu} onLongPress={$.onToggleItem} />
-          )}
+        <TinygrailPage style={styles.background}>
+          <View style={stl(styles.column, { paddingBottom: bottom })}>
+            <ToolBar />
+            <Chart />
+          </View>
         </TinygrailPage>
-        <TinygrailHeader
+        <HeaderV2
+          backgroundStyle={styles.background}
           title='前百首富'
           hm={HM}
-          headerRight={() =>
-            refreshing ? (
-              <Text style={_.mr.xs} type='tinygrailPlain' size={12}>
-                请求中...
-              </Text>
-            ) : (
-              <IconHeader
-                style={_.mr.xs}
-                name='md-refresh'
-                size={22}
-                color={_.colorTinygrailPlain}
-                onPress={handleRefresh}
-              />
-            )
-          }
+          headerRight={headerRight}
         />
       </StoreContext.Provider>
     </Component>

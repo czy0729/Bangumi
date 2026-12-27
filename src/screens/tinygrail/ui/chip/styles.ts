@@ -13,6 +13,7 @@ import {
   COLOR_FIELD,
   COLOR_LINE,
   COLOR_SECONDARY,
+  COLOR_WASH,
   CONTROL,
   ICON,
   RADIUS,
@@ -31,6 +32,15 @@ export const memoStyles = _.memoStyles(() => ({
     borderColor: _.select(...COLOR_LINE),
     borderRadius: RADIUS.sm
   },
+  value: {
+    minWidth: 0,
+    flexShrink: 1,
+    height: CONTROL.chip,
+    paddingHorizontal: SPACE.block,
+    backgroundColor: _.select(...COLOR_WASH),
+    borderRadius: RADIUS.sm
+  },
+  valueText: { flexShrink: 1, fontVariant: ['tabular-nums'] },
   chipLeading: { paddingLeft: SPACE.row },
   chipTrailing: { paddingRight: SPACE.row },
   icon: {
