@@ -2,16 +2,18 @@
  * @Author: czy0729
  * @Date: 2024-11-17 01:09:23
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-29 16:51:29
+ * @Last Modified time: 2026-12-28 00:50:00
+ *
+ * 每日放送页面逻辑
  */
-import { useCallback, useRef } from 'react'
+import { useRef } from 'react'
 import { useInitStore } from '@stores'
-import { usePageLifecycle } from '@utils/hooks'
+import { usePageLifecycle, useStableFn } from '@utils/hooks'
 import store from './store'
 
 import type { ListViewInstance, ScrollToOffset } from '@components'
 import type { NavigationProps } from '@types'
-import type { Ctx, HandleForwardRef } from './types'
+import type { Ctx } from './types'
 
 /** 每日放送页面逻辑 */
 export function useCalendarPage(props: NavigationProps) {
@@ -21,17 +23,26 @@ export function useCalendarPage(props: NavigationProps) {
   /** ListView.ref */
   const scrollViewRef = useRef<ListViewInstance>(null)
 
-  /** 收集长列表的 ref */
-  const handleForwardRef = useCallback<HandleForwardRef>(ref => {
+  /** 未挂载的单日页在首次布局后定位 */
+  const pendingScroll = useRef<Parameters<ScrollToOffset>[0] | null>(null)
+  const handleForwardRef = useStableFn((ref: ListViewInstance) => {
     scrollViewRef.current = ref
-  }, [])
+    if (!ref) pendingScroll.current = null
+  })
 
-  /** 滚动到 */
-  const handleScrollToOffset = useCallback<ScrollToOffset>(params => {
-    if (typeof scrollViewRef.current?.scrollToOffset === 'function') {
-      scrollViewRef.current.scrollToOffset(params)
+  const handleScrollToOffset = useStableFn((params: Parameters<ScrollToOffset>[0]) => {
+    if (scrollViewRef.current) {
+      scrollViewRef.current.scrollToOffset?.(params)
+    } else {
+      pendingScroll.current = params
     }
-  }, [])
+  })
+
+  const handleContentSizeChange = useStableFn(() => {
+    if (!pendingScroll.current || !scrollViewRef.current) return
+    scrollViewRef.current.scrollToOffset?.(pendingScroll.current)
+    pendingScroll.current = null
+  })
 
   usePageLifecycle(
     {
@@ -50,6 +61,9 @@ export function useCalendarPage(props: NavigationProps) {
 
     /** 收集长列表的 ref */
     handleForwardRef,
+
+    /** 单日页布局完成后执行待定定位 */
+    handleContentSizeChange,
 
     /** 滚动到 */
     handleScrollToOffset

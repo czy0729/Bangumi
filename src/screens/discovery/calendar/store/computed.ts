@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-06-20 17:28:05
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-13 07:18:21
+ * @Last Modified time: 2026-12-28 12:00:00
  *
  * 每日放送派生: 分区列表 / 放送数据缺失判定 / 工具栏菜单
  */
@@ -20,10 +20,11 @@ import {
   TEXT_MENU_NOT_SHOW,
   TEXT_MENU_ONLY_SHOW,
   TEXT_MENU_SHOW,
+  TEXT_MENU_SPLIT,
   withSplit
 } from '@constants'
-import { TEXT_UNKNOWN_ONAIR } from '../ds'
-import { getShowPrevDay, getTime } from '../utils'
+import { TEXT_LATE_NIGHT, TEXT_SINGLE_DAY, TEXT_UNKNOWN_ONAIR } from '../ds'
+import { getBroadcastDays, getBroadcastPage, getShowPrevDay, getTime } from '../utils'
 import State from './state'
 import {
   AIR_TIME_MISSING_MIN_COUNT,
@@ -150,22 +151,26 @@ export default class Computed extends State {
     )
   }
 
+  /** 单日横滑页下标 */
+  @computed get page() {
+    const { page, lateNight } = this.state
+    return page < 0 ? getBroadcastPage(lateNight) : page
+  }
+
   /** 每日放送分区列表 */
   @computed get sections() {
-    let day = new Date().getDay()
-    if (day === 0) day = 7
+    const { singleDay, lateNight } = this.state
+    const day = new Date().getDay() || 7
+    const shift = singleDay ? 0 : day - (getShowPrevDay() ? 2 : 1)
+    const list = getBroadcastDays(
+      this.calendar.list.map(({ weekday, items }) => ({
+        weekday,
+        items: items.filter(item => this.filterItem(item))
+      })),
+      lateNight
+    )
 
-    const showPrevDay = getShowPrevDay()
-    const shift = day - (showPrevDay ? 2 : 1)
-
-    const list = this.calendar.list.map(item => ({
-      ...item,
-      items: item.items
-        .filter(item => this.filterItem(item))
-        .sort((a, b) => desc(getTime(a), getTime(b)))
-    }))
-
-    let listIndex = -1
+    let listIndex = 0
     return list
       .slice(shift)
       .concat(list.slice(0, shift))
@@ -175,13 +180,10 @@ export default class Computed extends State {
         data: [
           {
             ...item,
-            items: item.items.map(item => {
-              listIndex += 1
-              return {
-                ...item,
-                index: listIndex
-              }
-            }) as SectionListCalendarItem[]
+            items: item.items.map((item, i): SectionListCalendarItem => ({
+              ...item,
+              index: singleDay ? i : listIndex++
+            }))
           }
         ]
       }))
@@ -207,13 +209,16 @@ export default class Computed extends State {
   /** 工具栏菜单 */
   @computed get toolBar() {
     return [
+      `${TEXT_SINGLE_DAY}${withSplit(this.state.singleDay ? '开' : '关')}`,
       `${TEXT_MENU_LAYOUT}${withSplit(
         this.state.layout === 'list' ? TEXT_MENU_LIST : TEXT_MENU_GRID
       )}`,
+      TEXT_MENU_SPLIT,
       `${TEXT_MENU_FAVOR}${withSplit(
         this.state.type === 'all' ? TEXT_MENU_SHOW : TEXT_MENU_ONLY_SHOW
       )}`,
-      `${TEXT_UNKNOWN_ONAIR}${withSplit(this.state.expand ? TEXT_MENU_SHOW : TEXT_MENU_NOT_SHOW)}`
+      `${TEXT_UNKNOWN_ONAIR}${withSplit(this.state.expand ? TEXT_MENU_SHOW : TEXT_MENU_NOT_SHOW)}`,
+      `${TEXT_LATE_NIGHT}${withSplit(this.state.lateNight ? '开' : '关')} 01:30 → 25:30`
     ]
   }
 }

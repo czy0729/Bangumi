@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-03-11 01:55:36
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-10-11 12:00:00
+ * @Last Modified time: 2026-12-28 15:00:00
  *
  * 页面头部与右上角菜单
  */
@@ -12,7 +12,7 @@ import { HeaderV2, HeaderV2Popover } from '@components'
 import { useStore } from '@stores'
 import { getSPAParams, open } from '@utils'
 import { t } from '@utils/fetch'
-import { HOST, TEXT_MENU_BROWSER, TEXT_MENU_SPA, TEXT_MENU_SPLIT, URL_SPA } from '@constants'
+import { HOST, TEXT_MENU_BROWSER, TEXT_MENU_SPA, URL_SPA } from '@constants'
 import IconNavigate from './icon-navigate'
 import { DATA, HM, TEXT_INFOR } from './ds'
 
@@ -20,17 +20,14 @@ import type { Ctx } from '../types'
 import type { Props } from './types'
 
 function Header({ onScrollToOffset }: Props) {
-  const { $, navigation } = useStore<Ctx>()
-  const { toolBar } = $
+  const { navigation } = useStore<Ctx>()
 
   const handleHeaderRight = useCallback(() => {
-    const data = [...DATA, TEXT_MENU_SPLIT, ...toolBar]
-
     return (
       <>
         <IconNavigate onScrollToOffset={onScrollToOffset} />
         <HeaderV2Popover
-          data={data}
+          data={DATA}
           onSelect={title => {
             if (title === TEXT_MENU_BROWSER) {
               open(`${HOST}/calendar`)
@@ -46,9 +43,6 @@ function Header({ onScrollToOffset }: Props) {
                   '3：标签和动画制作数据摘取自 https://yuc.wiki。'
                 ]
               })
-            } else {
-              $.onToolBar(title)
-              return
             }
 
             t('每日放送.右上角菜单', {
@@ -58,7 +52,7 @@ function Header({ onScrollToOffset }: Props) {
         />
       </>
     )
-  }, [$, navigation, onScrollToOffset, toolBar])
+  }, [navigation, onScrollToOffset])
 
   return <HeaderV2 title='每日放送' hm={HM} headerRight={handleHeaderRight} />
 }

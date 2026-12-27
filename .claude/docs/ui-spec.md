@@ -1,0 +1,58 @@
+# 客户端 UI 规范
+
+适用于 `src/screens/` 与 `src/components/` 通用界面（`tinygrail/` 另见 [tinygrail-ui.md](./tinygrail-ui.md)）。参考：[每日放送](../../src/screens/discovery/calendar/index.tsx)、[目录详情工具栏](../../src/screens/discovery/catalog-detail/component/tool-bar/index.tsx)。
+
+**先复用 `@components` / `@_` / `@styles` 的现成组件与 token，不重写同类 UI；新增共享组件放 `src/components/` 并同步本规范。** 纯视觉改造不改业务名称、跳转、权限、确认和埋点。
+
+## 1. 视觉方向
+
+- 浅色白底、扁平内容优先；暗色按 `_colorDarkModeLevel1` 卡片 + `colorBg` 深井分层，深黑用 `_.deep()`。白底不挖灰井、不叠阴影。
+- 粉色 `colorMain` 表达品牌、选中与主强调；蓝色 `colorPrimary` 表达链接与信息；`colorSuccess` / `colorWarning` / `colorDanger` 只表达语义状态。文字层级 `colorTitle` → `colorDesc` → `colorSub` → `colorDisabled`，图标 `colorIcon`。
+- 层级靠 `Text` 的 `type` / `size` / `bold` 与留白区分；次要设置收进工具栏三点或头部菜单，不逐项铺按钮。
+- 颜色统一走 `_.select()` / `_.memoStyles()`，不手写色值。
+
+## 2. 页面结构
+
+- 页面：`Page` + `HeaderV2` + `HeaderPlaceholder` + `<Component id='screen-xxx'>`，模板见 [screen.md](./screen.md)。
+- 头部：标题居中；右上保留 1～2 个核心动作，更多放三点或 `HeaderV2Popover`；头背景与滚动容器同色，加载 / 空数据前先铺底色避免白闪。
+- 工具栏：筛选横排用 `ToolBar`；布局 / 收藏 / 开关等次要项合并到末尾三点 `component/tool-bar/more.tsx`（`ToolBar.Popover`，`icon='md-more-vert'`，`transparent`，`data={$.toolBar}`，`onSelect={$.onToolBar}`）。文案写当前状态（`标签〔状态〕`），动作按 `startsWith(TEXT_MENU_xxx)` 分派，细则见 [screen.md「工具栏设置菜单（三点）」](./screen.md)。参考 [目录详情 More](../../src/screens/discovery/catalog-detail/component/tool-bar/more.tsx)。
+- 菜单：`Popover` 契约见 [popover.md](./popover.md)；文案承载状态，不依赖 Android 不渲染的 `icon` / `checked`。
+- 列表：长列表用 `ListView`，分页用 `PaginationList`；空数据 / 无结果 / 加载 / 失败分开呈现（无结果给恢复动作）。刷新保留内容与位置，切换 Tab 列表回顶；底部留白 `paddingBottom: _.bottom`。
+- 分页 Tab：`TabView` / `TabBar` 保活传 `keepDistance={1}`、`lazy`；已知宽度传 `initialLayout` 避免首帧跳动。参考 [每日放送单日栏](../../src/screens/discovery/calendar/component/list/tabs.tsx)。
+
+## 3. 主题与布局
+
+取 `@styles` 与 `@stores` 的 `_`，定义见 [colors.ts](../../src/styles/colors.ts)、[layout.ts](../../src/styles/layout.ts)。
+
+- 颜色：浅色页面底 `colorPlain`、边界 `colorBorder`；暗色 `_colorPlain`、`_colorDarkModeLevel1` / `_colorDarkModeLevel2`、`_colorBorder`；选择用 `_.select(light, dark)`。
+- 间距：两侧 `_.wind`（手机 16，平板居中），刻度 `_.xs` / `_.sm` / `_.md` / `_.lg` / `_.space`，工具类 `_.mt/mb/ml/mr` 等。
+- 圆角：`_.radiusXs` / `radiusSm` / `radiusMd` / `radiusLg`（6 / 8 / 12 / 16）。
+- 适配：`_.window`、`_.isPad`、`_.isLandscape`、`_.num()`、`_.r()`、`_.ios()` / `_.android()` / `_.web()`，不散落 `Dimensions` / `Platform.OS`。
+- 文字：统一 `@components` `Text`（`type` / `size` / `bold` / `numberOfLines`），跟随字体缩放与简繁设置；不直接用 RN `Text`，不手写 `color` / `fontFamily`。
+- 样式：主题依赖用 `_.memoStyles()`，静态用 `_.create()`；布局用 `Flex` / `Flex.Item`；样式数组用 `stl()`；属性顺序见 [code-style.md](./code-style.md)。
+
+## 4. 常见组件
+
+- 页面 / 头部：`Page`、`HeaderV2`、`HeaderV2Popover`、`HeaderPlaceholder`、`Component`。
+- 基础：`Text`、`Flex` / `Flex.Item`、`Touchable`（`delay` 防连点、Android `ripple`）、`Iconfont`；点击热区尽量不小于 44×44 或加 `hitSlop`。
+- 工具栏 / 菜单：`ToolBar`（`Popover` / `Icon` / `Touchable`）、`Popover`、`Modal` / `ModalView`。
+- 动作面板：`ActionSheet` 默认固定高度，原生端短内容可传 `autoHeight`，`height` 为上限。顶部把手可拖动，内置列表回顶后继续下拉才移动面板；业务自带列表传 `scrollEnabled={false}`，仅把手接管拖动。保留底部「收起」入口。
+- 列表 / 状态：`ListView`、`PaginationList`、`EmptyGuide`、`Empty` / `EmptyCompact`、`Loading`、`Skeleton`、`Image`。
+- 导航 / 切换：`TabView`、`TabBar`、`SegmentedControl`。
+- 反馈：`@utils` 的 `info` / `feedback` 与 Toast；先完成业务逻辑再打点 `t()`。
+
+## 5. 开发边界
+
+- 组件组织、类型注释、hooks 见 [component.md](./component.md) / [screen.md](./screen.md)；页面只做业务编排，纯 UI 组件不读 store。客户端页面不引小圣杯 `Grail*` / 专属 token。
+- `observer()` 追踪 store，不用 `useMemo` 缓存 store 派生数据；向下传的事件回调用 `useStableFn`，仅作 hook 依赖或延后执行需旧数据时才用 `useCallback`；渲染期不直读 `ref.current`。
+- 列表项、`ListHeaderComponent`、传给 `memo` 的 props 保持引用稳定；长列表优先 `estimatedItemHeight` / 虚拟化。
+- 连点、重复提交、失败重试、键盘遮挡、弹层叠层有明确行为；平台差异按 [compatibility.md](./compatibility.md) 封装，渐变用 `@components` `LinearGradient`。
+- 文件头注释与 `@Last Modified time` 按仓库口径维护。
+
+## 6. 验收清单
+
+- [ ] 浅色 / 暗色 / 深黑对照；无硬编码色值；首帧与加载背景不白闪，头与滚动区同色。
+- [ ] 窄屏、横屏、平板、字体放大、长文案不截断关键信息、不顶动内容，底部不被安全区 / 底栏遮挡。
+- [ ] 空数据、无结果、加载、失败重试、刷新保留状态、Tab 切换回顶、分页无跳位、图片占位与缺图兜底。
+- [ ] 连点、重复提交、返回 / 取消、键盘遮挡、三端弹层展示关闭；埋点在业务逻辑之后。
+- [ ] 受影响文件 ESLint、`yarn lint:structure`、相关测试通过；公共组件检查紧凑与完整调用处；双端版本按 [compatibility.md](./compatibility.md) 核对。

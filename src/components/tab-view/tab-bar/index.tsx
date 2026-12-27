@@ -2,9 +2,11 @@
  * @Author: czy0729
  * @Date: 2026-11-21 03:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-21 03:00:00
+ * @Last Modified time: 2026-12-28 00:55:00
+ *
+ * 标签栏（横向滚动与指示器）
  */
-import * as React from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Animated, I18nManager, Platform, StyleSheet, View } from 'react-native'
 import useLatestCallback from 'use-latest-callback'
 import { useAnimatedValue } from '../use-animated-value'
@@ -12,6 +14,7 @@ import TabBarIndicator from './indicator'
 import TabBarItem from './item'
 import { styles } from './styles'
 
+import type { ReactElement, ReactNode } from 'react'
 import type { FlatList } from 'react-native'
 import type {
   LayoutChangeEvent,
@@ -43,16 +46,16 @@ export type Props<T extends Route> = SceneRendererProps & {
       focused: boolean
       color: string
     }
-  ) => React.ReactNode
+  ) => ReactNode
   renderIcon?: (
     scene: Scene<T> & {
       focused: boolean
       color: string
     }
-  ) => React.ReactNode
-  renderBadge?: (scene: Scene<T>) => React.ReactNode
-  renderIndicator?: (props: IndicatorProps<T>) => React.ReactNode
-  renderTabBarItem?: (props: TabBarItemProps<T> & { key: string }) => React.ReactElement
+  ) => ReactNode
+  renderBadge?: (scene: Scene<T>) => ReactNode
+  renderIndicator?: (props: IndicatorProps<T>) => ReactNode
+  renderTabBarItem?: (props: TabBarItemProps<T> & { key: string }) => ReactElement
   onTabPress?: (scene: Scene<T> & Event) => void
   onTabLongPress?: (scene: Scene<T>) => void
   tabStyle?: StyleProp<ViewStyle>
@@ -245,6 +248,7 @@ export default function TabBar<T extends Route>({
   gap = 0,
   scrollEnabled,
   jumpTo,
+  layout: layoutProp,
   navigationState,
   position,
   activeColor,
@@ -267,12 +271,16 @@ export default function TabBar<T extends Route>({
   testID,
   android_ripple
 }: Props<T>) {
-  const [layout, setLayout] = React.useState<Layout>({ width: 0, height: 0 })
-  const [tabWidths, setTabWidths] = React.useState<Record<string, number>>({})
-  const flatListRef = React.useRef<FlatList | null>(null)
-  const isFirst = React.useRef(true)
-  const scrollAmount = useAnimatedValue(0)
-  const measuredTabWidths = React.useRef<Record<string, number>>({})
+  const [layout, setLayout] = useState<Layout>(() => ({
+    width: layoutProp.width,
+    height: layoutProp.height
+  }))
+  const [tabWidths, setTabWidths] = useState<Record<string, number>>({})
+  const flatListRef = useRef<FlatList | null>(null)
+  const hasScrolled = useRef(false)
+  const hasMeasuredLayout = useRef(false)
+  const skipAnimation = useRef(false)
+  const measuredTabWidths = useRef<Record<string, number>>({})
 
   const { routes } = navigationState
   const flattenedTabWidth = getFlattenedTabWidth(tabStyle)
@@ -285,35 +293,43 @@ export default function TabBar<T extends Route>({
     scrollEnabled,
     flattenedTabWidth
   })
+  const initialScrollOffset = useRef(scrollOffset)
+  const initialContentOffset = useRef(
+    layoutProp.width && scrollEnabled && !isWidthDynamic
+      ? { x: initialScrollOffset.current, y: 0 }
+      : undefined
+  )
+  const scrollAmount = useAnimatedValue(
+    layoutProp.width && scrollEnabled && !isWidthDynamic ? initialScrollOffset.current : 0
+  )
 
   const hasMeasuredTabWidths =
     Boolean(layout.width) &&
     routes.slice(0, navigationState.index).every(r => typeof tabWidths[r.key] === 'number')
 
-  React.useEffect(() => {
-    if (isFirst.current) {
-      isFirst.current = false
-      return
-    }
+  useLayoutEffect(() => {
+    if (!layout.width) return
+    if (isWidthDynamic && !hasMeasuredTabWidths) return
+    if (!scrollEnabled) return
 
-    if (isWidthDynamic && !hasMeasuredTabWidths) {
-      return
-    }
-
-    if (scrollEnabled) {
-      flatListRef.current?.scrollToOffset({
-        offset: scrollOffset,
-        animated: true
-      })
-    }
-  }, [hasMeasuredTabWidths, isWidthDynamic, scrollEnabled, scrollOffset])
+    flatListRef.current?.scrollToOffset({
+      offset: scrollOffset,
+      // 首次布局与 initialLayout 后的首次真实测量直接定位，不播放横向滚动动画
+      animated: hasScrolled.current && !skipAnimation.current
+    })
+    hasScrolled.current = true
+    skipAnimation.current = false
+  }, [hasMeasuredTabWidths, isWidthDynamic, layout.width, scrollEnabled, scrollOffset])
 
   const handleLayout = (e: LayoutChangeEvent) => {
     const { height, width } = e.nativeEvent.layout
-
-    setLayout(layout =>
-      layout.width === width && layout.height === height ? layout : { width, height }
-    )
+    if (layout.width === width && layout.height === height) {
+      hasMeasuredLayout.current = true
+      return
+    }
+    if (!hasMeasuredLayout.current && layoutProp.width) skipAnimation.current = true
+    hasMeasuredLayout.current = true
+    setLayout({ width, height })
   }
 
   const tabBarWidth = getTabBarWidth({
@@ -329,12 +345,12 @@ export default function TabBar<T extends Route>({
   const separatorPercent = (separatorsWidth / tabBarWidth) * 100
   const tabBarWidthPercent = `${routes.length * 40}%`
 
-  const translateX = React.useMemo(
+  const translateX = useMemo(
     () => getTranslateX(scrollAmount, getMaxScrollDistance(tabBarWidth, layout.width)),
     [layout.width, scrollAmount, tabBarWidth]
   )
 
-  const renderItem = React.useCallback(
+  const renderItem = useCallback(
     ({ item: route, index }: ListRenderItemInfo<T>) => {
       const props: TabBarItemProps<T> & { key: string } = {
         key: route.key,
@@ -445,9 +461,9 @@ export default function TabBar<T extends Route>({
     ]
   )
 
-  const keyExtractor = React.useCallback((item: T) => item.key, [])
+  const keyExtractor = useCallback((item: T) => item.key, [])
 
-  const contentContainerStyleMemoized = React.useMemo(
+  const contentContainerStyleMemoized = useMemo(
     () => [
       styles.tabContent,
       scrollEnabled
@@ -460,7 +476,7 @@ export default function TabBar<T extends Route>({
     [contentContainerStyle, scrollEnabled, separatorsWidth, tabBarWidth, tabBarWidthPercent]
   )
 
-  const handleScroll = React.useMemo(
+  const handleScroll = useMemo(
     () =>
       Animated.event(
         [
@@ -537,6 +553,7 @@ export default function TabBar<T extends Route>({
           showsVerticalScrollIndicator={false}
           automaticallyAdjustContentInsets={false}
           overScrollMode='never'
+          contentOffset={initialContentOffset.current}
           contentContainerStyle={contentContainerStyleMemoized}
           scrollEventThrottle={16}
           renderItem={renderItem}

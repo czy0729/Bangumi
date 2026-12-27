@@ -60,6 +60,7 @@ bgm.tv (Bangumi) 第三方客户端，React Native (Expo SDK 58) 项目。作者
 | 新建/修改页面（Screen）                    | [.claude/docs/screen.md](.claude/docs/screen.md)             |
 | 查找/定位某个页面                          | [.claude/docs/screens.md](.claude/docs/screens.md)           |
 | 新建/修改可复用组件（components/）         | [.claude/docs/component.md](.claude/docs/component.md)       |
+| 客户端通用界面视觉、布局与交互             | [.claude/docs/ui-spec.md](.claude/docs/ui-spec.md)           |
 | 定义类型 / Props（含子组件、hook 参数）    | [.claude/docs/component.md](.claude/docs/component.md)       |
 | 新建/修改 Popover（长按菜单、系统菜单）    | [.claude/docs/popover.md](.claude/docs/popover.md)           |
 | 新建/修改 MobX Store；computed 依赖收窄、引用稳定与无关重渲染                       | [.claude/docs/store.md](.claude/docs/store.md)               |
@@ -77,6 +78,7 @@ bgm.tv (Bangumi) 第三方客户端，React Native (Expo SDK 58) 项目。作者
 - 新增或重构了页面模板/约定 → 更新 `screen.md`
 - 新增/删除/重命名了页面 → 更新 `screens.md`
 - 新增或重构了可复用组件模式 → 更新 `component.md`
+- 新增或调整了客户端通用视觉、布局或交互约定 → 更新 `ui-spec.md`
 - Popover 渲染链路或能力变化 → 更新 `popover.md`
 - Store 继承链或文件结构变化 → 更新 `store.md`
 - 新增/调整节流、冷却、配额或定时器约定 → 更新 `throttle.md`

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-09-29 16:51:29
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-29 16:51:29
+ * @Last Modified time: 2026-12-28 00:50:00
  *
  * 条目渲染的类型
  */
@@ -13,11 +13,8 @@ export type Props = {
   /** 当前分区数据 */
   item: SectionData
 
-  /** 当前分区 */
-  section?: {
-    /** 分区下标 */
-    index: number
-  }
+  /** 隐藏当前时间线 */
+  hideTimeline?: boolean
 }
 
 /** 传给 ItemLine / ItemGrid 的条目视图模型 */

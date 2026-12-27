@@ -2,14 +2,16 @@
  * @Author: czy0729
  * @Date: 2023-03-13 02:53:01
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-29 17:45:00
+ * @Last Modified time: 2026-12-28 00:50:00
+ *
+ * 分区条目渲染
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex } from '@components'
 import { _, useStore } from '@stores'
 import { cnjp } from '@utils'
-import { getCurrentHi, getItemTime, getShowPrevDay, getTime } from '../../utils'
+import { getBroadcastNow, getItemTime, getTime } from '../../utils'
 import ItemGrid from './item-grid'
 import ItemLine from './item-line'
 import Line from './line'
@@ -17,13 +19,12 @@ import Line from './line'
 import type { Ctx } from '../../types'
 import type { ItemView, Props } from './types'
 
-function Item({ item, section }: Props) {
+function Item({ item, hideTimeline }: Props) {
   const { $ } = useStore<Ctx>()
 
   const items = item.items
-  const showPrevDay = getShowPrevDay()
-  const current = getCurrentHi()
-  const linePosition = section?.index === (showPrevDay ? 1 : 0)
+  const { weekday, time: current } = getBroadcastNow($.state.lateNight)
+  const linePosition = !hideTimeline && item.weekday.id === weekday
   let renderLine = false
 
   return (
@@ -49,11 +50,11 @@ function Item({ item, section }: Props) {
         if (!$.isList) return <ItemGrid key={item.id} {...passProps} />
 
         // 当前时间在番组播放之前
-        if (linePosition && !renderLine && parseInt(time) > current) {
+        if (linePosition && !renderLine && (time === '2359' || time > current)) {
           renderLine = true
           return (
             <View key={item.id} style={_.container.block}>
-              <Line />
+              <Line time={current} />
               <ItemLine {...passProps} />
             </View>
           )
@@ -64,7 +65,7 @@ function Item({ item, section }: Props) {
           return (
             <View key={item.id} style={_.container.block}>
               <ItemLine {...passProps} />
-              <Line />
+              <Line time={current} />
             </View>
           )
         }

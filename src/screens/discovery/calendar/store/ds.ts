@@ -2,7 +2,9 @@
  * @Author: czy0729
  * @Date: 2022-07-26 04:31:27
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-10-01 21:52:50
+ * @Last Modified time: 2026-12-28 00:50:00
+ *
+ * 每日放送存储状态定义
  */
 import { _ } from '@stores'
 import { COMPONENT, LAYOUT_DS, TYPE_DS } from '../ds'
@@ -28,6 +30,9 @@ export const RESET_STATE = {
 export const EXCLUDE_STATE = {
   ...RESET_STATE,
 
+  /** 单日页下标，未选择时跟随当前放送日 */
+  page: -1,
+
   /** 改编 */
   adapt: '',
 
@@ -43,6 +48,12 @@ export const EXCLUDE_STATE = {
 
 export const STATE = {
   ...EXCLUDE_STATE,
+
+  /** 单日横滑 */
+  singleDay: false,
+
+  /** 凌晨放送归入前一天 */
+  lateNight: false,
 
   /** 布局 */
   layout: LAYOUT_DS[0].key as (typeof LAYOUT_DS)[number]['key'],
