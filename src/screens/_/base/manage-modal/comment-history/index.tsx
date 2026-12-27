@@ -2,7 +2,9 @@
  * @Author: czy0729
  * @Date: 2023-02-18 04:03:20
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-04-14 16:11:41
+ * @Last Modified time: 2026-12-28 02:12:00
+ *
+ * 吐槽历史选择面板
  */
 import { useMemo } from 'react'
 import { View } from 'react-native'
@@ -40,7 +42,7 @@ function CommentHistory({ data, onShow, onSelect }: Props) {
       <View style={styles.icon}>
         <IconTouchable name='icon-history' size={20} onPress={handlePress} />
       </View>
-      <ActionSheet show={show} title='吐槽历史' onClose={setFalse}>
+      <ActionSheet show={show} title='吐槽历史' autoHeight onClose={setFalse}>
         {data.map((item, index) => (
           <Touchable key={index} style={styles.commentHistory} onPress={selectHandlers[index]}>
             <Text lineHeight={18}>{item}</Text>

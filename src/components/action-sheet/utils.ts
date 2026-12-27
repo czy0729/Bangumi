@@ -1,15 +1,37 @@
 /*
  * @Author: czy0729
  * @Date: 2026-08-12 07:00:00
- * @Last Modified by:   czy0729
- * @Last Modified time: 2026-08-12 07:00:00
+ * @Last Modified by: czy0729
+ * @Last Modified time: 2026-12-28 02:10:00
+ *
+ * 面板位移与松手判定
  */
-/** 下拉时是否显示"松手收起"提示: 从顶部开始且向下拖超过阈值 */
-export function shouldShowDragHint(dragStartY: number, dragDistance: number, threshold: number): boolean {
-  return dragStartY <= 0 && dragDistance < 0 && -dragDistance > threshold
+import { CLOSE_RATIO, OVERDRAG } from './ds'
+
+/** 列表消耗到顶前的位移，上推时先还原面板 */
+export function getSheetOffset(start: number, translation: number, scroll: number, height: number) {
+  'worklet'
+  const offset = start + translation - Math.max(0, scroll)
+  return Math.min(height, Math.max(0, offset))
 }
 
-/** 结束拖动时是否触发收起: 仍处于顶部且下拉超过阈值 */
-export function shouldCloseOnDragEnd(scrollY: number, dragDistance: number, threshold: number): boolean {
-  return scrollY <= 0 && dragDistance < -threshold
+export function getHandleOffset(offset: number, height: number) {
+  'worklet'
+  return offset < 0 ? Math.max(-OVERDRAG, offset * 0.2) : Math.min(offset, height)
+}
+
+export function shouldCloseOnDragEnd(
+  distance: number,
+  velocity: number,
+  height: number,
+  success: boolean
+) {
+  'worklet'
+  if (!success || distance <= 0 || velocity <= -500) return false
+  return distance >= height * CLOSE_RATIO || (distance >= 20 && velocity >= 900)
+}
+
+export function getCloseDuration(remaining: number, height: number, velocity: number) {
+  const duration = (240 * remaining) / (height + Math.max(0, velocity) * 0.12)
+  return Math.min(240, Math.max(80, Math.round(duration)))
 }

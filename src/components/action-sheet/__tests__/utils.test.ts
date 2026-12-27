@@ -1,61 +1,67 @@
 /*
  * @Author: czy0729
  * @Date: 2026-08-12 07:00:00
- * @Last Modified by:   czy0729
- * @Last Modified time: 2026-08-12 07:00:00
+ * @Last Modified by: czy0729
+ * @Last Modified time: 2026-12-28 02:15:00
+ *
+ * 面板交接、松手与收起时长
  */
-import { shouldCloseOnDragEnd, shouldShowDragHint } from '../utils'
+import { getCloseDuration, getHandleOffset, getSheetOffset, shouldCloseOnDragEnd } from '../utils'
 
-const DRAG_THRESHOLD = 72
-
-describe('shouldShowDragHint', () => {
-  it('从顶部开始下拉超过阈值返回 true', () => {
-    expect(shouldShowDragHint(0, -80, DRAG_THRESHOLD)).toBe(true)
+describe('getSheetOffset', () => {
+  it('从偏移 100 回顶，列表位移不参与关闭', () => {
+    const offset = getSheetOffset(0, 100, 100, 480)
+    expect(offset).toBe(0)
+    expect(shouldCloseOnDragEnd(offset, 1800, 480, true)).toBe(false)
   })
 
-  it('从顶部开始但未超过阈值返回 false', () => {
-    expect(shouldShowDragHint(0, -50, DRAG_THRESHOLD)).toBe(false)
+  it('仅消费超过顶部的位移，上推时先恢复面板', () => {
+    const offset = getSheetOffset(0, 110, 100, 480)
+    expect(offset).toBe(10)
+    expect(shouldCloseOnDragEnd(offset, 1500, 480, true)).toBe(false)
+    expect(getSheetOffset(offset, -6, 0, 480)).toBe(4)
+    expect(getSheetOffset(offset, -30, 0, 480)).toBe(0)
   })
 
-  it('从顶部开始向上滑 (正距离) 返回 false', () => {
-    expect(shouldShowDragHint(0, 30, DRAG_THRESHOLD)).toBe(false)
+  it('列表负偏移不增加下拉距离，面板不超过底边', () => {
+    expect(getSheetOffset(0, 12, -16, 480)).toBe(12)
+    expect(getSheetOffset(400, 140, 0, 480)).toBe(480)
   })
+})
 
-  it('从非顶部 (已滚动) 开始下拉返回 false', () => {
-    expect(shouldShowDragHint(100, -100, DRAG_THRESHOLD)).toBe(false)
-  })
-
-  it('dragStartY 为负值视为顶部, 下拉超过阈值返回 true', () => {
-    expect(shouldShowDragHint(-10, -80, DRAG_THRESHOLD)).toBe(true)
-  })
-
-  it('恰好等于阈值不触发 (严格大于)', () => {
-    expect(shouldShowDragHint(0, -DRAG_THRESHOLD, DRAG_THRESHOLD)).toBe(false)
+describe('getHandleOffset', () => {
+  it('向上拖动有阻力和上限，向下跟手', () => {
+    expect(getHandleOffset(-40, 480)).toBe(-8)
+    expect(getHandleOffset(-200, 480)).toBe(-16)
+    expect(getHandleOffset(125, 480)).toBe(125)
+    expect(getHandleOffset(600, 480)).toBe(480)
   })
 })
 
 describe('shouldCloseOnDragEnd', () => {
-  it('仍处于顶部且下拉超过阈值返回 true', () => {
-    expect(shouldCloseOnDragEnd(0, -80, DRAG_THRESHOLD)).toBe(true)
+  it('慢拖达到实际高度的四分之一才关闭', () => {
+    expect(shouldCloseOnDragEnd(119, 0, 480, true)).toBe(false)
+    expect(shouldCloseOnDragEnd(120, 0, 480, true)).toBe(true)
+    expect(shouldCloseOnDragEnd(120, 0, 640, true)).toBe(false)
   })
 
-  it('已向下滚动过则不下拉收起返回 false', () => {
-    expect(shouldCloseOnDragEnd(120, -80, DRAG_THRESHOLD)).toBe(false)
+  it('短甩同时要求最低位移和速度', () => {
+    expect(shouldCloseOnDragEnd(19, 900, 480, true)).toBe(false)
+    expect(shouldCloseOnDragEnd(20, 900, 480, true)).toBe(true)
+    expect(shouldCloseOnDragEnd(60, 899, 480, true)).toBe(false)
   })
 
-  it('下拉未超过阈值返回 false', () => {
-    expect(shouldCloseOnDragEnd(0, -60, DRAG_THRESHOLD)).toBe(false)
+  it('明显上甩或手势取消时即使越过阈值也恢复', () => {
+    expect(shouldCloseOnDragEnd(200, -500, 480, true)).toBe(false)
+    expect(shouldCloseOnDragEnd(200, 1200, 480, false)).toBe(false)
   })
+})
 
-  it('向上滑 (正距离) 返回 false', () => {
-    expect(shouldCloseOnDragEnd(0, 40, DRAG_THRESHOLD)).toBe(false)
-  })
-
-  it('恰好等于阈值不触发 (严格大于)', () => {
-    expect(shouldCloseOnDragEnd(0, -DRAG_THRESHOLD, DRAG_THRESHOLD)).toBe(false)
-  })
-
-  it('下拉过程中滚动位置回到 0 以下时仍可收起', () => {
-    expect(shouldCloseOnDragEnd(-10, -90, DRAG_THRESHOLD)).toBe(true)
+describe('getCloseDuration', () => {
+  it('剩余距离越短、下甩越快，收起耗时越短', () => {
+    expect(getCloseDuration(480, 480, 0)).toBe(240)
+    expect(getCloseDuration(240, 480, 0)).toBe(120)
+    expect(getCloseDuration(240, 480, 1000)).toBeLessThan(120)
+    expect(getCloseDuration(1, 480, 3000)).toBe(80)
   })
 })

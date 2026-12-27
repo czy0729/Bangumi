@@ -2,13 +2,17 @@
  * @Author: czy0729
  * @Date: 2021-12-25 03:23:18
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-10-08 23:34:56
+ * @Last Modified time: 2026-12-28 02:10:00
+ *
+ * 动作面板
  */
 import { View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
 import { stl } from '@utils'
+import { WEB } from '@constants'
+import { OVERDRAG } from './ds'
 import { Component } from '../component'
 import { Flex, flexStyle } from '../flex'
 import { Iconfont } from '../iconfont'
@@ -34,6 +38,7 @@ export const ActionSheet = observer(
     contentContainerStyle,
     show = false,
     height = 480,
+    autoHeight = false,
     title = '',
     titleLeft,
     scrollEnabled = true,
@@ -44,23 +49,17 @@ export const ActionSheet = observer(
     onScroll,
     children
   }: ActionSheetProps) => {
+    const fitContent = !WEB && scrollEnabled && autoHeight
     const {
       showValue,
-      handleClose,
+      closing,
       calcHeight,
+      motion,
       contentStyle,
       maskStyle,
-      disabled,
-      closing,
-      staticContentStyle,
-      staticMaskStyle
-    } = useActionSheet(
-      show,
-      onClose,
-      height,
-      // 默认与 styles.content.backgroundColor 同值: Reanimated 每帧重算, 动画中 re-render 不会丢背景
-      backgroundColor || _.select(_.colorPlain, _._colorDarkModeLevel1)
-    )
+      handleClose,
+      handleLayout
+    } = useActionSheet({ show, height, autoHeight: fitContent, backgroundColor, onClose })
 
     if (!showValue) return null
 
@@ -84,9 +83,9 @@ export const ActionSheet = observer(
 
     const elContent = (
       <View
-        style={{
-          minHeight: height - _.bottom
-        }}
+        style={
+          WEB ? { minHeight: height - _.bottom } : scrollEnabled ? undefined : _.container.flex
+        }
       >
         {!!elTitle && (
           // 整行可点: 原来只有 Text 绑定了 onTitlePress, 右侧箭头与 ReactNode 标题点不到
@@ -112,24 +111,26 @@ export const ActionSheet = observer(
         /* 收起中整层放行触摸: 卸载若被页面 freeze 推迟, 透明遮罩不会残留拦截 */
         pointerEvents={closing ? 'none' : 'auto'}
       >
-        {/* 不传 show: 遮罩 opacity 由 useActionSheet 的 progress 驱动, 与面板动画同步; 传 show 会叠加 Mask 内置淡入淡出 */}
-        {/* 系统关闭动画时改传静态终值样式, 面板与遮罩不依赖 progress */}
-        <Mask style={disabled ? staticMaskStyle : maskStyle} onPress={handleClose} />
+        <Mask style={maskStyle} onPress={handleClose} />
 
         <Animated.View
-          style={[
+          style={stl(
             styles.content,
-            { height: calcHeight },
-            disabled ? staticContentStyle : contentStyle
-          ]}
+            fitContent
+              ? { maxHeight: calcHeight + OVERDRAG }
+              : { height: calcHeight + (WEB ? 0 : OVERDRAG) },
+            contentStyle
+          )}
+          onLayout={fitContent ? handleLayout : undefined}
         >
           <Scroll
             forwardRef={forwardRef}
             contentContainerStyle={contentContainerStyle}
             height={calcHeight}
+            autoHeight={fitContent}
+            motion={motion}
             scrollEnabled={scrollEnabled}
             onScroll={onScroll}
-            onClose={handleClose}
           >
             {elContent}
           </Scroll>

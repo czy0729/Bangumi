@@ -2,9 +2,12 @@
  * @Author: czy0729
  * @Date: 2022-10-19 13:15:42
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-10 12:00:00
+ * @Last Modified time: 2026-12-28 02:10:00
+ *
+ * 面板参数与手势状态
  */
 import type { PropsWithChildren } from 'react'
+import type { SharedValue } from 'react-native-reanimated'
 import type { ReactNode } from '@types'
 import type { ScrollViewProps } from '../scroll-view'
 
@@ -20,6 +23,9 @@ export type Props = PropsWithChildren<{
 
   /** 面板高度, 不会超过屏幕高度的 88%, 默认 480 */
   height?: number
+
+  /** 原生滚动面板按内容收缩，height 为上限 */
+  autoHeight?: boolean
 
   /** 标题, 传入 ReactNode 时按节点渲染 */
   title?: string | ReactNode
@@ -51,3 +57,24 @@ export type Props = PropsWithChildren<{
   /** 滚动回调 */
   onScroll?: ScrollViewProps['onScroll']
 }>
+
+export type SheetMotion = {
+  /** 下移比例，展开为 0 */
+  position: SharedValue<number>
+  /** 正数为可拖动的展示批次，负数为关闭中 */
+  session: SharedValue<number>
+  /** 实际面板高度 */
+  height: number
+  /** 确认手势关闭 */
+  dismiss: (session: number, velocity: number) => void
+}
+
+export type ScrollProps = Pick<
+  Props,
+  'forwardRef' | 'contentContainerStyle' | 'scrollEnabled' | 'onScroll' | 'children' | 'autoHeight'
+> & {
+  /** 面板手势 */
+  motion: SheetMotion
+  /** Web 滚动区高度 */
+  height: number
+}
