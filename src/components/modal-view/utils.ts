@@ -16,10 +16,18 @@ export function getPosition(
   return animationType === 'slide-down' ? -screenHeight : screenHeight
 }
 
-/** fade 模式缩放: 出现从放大态 (1.05) 回落到正常, 出场从正常放大到 1.05, 进出同路径 */
-export function getScale(visible: boolean): number {
-  return visible ? 1 : 1.05
-}
+export const FADE_PRESETS = {
+  classic: {
+    initialScale: 1.05,
+    enter: { foreground: 500, mask: 500, scale: 500, target: 1 },
+    exit: { foreground: 250, mask: 250, scale: 250, target: 1.05 }
+  },
+  quick: {
+    initialScale: 1.035,
+    enter: { foreground: 200, mask: 200, scale: 280, target: 1 },
+    exit: { foreground: 150, mask: 180, scale: 180, target: 0.975 }
+  }
+} as const
 
 /** 遮罩/内容透明度 */
 export function getOpacity(visible: boolean): number {

@@ -2,184 +2,167 @@
  * @Author: czy0729
  * @Date: 2026-08-12 10:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-10-08 22:47:57
+ * @Last Modified time: 2026-12-28 10:00:00
+ *
+ * 弹窗挂载、首次布局与进出场动画
  */
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { Dimensions } from 'react-native'
-import { cancelAnimation, Easing, useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
-import { isAnimationDisabled, scheduleOnRN, timing } from '@utils'
+import { Easing, useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
+import { isAnimationDisabled, timing } from '@utils'
+import useStableFn from '@utils/hooks/useStableFn'
 import { PAD } from '@constants/device'
 import { IOS } from '@constants/env'
-import { getFocusMargin, getOpacity, getPosition, getScale } from './utils'
+import { MODAL_FADE_PRESET } from '@src/config/app'
+import { FADE_PRESETS, getFocusMargin, getOpacity, getPosition } from './utils'
 
-import type { ViewStyle } from 'react-native'
+import type { LayoutChangeEvent, ViewStyle } from 'react-native'
 import type { Props } from './types'
 
 export type ModalAnimationOptions = Pick<
   Props,
-  'animationType' | 'animateAppear' | 'focus' | 'onAnimationEnd' | 'visible'
+  'animationType' | 'animateAppear' | 'focus' | 'onAnimationEnd' | 'visible' | 'renderSurface'
 >
 
-/** 内容淡入时长 (ms): 500ms 现代规范, 让材质到达有存在感 */
-const DURATION_CONTENT = 500
-/** 遮罩淡入时长 (ms): 稍快于表面, 让表面成为主角 */
-const DURATION_MASK = 250
-
-/**
- * 模态框进出场动画 hook
- *
- * 按 ui-spec 动效规范:
- * - 进入/退出同路径, opacity + scale 用 withTiming 同步材质化 (同曲线同时长, 无分层感),
- *   fade 缩放出现从 1.05 回落正常, 出场从正常放大到 1.05
- * - 遮罩纯 opacity 淡入, 时长略短于表面
- * - 只动画 transform / opacity
- */
 export const useModalAnimation = ({
   animationType = 'slide-up',
   animateAppear = false,
   focus = false,
-  onAnimationEnd = () => {},
+  onAnimationEnd,
+  renderSurface,
   visible = false
 }: ModalAnimationOptions) => {
   const screenHeight = Dimensions.get('window').height
   const focusRatio = PAD ? 0.24 : IOS ? 0.44 : 0.38
-
-  /** 系统关闭动画: 调用方按终态静态渲染, 不使用下方共享值 */
+  const margin = focus ? getFocusMargin(screenHeight, focusRatio) : 0
   const disabled = isAnimationDisabled()
+  const fade = animationType === 'fade'
+  const layered = fade && !!renderSurface
+  const shown = visible && (!animateAppear || disabled || animationType === 'none')
+  const [mountId, setMountId] = useState(visible ? 1 : 0)
+  const sequence = useRef(1)
+  const target = useRef(fade ? visible : shown)
+  const ready = useRef(shown)
+  const mounted = useRef(false)
 
-  const [rendered, setRendered] = useState(visible)
+  const mask = useSharedValue(getOpacity(shown))
+  const foreground = useSharedValue(getOpacity(shown))
+  const translateY = useSharedValue(getPosition(animationType, shown, screenHeight))
+  const preset = FADE_PRESETS[MODAL_FADE_PRESET]
+  const scale = useSharedValue<number>(shown ? 1 : preset.initialScale)
+  const focusMargin = useSharedValue(margin)
+  const previousMargin = useRef(margin)
 
-  const opacity = useSharedValue(getOpacity(visible))
-  const translateY = useSharedValue(getPosition(animationType, visible, screenHeight))
-  const scale = useSharedValue(getScale(visible))
-  const focusMargin = useSharedValue(focus ? getFocusMargin(screenHeight, focusRatio) : 0)
+  const finish = useStableFn((id: number, next: boolean) => {
+    if (!mounted.current || sequence.current !== id || visible !== next) return
+    sequence.current += 1
+    if (!next) {
+      ready.current = false
+      setMountId(0)
+    }
+    onAnimationEnd?.(next)
+  })
 
-  const visibleRef = useRef(visible)
-  const hideNotifiedRef = useRef(false)
-  const firstRenderRef = useRef(true)
+  const animate = useStableFn((id: number, next: boolean) => {
+    const opacity = getOpacity(next)
+    const complete = (finished?: boolean) => {
+      if (finished) finish(id, next)
+    }
+    if (!fade) {
+      mask.value = timing(opacity, { duration: 250 })
+      translateY.value = timing(
+        getPosition(animationType, next, screenHeight),
+        { duration: 250 },
+        complete
+      )
+      return
+    }
 
-  const finishHide = useCallback(() => {
-    if (hideNotifiedRef.current) return
-    hideNotifiedRef.current = true
-    setRendered(false)
-    onAnimationEnd(false)
-  }, [onAnimationEnd])
+    const phase = next ? preset.enter : preset.exit
+    const easing =
+      MODAL_FADE_PRESET === 'classic'
+        ? next
+          ? Easing.out(Easing.cubic)
+          : Easing.in(Easing.quad)
+        : next
+          ? Easing.bezier(0.2, 0.8, 0.2, 1)
+          : Easing.bezier(0.4, 0, 1, 1)
+    foreground.value = timing(opacity, { duration: phase.foreground, easing })
+    mask.value = timing(opacity, { duration: phase.mask, easing }, next ? undefined : complete)
+    scale.value = timing(phase.target, { duration: phase.scale, easing }, next ? complete : undefined)
+  })
 
-  // 稳定函数引用, 供动画 worklet 通过 scheduleOnRN 回调 (内联箭头会在 worklet 序列化时导致 iOS 原生闪退)
-  const handleAnimationEnd = useCallback(() => {
-    onAnimationEnd(true)
-  }, [onAnimationEnd])
-
-  const animateDialog = useCallback(
-    (nextVisible: boolean) => {
-      if (animationType === 'none') {
-        // 无动画: 必须直接落到终值, 只 setRendered 会让遮罩停在 opacity 0
-        cancelAnimation(opacity)
-        cancelAnimation(translateY)
-        cancelAnimation(scale)
-        opacity.value = getOpacity(nextVisible)
-        translateY.value = getPosition(animationType, nextVisible, screenHeight)
-        scale.value = getScale(nextVisible)
-
-        if (nextVisible) {
-          setRendered(true)
-          onAnimationEnd(true)
-        } else {
-          finishHide()
-        }
+  const handleLayout = useCallback(
+    (event: LayoutChangeEvent) => {
+      const { width, height } = event.nativeEvent.layout
+      if (!mounted.current || !target.current || ready.current || mountId !== sequence.current)
         return
-      }
-
-      visibleRef.current = nextVisible
-      hideNotifiedRef.current = false
-      if (nextVisible) setRendered(true)
-
-      const maskConfig = { duration: DURATION_MASK }
-      const contentConfig = {
-        duration: nextVisible ? DURATION_CONTENT : DURATION_MASK,
-        easing: nextVisible ? Easing.out(Easing.cubic) : Easing.in(Easing.quad)
-      }
-
-      if (animationType === 'slide-up' || animationType === 'slide-down') {
-        cancelAnimation(opacity)
-        opacity.value = timing(getOpacity(nextVisible), maskConfig)
-        cancelAnimation(translateY)
-        translateY.value = timing(
-          getPosition(animationType, nextVisible, screenHeight),
-          maskConfig,
-          finished => {
-            if (finished && !nextVisible) scheduleOnRN(finishHide)
-            if (finished && nextVisible) scheduleOnRN(handleAnimationEnd)
-          }
-        )
-      } else {
-        // fade: opacity + scale 同步材质化
-        cancelAnimation(opacity)
-        cancelAnimation(scale)
-        opacity.value = timing(getOpacity(nextVisible), contentConfig, finished => {
-          if (finished && !nextVisible) scheduleOnRN(finishHide)
-          if (finished && nextVisible) scheduleOnRN(handleAnimationEnd)
-        })
-        scale.value = timing(getScale(nextVisible), contentConfig)
-      }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
+      if (width <= 0 || height <= 0) return
+      ready.current = true
+      animate(mountId, true)
     },
-    [
-      animationType,
-      finishHide,
-      handleAnimationEnd,
-      onAnimationEnd,
-      opacity,
-      scale,
-      screenHeight,
-      translateY
-    ]
+    [animate, mountId]
   )
 
-  useEffect(() => {
-    if (firstRenderRef.current) {
-      firstRenderRef.current = false
-      if (animateAppear && visible && animationType !== 'none') {
-        opacity.value = 0
-        scale.value = getScale(false)
-        translateY.value = getPosition(animationType, false, screenHeight)
-        setRendered(true)
-        animateDialog(true)
+  useLayoutEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
+
+  useLayoutEffect(() => {
+    if (target.current === visible) return
+    target.current = visible
+    const id = ++sequence.current
+    if (disabled || animationType === 'none') {
+      mask.value = getOpacity(visible)
+      if (visible) setMountId(id)
+      finish(id, visible)
+      return
+    }
+
+    if (fade && !ready.current) {
+      if (visible) {
+        scale.value = preset.initialScale
+        setMountId(id)
+      } else {
+        finish(id, false)
       }
       return
     }
-    animateDialog(visible)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible])
 
-  useEffect(() => {
-    focusMargin.value = timing(focus ? getFocusMargin(screenHeight, focusRatio) : 0, {
-      duration: 280
-    })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [focus])
+    if (visible && !fade) setMountId(id)
+    animate(id, visible)
+  }, [animate, animationType, disabled, fade, finish, mask, preset.initialScale, scale, visible])
 
-  const maskAnimatedStyle = useAnimatedStyle(() => ({ opacity: opacity.value }))
+  useLayoutEffect(() => {
+    if (disabled || previousMargin.current === margin) return
+    previousMargin.current = margin
+    focusMargin.value = fade && !ready.current ? margin : timing(margin, { duration: 280 })
+  }, [disabled, fade, focusMargin, margin])
+
+  const maskAnimatedStyle = useAnimatedStyle(() => ({ opacity: mask.value }))
   const contentAnimatedStyle = useAnimatedStyle(() => {
-    if (animationType === 'fade') {
+    if (fade) {
+      // 居中布局下单侧 margin 只移动卡片中心一半距离。
       return {
-        transform: [{ scale: scale.value }],
-        opacity: opacity.value
+        transform: [{ translateY: focusMargin.value / 2 }, { scale: scale.value }],
+        ...(!layered && { opacity: foreground.value })
       } as const
     }
-    return { transform: [{ translateY: translateY.value }] } as const
+    return { transform: [{ translateY: translateY.value }], marginTop: focusMargin.value } as const
   })
-  const focusAnimatedStyle = useAnimatedStyle(() => ({ marginTop: focusMargin.value }))
-  const focusStaticStyle: ViewStyle | undefined = focus
-    ? { marginTop: getFocusMargin(screenHeight, focusRatio) }
-    : undefined
+  const focusStaticStyle: ViewStyle | undefined = focus ? { marginTop: margin } : undefined
 
   return {
-    rendered,
+    rendered: !!mountId,
+    cardKey: fade ? mountId : undefined,
     disabled,
+    handleLayout: fade ? handleLayout : undefined,
     maskAnimatedStyle,
     contentAnimatedStyle,
-    focusAnimatedStyle,
-    focusStaticStyle
+    focusStaticStyle,
+    motion: { mask, foreground }
   }
 }

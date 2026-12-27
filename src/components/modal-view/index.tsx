@@ -4,6 +4,7 @@
  * @Last Modified by:   czy0729
  * @Last Modified time: 2026-08-12 10:00:00
  */
+import { memo } from 'react'
 import { TouchableWithoutFeedback, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { observer } from 'mobx-react'
@@ -11,8 +12,19 @@ import { Portal } from '@components/portal'
 import { useModalAnimation } from './hooks'
 import { styles } from './styles'
 
-import type { Props as ModalViewProps } from './types'
+import type { FadeMotion, Props as ModalViewProps } from './types'
 export type { ModalViewProps }
+
+/** 退场保留最后一次可见的标题、按钮与正文。 */
+const FadeSurface = memo(
+  ({
+    children,
+    renderSurface,
+    motion
+  }: Pick<ModalViewProps, 'children' | 'renderSurface' | 'visible'> & { motion: FadeMotion }) =>
+    renderSurface ? renderSurface(children, motion) : children,
+  (_, next) => !next.visible
+)
 
 /**
  * 模态框动画核心, 支持 slide-up / slide-down / fade 三种进出场动画
@@ -25,6 +37,7 @@ export const ModalView = observer(
     maskClosable = true,
     contentPointerEvents,
     maskStyle,
+    renderSurface,
     onAnimationEnd,
     onClose,
     style,
@@ -34,13 +47,16 @@ export const ModalView = observer(
   }: ModalViewProps) => {
     const {
       rendered,
+      cardKey,
       disabled,
       maskAnimatedStyle,
       contentAnimatedStyle,
-      focusAnimatedStyle,
+      handleLayout,
+      motion,
       focusStaticStyle
     } = useModalAnimation({
       animationType,
+      renderSurface,
       animateAppear,
       focus,
       onAnimationEnd,
@@ -58,30 +74,39 @@ export const ModalView = observer(
               <View style={[styles.absolute, styles.mask, maskStyle]} />
             </TouchableWithoutFeedback>
             <View style={[focusStaticStyle, style]} pointerEvents={contentPointerEvents}>
-              {children}
+              {renderSurface ? renderSurface(children) : children}
             </View>
           </View>
         </Portal>
       )
     }
 
-    if (!rendered) {
-      return null
-    }
+    if (!rendered) return null
 
     return (
       <Portal>
-        <View style={[styles.wrap, wrapStyle]}>
+        <View
+          style={[styles.wrap, wrapStyle]}
+          pointerEvents={animationType === 'fade' && !visible ? 'none' : 'auto'}
+        >
           <TouchableWithoutFeedback onPress={maskClosable ? onClose : undefined}>
             <Animated.View style={[styles.absolute, maskAnimatedStyle]}>
               <View style={[styles.absolute, styles.mask, maskStyle]} />
             </Animated.View>
           </TouchableWithoutFeedback>
           <Animated.View
-            style={[contentAnimatedStyle, focusAnimatedStyle, style]}
+            key={cardKey}
+            style={[contentAnimatedStyle, style]}
             pointerEvents={contentPointerEvents}
+            onLayout={handleLayout}
           >
-            {children}
+            {animationType === 'fade' ? (
+              <FadeSurface visible={visible} renderSurface={renderSurface} motion={motion}>
+                {children}
+              </FadeSurface>
+            ) : (
+              children
+            )}
           </Animated.View>
         </View>
       </Portal>

@@ -46,7 +46,8 @@ export type UseManageModalArgs = Pick<
 
 export type State = Partial<{
   focus: boolean
-  loading: boolean
+  activeId: SubjectId | null
+  defaultPrivacy: Private
   fetching: boolean
   rating: number
   tags: string

@@ -21,6 +21,9 @@ export const INIT_ROUTE = 'Home'
 /** 根 Stack 首屏名 (包裹 BottomTabNavigator, 由 native-stacks 注册) */
 export const ROUTE_HOME_TAB = 'HomeTab'
 
+/** 居中弹窗动效: classic 原版放大退场 | quick 快速缩小退场 */
+export const MODAL_FADE_PRESET: 'classic' | 'quick' = 'classic'
+
 /** 是否带字体打包 */
 export const FONT_FAMILY = true
 

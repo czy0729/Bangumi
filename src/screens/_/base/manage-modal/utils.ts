@@ -30,21 +30,25 @@ export async function openCollection({
   subjectId,
   statusProp,
   fetchedRef,
-  handleCloseRef,
+  handleClose,
+  initial,
+  isCurrent,
   updateState,
   fetchUserTags
 }: {
   subjectId: UseManageModalArgs['subjectId']
   statusProp: UseManageModalArgs['status']
   fetchedRef: { current: boolean }
-  handleCloseRef: { current: (() => void) | undefined }
+  handleClose: () => void
+  initial: State
+  isCurrent: () => boolean
   updateState: (patch: Partial<State> | ((prev: State) => Partial<State>)) => void
   fetchUserTags: () => Promise<unknown> | undefined
 }) {
   try {
     const result = await collectionStore.fetchCollection(subjectId)
+    if (!isCurrent()) return
     fetchedRef.current = true
-    logger.log(COMPONENT, 'openCollection', JSON.stringify(result))
 
     // 弱网/异常路径可能返回空, 直接结束, 避免下方解构报错
     if (!result) return
@@ -57,7 +61,8 @@ export async function openCollection({
         confirm(
           content,
           () => {
-            handleCloseRef.current?.()
+            if (!isCurrent()) return
+            handleClose()
 
             setTimeout(() => {
               navigation.push('LoginV2')
@@ -70,11 +75,15 @@ export async function openCollection({
       } else {
         alert(content)
       }
-    } else if (result?.code === 400 && result?.error?.includes?.('Nothing found')) {
+      return
+    }
+    if (result?.code === 400 && result?.error?.includes?.('Nothing found')) {
       // 通常在客户端里面收藏过的条目，在网页端删除收藏了，没被追踪到需要主动清理本地缓存
       collectionStore.removeCollection(subjectId)
       collectionStore.removeStatus(subjectId)
       userStore.removeCollection(subjectId)
+    } else if (result.error) {
+      return
     }
 
     const {
@@ -82,7 +91,7 @@ export async function openCollection({
       tag = [],
       comment,
       private: privacy,
-      status: newStatus = { type: undefined }
+      status: newStatus = { type: '' as const }
     } = result
 
     // 若传递有收藏状态, 而请求后实际又没有, 主动清理全局缓存收藏状态
@@ -91,16 +100,15 @@ export async function openCollection({
     }
 
     updateState(prev => {
-      const patch: Partial<State> = {
-        rating,
-        tags: tag.join(' '),
-        comment
+      if (prev.flipKey !== initial.flipKey || prev.activeId !== subjectId) return {}
+      const patch: Partial<State> = {}
+      if (prev.rating === initial.rating) patch.rating = rating || 0
+      if (prev.tags === initial.tags) patch.tags = tag.join(' ')
+      if (!prev.commentChanged) patch.comment = comment || ''
+      if (!statusProp && prev.status === initial.status) patch.status = newStatus.type || ''
+      if (prev.privacy === initial.privacy) {
+        patch.privacy = privacy === undefined ? undefined : (String(privacy) as State['privacy'])
       }
-
-      // 若用户在请求期间没有手动选择状态, 以服务器返回为准
-      if (prev.status === '') patch.status = newStatus.type as State['status']
-      // API 返回数值 0 | 1, 状态使用字符串 '0' | '1'
-      if (privacy !== undefined) patch.privacy = String(privacy) as State['privacy']
 
       return patch
     })
@@ -189,6 +197,7 @@ export async function submitCollection({
         logger.error(COMPONENT, 'handleSubmit', error)
       }
 
+      if (closedRef.current || stateRef.current.flipKey !== flipKeyAtSubmit) return
       updateState({
         flipLabel: realStatus ? realStatus.replace('看', action) : '已更新'
       })
@@ -207,9 +216,11 @@ export async function submitCollection({
     logger.error(COMPONENT, 'handleSubmit', error)
     if (!closedRef.current) info('更新失败，请重试')
   } finally {
-    updateState({
-      submitting: false
-    })
+    if (stateRef.current.flipKey === flipKeyAtSubmit) {
+      updateState({
+        submitting: false
+      })
+    }
   }
 }
 

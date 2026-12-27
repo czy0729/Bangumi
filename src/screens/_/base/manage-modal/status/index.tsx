@@ -44,7 +44,7 @@ function Status({ status, action, onSelect }: Props) {
 
   return (
     <>
-      <StatusBtnGroup style={_.mt.md} value={status} action={action} onSelect={onSelect} />
+      <StatusBtnGroup value={status} action={action} onSelect={onSelect} />
 
       {config && (
         <Animated.View

@@ -2,9 +2,9 @@
  * @Author: czy0729
  * @Date: 2024-05-08 21:07:34
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-20 00:00:00
+ * @Last Modified time: 2026-12-28 11:00:00
  */
-import { useCallback, useEffect, useState } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import {
   interpolateColor,
   useAnimatedStyle,
@@ -13,6 +13,7 @@ import {
   withTiming
 } from 'react-native-reanimated'
 import { _ } from '@stores'
+import useStableFn from '@utils/hooks/useStableFn'
 import { COLLECTION_STATUS } from '@constants'
 import { SPRING_CONFIG } from './ds'
 
@@ -29,96 +30,46 @@ export function useStatusBtnGroup(value: Props['value']) {
     _.select(_.colorBg, 'rgb(96, 96, 96)')
   ] as const
 
-  const animate = useSharedValue(false)
-  const activeIndex = useSharedValue(
-    COLLECTION_STATUS.findIndex(item => item.value === value) || -1
-  )
-  const [buttonWidth, setButtonWidth] = useState(0)
+  const index = COLLECTION_STATUS.findIndex(item => item.value === value)
+  const selected = useRef(index)
+  const activeIndex = useSharedValue(index)
+  const position = useSharedValue(index)
+  const buttonWidth = useSharedValue(0)
 
-  const blockStyle = useAnimatedStyle(() => {
-    const translateX = activeIndex.value * buttonWidth
-    const backgroundColor = colors[activeIndex.value] || 'transparent'
-    return {
-      width: buttonWidth,
-      backgroundColor,
-      transform: [
-        {
-          translateX: animate.value ? withSpring(translateX, SPRING_CONFIG) : translateX
-        }
-      ]
-    }
-  })
-
-  const buttonColors = Array.from({ length }, (_, index) =>
-    useSharedValue(index === activeIndex.value ? 1 : 0)
-  )
+  const blockStyle = useAnimatedStyle(() => ({
+    width: buttonWidth.value,
+    backgroundColor: colors[activeIndex.value] || 'transparent',
+    transform: [{ translateX: position.value * buttonWidth.value }]
+  }))
 
   // COLLECTION_STATUS 长度恒定, 循环内调用 hooks 的调用顺序稳定, 故可安全使用
+  const buttonColors = Array.from({ length }, (_, i) => useSharedValue(i === index ? 1 : 0))
   const buttonStyles = buttonColors.map(color =>
-    useAnimatedStyle(() => {
-      const textColor = interpolateColor(color.value, [0, 1], ['#000', '#fff'])
-      return {
-        color: textColor
-      }
+    useAnimatedStyle(() => ({
+      color: interpolateColor(color.value, [0, 1], ['#000', '#fff'])
+    }))
+  )
+
+  const select = useStableFn((next: number, pressed: boolean) => {
+    if (selected.current === next) return
+    const slide = pressed && selected.current !== -1
+    selected.current = next
+    activeIndex.value = next
+    position.value = slide ? withSpring(next, SPRING_CONFIG) : next
+    buttonColors.forEach((color, i) => {
+      const target = i === next ? 1 : 0
+      color.value = pressed ? withTiming(target, { duration: 120 }) : target
     })
-  )
+  })
 
-  const setActiveButton = useCallback(
-    (index: number) => {
-      buttonColors.forEach((color, i) => {
-        color.value = withTiming(i === index ? 1 : 0, {
-          duration: 120
-        })
-      })
-    },
-    [buttonColors]
-  )
+  useLayoutEffect(() => {
+    select(index, false)
+  }, [index, select])
 
-  /** 计算活动块的宽度 */
-  const handleContainerLayout = useCallback(
-    (event: LayoutChangeEvent) => {
-      const { width } = event.nativeEvent.layout
-      setButtonWidth(width / length)
-    },
-    [length]
-  )
+  const handleContainerLayout = useStableFn((event: LayoutChangeEvent) => {
+    buttonWidth.value = event.nativeEvent.layout.width / length
+  })
+  const handleButtonPress = useStableFn((next: number) => select(next, true))
 
-  /** 按钮点击 */
-  const handleButtonPress = useCallback(
-    (index: number) => {
-      if (activeIndex.value !== -1) {
-        setTimeout(() => {
-          animate.value = true
-        }, 0)
-      }
-      activeIndex.value = index
-    },
-    [activeIndex, animate]
-  )
-
-  useEffect(() => {
-    const index = COLLECTION_STATUS.findIndex(item => item.value === value)
-    if (index !== -1) {
-      setTimeout(() => {
-        animate.value = true
-      }, 40)
-    }
-
-    activeIndex.value = index
-    setActiveButton(index)
-  }, [activeIndex, animate, setActiveButton, value])
-
-  return {
-    /** 活动块样式 */
-    blockStyle,
-
-    /** 各按钮文字动画样式 */
-    buttonStyles,
-
-    /** 计算活动块宽度 */
-    handleContainerLayout,
-
-    /** 按钮点击处理 */
-    handleButtonPress
-  }
+  return { blockStyle, buttonStyles, handleContainerLayout, handleButtonPress }
 }

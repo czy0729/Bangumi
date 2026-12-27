@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-17 06:56:36
  */
-import { getFocusMargin, getOpacity, getPosition, getScale } from '../utils'
+import { getFocusMargin, getOpacity, getPosition } from '../utils'
 
 const screenHeight = 800
 
@@ -24,16 +24,6 @@ describe('getPosition', () => {
   it('fade / none 恒为 0', () => {
     expect(getPosition('fade', false, screenHeight)).toBe(0)
     expect(getPosition('none', false, screenHeight)).toBe(0)
-  })
-})
-
-describe('getScale', () => {
-  it('显示缩放为 1', () => {
-    expect(getScale(true)).toBe(1)
-  })
-
-  it('隐藏放大到 1.05 (正常到放大)', () => {
-    expect(getScale(false)).toBe(1.05)
   })
 })
 

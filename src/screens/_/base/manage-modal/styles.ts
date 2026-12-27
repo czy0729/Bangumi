@@ -25,8 +25,7 @@ export const memoStyles = _.memoStyles(() => ({
   },
   tags: {
     width: '100%',
-    minHeight: _.r(96),
-    maxHeight: _.r(_.select(136, 132)),
+    height: _.isSmallDevice || _.isMobileLanscape ? 104 : _.r(_.select(136, 132)),
     paddingVertical: 12,
     marginTop: 6
   }

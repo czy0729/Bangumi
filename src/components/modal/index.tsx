@@ -55,38 +55,42 @@ export const Modal = observer(
       <ModalView
         visible={visible}
         focus={focus}
+        animateAppear
         animationType='fade'
+        renderSurface={(body, motion) => (
+          <BlurView style={style} motion={motion}>
+            {body}
+          </BlurView>
+        )}
         maskClosable={maskClosable}
         contentPointerEvents={contentPointerEvents}
         onClose={onClose}
       >
-        <BlurView style={style}>
-          <View style={styles.body}>
-            <Flex style={styles.head}>
-              <View style={stl(styles.side, rightWidth > 36 && { width: rightWidth })}>
-                {!!onClose && (
-                  <Touchable
-                    style={stl(flexStyle({ justify: 'center' }), styles.btn)}
-                    onPress={onClose}
-                  >
-                    <Iconfont name='md-close' color={_.colorIcon} size={23} />
-                  </Touchable>
-                )}
-              </View>
-              <Flex.Item>
-                {!!title && (
-                  <Text type={type} size={16} align='center' numberOfLines={2}>
-                    {title}
-                  </Text>
-                )}
-              </Flex.Item>
-              <View style={styles.side} onLayout={!!right ? handleRightLayout : undefined}>
-                {right}
-              </View>
-            </Flex>
-            <Suspense>{children}</Suspense>
-          </View>
-        </BlurView>
+        <View style={styles.body}>
+          <Flex style={styles.head}>
+            <View style={stl(styles.side, rightWidth > 36 && { width: rightWidth })}>
+              {!!onClose && (
+                <Touchable
+                  style={stl(flexStyle({ justify: 'center' }), styles.btn)}
+                  onPress={onClose}
+                >
+                  <Iconfont name='md-close' color={_.colorIcon} size={23} />
+                </Touchable>
+              )}
+            </View>
+            <Flex.Item>
+              {!!title && (
+                <Text type={type} size={16} align='center' numberOfLines={2}>
+                  {title}
+                </Text>
+              )}
+            </Flex.Item>
+            <View style={styles.side} onLayout={!!right ? handleRightLayout : undefined}>
+              {right}
+            </View>
+          </Flex>
+          <Suspense>{children}</Suspense>
+        </View>
       </ModalView>
     )
   }

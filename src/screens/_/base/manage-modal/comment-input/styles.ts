@@ -28,12 +28,10 @@ export const memoStyles = _.memoStyles(() => ({
   },
   sensitive: {
     width: '100%',
-    paddingHorizontal: 4,
-    marginTop: 6,
-    marginBottom: -_.xs
+    height: _.device(24, 28) + Math.max(0, _.fontSizeAdjust),
+    paddingHorizontal: 4
   },
   touch: {
-    marginRight: 6,
-    marginBottom: _.sm
+    marginRight: 6
   }
 }))

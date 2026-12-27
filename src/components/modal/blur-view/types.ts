@@ -6,8 +6,10 @@
  */
 import type { PropsWithChildren } from 'react'
 import type { WithViewStyles } from '@types'
+import type { FadeMotion } from '../../modal-view/types'
 
-export type Props = PropsWithChildren<WithViewStyles<{
-  /** 模糊强度 */
-  intensity?: number
-}>>
+export type Props = PropsWithChildren<
+  WithViewStyles<{
+    motion?: FadeMotion
+  }>
+>

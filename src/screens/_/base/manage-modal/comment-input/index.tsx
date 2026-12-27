@@ -6,7 +6,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { observer } from 'mobx-react'
-import { Flex, Iconfont, Input, Text, Touchable } from '@components'
+import { Flex, Iconfont, Input, ScrollView, Text, Touchable } from '@components'
 import { _ } from '@stores'
 import { alert, detectSensitiveWords, t2s } from '@utils'
 import { useKeyboardHide, useStableFn } from '@utils/hooks'
@@ -61,20 +61,16 @@ function CommentInput({
 
   const styles = memoStyles()
 
-  // t2s + 敏感词扫描较贵, 打字时防抖 300ms 再算, 避免每敲一个字符全量重算
-  // 首次挂载同步计算, 保证编辑已有吐槽时提示即时可见
-  const mountedRef = useRef(false)
-  const [sensitiveWords, setSensitiveWords] = useState<string[]>(() =>
-    detectSensitiveWords(t2s(comment))
-  )
+  const [sensitiveWords, setSensitiveWords] = useState<string[]>([])
   useEffect(() => {
-    if (!mountedRef.current) {
-      mountedRef.current = true
+    if (!comment) {
+      setSensitiveWords(prev => (prev.length ? [] : prev))
       return
     }
 
     const timer = setTimeout(() => {
-      setSensitiveWords(detectSensitiveWords(t2s(comment)))
+      const words = detectSensitiveWords(t2s(comment))
+      setSensitiveWords(prev => (prev.length || words.length ? words : prev))
     }, 300)
 
     return () => clearTimeout(timer)
@@ -114,26 +110,33 @@ function CommentInput({
         <CommentHistory data={commentHistory} onSelect={onChangeText} onShow={onShowHistory} />
       </Flex>
 
-      {!!sensitiveWords?.length && (
-        <Flex style={styles.sensitive} wrap='wrap'>
-          <Touchable style={styles.touch} onPress={showSensitiveTip}>
-            <Flex>
-              <Text type='sub' size={12}>
-                敏感词
-              </Text>
-              <Iconfont style={_.ml.xs} name='md-info-outline' size={14} color={_.colorSub} />
-            </Flex>
-          </Touchable>
-
-          {sensitiveWords.map((word, index) => (
-            <Touchable key={word} style={styles.touch} onPress={wordHandlers[index]}>
-              <Text type='danger' size={12}>
-                {word}
-              </Text>
+      <Flex style={styles.sensitive}>
+        {!!sensitiveWords.length && (
+          <>
+            <Touchable style={styles.touch} onPress={showSensitiveTip}>
+              <Flex>
+                <Text type='sub' size={12}>
+                  敏感词
+                </Text>
+                <Iconfont style={_.ml.xs} name='md-info-outline' size={14} color={_.colorSub} />
+              </Flex>
             </Touchable>
-          ))}
-        </Flex>
-      )}
+            <Flex.Item>
+              <ScrollView horizontal keyboardShouldPersistTaps='handled'>
+                <Flex>
+                  {sensitiveWords.map((word, index) => (
+                    <Touchable key={word} style={styles.touch} onPress={wordHandlers[index]}>
+                      <Text type='danger' size={12}>
+                        {word}
+                      </Text>
+                    </Touchable>
+                  ))}
+                </Flex>
+              </ScrollView>
+            </Flex.Item>
+          </>
+        )}
+      </Flex>
     </>
   )
 }

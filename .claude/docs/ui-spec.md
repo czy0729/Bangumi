@@ -36,6 +36,7 @@
 - 页面 / 头部：`Page`、`HeaderV2`、`HeaderV2Popover`、`HeaderPlaceholder`、`Component`。
 - 基础：`Text`、`Flex` / `Flex.Item`、`Touchable`（`delay` 防连点、Android `ripple`）、`Iconfont`；点击热区尽量不小于 44×44 或加 `hitSlop`。
 - 工具栏 / 菜单：`ToolBar`（`Popover` / `Icon` / `Touchable`）、`Popover`、`Modal` / `ModalView`。
+- 移动端居中 `Modal`：`src/config/app.ts` 的 `MODAL_FADE_PRESET` 默认 `classic`，从 1.05 回落至 1（500ms），放大至 1.05 退场（250ms），透明度与缩放同步。`quick` 从 1.035 回落至 1（280ms），缩小至 0.975 退场（180ms），前景淡入 / 淡出 200 / 150ms，遮罩 200 / 180ms。两者均在首次有效布局后入场，键盘避让用 `translateY`，iOS 毛玻璃独立调强度。
 - 动作面板：`ActionSheet` 默认固定高度，原生端短内容可传 `autoHeight`，`height` 为上限。顶部把手可拖动，内置列表回顶后继续下拉才移动面板；业务自带列表传 `scrollEnabled={false}`，仅把手接管拖动。保留底部「收起」入口。
 - 列表 / 状态：`ListView`、`PaginationList`、`EmptyGuide`、`Empty` / `EmptyCompact`、`Loading`、`Skeleton`、`Image`。
 - 导航 / 切换：`TabView`、`TabBar`、`SegmentedControl`。

@@ -80,11 +80,12 @@ export function createManageModalHandlers({ subjectId, stateRef, commentRef, upd
   }
 
   const handleTogglePrivacy = () => {
-    const { privacy } = stateRef.current
+    const privacy = stateRef.current.privacy ?? stateRef.current.defaultPrivacy
     const label = MODEL_PRIVATE.getLabel<PrivateCn>(privacy)
     const value = MODEL_PRIVATE.getValue<Private>(label === '公开' ? '私密' : '公开')
     updateState({
-      privacy: value
+      privacy: value,
+      defaultPrivacy: value
     })
     feedback(true)
     setStorage(NAMESPACE_PRIVACY, value)
@@ -96,10 +97,12 @@ export function createManageModalHandlers({ subjectId, stateRef, commentRef, upd
       showTags: true
     })
 
-    await subjectStore.fetchSubjectFromHTML(subjectId)
-    updateState({
-      fetching: false
-    })
+    const { flipKey } = stateRef.current
+    try {
+      await subjectStore.fetchSubjectFromHTML(subjectId)
+    } finally {
+      updateState(prev => (prev.flipKey === flipKey ? { fetching: false } : {}))
+    }
   }
 
   const handleFocus = () => {

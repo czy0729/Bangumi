@@ -5,7 +5,7 @@
  * @Last Modified time: 2026-11-16 12:00:00
  */
 import { observer } from 'mobx-react'
-import { ActivityIndicator, Component, Flex, Modal, Text } from '@components'
+import { Component, Flex, Modal, Text } from '@components'
 import { _ } from '@stores'
 import { HTMLDecode } from '@utils'
 import { StarGroup } from '../star-group'
@@ -37,7 +37,6 @@ export const ManageModal = observer(
   }: ManageModalProps) => {
     const styles = memoStyles()
     const {
-      loading,
       focus,
       commentChanged,
       rating,
@@ -94,50 +93,46 @@ export const ManageModal = observer(
             {desc}
           </Text>
           <Flex style={styles.container} justify='center'>
-            {loading ? (
-              <ActivityIndicator size='small' />
-            ) : (
-              <Flex style={styles.content} direction='column'>
-                <StarGroup value={rating} onChange={handleChangeRating} />
-                <TagsInput
+            <Flex key={subjectId} style={styles.content} direction='column'>
+              <StarGroup value={rating} onChange={handleChangeRating} />
+              <TagsInput
+                tags={tags}
+                onChangeText={handleChangeTags}
+                onSubmitEditing={handleSubmitEditing}
+              />
+              <Flex style={styles.tags}>
+                <Tags
+                  subjectId={subjectId}
                   tags={tags}
-                  onChangeText={handleChangeTags}
-                  onSubmitEditing={handleSubmitEditing}
-                />
-                <Flex style={styles.tags}>
-                  <Tags
-                    subjectId={subjectId}
-                    tags={tags}
-                    type={type}
-                    fetching={fetching}
-                    showTags={showTags}
-                    showUserTags={showUserTags}
-                    onFetchTags={handleFetchTags}
-                    onToggleTag={handleToggleTag}
-                    onToggleTagsRecent={handleToggleTagsRecent}
-                    onToggleTagsUser={handleToggleTagsUser}
-                  />
-                </Flex>
-                <CommentInput
-                  forwardRef={handleForwardRef}
-                  comment={HTMLDecode(comment || '')}
-                  commentHistory={commentHistory}
-                  onFocus={handleFocus}
-                  onBlur={handleBlur}
-                  onChangeText={handleCommentChange}
-                  onShowHistory={handleShowHistory}
-                />
-                <Status status={stateStatus} action={action} onSelect={handleChangeStatus} />
-                <Submit
-                  disabled={disabled || submitting}
-                  flipLabel={flipLabel}
-                  flipKey={flipKey}
-                  privacy={privacy}
-                  onSubmit={handleSubmit}
-                  onTogglePrivacy={handleTogglePrivacy}
+                  type={type}
+                  fetching={fetching}
+                  showTags={showTags}
+                  showUserTags={showUserTags}
+                  onFetchTags={handleFetchTags}
+                  onToggleTag={handleToggleTag}
+                  onToggleTagsRecent={handleToggleTagsRecent}
+                  onToggleTagsUser={handleToggleTagsUser}
                 />
               </Flex>
-            )}
+              <CommentInput
+                forwardRef={handleForwardRef}
+                comment={HTMLDecode(comment || '')}
+                commentHistory={commentHistory}
+                onFocus={handleFocus}
+                onBlur={handleBlur}
+                onChangeText={handleCommentChange}
+                onShowHistory={handleShowHistory}
+              />
+              <Status status={stateStatus} action={action} onSelect={handleChangeStatus} />
+              <Submit
+                disabled={disabled || submitting}
+                flipLabel={flipLabel}
+                flipKey={flipKey}
+                privacy={privacy}
+                onSubmit={handleSubmit}
+                onTogglePrivacy={handleTogglePrivacy}
+              />
+            </Flex>
           </Flex>
         </Modal>
       </Component>

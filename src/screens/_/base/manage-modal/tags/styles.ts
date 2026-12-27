@@ -28,8 +28,12 @@ export const memoStyles = _.memoStyles(() => ({
     borderRadius: 4,
     backgroundColor: _.colorIcon
   },
+  list: {
+    width: '100%',
+    height: '100%'
+  },
   wrap: {
-    height: _.isSmallDevice ? 52 : 'auto',
+    flex: 1,
     marginTop: 12,
     marginRight: -_.sm,
     overflow: 'hidden'

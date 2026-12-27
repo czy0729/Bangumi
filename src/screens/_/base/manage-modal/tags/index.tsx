@@ -36,9 +36,9 @@ function Tags({
   }
 
   const styles = memoStyles()
-  const subject = subjectStore.subjectFormHTML(subjectId)
+  const subject = showTags ? subjectStore.subjectFormHTML(subjectId) : undefined
 
-  if (!subject._loaded || !showTags) {
+  if (!subject?._loaded) {
     return (
       <Touchable style={styles.touch} onPress={onFetchTags}>
         <Text size={13} underline>
@@ -48,13 +48,13 @@ function Tags({
     )
   }
 
-  const selected = tags.split(' ')
+  const selected = new Set(tags.split(' '))
   const list: TagEntry[] = showUserTags
     ? (userStore.tags(type) as { list: string[] }).list.map(name => ({ name }))
     : subject.tags.filter(item => !String(item.count).includes('更多'))
 
   return (
-    <View>
+    <View style={styles.list}>
       <Flex style={styles.title}>
         <Touchable onPress={onToggleTagsRecent}>
           <Text style={showUserTags && styles.opacity} type='sub' size={12} bold>
@@ -76,7 +76,7 @@ function Tags({
               key={item.name}
               name={item.name}
               count={item.count}
-              isSelected={selected.includes(item.name)}
+              isSelected={selected.has(item.name)}
               onToggle={onToggleTag}
             />
           ))}
