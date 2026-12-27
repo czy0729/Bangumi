@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-07-26 00:57:26
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-28 16:00:00
+ * @Last Modified time: 2026-12-28 20:00:00
  *
  * 每日放送页面类型
  */
@@ -11,6 +11,13 @@ import type { Event, Scene } from '@components/tab-view/types'
 import type { Calendar, CalendarItem } from '@stores/calendar/types'
 import type { Override, WithNavigation } from '@types'
 import type Store from './store'
+import type { STATE } from './store/ds'
+
+/** 放送设置 */
+export type CalendarOptions = Pick<
+  typeof STATE,
+  'singleDay' | 'layout' | 'type' | 'expand' | 'lateNight'
+>
 
 export type Ctx = WithNavigation<{
   $: InstanceType<typeof Store>

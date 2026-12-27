@@ -233,7 +233,7 @@ return <Header title='标题' hm={HM} headerRight={handleHeaderRight} />
 
 ## 工具栏设置菜单（三点）
 
-工具条上的次要开关（布局 / 顺序 / 过滤等）合并成末尾一个三点按钮，不要每个开关各占一个按钮：
+少量文字选项合并到工具栏末尾的三点菜单。需要图示或连续调整多项时，用[滑杆入口与设置面板](./ui-spec.md#工具栏与设置面板)。三点菜单示例：
 
 ```tsx
 // component/tool-bar/more.tsx

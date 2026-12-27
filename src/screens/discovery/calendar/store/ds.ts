@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-07-26 04:31:27
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-28 00:50:00
+ * @Last Modified time: 2026-12-28 17:00:00
  *
  * 每日放送存储状态定义
  */
@@ -29,6 +29,9 @@ export const RESET_STATE = {
 
 export const EXCLUDE_STATE = {
   ...RESET_STATE,
+
+  /** 放送设置面板 */
+  showOptions: false,
 
   /** 单日页下标，未选择时跟随当前放送日 */
   page: -1,

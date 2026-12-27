@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2023-03-13 15:59:23
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-28 00:50:00
+ * @Last Modified time: 2026-12-28 18:00:00
  *
  * 放送日分组与时间计算
  */
@@ -34,11 +34,6 @@ export function getBroadcastNow(lateNight: boolean, now: Date = new Date()) {
 export function getBroadcastPage(lateNight: boolean, now: Date = new Date()) {
   const today = DAYS_PER_WEEK + (now.getDay() || DAYS_PER_WEEK) - 1
   return lateNight && now.getHours() < DAY_START_HOUR ? today - 1 : today
-}
-
-/** 是否非本周页面（前后一周按本周节目表推算） */
-export function isEstimatedPage(page: number) {
-  return page < DAYS_PER_WEEK || page >= DAYS_PER_WEEK * 2
 }
 
 /** 本周一的本地时间戳 */

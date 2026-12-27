@@ -8,14 +8,14 @@
 
 - 浅色白底、扁平内容优先；暗色按 `_colorDarkModeLevel1` 卡片 + `colorBg` 深井分层，深黑用 `_.deep()`。白底不挖灰井、不叠阴影。
 - 粉色 `colorMain` 表达品牌、选中与主强调；蓝色 `colorPrimary` 表达链接与信息；`colorSuccess` / `colorWarning` / `colorDanger` 只表达语义状态。文字层级 `colorTitle` → `colorDesc` → `colorSub` → `colorDisabled`，图标 `colorIcon`。
-- 层级靠 `Text` 的 `type` / `size` / `bold` 与留白区分；次要设置收进工具栏三点或头部菜单，不逐项铺按钮。
+- 层级靠 `Text` 的 `type` / `size` / `bold` 与留白区分；次要设置收进工具栏或头部的一个入口，不逐项铺按钮。
 - 颜色统一走 `_.select()` / `_.memoStyles()`，不手写色值。
 
 ## 2. 页面结构
 
 - 页面：`Page` + `HeaderV2` + `HeaderPlaceholder` + `<Component id='screen-xxx'>`，模板见 [screen.md](./screen.md)。
 - 头部：标题居中；右上保留 1～2 个核心动作，更多放三点或 `HeaderV2Popover`；头背景与滚动容器同色，加载 / 空数据前先铺底色避免白闪。
-- 工具栏：筛选横排用 `ToolBar`；布局 / 收藏 / 开关等次要项合并到末尾三点 `component/tool-bar/more.tsx`（`ToolBar.Popover`，`icon='md-more-vert'`，`transparent`，`data={$.toolBar}`，`onSelect={$.onToolBar}`）。文案写当前状态（`标签〔状态〕`），动作按 `startsWith(TEXT_MENU_xxx)` 分派，细则见 [screen.md「工具栏设置菜单（三点）」](./screen.md)。参考 [目录详情 More](../../src/screens/discovery/catalog-detail/component/tool-bar/more.tsx)。
+- 工具栏：主筛选横排用 `ToolBar`。少量文字操作用三点菜单，需要图示或连续调整多项时用滑杆按钮打开 `ActionSheet`，见[工具栏与设置面板](#工具栏与设置面板)。
 - 菜单：`Popover` 契约见 [popover.md](./popover.md)；文案承载状态，不依赖 Android 不渲染的 `icon` / `checked`。
 - 列表：长列表用 `ListView`，分页用 `PaginationList`；空数据 / 无结果 / 加载 / 失败分开呈现（无结果给恢复动作）。刷新保留内容与位置，切换 Tab 列表回顶；底部留白 `paddingBottom: _.bottom`。
 - 分页 Tab：`TabView` / `TabBar` 保活传 `keepDistance={1}`、`lazy`；已知宽度传 `initialLayout` 避免首帧跳动。参考 [每日放送单日栏](../../src/screens/discovery/calendar/component/list/tabs.tsx)。
@@ -41,6 +41,17 @@
 - 列表 / 状态：`ListView`、`PaginationList`、`EmptyGuide`、`Empty` / `EmptyCompact`、`Loading`、`Skeleton`、`Image`。
 - 导航 / 切换：`TabView`、`TabBar`、`SegmentedControl`。
 - 反馈：`@utils` 的 `info` / `feedback` 与 Toast；先完成业务逻辑再打点 `t()`。
+
+### 工具栏与设置面板
+
+- **文字菜单**：少量独立操作用透明三点 `ToolBar.Popover`（`md-more-vert`）。`data={$.toolBar}` 的文案写 `标签〔当前状态〕`，`onSelect={$.onToolBar}` 按 `startsWith(TEXT_MENU_xxx)` 分派。见 [三点菜单约定](./screen.md#工具栏设置菜单三点) 和 [目录详情](../../src/screens/discovery/catalog-detail/component/tool-bar/more.tsx)。
+- **设置入口**：布局预览、多项开关等连续操作用右侧双滑杆 SVG，透明底、`_.colorDesc`，带操作名称和至少 44×44 的点击热区。左右操作区等宽，左侧有筛选时显示清除，无筛选时保留空位；中间筛选独立居中，空间不足时居中换行。见 [每日放送工具栏](../../src/screens/discovery/calendar/component/tool-bar/index.tsx)。
+- **图标对齐**：与 `HeaderV2Popover` 上下排列时，按图形中心和可见宽度对齐。头部边距 6、按钮宽 36，中心距右边 24；工具栏两侧各留 48，宽屏也以页面边缘为准。双滑杆沿用三点的 22 基准尺寸、字号调整和平板增量，图形含描边占画布宽度的 2/3，默认约 14.7。见 [滑杆图标](../../src/screens/discovery/calendar/component/tool-bar/more.tsx)。
+- **图示选择**：互斥的浏览方式、条目布局分组展示。`ItemSettingBlock` 内用等宽双列卡，上图下文，以 `View` / `Flex` 绘制日期分组、封面排列等差异。卡片用 `_.radiusMd` 圆角，选中时用 `_.colorMainLight` 底、`_.colorMain` 描边和小勾，并标记 `radio` 的 `checked` 状态。独立开关用 `ItemSetting` + `SwitchPro`，特殊规则在对应行下方常驻说明。见 [放送设置](../../src/screens/discovery/calendar/component/options/index.tsx)。
+- **卡片留白**：同组缩略图的实际绘制高度相同，顶部到图、图到标题、标题到底部三处视觉间距一致。以 `_.sm + _.xs` 为基准，标题上下外距各减去 `(computedLineHeight(size) - 实际字号) / 2`，实际字号含字号调整和平板增量。保留 `Text` 的行高比例，随字号重新计算，卡片由内容撑高。见 [图示卡样式](../../src/screens/discovery/calendar/component/options/styles.ts)。
+- **乐观更新**：设置面板挂在页面 Provider 内、可切换内容之外。卡片选中态、受控开关和触觉反馈先响应，面板内容独立订阅，渲染后再提交会触发列表重算或页面切换的设置。不等待关闭，不逐项弹提示。见 [放送设置](../../src/screens/discovery/calendar/component/options/index.tsx)。
+- **状态一致性**：面板仅覆盖待提交字段，其余实时读 Store。卡片传明确选项，开关用回调目标值，延后执行时不取反。互斥选项用 `Pressable` 接收连续点选，按字段保留最后值，改回原值撤销该项。合并更新并保存，重复值不写入。关闭或卸载先提交剩余变更并清理调度，旧批次、迟到的确认或失败回调不得覆盖新选择。显隐和待提交值不持久化。异步操作失败时，仅将仍属该批次的字段回退到已确认值。
+- **底部间距**：这类设置面板用 `contentContainerStyle={_.container.bottom}`，在滚动内容末尾与固定「收起」按钮间留 `_.bottom`。原生端配合 `autoHeight`，高度上限计入留白；小屏可滚动到底。按钮自身安全区独立处理，不额外叠加占位。
 
 ## 5. 开发边界
 

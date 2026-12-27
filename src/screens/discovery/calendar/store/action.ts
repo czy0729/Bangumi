@@ -2,26 +2,22 @@
  * @Author: czy0729
  * @Date: 2024-06-20 17:35:04
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-28 12:00:00
+ * @Last Modified time: 2026-12-28 20:00:00
  *
  * 每日放送操作: 布局与筛选切换 / 定位当前放送 / 换季数据缺失检查
  */
+import { action, observable } from 'mobx'
 import { confirm, feedback, getTimestamp, info, updateVisibleBottom } from '@utils'
 import { t } from '@utils/fetch'
-import { D1, TEXT_MENU_FAVOR, TEXT_MENU_LAYOUT, TEXT_MENU_SPLIT } from '@constants'
+import { createTimerBag } from '@utils/throttle/timer'
+import { D1 } from '@constants'
 import { calendarStore } from '@stores'
-import {
-  ITEM_HEIGHT,
-  SECTION_HEIGHT,
-  TEXT_LATE_NIGHT,
-  TEXT_SINGLE_DAY,
-  TEXT_UNKNOWN_ONAIR
-} from '../ds'
+import { ITEM_HEIGHT, SECTION_HEIGHT, TEXT_UNKNOWN_ONAIR } from '../ds'
 import { getBroadcastNow, getBroadcastPage, getItemTime } from '../utils'
 import Fetch from './fetch'
 
 import type { ScrollToOffset } from '@components'
-import type { ScrollTarget } from '../types'
+import type { CalendarOptions, ScrollTarget } from '../types'
 
 /** 解析筛选菜单选中值（'全部' 或 '名称 (数量)' → 名称） */
 const parseFilterValue = (value: string) => {
@@ -41,48 +37,51 @@ export default class Action extends Fetch {
     return target
   }
 
-  /** 切换布局 */
-  onSwitchLayout = () => {
-    const layout = this.isList ? 'grid' : 'list'
-    this.setState({
-      layout
-    })
-    this.save()
+  readonly pendingOptions = observable.box<Partial<CalendarOptions> | null>(null)
+  private optionTimers = createTimerBag()
+  private optionsRevision = 0
 
-    info(this.toolBar.find(item => item.startsWith(TEXT_MENU_LAYOUT)))
+  /** 面板只保留与列表不同的目标值 */
+  setOption = action(<K extends keyof CalendarOptions>(key: K, value: CalendarOptions[K]) => {
+    if (!this.state.showOptions || value === undefined) return
+    const pending = this.pendingOptions.get()
+    if ((pending?.[key] ?? this.state[key]) === value) return
+
+    this.optionTimers.clear()
+    this.optionsRevision += 1
+    const next = { ...pending }
+    if (this.state[key] === value) delete next[key]
+    else next[key] = value
+    this.pendingOptions.set(Object.keys(next).length ? next : null)
     feedback(true)
+  })
 
-    t('每日放送.切换布局', {
-      layout
-    })
+  /** 仅面板已渲染的最新批次可以提交 */
+  scheduleOptions = (pending: Partial<CalendarOptions>) => {
+    if (pending !== this.pendingOptions.get()) return
+    this.optionTimers.after(
+      40,
+      () => {
+        if (pending === this.pendingOptions.get()) this.flushOptions()
+      },
+      'options'
+    )
   }
 
-  /** 切换类型 */
-  onToggleType = () => {
-    const type = this.state.type === 'all' ? 'collect' : 'all'
-    this.setState({
-      type
-    })
+  flushOptions = action(() => {
+    this.optionTimers.clear()
+    const pending = this.pendingOptions.get()
+    if (!pending) return
+    const { layout, type, singleDay } = pending
+    const layoutChanged = layout !== undefined && layout !== this.state.layout
+    const typeChanged = type !== undefined && type !== this.state.type
+    const resetPage = singleDay !== undefined && singleDay !== this.state.singleDay
+    this.pendingOptions.set(null)
+    this.setState(resetPage ? { ...pending, page: -1 } : pending)
     this.save()
-
-    info(this.toolBar.find(item => item.startsWith(TEXT_MENU_FAVOR)))
-    feedback(true)
-
-    t('每日放送.切换类型', {
-      type
-    })
-  }
-
-  /** 切换展开 */
-  onToggleExpand = () => {
-    this.setState({
-      expand: !this.state.expand
-    })
-    this.save()
-
-    info(this.toolBar.find(item => item.startsWith(TEXT_UNKNOWN_ONAIR)))
-    feedback(true)
-  }
+    if (layoutChanged) t('每日放送.切换布局', { layout })
+    if (typeChanged) t('每日放送.切换类型', { type })
+  })
 
   /** 切换改编 */
   onAdapt = (adapt: string) => {
@@ -134,11 +133,12 @@ export default class Action extends Fetch {
    * 新番全部没有放送时间数据时, 先静默重拉一次线上数据, 仍缺失则主动询问是否显示未知时间番剧
    */
   checkAirTimeMissing = async () => {
-    if (this.state.expand || !this.isAirTimeMissing) return
+    if (this.state.expand || this.pendingOptions.get()?.expand || !this.isAirTimeMissing) return
     if (getTimestamp() - this.state._airTimeTiped <= D1) return
 
+    const revision = this.optionsRevision
     await calendarStore.fetchOnAir(true)
-    if (!this.isAirTimeMissing) return
+    if (revision !== this.optionsRevision || this.state.expand || !this.isAirTimeMissing) return
 
     this.setState({
       _airTimeTiped: getTimestamp()
@@ -147,32 +147,21 @@ export default class Action extends Fetch {
 
     confirm(
       `当前大部分新番没有放送时间数据，可能因刚换季，线上与内置数据尚未同步\n是否显示${TEXT_UNKNOWN_ONAIR}？`,
-      this.onToggleExpand,
+      () => {
+        if (revision !== this.optionsRevision || this.state.expand) return
+        if (this.state.showOptions) return this.setOption('expand', true)
+        this.setState({ expand: true })
+        this.save()
+        info(`已显示${TEXT_UNKNOWN_ONAIR}`)
+        feedback(true)
+      },
       '提示'
     )
-  }
-
-  /** 切换平铺与单日横滑 */
-  onToggleSingleDay = () => {
-    const singleDay = !this.state.singleDay
-    this.setState({ singleDay, page: -1 })
-    this.save()
-    info(singleDay ? '单日横滑' : '整周平铺')
-    feedback(true)
   }
 
   /** 切换放送日 */
   onTabChange = (page: number) => {
     this.setState({ page })
-  }
-
-  /** 切换深夜时段 */
-  onToggleLateNight = () => {
-    const lateNight = !this.state.lateNight
-    this.setState({ lateNight })
-    this.save()
-    info(lateNight ? '凌晨 5 点前归前一天，01:30 显示为 25:30' : '已恢复普通时间')
-    feedback(true)
   }
 
   /** 定位当前放送 */
@@ -216,15 +205,16 @@ export default class Action extends Fetch {
     onScrollToOffset(params)
   }
 
-  /** 工具栏设置 */
-  onToolBar = (title: string) => {
-    if (title === TEXT_MENU_SPLIT) return
-    if (title.startsWith(TEXT_SINGLE_DAY)) return this.onToggleSingleDay()
-    if (title.startsWith(TEXT_LATE_NIGHT)) return this.onToggleLateNight()
-    if (title.startsWith(TEXT_MENU_LAYOUT)) return this.onSwitchLayout()
-    if (title.startsWith(TEXT_MENU_FAVOR)) return this.onToggleType()
-    if (title.startsWith(TEXT_UNKNOWN_ONAIR)) return this.onToggleExpand()
+  /** 打开放送设置 */
+  onOpenOptions = () => {
+    this.setState({ showOptions: true })
   }
+
+  /** 收起放送设置 */
+  onCloseOptions = action(() => {
+    this.flushOptions()
+    this.setState({ showOptions: false })
+  })
 
   /** 更新可视范围底部 y */
   onScroll = updateVisibleBottom.bind(this)

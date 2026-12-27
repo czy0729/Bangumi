@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2019-03-22 08:53:36
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-28 16:00:00
+ * @Last Modified time: 2026-12-28 18:00:00
  *
  * 放送列表（整周平铺 / 单日）
  */
@@ -14,8 +14,8 @@ import { _, useStore } from '@stores'
 import { keyExtractor } from '@utils'
 import useStableFn from '@utils/hooks/useStableFn'
 import { DAYS_PER_WEEK } from '../../ds'
-import { getBroadcastPage, isEstimatedPage } from '../../utils'
-import { renderEstimate, renderItem, renderOtherDay, renderSectionHeader } from './utils'
+import { getBroadcastPage } from '../../utils'
+import { renderItem, renderOtherDay, renderSectionHeader } from './utils'
 import { memoStyles } from './styles'
 
 import type { ListViewInstance } from '@components'
@@ -94,7 +94,6 @@ function List({ page, forwardRef, onContentSizeChange }: ListProps) {
       contentContainerStyle={styles.contentContainerStyle}
       sections={sections}
       numColumns={numColumns}
-      ListHeaderComponent={singleDay && isEstimatedPage(page) ? renderEstimate : undefined}
       renderSectionHeader={singleDay ? undefined : renderSectionHeader}
       renderItem={canNavigate ? renderItem : renderOtherDay}
       scrollEventThrottle={16}

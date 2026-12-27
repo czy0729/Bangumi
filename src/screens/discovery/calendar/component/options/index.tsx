@@ -1,0 +1,99 @@
+/*
+ * @Author: czy0729
+ * @Date: 2026-12-28 17:00:00
+ * @Last Modified by: czy0729
+ * @Last Modified time: 2026-12-28 20:00:00
+ *
+ * 每日放送设置
+ */
+import { useLayoutEffect } from 'react'
+import { observer } from 'mobx-react'
+import { ActionSheet, Divider, SwitchPro } from '@components'
+import { ItemSetting, ItemSettingBlock } from '@_'
+import { _, useStore } from '@stores'
+import useStableFn from '@utils/hooks/useStableFn'
+import {
+  DAY_START_HOUR,
+  LAYOUT_DS,
+  TEXT_LATE_NIGHT,
+  TEXT_SINGLE_DAY,
+  TEXT_UNKNOWN_ONAIR
+} from '../../ds'
+import Choice from './choice'
+
+import type { Ctx } from '../../types'
+import type { Props } from './types'
+
+const Content = observer(function Content({ $ }: Pick<Ctx, '$'>) {
+  const pending = $.pendingOptions.get()
+  const singleDay = pending?.singleDay ?? $.state.singleDay
+  const layout = pending?.layout ?? $.state.layout
+  const type = pending?.type ?? $.state.type
+  const expand = pending?.expand ?? $.state.expand
+  const lateNight = pending?.lateNight ?? $.state.lateNight
+
+  useLayoutEffect(() => {
+    if (pending) $.scheduleOptions(pending)
+  }, [$, pending])
+  const handleSelect = useStableFn((kind: Props['kind']) => {
+    if (kind === 'week' || kind === 'day') $.setOption('singleDay', kind === 'day')
+    else $.setOption('layout', kind)
+  })
+  const handleType = useStableFn((value: boolean) => $.setOption('type', value ? 'collect' : 'all'))
+  const handleExpand = useStableFn((value: boolean) => $.setOption('expand', value))
+  const handleLateNight = useStableFn((value: boolean) => $.setOption('lateNight', value))
+
+  return (
+    <>
+      <ItemSettingBlock title='浏览方式'>
+        <Choice kind='week' title='整周平铺' active={!singleDay} onSelect={handleSelect} />
+        <Choice kind='day' title={TEXT_SINGLE_DAY} active={singleDay} onSelect={handleSelect} />
+      </ItemSettingBlock>
+      <ItemSettingBlock title='条目布局'>
+        {LAYOUT_DS.map(({ key, title }) => (
+          <Choice
+            key={key}
+            kind={key}
+            title={title}
+            active={layout === key}
+            onSelect={handleSelect}
+          />
+        ))}
+      </ItemSettingBlock>
+      <Divider />
+      <ItemSetting
+        hd='仅显示收藏'
+        ft={<SwitchPro value={type === 'collect'} onSyncPress={handleType} />}
+      />
+      <ItemSetting
+        hd={`显示${TEXT_UNKNOWN_ONAIR}`}
+        ft={<SwitchPro value={expand} onSyncPress={handleExpand} />}
+      />
+      <ItemSetting
+        hd={TEXT_LATE_NIGHT}
+        information={`凌晨 ${DAY_START_HOUR} 点前算作前一天，01:30 显示为 25:30`}
+        ft={<SwitchPro value={lateNight} onSyncPress={handleLateNight} />}
+      />
+    </>
+  )
+})
+
+function Options() {
+  const { $ } = useStore<Ctx>()
+  useLayoutEffect(() => () => $.flushOptions(), [$])
+
+  return (
+    <ActionSheet
+      show={$.state.showOptions}
+      title='放送设置'
+      contentContainerStyle={_.container.bottom}
+      height={_.web(660, 660 + _.bottom - _.md)}
+      autoHeight
+      onClose={$.onCloseOptions}
+    >
+      <Content $={$} />
+    </ActionSheet>
+  )
+}
+
+export default observer(Options)

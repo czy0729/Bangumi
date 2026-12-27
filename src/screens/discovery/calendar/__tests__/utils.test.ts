@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-28 12:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-28 12:00:00
+ * @Last Modified time: 2026-12-28 18:00:00
  *
  * 放送日分组与切日边界
  */
@@ -17,8 +17,7 @@ import {
   getBroadcastPage,
   getDateRoutes,
   getTime,
-  getWeekStart,
-  isEstimatedPage
+  getWeekStart
 } from '../utils'
 
 import type { CalendarItem } from '@stores/calendar/types'
@@ -77,9 +76,7 @@ describe('getDateRoutes', () => {
     expect(routes[7]).toMatchObject({ title: '周一', monthDay: '12-28' })
     expect(routes[11]).toMatchObject({ title: '周五', monthDay: '1-1' })
     expect(routes[20]).toMatchObject({ title: '周日', monthDay: '1-10' })
-    expect(routes.filter(route => !isEstimatedPage(route.page)).map(route => route.page)).toEqual([
-      7, 8, 9, 10, 11, 12, 13
-    ])
+    expect(routes.map(route => route.page)).toEqual(Array.from({ length: 21 }, (_, i) => i))
   })
 
   it('周一凌晨定位上周日，切日后回到本周一', () => {

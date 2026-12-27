@@ -2,9 +2,9 @@
  * @Author: czy0729
  * @Date: 2024-06-20 17:28:05
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-28 12:00:00
+ * @Last Modified time: 2026-12-28 17:00:00
  *
- * 每日放送派生: 分区列表 / 放送数据缺失判定 / 工具栏菜单
+ * 每日放送派生: 分区列表 / 放送数据缺失判定 / 筛选菜单
  */
 import { computed } from 'mobx'
 import { MENU_TITLE_COLOR } from '@components/hold-menu/ds'
@@ -12,18 +12,6 @@ import { calendarStore, collectionStore, subjectStore } from '@stores'
 import { desc, getOnAirItem } from '@utils'
 import { computedFn } from '@utils/computed-fn'
 import { get } from '@utils/thirdParty/protobuf'
-import {
-  TEXT_MENU_FAVOR,
-  TEXT_MENU_GRID,
-  TEXT_MENU_LAYOUT,
-  TEXT_MENU_LIST,
-  TEXT_MENU_NOT_SHOW,
-  TEXT_MENU_ONLY_SHOW,
-  TEXT_MENU_SHOW,
-  TEXT_MENU_SPLIT,
-  withSplit
-} from '@constants'
-import { TEXT_LATE_NIGHT, TEXT_SINGLE_DAY, TEXT_UNKNOWN_ONAIR } from '../ds'
 import { getBroadcastDays, getBroadcastPage, getShowPrevDay, getTime } from '../utils'
 import State from './state'
 import {
@@ -205,20 +193,4 @@ export default class Computed extends State {
 
     return get('bangumi-data')?.find(item => item.id == subjectId)?.s || {}
   })
-
-  /** 工具栏菜单 */
-  @computed get toolBar() {
-    return [
-      `${TEXT_SINGLE_DAY}${withSplit(this.state.singleDay ? '开' : '关')}`,
-      `${TEXT_MENU_LAYOUT}${withSplit(
-        this.state.layout === 'list' ? TEXT_MENU_LIST : TEXT_MENU_GRID
-      )}`,
-      TEXT_MENU_SPLIT,
-      `${TEXT_MENU_FAVOR}${withSplit(
-        this.state.type === 'all' ? TEXT_MENU_SHOW : TEXT_MENU_ONLY_SHOW
-      )}`,
-      `${TEXT_UNKNOWN_ONAIR}${withSplit(this.state.expand ? TEXT_MENU_SHOW : TEXT_MENU_NOT_SHOW)}`,
-      `${TEXT_LATE_NIGHT}${withSplit(this.state.lateNight ? '开' : '关')} 01:30 → 25:30`
-    ]
-  }
 }

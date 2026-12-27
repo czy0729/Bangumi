@@ -2,11 +2,11 @@
  * @Author: czy0729
  * @Date: 2024-03-29 11:25:06
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-13 15:20:00
+ * @Last Modified time: 2026-12-28 18:00:00
  */
 import { observer } from 'mobx-react'
 import { ToolBar } from '@components'
-import { _, useStore } from '@stores'
+import { useStore } from '@stores'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
@@ -52,9 +52,6 @@ function Onair({ adapt, tag, origin }: Props) {
           type='desc'
           onSelect={item => $.onOrigin(toText(item))}
         />
-      )}
-      {!!(adapt || tag || origin) && (
-        <ToolBar.Icon icon='md-close' iconColor={_.colorDesc} onSelect={$.onClear} />
       )}
     </>
   )

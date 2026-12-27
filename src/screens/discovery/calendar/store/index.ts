@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2019-03-22 08:49:20
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-10-01 21:52:50
+ * @Last Modified time: 2026-12-28 20:00:00
  */
 import { calendarStore } from '@stores'
 import { queue } from '@utils/fetch'
@@ -39,6 +39,7 @@ export default class ScreenCalendar extends Action {
   }
 
   unmount = () => {
+    this.onCloseOptions()
     this.setState(RESET_STATE)
   }
 }
