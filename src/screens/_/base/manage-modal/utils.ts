@@ -7,7 +7,7 @@
  * 收藏管理弹窗工具函数: 类型推导 / 打开填充 / 提交流程 / 章节自动完成
  */
 import { collectionStore, subjectStore, userStore } from '@stores'
-import { alert, confirm, HTMLDecode, info, navigationReference, sleep } from '@utils'
+import { alert, confirm, HTMLDecode, info, navigationReference } from '@utils'
 import { getBucketId } from '@utils/bucket'
 import { logger } from '@utils/dev'
 import { MODEL_COLLECTION_STATUS, MODEL_SUBJECT_TYPE } from '@constants'
@@ -201,16 +201,13 @@ export async function submitCollection({
       updateState({
         flipLabel: realStatus ? realStatus.replace('看', action) : '已更新'
       })
-      // 翻面 (240ms 延迟 + 480ms 动画) 播完后停留约 1s, 让用户看清状态颜色
-      await sleep(1820)
-
-      // 会话代际守卫: 停留期内被关闭重开, 不关闭新会话的弹窗
-      if (stateRef.current.flipKey !== flipKeyAtSubmit) return
+      return
     }
 
     // 翻面入口播完再关弹窗, 其余入口立即关
     if (!closedRef.current) onClose?.()
   } catch (error) {
+    if (stateRef.current.flipKey !== flipKeyAtSubmit) return
     // 入口实现异常的兜底: 复位标记避免残留导致关闭弹窗时误触发章节自动完成
     submittedRef.current = false
     logger.error(COMPONENT, 'handleSubmit', error)

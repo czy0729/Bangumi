@@ -17,9 +17,17 @@ jest.mock('@constants', () => ({
   COLLECTION_STATUS: ['wish', 'collect', 'do', 'on_hold', 'dropped'].map(value => ({ value }))
 }))
 jest.mock('@stores', () => ({
-  _: { colorMain: 'main', colorPrimary: 'primary', select: (light: string) => light }
+  _: {
+    hairlineWidth: 0,
+    colorMain: 'main',
+    colorPrimary: 'primary',
+    colorWarning: 'warning',
+    select: (light: string) => light
+  }
 }))
+jest.mock('@utils', () => ({ isAnimationDisabled: jest.fn(() => false) }))
 jest.mock('react-native-reanimated', () => ({
+  withSequence: (...steps: number[]) => steps[steps.length - 1],
   useSharedValue: (value: number) => jest.requireActual('react').useRef({ value }).current,
   useAnimatedStyle: (read: () => unknown) => read(),
   interpolateColor: (value: number) => value,
@@ -69,11 +77,42 @@ it.each(['do', ''] as const)('延迟布局和状态回填直接定位，只有�
   })
   render('do')
   render('do')
-  expect(group.blockStyle).toMatchObject({ width: 60, transform: [{ translateX: 120 }] })
+  expect(group.blockStyle).toMatchObject({
+    width: 60,
+    transform: [{ translateX: 120 }, { scaleX: 1 }]
+  })
   expect(withSpring).not.toHaveBeenCalled()
   expect(withTiming).not.toHaveBeenCalled()
   group.handleButtonPress(1)
   render('collect')
   expect(withSpring).toHaveBeenCalledTimes(1)
-  expect(group.blockStyle).toMatchObject({ transform: [{ translateX: 60 }] })
+  expect(group.blockStyle).toMatchObject({
+    backgroundColor: 'warning',
+    transform: [{ translateX: 60 }, { scaleX: 1 }]
+  })
+})
+
+it('跨格只向终点色过渡，快速反向以最后一次选择为准', () => {
+  render('wish')
+  group.handleButtonPress(2)
+  render('do')
+  group.handleButtonPress(0)
+  render('wish')
+  expect(
+    (withTiming as jest.Mock).mock.calls
+      .map(([value]) => value)
+      .filter(value => typeof value === 'string')
+  ).toEqual(['primary', 'main'])
+  expect(group.blockStyle).toMatchObject({ backgroundColor: 'main' })
+  expect(group.buttonStyles[2]).toMatchObject({ color: 0 })
+})
+
+it('系统禁用动效时手动选择也直接定位', () => {
+  jest.requireMock('@utils').isAnimationDisabled.mockReturnValueOnce(true)
+  render('wish')
+  group.handleButtonPress(2)
+  render('do')
+  expect(withTiming).not.toHaveBeenCalled()
+  expect(withSpring).not.toHaveBeenCalled()
+  expect(group.blockStyle).toMatchObject({ backgroundColor: 'primary' })
 })

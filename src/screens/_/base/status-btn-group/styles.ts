@@ -17,9 +17,9 @@ export const memoStyles = _.memoStyles(() => ({
   block: {
     position: 'absolute',
     top: 0,
+    left: 0,
     height: 44,
     borderRadius: _.radiusSm,
-    overflow: 'hidden',
     pointerEvents: 'none'
   },
   btn: {

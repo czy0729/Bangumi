@@ -64,17 +64,11 @@ export function createManageModalHandlers({ subjectId, stateRef, commentRef, upd
   }
 
   const handleToggleTag = (name: string) => {
-    const { tags } = stateRef.current
-    const selected = tags.split(' ')
-    const index = selected.indexOf(name)
-    if (index === -1) {
-      selected.push(name)
-    } else {
-      selected.splice(index, 1)
-    }
-
-    updateState({
-      tags: selected.join(' ')
+    updateState(prev => {
+      const selected = new Set(prev.tags.split(' ').filter(Boolean))
+      if (selected.has(name)) selected.delete(name)
+      else selected.add(name)
+      return { tags: Array.from(selected).join(' ') }
     })
     feedback(true)
   }

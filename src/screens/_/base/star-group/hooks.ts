@@ -2,94 +2,149 @@
  * @Author: czy0729
  * @Date: 2026-12-13 05:58:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-13 05:58:00
+ * @Last Modified time: 2026-12-28 05:15:00
  *
- * 评分按钮组的本地分数状态与逐级动画
+ * 评分的点击、滑动预览与提交
  */
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { getRating } from '@utils'
-import { useStableFn } from '@utils/hooks'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
+import { feedback, isAnimationDisabled, timing } from '@utils'
+import useStableFn from '@utils/hooks/useStableFn'
 import { FROZEN_FN } from '@constants'
-import { STEP_DELAY, STEP_LIMIT } from './ds'
+import { DRAG_THRESHOLD, FEEDBACK_INTERVAL, ITEMS } from './ds'
+import { getDragScore, getTapScore } from './utils'
 
-import type { Options } from './types'
+import type { AccessibilityActionEvent, GestureResponderEvent } from 'react-native'
+import type { Options, Touch } from './types'
 
 export function useStarGroup({ value = 0, onChange = FROZEN_FN }: Options) {
-  const [current, setCurrent] = useState(value || 0)
-  // 动画过程中保持旧文案, 与旧实现一致
-  const [text, setText] = useState(() => getRating(value || 0))
-
-  const currentRef = useRef(current)
-  currentRef.current = current
-
-  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([])
-  const clearTimers = useCallback(() => {
-    timersRef.current.forEach(timer => clearTimeout(timer))
-    timersRef.current = []
-  }, [])
-
-  // 仅当外部 value 真的变化时同步, 并取消进行中的动画
-  const [syncedValue, setSyncedValue] = useState(value)
-  if (value !== syncedValue) {
-    clearTimers()
-    setSyncedValue(value)
-    setCurrent(value || 0)
-    setText(getRating(value || 0))
-  }
-
-  useEffect(() => clearTimers, [clearTimers])
-
-  const clear = useCallback(() => {
-    clearTimers()
-    setCurrent(0)
-    setText(getRating(0))
-    onChange(0)
-  }, [clearTimers, onChange])
-
-  // 动画结束回写时再取最新 onChange, 避免延迟到步进末尾仍用点击那一刻的引用
-  const commit = useStableFn((next: number) => onChange(next))
-
-  const change = useStableFn((item: number) => {
-    clearTimers()
-    const base = currentRef.current
-    const target = base / 2 >= item ? item * 2 - 1 : item * 2
-    const direction = target > base ? 1 : -1
-
-    let step = 0
-    for (let i = 0; i <= Math.abs(base - target); i += 1) {
-      step += 1
-      if (step > STEP_LIMIT) return
-
-      const nextValue = base + direction * i
-      const isFinal = nextValue === target
-      timersRef.current.push(
-        setTimeout(() => {
-          setCurrent(nextValue)
-          if (isFinal) {
-            setText(getRating(target))
-            commit(target)
-          }
-        }, STEP_DELAY * i)
-      )
-    }
+  const [current, setCurrent] = useState(value)
+  const committed = useRef(value)
+  const touch = useRef<Touch | null>(null)
+  const fill = useSharedValue(value)
+  const landing = useSharedValue(0)
+  const progress = useSharedValue(1)
+  const press = useSharedValue(0)
+  const scoreStyle = useAnimatedStyle(() => {
+    const reveal = Math.min(1, progress.value * 1.6)
+    return { opacity: 0.5 + 0.5 * reveal }
   })
 
-  const handlersRef = useRef(new Map<number, () => void>())
-  const getStarHandler = useCallback(
-    (item: number) => {
-      const handlers = handlersRef.current
-      let handler = handlers.get(item)
-      if (!handler) {
-        handler = () => change(item)
-        handlers.set(item, handler)
+  const reset = useStableFn(() => {
+    touch.current = null
+    setCurrent(committed.current)
+    fill.value = committed.current
+    landing.value = 0
+    press.value = 0
+    progress.value = 1
+  })
+
+  useLayoutEffect(() => {
+    // 父级原样回写已提交分数时保留手动动效。
+    if (value === committed.current) return
+    committed.current = value
+    reset()
+  }, [value, reset])
+
+  const commit = useStableFn((next: number) => {
+    const preview = touch.current?.preview
+    touch.current = null
+    committed.current = next
+    if (isAnimationDisabled()) {
+      reset()
+    } else {
+      setCurrent(next)
+      if (preview !== next) fill.value = timing(next, { duration: 180 })
+      landing.value = Math.ceil(next / 2)
+      press.value = timing(0, { duration: 90 })
+      progress.value = 0
+      progress.value = timing(1, { duration: 260 })
+    }
+    onChange(next)
+  })
+  const clear = useStableFn(() => commit(0))
+
+  const handleGrant = useStableFn(({ nativeEvent }: GestureResponderEvent) => {
+    const { locationX: x, locationY: y, timestamp } = nativeEvent
+    touch.current = { x, y, feedbackAt: timestamp }
+    if (!isAnimationDisabled()) {
+      landing.value = Math.ceil(getDragScore(x) / 2)
+      progress.value = 1
+      press.value = timing(1, { duration: 70 })
+    }
+  })
+  const track = ({ nativeEvent }: GestureResponderEvent, release: boolean) => {
+    const start = touch.current
+    if (!start) return
+    const { locationX: x, locationY: y, timestamp } = nativeEvent
+    if (start.preview === undefined) {
+      const dx = Math.abs(x - start.x)
+      const dy = Math.abs(y - start.y)
+      if (dy >= DRAG_THRESHOLD && dy > dx) return reset()
+      if (dx < DRAG_THRESHOLD) {
+        if (release) commit(getTapScore(committed.current, start.x))
+        return
       }
+      landing.value = 0
+      press.value = 0
+      progress.value = 1
+    }
 
-      return handler
-    },
-    [change]
-  )
+    const next = getDragScore(x)
+    if (release) return commit(next)
+    if (next === start.preview) return
+    start.preview = next
+    setCurrent(next)
+    fill.value = isAnimationDisabled() ? next : timing(next, { duration: 64 })
+    if (next % 2 === 0 && timestamp - start.feedbackAt >= FEEDBACK_INTERVAL) {
+      start.feedbackAt = timestamp
+      feedback(true)
+    }
+  }
+  const handleMove = useStableFn((event: GestureResponderEvent) => track(event, false))
+  const handleRelease = useStableFn((event: GestureResponderEvent) => track(event, true))
+  const handleAction = useStableFn(({ nativeEvent }: AccessibilityActionEvent) => {
+    const { actionName } = nativeEvent
+    const score = committed.current
+    if (actionName === 'increment' && score < ITEMS.length * 2) commit(score + 1)
+    if (actionName === 'decrement' && score > 0) commit(score - 1)
+  })
 
-  return { current, text, clear, getStarHandler }
+  return {
+    /** 显示分数，含滑动预览 */
+    current,
+
+    /** 连续填充分数 */
+    fill,
+
+    /** 落点星 */
+    landing,
+    press,
+
+    /** 手动切换进度 */
+    progress,
+
+    /** 分数和评级的淡入样式 */
+    scoreStyle,
+
+    /** 清除评分 */
+    clear,
+
+    /** 记录触摸起点 */
+    handleGrant,
+
+    /** 滑动预览 */
+    handleMove,
+
+    /** 松手提交 */
+    handleRelease,
+
+    /** 取消预览 */
+    reset,
+
+    /** 无障碍增减评分 */
+    handleAction
+  }
 }
 
 export default useStarGroup

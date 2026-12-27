@@ -5,10 +5,11 @@
  * @Last Modified time: 2026-03-19 20:29:12
  */
 import { useMemo } from 'react'
+import { Pressable } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { observer } from 'mobx-react'
-import { Component, Flex, getTextStyle, Touchable } from '@components'
-import { _, systemStore } from '@stores'
+import { Component, Flex, getTextStyle } from '@components'
+import { systemStore } from '@stores'
 import { stl } from '@utils'
 import { useStableFn } from '@utils/hooks'
 import { s2t } from '@utils/thirdParty/open-cc'
@@ -31,9 +32,7 @@ export const StatusBtnGroup = observer(
     const handlePress = useStableFn((index: number, nextValue: StatusValue) => {
       handleButtonPress(index)
 
-      setTimeout(() => {
-        onSelect(nextValue)
-      }, 0)
+      onSelect(nextValue)
     })
     const pressHandlers = useMemo(
       () => COLLECTION_STATUS.map((item, index) => () => handlePress(index, item.value)),
@@ -59,13 +58,14 @@ export const StatusBtnGroup = observer(
           {COLLECTION_STATUS.map((item, index) => {
             return (
               <Flex.Item key={item.label}>
-                <Touchable onPress={pressHandlers[index]}>
+                <Pressable
+                  accessibilityRole='button'
+                  accessibilityState={{ selected: value === item.value }}
+                  onPress={pressHandlers[index]}
+                >
                   <Flex style={styles.btn} justify='center'>
                     <Animated.Text
-                      style={getTextStyle({
-                        style: _.select(buttonStyles[index], undefined),
-                        type: '__plain__'
-                      })}
+                      style={[getTextStyle({ type: '__plain__' }), buttonStyles[index]]}
                       suppressHighlighting
                       textBreakStrategy='simple'
                       android_hyphenationFrequency='none'
@@ -73,7 +73,7 @@ export const StatusBtnGroup = observer(
                       {labels[index]}
                     </Animated.Text>
                   </Flex>
-                </Touchable>
+                </Pressable>
               </Flex.Item>
             )
           })}

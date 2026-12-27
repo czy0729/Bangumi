@@ -18,6 +18,7 @@ function Submit({
   flipLabel = '',
   flipKey = 0,
   privacy,
+  onFlipEnd,
   onTogglePrivacy,
   onSubmit
 }: Props) {
@@ -29,7 +30,8 @@ function Submit({
       <Flex.Item>
         <FlipBtn
           key={flipKey}
-          style={styles.btn}
+          flipKey={flipKey}
+          onFlipEnd={onFlipEnd}
           disabled={disabled}
           flipLabel={flipLabel}
           onSubmit={onSubmit}

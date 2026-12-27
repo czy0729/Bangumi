@@ -2,17 +2,9 @@
  * @Author: czy0729
  * @Date: 2024-01-14 03:26:16
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-10-21 17:19:15
+ * @Last Modified time: 2026-12-28 15:00:00
  */
-import { IOS } from '@constants'
-
 export const SPRING_CONFIG = {
-  /** 阻尼系数，值越大，回弹越快 */
-  damping: IOS ? 35 : 20,
-
-  /** 弹簧刚度，值越大，回弹越快 */
-  stiffness: IOS ? 300 : 200,
-
-  /** 质量，越小越轻快 */
-  mass: IOS ? 0.9 : 1
+  near: { damping: 30, stiffness: 380, mass: 0.8 },
+  far: { damping: 27, stiffness: 280, mass: 0.9 }
 } as const

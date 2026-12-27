@@ -5,6 +5,7 @@
  * @Last Modified time: 2026-11-20 05:29:51
  */
 import { _ } from '@stores'
+import { getTagsLayout } from './tags/styles'
 
 export const memoStyles = _.memoStyles(() => ({
   modal: {
@@ -25,8 +26,7 @@ export const memoStyles = _.memoStyles(() => ({
   },
   tags: {
     width: '100%',
-    height: _.isSmallDevice || _.isMobileLanscape ? 104 : _.r(_.select(136, 132)),
-    paddingVertical: 12,
+    ...getTagsLayout(),
     marginTop: 6
   }
 }))

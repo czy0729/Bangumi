@@ -8,7 +8,20 @@ import { _ } from '@stores'
 
 export const styles = _.create({
   btn: {
-    borderRadius: _.radiusSm
+    height: _.device(44, 50),
+    borderRadius: _.radiusSm,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  face: {
+    position: 'absolute',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  check: {
+    marginRight: _.xs
   },
   privacy: {
     width: _.r(80),

@@ -32,6 +32,7 @@ function openForm(prev: State, subjectId: State['activeId'], status: State['stat
     activeId: subjectId,
     focus: false,
     fetching: false,
+    submitting: false,
     rating: cached?.rating || 0,
     tags: cached?.tag?.join(' ') || '',
     comment: cached?.comment || '',
@@ -109,8 +110,17 @@ export function useManageModal({
   )
   const { setCommentHistory } = handlers
 
+  const handleFlipEnd = useStableFn((key: number) => {
+    if (!visible || closedRef.current || key !== state.flipKey || !state.flipLabel) return
+    closedRef.current = true
+    onClose?.()
+  })
+
   const privacy = state.privacy ?? state.defaultPrivacy
+  const pendingKey = useRef<number | null>(null)
   const handleSubmit = useStableFn(async () => {
+    if (!visible || state.flipLabel || state.submitting || pendingKey.current === state.flipKey)
+      return
     const { rating, tags, comment, status } = state
     if (!fetchedRef.current && !status) {
       info('收藏数据仍在获取中，请稍等')
@@ -119,18 +129,23 @@ export function useManageModal({
 
     setCommentHistory(comment)
     updateState({ submitting: true })
-    await submitCollection({
-      values: { subjectId, rating, tags, status, privacy, comment },
-      action,
-      onSubmit,
-      onClose,
-      flipOnSubmit,
-      flipKeyAtSubmit: state.flipKey,
-      submittedRef,
-      closedRef,
-      stateRef,
-      updateState
-    })
+    pendingKey.current = state.flipKey
+    try {
+      await submitCollection({
+        values: { subjectId, rating, tags, status, privacy, comment },
+        action,
+        onSubmit,
+        onClose,
+        flipOnSubmit,
+        flipKeyAtSubmit: state.flipKey,
+        submittedRef,
+        closedRef,
+        stateRef,
+        updateState
+      })
+    } finally {
+      if (pendingKey.current === state.flipKey) pendingKey.current = null
+    }
   })
 
   const handleClose = useStableFn(() => {
@@ -208,5 +223,5 @@ export function useManageModal({
     }
   }, [visible, subjectId, type, onAutoCompleteEps])
 
-  return { ...state, privacy, type, ...handlers, handleSubmit, handleClose }
+  return { ...state, privacy, type, ...handlers, handleSubmit, handleClose, handleFlipEnd }
 }

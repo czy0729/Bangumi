@@ -4,12 +4,12 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-05-21 20:58:38
  */
-import { useEffect } from 'react'
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
+import { useLayoutEffect, useRef } from 'react'
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
 import { observer } from 'mobx-react'
 import { Flex, Iconfont, Text, Touchable } from '@components'
 import { _, systemStore } from '@stores'
-import { feedback } from '@utils'
+import { feedback, timing } from '@utils'
 import { useStableFn } from '@utils/hooks'
 import { StatusBtnGroup } from '../../status-btn-group'
 import { AUTO_COMPLETE } from './ds'
@@ -32,10 +32,20 @@ function Status({ status, action, onSelect }: Props) {
   /** 设置行透明度, 常驻占位使高度恒定, 仅做淡入淡出 */
   const opacity = useSharedValue(showSetting ? 1 : 0)
 
-  useEffect(() => {
-    opacity.value = withTiming(showSetting ? 1 : 0, {
-      duration: 200
-    })
+  const selected = useRef(showSetting)
+  const handleSelect = useStableFn((value: Parameters<Props['onSelect']>[0]) => {
+    const next = value === 'collect'
+    if (selected.current !== next) {
+      selected.current = next
+      opacity.value = timing(next ? 1 : 0, { duration: 180 })
+    }
+    onSelect(value)
+  })
+
+  useLayoutEffect(() => {
+    if (selected.current === showSetting) return
+    selected.current = showSetting
+    opacity.value = showSetting ? 1 : 0
   }, [opacity, showSetting])
 
   const settingAnimatedStyle = useAnimatedStyle(() => ({
@@ -44,7 +54,7 @@ function Status({ status, action, onSelect }: Props) {
 
   return (
     <>
-      <StatusBtnGroup value={status} action={action} onSelect={onSelect} />
+      <StatusBtnGroup value={status} action={action} onSelect={handleSelect} />
 
       {config && (
         <Animated.View

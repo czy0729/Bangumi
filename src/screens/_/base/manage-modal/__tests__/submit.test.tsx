@@ -1,0 +1,212 @@
+/*
+ * @Author: czy0729
+ * @Date: 2026-12-28 15:00:00
+ * @Last Modified by: czy0729
+ * @Last Modified time: 2026-12-28 15:00:00
+ *
+ * 提交结果、翻面完成与关窗时序
+ */
+import { collectionStore } from '@stores'
+import { feedback, info, timing } from '@utils'
+import { useManageModal } from '../hooks'
+import Submit from '../submit'
+
+jest.mock('react-native', () => ({ ...jest.requireActual('react-native'), Pressable: 'Pressable' }))
+jest.mock('react-native-reanimated', () => ({
+  __esModule: true,
+  default: { View: 'AnimatedView' },
+  Easing: { linear: jest.fn() },
+  useSharedValue: (value: number) => jest.requireActual('react').useRef({ value }).current,
+  useAnimatedStyle: (read: () => unknown) => read(),
+  interpolateColor: (value: number, _range: number[], colors: string[]) => colors[value]
+}))
+jest.mock('mobx-react', () => ({ observer: (component: unknown) => component }))
+jest.mock('@components', () => ({
+  Button: 'Button',
+  Flex: Object.assign(({ children }) => children, { Item: 'Item' }),
+  Iconfont: 'Iconfont',
+  Text: 'Text',
+  ActivityIndicator: 'Spinner'
+}))
+jest.mock('@constants', () => ({
+  IOS: true,
+  MODEL_COLLECTION_STATUS: { getLabel: () => '看过' },
+  MODEL_PRIVATE: { getLabel: () => '公开', getValue: () => '0' }
+}))
+jest.mock('@stores', () => ({
+  _: {
+    mt: {},
+    colorMain: 'main',
+    colorWarning: 'warning',
+    select: (light: string) => light,
+    device: (phone: number) => phone,
+    r: (value: number) => value,
+    create: (styles: object) => styles
+  },
+  collectionStore: { collection: jest.fn(), fetchCollection: jest.fn() },
+  subjectStore: {},
+  systemStore: { setting: {} },
+  userStore: {}
+}))
+jest.mock('@utils/throttle', () => jest.requireActual('@utils/throttle/timer'))
+jest.mock('@utils', () => ({
+  timing: jest.fn((value: number) => value),
+  feedback: jest.fn(),
+  info: jest.fn(),
+  HTMLDecode: (value: string) => value,
+  getStorage: jest.fn(),
+  getType: (label: string) => (label === '读过' ? 'warning' : 'main')
+}))
+
+const { create, act } = jest.requireActual('react-test-renderer')
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+const close = jest.fn()
+const submit = jest.fn()
+let renderer: any
+function Probe({ flip, id }: { flip: boolean; id: string }) {
+  const form = useManageModal({
+    visible: true,
+    subjectId: id,
+    status: 'collect',
+    action: '读',
+    flipOnSubmit: flip,
+    onSubmit: submit,
+    onClose: close
+  })
+  return (
+    <Submit
+      disabled={form.submitting}
+      flipKey={form.flipKey}
+      flipLabel={form.flipLabel}
+      privacy={form.privacy}
+      onTogglePrivacy={form.handleTogglePrivacy}
+      onFlipEnd={form.handleFlipEnd}
+      onSubmit={form.handleSubmit}
+    />
+  )
+}
+const press = () => renderer.root.findByType('Pressable').props
+async function render(flip: boolean = true, id: string = '1') {
+  await act(async () => {
+    const element = <Probe flip={flip} id={id} />
+    if (renderer) renderer.update(element)
+    else renderer = create(element)
+  })
+}
+
+beforeEach(() => {
+  jest.useFakeTimers()
+  ;(collectionStore.fetchCollection as jest.Mock).mockResolvedValue(undefined)
+  submit.mockResolvedValue(true)
+})
+afterEach(() => {
+  if (renderer) act(() => renderer.unmount())
+  renderer = undefined
+  jest.clearAllMocks()
+  jest.useRealTimers()
+})
+
+it('翻面成功展示回查状态，动画完成后停留再关窗', async () => {
+  await render()
+  ;(collectionStore.fetchCollection as jest.Mock).mockResolvedValueOnce({
+    status: { type: 'collect' }
+  })
+  await act(async () => Promise.all([press().onPress(), press().onPress()]))
+  expect(submit).toHaveBeenCalledTimes(1)
+  expect(press().accessibilityLabel).toBe('读过')
+  expect(press().disabled).toBe(true)
+  expect(feedback).toHaveBeenCalledTimes(1)
+  expect(renderer.root.findAllByType('Spinner')).toHaveLength(0)
+  const finish = (timing as jest.Mock).mock.calls.find(([, , cb]) => cb)[2]
+  act(() => jest.advanceTimersByTime(2000))
+  expect(close).not.toHaveBeenCalled()
+  act(() => finish(true))
+  act(() => jest.advanceTimersByTime(719))
+  expect(close).not.toHaveBeenCalled()
+  act(() => jest.advanceTimersByTime(1))
+  expect(close).toHaveBeenCalledTimes(1)
+})
+
+it('慢请求进入加载后成功翻面，更新文案立即复位', async () => {
+  await render()
+  let resolve: (result: boolean) => void
+  submit.mockImplementationOnce(
+    () =>
+      new Promise(done => {
+        resolve = done
+      })
+  )
+  act(() => {
+    void press().onPress()
+  })
+  act(() => jest.advanceTimersByTime(160))
+  expect(renderer.root.findAllByType('Spinner')).toHaveLength(1)
+  await act(async () => resolve(true))
+  const before = renderer.root.findAllByType('AnimatedView')[1]
+  const updateText = before.findByType('Text')
+  expect(updateText.props.children).toBe('更新')
+  expect(updateText.parent.props.style).toEqual({ opacity: 1 })
+  expect(renderer.root.findAllByType('Spinner')).toHaveLength(0)
+  expect(press().accessibilityLabel).toBe('已更新')
+})
+
+it('慢请求延迟展示加载，失败可重试，普通入口成功直接关闭', async () => {
+  await render(false)
+  let resolve: (result: boolean) => void
+  submit.mockImplementationOnce(
+    () =>
+      new Promise(done => {
+        resolve = done
+      })
+  )
+  act(() => {
+    void press().onPress()
+  })
+  act(() => jest.advanceTimersByTime(159))
+  expect(renderer.root.findAllByType('Spinner')).toHaveLength(0)
+  act(() => jest.advanceTimersByTime(1))
+  expect(renderer.root.findAllByType('Spinner')).toHaveLength(1)
+  await act(async () => resolve(false))
+  expect(press().disabled).toBe(false)
+  expect(info).toHaveBeenCalledWith('更新失败，请重试')
+  expect(close).not.toHaveBeenCalled()
+  await act(async () => press().onPress())
+  expect(close).toHaveBeenCalledTimes(1)
+  expect(feedback).not.toHaveBeenCalled()
+})
+
+it('未确认的结果不播放成功反馈，也不关闭弹窗', async () => {
+  await render()
+  submit.mockResolvedValueOnce('unknown')
+  await act(async () => press().onPress())
+  act(() => jest.advanceTimersByTime(2000))
+  expect(press().disabled).toBe(false)
+  expect(feedback).not.toHaveBeenCalled()
+  expect(close).not.toHaveBeenCalled()
+})
+
+it('关闭动画时同步完成，保留成功提示的阅读时间', async () => {
+  await render()
+  ;(timing as jest.Mock).mockImplementationOnce((value, config, finish) => {
+    expect(config.duration).toBe(300)
+    finish(true)
+    return value
+  })
+  await act(async () => press().onPress())
+  expect(press().accessibilityLabel).toBe('已更新')
+  expect(close).not.toHaveBeenCalled()
+  act(() => jest.advanceTimersByTime(720))
+  expect(close).toHaveBeenCalledTimes(1)
+})
+
+it('回查无状态用已更新，重开后不接收上一轮翻面回调', async () => {
+  await render()
+  await act(async () => press().onPress())
+  expect(press().accessibilityLabel).toBe('已更新')
+  const finish = (timing as jest.Mock).mock.calls.find(([, , cb]) => cb)[2]
+  await render(true, '2')
+  act(() => finish(true))
+  act(() => jest.advanceTimersByTime(2000))
+  expect(press().accessibilityLabel).toBe('更新')
+  expect(close).not.toHaveBeenCalled()
+})

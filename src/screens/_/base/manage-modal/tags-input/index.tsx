@@ -14,7 +14,7 @@ function TagsInput({ tags, onChangeText, onSubmitEditing }: Props) {
   return (
     <Input
       style={styles.input}
-      defaultValue={tags}
+      value={tags}
       placeholder='标签'
       returnKeyType='next'
       onChangeText={onChangeText}

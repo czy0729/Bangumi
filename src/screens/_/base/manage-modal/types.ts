@@ -61,7 +61,7 @@ export type State = Partial<{
   status: '' | RatingStatus | CollectionStatus
   privacy: Private
 
-  /** 是否提交请求中 (提交按钮转圈变灰) */
+  /** 是否提交请求中 */
   submitting: boolean
 
   /** 提交成功后提交按钮翻面到的文案 (空为不翻面) */

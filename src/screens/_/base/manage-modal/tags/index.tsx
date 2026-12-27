@@ -2,15 +2,20 @@
  * @Author: czy0729
  * @Date: 2024-07-28 04:24:25
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-13 06:30:00
+ * @Last Modified time: 2026-12-28 15:00:00
  *
  * 标签选择区 (常用 / 我的 两个来源, 标签按钮见 item/)
  */
 import { View } from 'react-native'
+import Animated from 'react-native-reanimated'
 import { observer } from 'mobx-react'
 import { ActivityIndicator, Flex, ScrollView, Text, Touchable } from '@components'
 import { _, subjectStore, userStore } from '@stores'
+import { stl } from '@utils'
+import { WEB } from '@constants'
+import { useTagSource } from './hooks'
 import TagItem from './item'
+import TagScroll from './scroll'
 import { memoStyles } from './styles'
 
 import type { Props, TagEntry } from './types'
@@ -27,6 +32,7 @@ function Tags({
   onToggleTagsRecent,
   onToggleTagsUser
 }: Props) {
+  const { user, fadeStyle } = useTagSource(showUserTags)
   if (fetching) {
     return (
       <View style={_.ml.xs}>
@@ -49,9 +55,22 @@ function Tags({
   }
 
   const selected = new Set(tags.split(' '))
-  const list: TagEntry[] = showUserTags
+  const list: TagEntry[] = user
     ? (userStore.tags(type) as { list: string[] }).list.map(name => ({ name }))
     : subject.tags.filter(item => !String(item.count).includes('更多'))
+  const content = (
+    <Flex wrap='wrap'>
+      {list.map(item => (
+        <TagItem
+          key={item.name}
+          name={item.name}
+          count={item.count}
+          isSelected={selected.has(item.name)}
+          onToggle={onToggleTag}
+        />
+      ))}
+    </Flex>
+  )
 
   return (
     <View style={styles.list}>
@@ -69,19 +88,13 @@ function Tags({
         </Touchable>
       </Flex>
 
-      <ScrollView style={styles.wrap}>
-        <Flex wrap='wrap'>
-          {list.map(item => (
-            <TagItem
-              key={item.name}
-              name={item.name}
-              count={item.count}
-              isSelected={selected.has(item.name)}
-              onToggle={onToggleTag}
-            />
-          ))}
-        </Flex>
-      </ScrollView>
+      {WEB ? (
+        <ScrollView style={styles.wrap}>{content}</ScrollView>
+      ) : (
+        <Animated.View style={stl(styles.wrap, fadeStyle)}>
+          <TagScroll key={user ? 'user' : 'recent'}>{content}</TagScroll>
+        </Animated.View>
+      )}
     </View>
   )
 }

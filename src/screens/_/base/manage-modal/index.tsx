@@ -53,6 +53,7 @@ export const ManageModal = observer(
       flipKey,
       type,
       handleClose,
+      handleFlipEnd,
       handleChangeRating,
       handleChangeTags,
       handleChangeStatus,
@@ -128,6 +129,7 @@ export const ManageModal = observer(
                 disabled={disabled || submitting}
                 flipLabel={flipLabel}
                 flipKey={flipKey}
+                onFlipEnd={handleFlipEnd}
                 privacy={privacy}
                 onSubmit={handleSubmit}
                 onTogglePrivacy={handleTogglePrivacy}

@@ -2,134 +2,139 @@
  * @Author: czy0729
  * @Date: 2026-11-16 10:20:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-02 12:00:00
+ * @Last Modified time: 2026-12-28 15:00:00
  *
- * 提交按钮翻面: 提交成功后文案变为最新真实收藏状态, 翻面 + 震动
- * 动画模式与 eps/flip-button 一致 (240ms 延迟 → feedback → 480ms rotateX)
- * 只有 text 参与翻面触发, type / loading 同步作用于两层不进 diff
+ * 收藏提交按钮，成功后在固定区域内翻转文案
  */
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { View } from 'react-native'
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Pressable } from 'react-native'
+import Animated, {
+  Easing,
+  interpolateColor,
+  useAnimatedStyle,
+  useSharedValue
+} from 'react-native-reanimated'
 import { observer } from 'mobx-react'
-import { Button } from '@components'
-import { CONFIG, PERSPECTIVE } from '@components/flip/ds'
+import { ActivityIndicator, Iconfont, Text } from '@components'
 import { _ } from '@stores'
-import { feedback, getType, urlStringify } from '@utils'
-import { IOS } from '@constants'
+import { feedback, getType, timing } from '@utils'
+import useStableFn from '@utils/hooks/useStableFn'
+import useTimerBag from '@utils/hooks/useTimerBag'
+import { styles } from './styles'
 
 import type { FlipBtnProps } from './types'
 
-/** 控制 feedback 只触发一次 */
-let feedbacked = false
+function FlipBtn({ disabled, flipLabel, flipKey, onSubmit, onFlipEnd }: FlipBtnProps) {
+  const timers = useTimerBag()
+  const [loading, setLoading] = useState(false)
+  const confirmed = useRef(false)
+  const progress = useSharedValue(0)
+  const scale = useSharedValue(1)
+  const pending = useSharedValue(0)
+  const main = _.colorMain
+  const type = getType(flipLabel, 'main')
+  const ink = type === 'dropped' ? _.select(_.colorDesc, _.__colorPlain__) : _.__colorPlain__
+  const color = {
+    main,
+    primary: _.colorPrimary,
+    warning: _.colorWarning,
+    wait: _.colorWait,
+    dropped: _.select(_.colorBg, 'rgb(96, 96, 96)')
+  }[type]
 
-function FlipBtn({ style, disabled, flipLabel, onSubmit }: FlipBtnProps) {
-  const height = _.device(44, 50)
-  const activeRef = useSharedValue(0)
-  const animatedRef = useRef(false)
-
-  /** 翻面期间两层静止展示且不可点, 防止重复提交 */
-  const flipping = !!flipLabel
-  const text = flipLabel || '更新'
-
-  const defaultProps = useMemo(
-    () => ({
-      text
-    }),
-    [text]
-  )
-  /** before 面定格在挂载时的文案, 复位靠弹窗重开时的 flipKey 重挂载 */
-  const [beforeProps] = useState(defaultProps)
-  const [afterProps, setAfterProps] = useState(defaultProps)
-
-  /** 动画触发: 文案变化 → 震动并翻面 (每次挂载只翻一次, 弹窗重开由 flipKey 重挂载复位) */
-  useEffect(() => {
-    if (animatedRef.current || activeRef.value) return
-
-    if (urlStringify(defaultProps) !== urlStringify(beforeProps)) {
-      animatedRef.current = true
-      setAfterProps(defaultProps)
-
-      setTimeout(() => {
-        if (!feedbacked) {
-          feedback()
-          feedbacked = true
-          setTimeout(() => {
-            feedbacked = false
-          }, CONFIG.duration)
-        }
-
-        activeRef.value = 1
-      }, 240)
+  useLayoutEffect(() => {
+    if (flipLabel || !disabled) {
+      setLoading(false)
+      pending.value = 0
+      return
     }
-  }, [beforeProps, defaultProps, activeRef])
+    return timers.after(160, () => {
+      setLoading(true)
+      pending.value = timing(1, { duration: 100 })
+    })
+  }, [disabled, flipLabel, pending, timers])
 
-  const beforeStyleAnimated = useAnimatedStyle(() => {
-    const rotate = IOS ? '0deg' : activeRef.value ? '90deg' : '0deg'
+  useEffect(() => {
+    if (!flipLabel) return
+    if (!confirmed.current) {
+      confirmed.current = true
+      feedback()
+    }
+    let active = true
+    progress.value = timing(1, { duration: 300, easing: Easing.linear }, finished => {
+      if (active && finished) timers.after(720, () => onFlipEnd(flipKey), 'close')
+    })
+    return () => {
+      active = false
+      timers.cancel('close')
+    }
+  }, [flipKey, flipLabel, onFlipEnd, progress, timers])
 
+  const handlePressIn = useStableFn(() => {
+    scale.value = timing(0.975, { duration: 80 })
+  })
+  const handlePressOut = useStableFn(() => {
+    scale.value = timing(1, { duration: 140 })
+  })
+  const shellStyle = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(progress.value, [0, 1], [main, color]),
+    transform: [{ scale: scale.value }]
+  }))
+  const beforeStyle = useAnimatedStyle(() => {
+    const out = Math.min(1, progress.value / 0.4)
     return {
-      opacity: withTiming(1 - activeRef.value, CONFIG),
+      opacity: 1 - out,
+      transform: [{ perspective: 480 }, { translateY: -6 * out }, { rotateX: `${28 * out}deg` }]
+    } as const
+  })
+  const textStyle = useAnimatedStyle(() => ({ opacity: 1 - pending.value }))
+  const loadingStyle = useAnimatedStyle(() => ({ opacity: pending.value }))
+  const resultStyle = useAnimatedStyle(() => {
+    const remaining = Math.max(0, Math.min(1, (0.8 - progress.value) / 0.6)) ** 2
+    return {
+      opacity: 1 - remaining,
       transform: [
-        { perspective: PERSPECTIVE },
-        { rotateX: withTiming(rotate, CONFIG) },
-        { translateY: withTiming(-activeRef.value * height, CONFIG) }
+        { perspective: 480 },
+        { translateY: 6 * remaining },
+        { rotateX: `${-28 * remaining}deg` }
       ]
     } as const
   })
-
-  const afterStyleAnimated = useAnimatedStyle(() => {
-    const rotate = IOS ? '0deg' : activeRef.value ? '0deg' : '90deg'
-
-    return {
-      opacity: withTiming(activeRef.value, CONFIG),
-      transform: [
-        { perspective: PERSPECTIVE },
-        { rotateX: withTiming(rotate, CONFIG) },
-        { translateY: withTiming(-activeRef.value * height, CONFIG) }
-      ]
-    } as const
-  })
-
-  /** 提交中浅灰 + 转圈; 翻面后的颜色与条目页 Box 按钮一致, 由收藏状态决定 (在看=primary / 看过=warning / 搁置=wait…) */
-  const beforeType = !flipping && disabled ? 'wait' : 'main'
-  const afterType = flipLabel ? getType(flipLabel, 'main') : beforeType
-  const loading = !flipping && disabled
-  const onPress = flipping || disabled ? undefined : onSubmit
-
-  const containerStyle = useMemo(() => ({ height: height * 2 }), [height])
-  const animatedViewStyle = useMemo(() => ({ marginTop: -height }), [height])
-  const placeholderStyle = useMemo(() => ({ height }), [height])
-  const bottomOffsetStyle = useMemo(() => ({ marginTop: -height }), [height])
+  const checkStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: 0.8 + 0.2 * Math.max(0, Math.min(1, (progress.value - 0.33) / 0.6)) }]
+  }))
 
   return (
-    <>
-      <View style={containerStyle}>
-        {/* 门控跟随可见面: 翻面期间及翻面后 before 面已透明, 交互交还给 after 面 */}
-        <Animated.View
-          style={[animatedViewStyle, beforeStyleAnimated]}
-          pointerEvents={flipping ? 'none' : 'box-none'}
-        >
-          <View style={placeholderStyle} pointerEvents='none' />
-          <Button style={style} type={beforeType} loading={loading} onPress={onPress}>
-            {beforeProps.text}
-          </Button>
+    <Pressable
+      accessibilityRole='button'
+      accessibilityLabel={flipLabel || (loading ? '更新中' : '更新')}
+      accessibilityState={{ busy: disabled && !flipLabel, disabled: disabled || !!flipLabel }}
+      disabled={disabled || !!flipLabel}
+      onPressIn={handlePressIn}
+      onPressOut={handlePressOut}
+      onPress={onSubmit}
+    >
+      <Animated.View style={[styles.btn, shellStyle]}>
+        <Animated.View style={[styles.face, beforeStyle]}>
+          <Animated.View style={textStyle}>
+            <Text type='__plain__'>更新</Text>
+          </Animated.View>
+          {loading && (
+            <Animated.View style={[styles.face, loadingStyle]}>
+              <ActivityIndicator color='white' size='small' />
+            </Animated.View>
+          )}
         </Animated.View>
-
-        {/* 静止时 after 面在其下层占位, 不拦截触摸, 按压反馈落在可见的 before 面上 */}
-        <Animated.View
-          style={[animatedViewStyle, afterStyleAnimated]}
-          pointerEvents={flipping ? 'box-none' : 'none'}
-        >
-          <View style={placeholderStyle} pointerEvents='none' />
-          <Button style={style} type={afterType} loading={loading} onPress={onPress}>
-            {afterProps.text}
-          </Button>
-        </Animated.View>
-      </View>
-
-      {/* 抵消双层容器多出的一层占位, 使整体高度与单颗按钮一致且静止位置不偏移 */}
-      <View style={bottomOffsetStyle} />
-    </>
+        {!!flipLabel && (
+          <Animated.View style={[styles.face, resultStyle]}>
+            <Animated.View style={[styles.check, checkStyle]}>
+              <Iconfont name='md-check' size={17} color={ink} />
+            </Animated.View>
+            <Text style={{ color: ink }}>{flipLabel}</Text>
+          </Animated.View>
+        )}
+      </Animated.View>
+    </Pressable>
   )
 }
 
