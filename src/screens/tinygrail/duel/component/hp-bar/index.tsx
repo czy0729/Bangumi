@@ -11,6 +11,7 @@ import { Animated, Easing, View } from 'react-native'
 import { observer } from 'mobx-react'
 import { LinearGradient } from '@components'
 import { stl } from '@utils'
+import { isAnimationDisabled } from '@utils/animation'
 import { useActive } from '@utils/hooks'
 import { EASE_OUT, getRatio } from './utils'
 import { memoStyles } from './styles'
@@ -21,7 +22,7 @@ import type { Props } from './types'
 /** 血条：原生驱动缩放动画 + 扣血残影 + 清透高光 */
 function HpBar({ hp, max, color, height = 6, shimmer = true, initialHp, style }: Props) {
   const styles = memoStyles()
-  const active = useActive()
+  const active = useActive() && !isAnimationDisabled()
   const ratio = getRatio(hp, max)
   const initialRatio = initialHp === undefined ? ratio : getRatio(initialHp, max)
   const [trackWidth, setTrackWidth] = useState(0)

@@ -58,6 +58,11 @@ export const memoStyles = _.memoStyles(() => ({
     paddingLeft: SPACE.page,
     paddingRight: SPACE.row
   },
+  controls: {
+    paddingHorizontal: SPACE.page,
+    paddingBottom: SPACE.row,
+    gap: SPACE.row
+  },
   titleRow: {
     ...flexStyle(),
     gap: SPACE.row,

@@ -8,9 +8,10 @@
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Image, Text } from '@components'
+import { Text } from '@components'
 import { _ } from '@stores'
-import { stl, tinygrailOSS } from '@utils'
+import { stl } from '@utils'
+import { RADIUS, TempleCover } from '@tinygrail/ui'
 import { RESULTS } from '../ds'
 import { memoStyles } from '../styles'
 import { formatDuelRecordTime, getDuelOutcomeResult } from '../../../utils'
@@ -25,17 +26,15 @@ function RecordSide({ hero, right }: { hero: DuelRankingHero; right?: boolean })
   return (
     <View style={stl(styles.side, right && styles.right)}>
       <View style={stl(styles.identity, right && styles.reverse)}>
-        {hero.Icon ? (
-          <Image
-            src={tinygrailOSS(hero.Icon, 150)}
-            size={40}
-            height={54}
-            radius={7}
-            skeletonType='tinygrail'
-          />
-        ) : (
-          <View style={styles.placeholder} />
-        )}
+        <TempleCover
+          cover={hero.Icon}
+          width={40}
+          height={54}
+          size={150}
+          radius={RADIUS.sm}
+          imageViewer={false}
+          fallback={<Text type='tinygrailText'>{hero.Name?.slice(0, 1) || '—'}</Text>}
+        />
         <View style={styles.info}>
           <Text type='tinygrailPlain' size={14} bold align={align} numberOfLines={2}>
             {hero.Name || (right ? '对手' : '我方')}

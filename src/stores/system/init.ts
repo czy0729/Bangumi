@@ -208,6 +208,15 @@ export const INIT_SETTING = {
   /** 小圣杯角色头像使用圆形 */
   tinygrailAvatarRound: true,
 
+  /** 小圣杯首页圆环动画 */
+  tinygrailRingAnimation: false,
+
+  /** 小圣杯自动播放精炼烟花 */
+  tinygrailFireworks: true,
+
+  /** 小圣杯烟花效果 */
+  tinygrailFireworksMode: 'svg' as 'svg' | 'webview',
+
   /** 回复是否显示来源 */
   source: false,
 

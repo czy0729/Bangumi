@@ -16,11 +16,8 @@ export type Props = {
   /** 揭晓动画进度，不传表示静态展示 */
   progress?: Animated.Value
 
-  /** 展示的交锋路数，默认按双方出牌数与克制结果取最大 */
-  lanes?: number
-
-  /** 是否正在播放揭晓动画 */
-  revealing?: boolean
+  /** 是否为此前回合 */
+  history?: boolean
 
   /** 是否展示回合标题 */
   showTitle?: boolean
@@ -32,12 +29,12 @@ export type ActionItemProps = {
 
   /** 是否为对手（右对齐） */
   enemy?: boolean
+
+  /** 本路克制方 */
+  winning?: boolean
 }
 
-export type StatsProps = {
+export type StatsProps = Required<Pick<Props, 'history'>> & {
   /** 一方结算数据 */
   player?: DuelRoundPlayer
-
-  /** 是否为历史回合（展示剩余血量而非动画占位） */
-  history: boolean
 }

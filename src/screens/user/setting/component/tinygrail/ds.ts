@@ -27,7 +27,20 @@ export const TEXTS = {
   tinygrailAvatarRound: {
     hd: '角色头像圆形',
     information: '小圣杯页面中的角色头像显示为圆形，关闭后使用圆角方形'
+  },
+  tinygrailRingAnimation: {
+    hd: '首页圆环动画',
+    information: '星轨缓慢转动，偶有流星划过顶部背景。系统开启「减少动态效果」时保持静止'
+  },
+  tinygrailFireworksMode: {
+    hd: '烟花效果',
+    information: '经典版使用 SVG，粒子版使用 WebView。可在星之力日志中试放或关闭自动烟花。'
   }
 } as const
+
+export const FIREWORKS_MODES = [
+  { label: '经典 SVG', value: 'svg' },
+  { label: '粒子版', value: 'webview' }
+] as const
 
 export const DS = ['绿涨红跌', '红涨绿跌'] as const

@@ -11,12 +11,14 @@ import { DUEL_RANKING_DAYS, DUEL_RANKING_MIN_GAMES, DUEL_RANKING_MODES } from '.
 import type { DuelResult } from '../../types'
 
 /** 档案标签 */
-export const TABS = [
-  ['temple', '圣殿榜'],
-  ['player', '玩家榜'],
-  ['history', '我的战绩'],
-  ['hero', '主将榜']
-] as const
+export const TABS = ['temple', 'player', 'history', 'hero'] as const
+
+export const TAB_LABELS = {
+  temple: '圣殿榜',
+  player: '玩家榜',
+  history: '我的战绩',
+  hero: '主将榜'
+} as const
 
 /** 对局结果文案 */
 export const RESULTS: Record<DuelResult, string> = {
@@ -25,9 +27,6 @@ export const RESULTS: Record<DuelResult, string> = {
   draw: '平局',
   '': '结束'
 }
-
-/** 前三名奖牌色 */
-export const MEDALS = ['#DDA22E', '#96A5BA', '#C48057']
 
 /** 全服排行规则 */
 export const RANKING_RULES = `全服满 ${DUEL_RANKING_MIN_GAMES} 场上榜。保底匹配及电脑防守计榜，每日最多计 3 场免费随机练习，主动挑战不计榜。`

@@ -9,15 +9,16 @@
 import { useState } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Iconfont, Loading, Modal, Popover, SafeAreaBottom, Text, Touchable } from '@components'
+import { Loading, Modal, Popover, SafeAreaBottom, Text, Touchable } from '@components'
 import { _ } from '@stores'
 import TinygrailScrollView from '@tinygrail/_/scroll-view'
+import { GrailChip, GrailSectionNav } from '@tinygrail/ui'
 import { DUEL_RANKING_MIN_GAMES, DUEL_RANKING_PAGE_SIZE } from '../../utils'
 import { useArchive } from './hooks'
 import RankRow from './rank-row'
 import RecordRow from './record-row'
 import Summary from './summary'
-import { DAYS, HINTS, MODES, TABS } from './ds'
+import { DAYS, HINTS, MODES, TAB_LABELS, TABS } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
@@ -45,36 +46,21 @@ function TinygrailDuelArchive({ initialTab, playerId }: Props) {
   const empty = tab === 'history' ? !records.length : !rows.length
   return (
     <SafeAreaBottom style={styles.wrap} type='paddingBottom'>
-      <View style={styles.tabs}>
-        {TABS.map(([key, label]) => (
-          <Touchable key={key} style={styles.tab} onPress={() => selectTab(key)}>
-            <Text
-              type={tab === key ? 'tinygrailPlain' : 'tinygrailText'}
-              size={14}
-              bold={tab === key}
-            >
-              {label}
-            </Text>
-            {tab === key && <View style={styles.indicator} />}
-          </Touchable>
-        ))}
-      </View>
+      <GrailSectionNav
+        sections={TABS}
+        labels={TAB_LABELS}
+        mode='equal'
+        current={tab}
+        tabStyle={styles.tab}
+        labelSize={14}
+        onSelect={selectTab}
+      />
       <View style={styles.filters}>
         <Popover data={DAYS} value={DAYS[period]} activateOn='tap' onSelect={selectDays}>
-          <View style={styles.filter}>
-            <Text type='tinygrailPlain' size={13}>
-              {DAYS[period]}
-            </Text>
-            <Iconfont name='md-keyboard-arrow-down' size={16} color={_.colorTinygrailText} />
-          </View>
+          <GrailChip title={DAYS[period]} suffixIcon='md-keyboard-arrow-down' />
         </Popover>
         <Popover data={MODES} value={MODES[operation]} activateOn='tap' onSelect={selectMode}>
-          <View style={styles.filter}>
-            <Text type='tinygrailPlain' size={13}>
-              {MODES[operation]}
-            </Text>
-            <Iconfont name='md-keyboard-arrow-down' size={16} color={_.colorTinygrailText} />
-          </View>
+          <GrailChip title={MODES[operation]} suffixIcon='md-keyboard-arrow-down' />
         </Popover>
         <Touchable style={styles.rules} onPress={() => setRules(true)}>
           <Text type='tinygrailText' size={12}>

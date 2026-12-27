@@ -8,9 +8,9 @@
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Image, Text } from '@components'
-import { desc, formatNumber, tinygrailOSS, toFixed } from '@utils'
-import Level from '@tinygrail/_/level'
+import { Text } from '@components'
+import { desc, formatNumber, toFixed } from '@utils'
+import { GrailAvatar, Level } from '@tinygrail/ui'
 import { getDuelNameSize } from '../../utils'
 import { memoStyles } from './styles'
 
@@ -38,17 +38,7 @@ function Receipt({ bonus, fee, held, net }: Props) {
         const nameSize = getDuelNameSize(name, 12, 10)
         return (
           <View key={`${item.Id ?? 'item'}-${index}`} style={styles.row}>
-            <View style={styles.icon}>
-              {!!item.Cover && (
-                <Image
-                  src={tinygrailOSS(item.Cover, 120)}
-                  size={30}
-                  height={30}
-                  radius={4}
-                  skeletonType='tinygrail'
-                />
-              )}
-            </View>
+            <GrailAvatar icon={item.Cover} name={name} size={32} />
             <View style={styles.info}>
               <View style={styles.nameRow}>
                 <Text
@@ -66,17 +56,17 @@ function Receipt({ bonus, fee, held, net }: Props) {
                 ₵{toFixed(price)} × {amount}
               </Text>
             </View>
-            <Text type='tinygrailPlain' size={11} bold>
+            <Text style={styles.value} type='tinygrailPlain' size={12} bold align='right'>
               ₵{formatNumber(price * amount)}
             </Text>
           </View>
         )
       })}
       <View style={styles.summary}>
-        <Text style={styles.summaryLine} type='tinygrailPlain' size={11} numberOfLines={1}>
+        <Text style={styles.summaryLine} type='tinygrailPlain' size={13} bold>
           合计 {list.length} 角色 · {held} 股 · 价值 ₵{formatNumber(total)}
         </Text>
-        <Text style={styles.summaryLine} type='tinygrailText' size={10} numberOfLines={1}>
+        <Text style={styles.summaryLine} type='tinygrailText' size={12}>
           消耗 ₵{formatNumber(fee)} · 净变化 ₵{formatNumber(net)}
         </Text>
       </View>

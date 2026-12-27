@@ -11,8 +11,11 @@ import { Animated, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { observer } from 'mobx-react'
 import { Flex, Portal, Text, Touchable } from '@components'
-import { tinygrailStore } from '@stores'
+import { systemStore, tinygrailStore } from '@stores'
+import { useStableFn } from '@utils/hooks'
 import { USE_NATIVE_DRIVER } from '@constants'
+import GrailChip from '../chip'
+import { playFireworks } from '../fireworks/api'
 import GrailHeaderIcon from '../header-icon'
 import GrailStarForce from '../star-force'
 import { ICON } from '../theme'
@@ -24,6 +27,10 @@ import type { Props } from './types'
 
 function StarsLogs({ navigation, show, onToggle }: Props) {
   const x = useRef(new Animated.Value(0))
+  const enabled = systemStore.setting.tinygrailFireworks !== false
+  const handleToggleFireworks = useStableFn(() => {
+    systemStore.setSetting('tinygrailFireworks', !enabled)
+  })
 
   const handleHeaderRefresh = useCallback(() => {
     return tinygrailStore.fetchStarLogs(true)
@@ -90,6 +97,16 @@ function StarsLogs({ navigation, show, onToggle }: Props) {
                 </Text>
               </Flex>
               <GrailHeaderIcon name='md-close' onPress={onToggle} />
+            </Flex>
+            <Flex style={styles.controls} justify='between' wrap='wrap'>
+              <GrailChip
+                title={`自动烟花：${enabled ? '开' : '关'}`}
+                active={enabled}
+                accessibilityRole='switch'
+                accessibilityState={{ checked: enabled }}
+                onPress={handleToggleFireworks}
+              />
+              <GrailChip title='放烟花' onPress={playFireworks} />
             </Flex>
             <List
               navigation={navigation}

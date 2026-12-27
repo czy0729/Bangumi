@@ -49,7 +49,7 @@ function Item(props: TileProps) {
   const price = valueText ?? `₵${amount >= M ? decimal(amount) : toFixed(amount, 1)}`
   const frame = { left: left + SPACE.micro, top: top + SPACE.micro, width: w, height: h }
   const avatarSize = getAvatarSize(tile, computedLineHeight)
-  const cut = h / 4
+  const cut = Math.min(h / 4, w * 0.32)
   const depthLeft = Math.min(w * 0.12, w * 0.44 - cut)
   const content = (
     <View pointerEvents='none' style={[styles.content, { width: w, height: h }]}>

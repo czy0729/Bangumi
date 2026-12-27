@@ -2,36 +2,33 @@
  * @Author: czy0729
  * @Date: 2026-12-20 01:40:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 16:30:00
+ * @Last Modified time: 2026-12-27
  *
  * 单回合出牌与结算
  */
 import { Animated, View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Iconfont, Image, Text } from '@components'
+import { Flex, Iconfont, Text } from '@components'
 import { _ } from '@stores'
-import { stl, tinygrailOSS } from '@utils'
+import { stl } from '@utils'
+import { COLOR_SECTION, GrailAvatar, GrailBurst, GrailDivider } from '@tinygrail/ui'
 import { getLaneFlow, getLaneInfo, getMoveColor, getPlayerSummary, MOVE_INFO } from '../../utils'
+import { DEAL, getTiming } from '../battle/timing'
 import MoveIcon from '../move-icon'
-import { ACTION_AVATAR_SIZE, memoStyles } from './styles'
+import { memoStyles } from './styles'
 
 import type { ActionItemProps, Props, StatsProps } from './types'
 
-function ActionItem({ action, enemy }: ActionItemProps) {
+function ActionItem({ action, enemy, winning }: ActionItemProps) {
+  if (!action) return null
   const styles = memoStyles()
-  if (!action) return <View style={_.container.flex} />
   const color = getMoveColor(action.move)
   return (
-    <View style={stl(styles.action, enemy && styles.reverse)}>
-      {!!action.icon && (
-        <Image
-          src={tinygrailOSS(action.icon, 120)}
-          size={ACTION_AVATAR_SIZE}
-          height={ACTION_AVATAR_SIZE}
-          radius={7}
-          skeletonType='tinygrail'
-        />
+    <View style={stl(styles.action, enemy && styles.reverse, winning && { borderColor: color })}>
+      {winning && (
+        <View pointerEvents='none' style={stl(styles.tint, { backgroundColor: color })} />
       )}
+      <GrailAvatar icon={action.icon} name={action.name} size={_.window.width < 360 ? 26 : 34} />
       <View style={_.container.flex}>
         <View style={stl(styles.move, enemy && styles.reverse)}>
           <MoveIcon move={action.move} size={14} color={color} />
@@ -57,11 +54,11 @@ function ActionItem({ action, enemy }: ActionItemProps) {
 }
 
 function Stats({ player, history }: StatsProps) {
-  const styles = memoStyles()
   if (!player) return <View style={_.container.flex} />
+  const styles = memoStyles()
   const { attack, heal, shield, damage } = getPlayerSummary(player)
   return (
-    <View style={styles.stats}>
+    <Flex direction='column' style={styles.stats}>
       <Text style={stl({ color: damage > 0 ? _.colorAsk : _.colorTinygrailPlain })} size={21} bold>
         {damage ? `−${damage}` : '0'}
       </Text>
@@ -76,24 +73,25 @@ function Stats({ player, history }: StatsProps) {
           HP {player.hp} / {player.max}
         </Text>
       )}
-    </View>
+    </Flex>
   )
 }
 
-function Round({ data, progress, lanes, revealing, showTitle }: Props) {
+function Round({ data, progress, history = false, showTitle }: Props) {
   const styles = memoStyles()
   const left = data.plans[0]?.actions || []
   const right = data.plans[1]?.actions || []
-  const count = lanes ?? Math.max(left.length, right.length, data.lanes.length)
+  const { lanes, gap, impact } = getTiming(data)
   const tags = [
     showTitle && `第 ${data.round} 回合`,
     data.attempt > 1 && `第 ${data.attempt} 局`,
     data.fatigue > 0 && `疲劳 −${data.fatigue}`
   ].filter(Boolean)
-  const impact =
-    revealing && progress
-      ? progress.interpolate({ inputRange: [0.72, 1], outputRange: [0, 1], extrapolate: 'clamp' })
-      : null
+  const summary = progress?.interpolate({
+    inputRange: [impact, impact + 190],
+    outputRange: [0, 1],
+    extrapolate: 'clamp'
+  })
   return (
     <View style={stl(styles.wrap, showTitle && styles.section)}>
       {!!tags.length && (
@@ -101,68 +99,89 @@ function Round({ data, progress, lanes, revealing, showTitle }: Props) {
           {tags.join('  ·  ')}
         </Text>
       )}
-      {Array.from({ length: count }, (_item, index) => {
+      {Array.from({ length: lanes }, (_item, index) => {
         const mine = left[index]
         const enemy = right[index]
         const lane = getLaneInfo(data.lanes[index])
         const flow = getLaneFlow(lane, mine?.move, enemy?.move)
         const color = getMoveColor(lane.from ?? -1)
-        const reveal =
-          revealing && progress
-            ? progress.interpolate({
-                inputRange: [index / (count + 1), (index + 2) / (count + 1)],
-                outputRange: [0, 1],
-                extrapolate: 'clamp'
-              })
-            : null
-        return (
-          <Animated.View
-            key={index}
-            style={stl(
-              styles.row,
-              reveal && {
-                opacity: reveal,
-                transform: [
-                  { translateY: reveal.interpolate({ inputRange: [0, 1], outputRange: [9, 0] }) }
-                ]
+        const direction = flow ? (flow.enemyWins ? -1 : 1) : 0
+        const start = index * gap
+        const clash = start + DEAL
+        const hand = (side: number) =>
+          progress && {
+            opacity: progress.interpolate({
+              inputRange: [start, start + 90],
+              outputRange: [0, 1],
+              extrapolate: 'clamp'
+            }),
+            transform: [
+              {
+                translateX: progress.interpolate({
+                  inputRange: [start, clash, clash + 70, clash + 180],
+                  outputRange: [-side * 26, side * 12, direction * 6, 0],
+                  extrapolate: 'clamp'
+                })
               }
-            )}
-          >
-            <ActionItem action={mine} />
+            ]
+          }
+        const verdict = progress?.interpolate({
+          inputRange: [clash, clash + 110],
+          outputRange: [0, 1],
+          extrapolate: 'clamp'
+        })
+        return (
+          <Flex key={index} style={styles.row}>
+            <Animated.View style={stl(styles.hand, hand(1))}>
+              <ActionItem action={mine} winning={direction === 1} />
+            </Animated.View>
             <View style={styles.lane}>
-              {flow ? (
-                <Iconfont
-                  name={flow.enemyWins ? 'md-navigate-before' : 'md-navigate-next'}
-                  size={24}
-                  color={color}
-                />
-              ) : lane.title === '同招' ? (
-                <Text type='tinygrailText' size={17} bold>
-                  ＝
+              <Animated.View style={stl(styles.verdict, verdict && { opacity: verdict })}>
+                {flow ? (
+                  <Iconfont
+                    name={flow.enemyWins ? 'md-navigate-before' : 'md-navigate-next'}
+                    size={24}
+                    color={color}
+                  />
+                ) : lane.title === '同招' ? (
+                  <Text type='tinygrailText' size={17} bold>
+                    ＝
+                  </Text>
+                ) : null}
+                <Text style={stl({ color })} size={11} bold align='center' numberOfLines={2}>
+                  {lane.title}
                 </Text>
-              ) : null}
-              <Text style={stl({ color })} size={11} bold align='center' numberOfLines={2}>
-                {lane.title}
-              </Text>
+              </Animated.View>
             </View>
-            <ActionItem action={enemy} enemy />
-          </Animated.View>
+            <Animated.View style={stl(styles.hand, hand(-1))}>
+              <ActionItem action={enemy} enemy winning={direction === -1} />
+            </Animated.View>
+            {progress && (flow || lane.title === '同招') && (
+              <GrailBurst
+                clock={progress}
+                start={clash}
+                direction={direction}
+                size={flow ? 84 : 54}
+                color={flow ? color : _.select(...COLOR_SECTION.amber)}
+              />
+            )}
+          </Flex>
         )
       })}
       <Animated.View
         style={stl(
           styles.summary,
-          impact && {
-            opacity: impact,
+          summary && {
+            opacity: summary,
             transform: [
-              { translateY: impact.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }
+              { translateY: summary.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }
             ]
           }
         )}
       >
-        <Stats player={data.players[0]} history={!progress} />
-        <View style={styles.divider} />
-        <Stats player={data.players[1]} history={!progress} />
+        <Stats player={data.players[0]} history={history} />
+        <GrailDivider style={styles.divider} />
+        <Stats player={data.players[1]} history={history} />
       </Animated.View>
     </View>
   )

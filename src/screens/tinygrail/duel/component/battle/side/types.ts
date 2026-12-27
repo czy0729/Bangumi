@@ -7,8 +7,15 @@
  * 对战栏左右选手参数
  */
 import type { DuelFighter } from '../../../types'
+import type { Props as RoundProps } from '../../round/types'
 
-export type Props = {
+export type Props = Pick<RoundProps, 'progress'> & {
+  /** 战损生效时刻 */
+  impact: number
+
+  /** 本回合实际血量变化 */
+  delta: number
+
   /** 选手信息 */
   fighter: DuelFighter
 

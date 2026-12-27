@@ -1,36 +1,30 @@
 /*
  * @Author: czy0729
- * @Date: 2026-12-20 16:20:00
+ * @Date: 2026-12-20 01:40:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 16:20:00
+ * @Last Modified time: 2026-12-27
  *
  * 近期回放样式
  */
+import { flexStyle } from '@components'
 import { _ } from '@stores'
-import { getDuelLinkColor } from '../../ds'
+import { cardStyle, COLOR_SECONDARY, CONTROL, SPACE } from '@tinygrail/ui'
 
 export const memoStyles = _.memoStyles(() => ({
   replays: {
-    marginTop: 16,
-    paddingTop: 6,
-    borderTopWidth: _.hairlineWidth,
-    borderTopColor: _.colorTinygrailBorder
+    ...cardStyle(),
+    marginTop: SPACE.block,
+    paddingHorizontal: SPACE.block,
+    paddingBottom: SPACE.row
   },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    minHeight: 44
-  },
+  row: { ...flexStyle({ justify: 'between' }), minHeight: CONTROL.touch },
   link: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 2,
-    minHeight: 44,
-    paddingLeft: 12
+    ...flexStyle({ justify: 'center' }),
+    gap: SPACE.micro,
+    minHeight: CONTROL.touch,
+    paddingLeft: SPACE.block
   },
-  accent: { color: getDuelLinkColor() },
-  record: { flexDirection: 'row', alignItems: 'center', minHeight: 58, gap: 14 },
-  more: { flexDirection: 'row', alignItems: 'center', gap: 2 }
+  secondary: { color: _.select(...COLOR_SECONDARY) },
+  record: { ...flexStyle(), minHeight: 58, gap: SPACE.row },
+  title: { gap: SPACE.inline }
 }))

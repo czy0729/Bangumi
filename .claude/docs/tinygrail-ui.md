@@ -27,6 +27,10 @@
 | 精炼 / 对战等流程         | 对象与状态 → 方案 → 收益风险 → 确认 → 结果            | [精炼](../../src/screens/tinygrail/sacrifice/component/refine-modal/index.tsx) · [对战大厅](../../src/screens/tinygrail/duel/component/lobby/index.tsx) |
 | 图表                      | 周期与深度优先，买卖入口固定，保留图表手势            | [行情图](../../src/screens/tinygrail/trade/index.tsx)                                                                                                   |
 
+### 圣殿对战
+
+[大厅](../../src/screens/tinygrail/duel/component/lobby/index.tsx) 保留双圣殿对阵、付费确认和免费练习。[实战与回放](../../src/screens/tinygrail/duel/component/battle/index.tsx) 共用逐路出牌时间轴：[GrailBurst](../../src/screens/tinygrail/ui/burst/index.tsx) 接收毫秒 `clock` 和 `start`，以 SVG 星芒与碎晶表现克制方向，同招居中，血量变化以实际 HP 为准。跳过仅结束本回合演出；此前回合、同步恢复和系统减少动态效果时静态展示。
+
 ### 个人首页
 
 - **封面即身份与资产**：渐变铺满两侧和状态栏后，内容居中限宽；[头像](../../src/screens/tinygrail/index/component/auth/index.tsx)定圣印圆心，昵称、会员、排名在环纹下缘；返回、主题、搜索、三横菜单、日志分列两侧，底栏常驻时隐藏返回；整组随内容滚动，不设固定 Header。
@@ -64,6 +68,7 @@
 
 - **头像**：[GrailAvatar](../../src/screens/tinygrail/ui/avatar/index.tsx) 传原始 `icon` / `name` / `size`（默认 `40`），`COLOR_TEMPLE_PLACEHOLDER` 底 + `1px` `COLOR_LINE` 描边；圆形由设置控制，非圆形圆角 `RADIUS.sm`，收藏态 `2px` 金边。需跳转 `Mono` 或收藏态用 [Icon](../../src/screens/tinygrail/ui/icon/index.tsx)；不用 `@components` 的 `Avatar` 展示角色。用户头像仍用 `@tinygrail/_/avatar`，圆形取小圣杯 `tinygrailAvatarRound`；`UserStatus` 只按小圣杯 `last`（`LastActive` / `LastActiveDate`）展示活跃徽标，`colors` 覆盖 `COLOR_USER_STATUS`，不回落客户端 `userStore.onlines`。
 - **排名与等级**：[Rank](../../src/screens/tinygrail/ui/rank/index.tsx) 前三名金银铜八角宝石，第 4 名起或字号过小 / 传 `style` 时显示 `9/13` 文字标签；名次统一放首行名称左侧（榜单传 `index + 1`，无 `index` 用 `rank`），不贴头像角标。[Level](../../src/screens/tinygrail/ui/level/index.tsx) 正常 `lv{value}` 整体取 `_.colorAsk`，`0` 级显示 `ST` / `ST{st}`，由 `GrailBadge tone='danger'` 渲染，尺寸默认取 `BADGE`（`9/13`）并与 `lv` 共用参数，配色复用 `quoteStyles().danger`。
+- **全屏烟花**：[GrailFireworks](../../src/screens/tinygrail/ui/fireworks/index.tsx) 在小圣杯前台路由共用一个轮询，首批静默，按日志 `Id` 去重。仅 `Type` 为 `3` / `4` 且精炼值 `Amount ≥ 15` 时触发，同批或播放中不叠加。星之力日志抽屉提供自动开关和独立的「放烟花」测试按钮。「设置 → 小圣杯 → 烟花效果」选择 `tinygrailFireworksMode`，默认经典 SVG（`fireworks/svg/`），粒子版按需加载 WebView + Canvas（`fireworks/sparks.ts`）。自动和手动播放共用 `fireworks/api.tsx` 的单实例入口。
 - **浮层抽屉**：星之力日志等侧边浮层只留面板内左边缘 `COLOR_LINE` 边界线（随面板滑入滑出），面板 `overflow: hidden`；内部不画横线，靠底色与留白分区。
 - **竖分隔线**：[GrailDivider](../../src/screens/tinygrail/ui/divider/vertical.tsx) 统一页面与工具栏中的圆角竖分隔条：宽 `2`、高 `14`、圆角 `1`、`COLOR_LINE`，高度与相邻文字视觉一致（不用 `1px` hairline 无法呈现圆角）；间距由调用方 `style` 用 `SPACE` token 控制。工具栏左控件与排序条之间、分区导航、ICO 卡片指标、财富榜税后指标、步进器与股息指标等处共用，不再手写 `View + hairlineWidth` 竖线。更小的行内双值分隔条仍用 `GrailInlineDivider`（`2 × 8`）。
 - **徽标**：[GrailBadge](../../src/screens/tinygrail/ui/badge/index.tsx) 统一徽标，尺寸 `BADGE`，前景 / 底色成对取 `COLOR_BADGE`：`gold` 仅金额，`blue` 本人注资或人数差 1–2 的临界提醒，`neutral` 人数与一般缺口，`share` / `asset` 持股绿 / 固定资产雾蓝；排序高亮内描边由 `CharacterRow` 外层叠加；传 `items` 时以共享 [GrailInlineDivider](../../src/screens/tinygrail/ui/divider/index.tsx)（`2 × 8` 圆角直条，`COLOR_LINE`）分隔多段值，用于 `当前｜目标` 对比，替代括号。

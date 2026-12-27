@@ -7,17 +7,10 @@
  * 圣殿对战页面样式
  */
 import { _ } from '@stores'
-import { getDuelLinkColor } from './ds'
+import { pageBgColor } from '@tinygrail/ui'
 
 export const memoStyles = _.memoStyles(() => ({
-  headerLink: {
-    paddingHorizontal: _.wind,
-    height: 44,
-    justifyContent: 'center'
-  },
-  accent: {
-    color: getDuelLinkColor()
-  },
+  page: { backgroundColor: pageBgColor() },
   wait: {
     gap: 14
   },

@@ -9,9 +9,10 @@
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { SafeAreaBottom, Text, Touchable } from '@components'
-import { confirm, stl } from '@utils'
+import { confirm } from '@utils'
 import { useStableFn } from '@utils/hooks'
 import TinygrailScrollView from '@tinygrail/_/scroll-view'
+import { GrailDivider, GrailSubmit } from '@tinygrail/ui'
 import Fighter from '../fighter'
 import Replays from '../replays'
 import { memoStyles } from './styles'
@@ -57,15 +58,15 @@ function Lobby({ duel, onPick, onOpen, onArchive }: Props) {
           <Text style={styles.price} type='tinygrailText' size={13} align='center'>
             ₵1,000 / 局　·　今日剩余 {lobby.remaining} 次
           </Text>
-          <Touchable
-            style={stl(styles.primary, !!paidReason && styles.disabled)}
-            disabled={!!paidReason}
-            onPress={handleMatch}
-          >
-            <Text style={styles.primaryText} size={16} bold>
-              {paidReason || '开始匹配'}
-            </Text>
-          </Touchable>
+          {paidReason ? (
+            <View style={styles.disabled}>
+              <Text type='tinygrailText' size={14} align='center'>
+                {paidReason}
+              </Text>
+            </View>
+          ) : (
+            <GrailSubmit title='开始匹配' showIcon={false} onPress={handleMatch} />
+          )}
           {!unavailable && (
             <Touchable style={styles.practice} onPress={() => startMode(true)}>
               <Text type='tinygrailPlain' size={14} bold>
@@ -86,7 +87,7 @@ function Lobby({ duel, onPick, onOpen, onArchive }: Props) {
               对局记录
             </Text>
           </Touchable>
-          <View style={styles.divider} />
+          <GrailDivider />
           <Touchable style={styles.nav} onPress={() => onArchive('temple')}>
             <Text type='tinygrailPlain' size={14} bold>
               胜率排行

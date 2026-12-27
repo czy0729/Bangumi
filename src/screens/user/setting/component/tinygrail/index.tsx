@@ -12,12 +12,14 @@ import { useBoolean } from '@utils/hooks'
 import { WEB } from '@constants'
 import { getShows } from '../../utils'
 import HomeCustom from '../home/home-custom'
-import { IconTrophy } from '../icons'
+import { IconAnimation, IconSparkles, IconTrophy } from '../icons'
+import ItemSettingSegmented from '../item-setting-segmented'
+import ItemSettingSwitch from '../item-setting-switch'
 import AppTinygrail from './app-tinygrail'
 import AvatarAlertTinygrailAssets from './avatar-alert-tinygrail-assets'
 import TinygrailAvatarRound from './tinygrail-avatar-round'
 import TinygrailMode from './tinygrail-mode'
-import { TEXTS } from './ds'
+import { FIREWORKS_MODES, TEXTS } from './ds'
 
 import type { Props } from './types'
 
@@ -49,6 +51,23 @@ function Tinygrail({ filter, open = false }: Props) {
         {shows.tinygrail && <AppTinygrail filter={filter} />}
         {shows.tinygrailMode && <TinygrailMode filter={filter} />}
         {shows.tinygrailAvatarRound && <TinygrailAvatarRound filter={filter} />}
+        {shows.tinygrailRingAnimation && (
+          <ItemSettingSwitch
+            icon={<IconAnimation />}
+            setting='tinygrailRingAnimation'
+            filter={filter}
+            {...TEXTS.tinygrailRingAnimation}
+          />
+        )}
+        {shows.tinygrailFireworksMode && (
+          <ItemSettingSegmented
+            icon={<IconSparkles />}
+            setting='tinygrailFireworksMode'
+            values={FIREWORKS_MODES}
+            filter={filter}
+            {...TEXTS.tinygrailFireworksMode}
+          />
+        )}
         {shows.homeCustom && <HomeCustom filter={filter} />}
         {shows.avatarAlertTinygrailAssets && <AvatarAlertTinygrailAssets filter={filter} />}
       </ActionSheet>

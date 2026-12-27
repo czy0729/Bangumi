@@ -6,12 +6,13 @@
  *
  * 近期回放常量
  */
+import type { BadgeTone } from '@tinygrail/ui/badge/types'
 import type { DuelResult } from '../../types'
 
-/** 对局结果单字 */
-export const OUTCOME: Record<DuelResult, string> = {
-  win: '胜',
-  lose: '负',
-  draw: '平',
-  '': '—'
-}
+/** 回放战绩标记 */
+export const OUTCOME = {
+  win: { label: '胜利', tone: 'share' },
+  lose: { label: '惜败', tone: 'danger' },
+  draw: { label: '平局', tone: 'neutral' },
+  '': { label: '结束', tone: 'neutral' }
+} as const satisfies Record<DuelResult, { label: string; tone: BadgeTone }>

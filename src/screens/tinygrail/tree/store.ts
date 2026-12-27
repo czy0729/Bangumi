@@ -56,7 +56,7 @@ export default class ScreenTinygrailTree extends store<typeof STATE> {
 
   private quotesPending = false
 
-  private loadPrices = async (force = false) => {
+  private loadPrices = async (force = false, attempted?: ReadonlySet<number>) => {
     const { calculateType, hideLow, quoting } = this.state
     if (this.scope === 'mono' || (calculateType !== 'value' && !hideLow)) return
     if (quoting) {
@@ -67,29 +67,41 @@ export default class ScreenTinygrailTree extends store<typeof STATE> {
     if (!ids.length) return
 
     this.setState({ quoting: true })
+    let nextAttempted: Set<number> | undefined = attempted ? new Set(attempted) : undefined
     try {
-      const pending = ids.filter(id => force || !tinygrailStore.characters(id).current)
-      if (pending.length) await tinygrailStore.fetchCharactersList(pending)
+      const pending = ids.filter(
+        id => !attempted?.has(id) && (force || !tinygrailStore.characters(id).current)
+      )
+      if (pending.length) {
+        if (!nextAttempted) nextAttempted = new Set<number>()
+        for (const id of pending) nextAttempted.add(id)
+        await tinygrailStore.fetchCharactersList(pending)
+      }
       const prices = new Map<number, number>()
       for (const id of ids) {
         const { current } = tinygrailStore.characters(id)
         if (current > 0) prices.set(id, current)
       }
-      this.setState({
-        stocks: this.state.stocks.map(item => {
-          const current = prices.get(Number(item.id))
-          return current && !item.current ? { ...item, current } : item
-        }),
-        temples: this.state.temples.map(item => {
-          const current = prices.get(Number(item.id))
-          return current ? { ...item, current } : item
-        })
+      if (!prices.size) return
+      const stocks = this.state.stocks.map(item => {
+        const current = prices.get(Number(item.id))
+        return current && !item.current ? { ...item, current } : item
       })
+      const temples = this.state.temples.map(item => {
+        const current = prices.get(Number(item.id))
+        return current && item.current !== current ? { ...item, current } : item
+      })
+      if (
+        stocks.some((item, index) => item !== this.state.stocks[index]) ||
+        temples.some((item, index) => item !== this.state.temples[index])
+      ) {
+        this.setState({ stocks, temples })
+      }
     } finally {
       this.setState({ quoting: false })
       if (this.quotesPending) {
         this.quotesPending = false
-        void this.loadPrices()
+        void this.loadPrices(force, nextAttempted)
       }
     }
   }

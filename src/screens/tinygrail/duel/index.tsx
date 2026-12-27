@@ -8,10 +8,11 @@
  */
 import { useCallback, useState } from 'react'
 import { observer } from 'mobx-react'
-import { Component, HeaderV2, Loading, Modal, Page, Text, Touchable } from '@components'
+import { Component, HeaderV2, Loading, Modal, Page, Text } from '@components'
 import { _ } from '@stores'
 import { stl } from '@utils'
 import { useBackHandler, useInsets, useStableFn } from '@utils/hooks'
+import { GrailHeaderIcon } from '@tinygrail/ui'
 import DuelArchive from './component/archive'
 import Battle from './component/battle'
 import HeroPicker from './component/hero-picker'
@@ -45,18 +46,19 @@ function TinygrailDuel() {
   useBackHandler(handleBack)
   const headerRight = useCallback(
     () => (
-      <Touchable style={styles.headerLink} onPress={() => openModal('rules')}>
-        <Text style={styles.accent} size={14}>
-          规则
-        </Text>
-      </Touchable>
+      <GrailHeaderIcon
+        name='md-info-outline'
+        accessibilityLabel='对战规则'
+        last
+        onPress={() => openModal('rules')}
+      />
     ),
-    [styles, openModal]
+    [openModal]
   )
 
   return (
     <Component id='screen-tinygrail-duel'>
-      <Page style={stl(_.container.tinygrail, headerStyle)}>
+      <Page style={stl(_.container.tinygrail, !archive && styles.page, headerStyle)}>
         {archive ? (
           <DuelArchive initialTab={archive} playerId={duel.hero.playerId} />
         ) : !record && duel.status === 'choose' ? (
@@ -72,7 +74,7 @@ function TinygrailDuel() {
         )}
       </Page>
       <HeaderV2
-        backgroundStyle={_.container.tinygrail}
+        backgroundStyle={archive ? _.container.tinygrail : styles.page}
         title={archive ? '对局档案' : record ? '对局回放' : '圣殿对战'}
         headerRight={archive ? undefined : headerRight}
         onBackPress={archive || record ? handleBack : undefined}

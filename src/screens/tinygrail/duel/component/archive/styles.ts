@@ -6,26 +6,18 @@
  *
  * 圣殿对战战绩与胜率榜样式
  */
+import { flexStyle } from '@components'
 import { _ } from '@stores'
-import { getDuelLinkColor } from '../../ds'
+import { SPACE } from '@tinygrail/ui'
 
 export const memoStyles = _.memoStyles(() => ({
-  wrap: { flex: 1, alignSelf: 'center', width: '100%', maxWidth: 620 },
-  tabs: { flexDirection: 'row', paddingHorizontal: 8 },
-  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', height: 46 },
-  indicator: {
-    position: 'absolute',
-    bottom: 0,
-    width: 22,
-    height: 3,
-    borderRadius: 2,
-    backgroundColor: _.colorWarning
-  },
+  wrap: { flex: 1, alignSelf: 'center', width: '100%', maxWidth: 600, paddingTop: SPACE.block },
+  tab: { paddingHorizontal: SPACE.inline },
   filters: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: _.wind,
-    gap: 18,
+    ...flexStyle({ wrap: 'wrap' }),
+    paddingHorizontal: SPACE.block,
+    paddingVertical: SPACE.inline,
+    gap: SPACE.row,
     borderBottomWidth: _.hairlineWidth,
     borderBottomColor: _.colorTinygrailBorder
   },
@@ -51,8 +43,8 @@ export const memoStyles = _.memoStyles(() => ({
     paddingHorizontal: _.wind,
     backgroundColor: _.colorTinygrailActive
   },
-  rank: { width: 28, fontVariant: ['tabular-nums'] },
-  blank: { width: 44, backgroundColor: _.colorTinygrailBorder },
+  name: { flexShrink: 1 },
+  blank: { width: 44, height: 44, borderRadius: 22, backgroundColor: _.colorTinygrailBorder },
   info: { flex: 1, gap: 4 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 4, flexWrap: 'wrap' },
   rate: { alignItems: 'flex-end', maxWidth: '32%', gap: 4 },
@@ -67,7 +59,6 @@ export const memoStyles = _.memoStyles(() => ({
   right: { alignItems: 'flex-end' },
   identity: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 6 },
   reverse: { flexDirection: 'row-reverse' },
-  placeholder: { width: 40, height: 54, borderRadius: 7, backgroundColor: _.colorTinygrailBorder },
   score: { alignItems: 'center', gap: 4, minWidth: 76 },
   details: { marginTop: 12, lineHeight: 17 },
   summary: {
@@ -79,7 +70,7 @@ export const memoStyles = _.memoStyles(() => ({
   },
   metric: { flex: 1, alignItems: 'center', gap: 3 },
   state: { paddingVertical: 64, alignItems: 'center' },
-  link: { color: getDuelLinkColor() },
+  link: { color: _.colorTinygrailPlain },
   pager: {
     flexDirection: 'row',
     alignItems: 'center',

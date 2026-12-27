@@ -20,7 +20,23 @@ export const memoStyles = _.memoStyles(() => ({
     justifyContent: 'center',
     alignItems: 'center'
   },
-  seal: { position: 'absolute', top: -102, left: -102 },
+  seal: {
+    position: 'absolute',
+    top: -102,
+    left: -102,
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  ring: { position: 'absolute' },
+  // 旋转图层止于圆心下方 36，留出昵称区域。
+  geometry: {
+    position: 'absolute',
+    top: 32,
+    left: 32,
+    width: 216,
+    height: 144,
+    overflow: 'hidden'
+  },
   controls: { position: 'absolute', top: 0, left: -SPACE.row, right: -SPACE.row },
   back: { marginRight: SPACE.inline },
   name: { color: _.isDark ? '#ffffff' : _.colorTinygrailPlain, maxWidth: '100%', marginTop: SPACE.inline },

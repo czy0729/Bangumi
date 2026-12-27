@@ -6,10 +6,9 @@
  *
  * 圣殿对战模块常量
  */
-import { _ } from '@stores'
 
-/** 主按钮文字颜色 */
-export const DUEL_BUTTON_TEXT = '#272B30'
+/** 每局最大回合数 */
+export const DUEL_ROUNDS = 8
 
 /** 页面阶段 */
 export const DUEL_PAGE_STATUS = {
@@ -24,8 +23,3 @@ export const DUEL_PAGE_STATUS = {
   done: 'done',
   error: 'error'
 } as const
-
-/** 可点击文字颜色 */
-export function getDuelLinkColor() {
-  return _.isDark ? _.colorWarning : '#905500'
-}

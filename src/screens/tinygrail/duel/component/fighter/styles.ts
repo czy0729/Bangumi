@@ -2,49 +2,25 @@
  * @Author: czy0729
  * @Date: 2026-12-20 01:40:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 16:20:00
+ * @Last Modified time: 2026-12-27
  *
  * 大厅角色封面样式
  */
+import { flexStyle } from '@components'
 import { _ } from '@stores'
-import { getDuelLinkColor } from '../../ds'
+import { SPACE } from '@tinygrail/ui'
 
-export const memoStyles = _.memoStyles(() => {
-  const width = Math.min(144, (_.window.width - 2 * _.wind - 72) / 2)
-  return {
-    wrap: { flex: 1, maxWidth: 164, alignItems: 'center' },
-    poster: {
-      width,
-      height: Math.round(width * 1.32),
-      borderRadius: 14,
-      overflow: 'hidden',
-      backgroundColor: _.colorTinygrailContainer
-    },
-    unknown: { flex: 1, width: '100%', alignItems: 'center', justifyContent: 'center' },
-    diamond: {
-      position: 'absolute',
-      width: 64,
-      height: 64,
-      borderRadius: 10,
-      borderWidth: 1,
-      borderColor: _.colorTinygrailText,
-      opacity: 0.22,
-      transform: [{ rotate: '45deg' }]
-    },
-    question: { opacity: 0.75 },
-    level: {
-      position: 'absolute',
-      left: 7,
-      bottom: 7,
-      flexDirection: 'row',
-      alignItems: 'center',
-      paddingHorizontal: 6,
-      paddingVertical: 3,
-      borderRadius: 6,
-      backgroundColor: _.colorTinygrailContainer
-    },
-    name: { maxWidth: '100%', marginTop: 12, lineHeight: 22 },
-    meta: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 26 },
-    change: { color: getDuelLinkColor() }
-  }
-})
+export const VS_WIDTH = 64
+
+export function posterSize() {
+  const inset = _.window.width < 360 ? SPACE.block : SPACE.page
+  const width = Math.min(144, (_.window.width - 2 * inset - VS_WIDTH - SPACE.row) / 2)
+  return { width, height: Math.round((width * 4) / 3) }
+}
+
+export const memoStyles = _.memoStyles(() => ({
+  wrap: { ...flexStyle({ direction: 'column' }), flex: 1, maxWidth: 164 },
+  poster: posterSize(),
+  caption: { maxWidth: '100%', marginTop: SPACE.row, gap: SPACE.inline },
+  name: { flexShrink: 1, color: _.colorTinygrailPlain, lineHeight: 22 }
+}))

@@ -2476,6 +2476,30 @@ export default class Fetch extends Computed {
     return data
   }
 
+  private _starLogsRequest: Promise<TinygrailStarLogItemRaw[] | undefined> | null = null
+
+  onStarLogs?: (items: TinygrailStarLogItemRaw[]) => void
+
+  /** 轮询与抽屉刷新共用首页请求，轮询不改动抽屉分页。 */
+  fetchStarLogPage = (page: number = 1) => {
+    if (page === 1 && this._starLogsRequest) return this._starLogsRequest
+
+    const request = this.request<TinygrailPaged<TinygrailStarLogItemRaw>>(
+      API_TINYGRAIL_STAR_LOGS(page)
+    ).then(result => {
+      const items = result?.data?.Value?.Items
+      if (result?.data?.State !== 0 || !Array.isArray(items)) return
+      if (page === 1) this.onStarLogs?.(items)
+      return items
+    })
+    if (page !== 1) return request
+
+    this._starLogsRequest = request.finally(() => {
+      this._starLogsRequest = null
+    })
+    return this._starLogsRequest
+  }
+
   /** 通天塔记录 */
   fetchStarLogs = async (refresh: boolean = false) => {
     const STATE_KEY = 'starLogs'
@@ -2483,15 +2507,9 @@ export default class Fetch extends Computed {
     const nextPage = refresh ? 1 : pagination.page + 1
 
     try {
-      const result = await this.request<TinygrailPaged<TinygrailStarLogItemRaw>>(
-        API_TINYGRAIL_STAR_LOGS(nextPage)
-      )
-      const { State, Value } = result?.data ?? {
-        State: undefined as number | undefined,
-        Value: undefined as never
-      }
-      if (State === 0) {
-        const next = mapItems(Value.Items, {
+      const items = await this.fetchStarLogPage(nextPage)
+      if (items) {
+        const next = mapItems(items, {
           amount: 'Amount',
           fromMonoId: 'FromCharacterId',
           icon: 'Icon',

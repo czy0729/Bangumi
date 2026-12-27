@@ -9,9 +9,8 @@
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Image, Text } from '@components'
-import { _ } from '@stores'
-import { stl, tinygrailOSS } from '@utils'
-import { MEDALS } from '../ds'
+import { stl } from '@utils'
+import { Rank, RADIUS, TempleCover } from '@tinygrail/ui'
 import { memoStyles } from '../styles'
 import { formatDuelRate, getDuelNameSize } from '../../../utils'
 import HeroMeta from '../hero-meta'
@@ -25,29 +24,38 @@ function RankRow({ entry, rank, playerId }: RankRowProps) {
   const mine = !!owner?.Id && owner.Id === playerId
   const qualified = entry.qualified !== false
   const name = player ? player.Nickname || '未知玩家' : hero?.Name || '见习主将'
-  const src = player ? player.Avatar : hero?.Icon && tinygrailOSS(hero.Icon, 150)
-  const height = player ? 44 : 60
-  const radius = player ? 22 : 8
   return (
     <View style={stl(styles.rankRow, mine && styles.mine)}>
-      <Text
-        style={stl(styles.rank, { color: (qualified && MEDALS[rank - 1]) || _.colorTinygrailText })}
-        size={14}
-        bold
-        align='center'
-        numberOfLines={1}
-      >
-        {qualified ? String(rank).padStart(2, '0') : '—'}
-      </Text>
-      {src ? (
-        <Image src={src} size={44} height={height} radius={radius} skeletonType='tinygrail' />
+      {player ? (
+        player.Avatar ? (
+          <Image src={player.Avatar} size={44} height={44} radius={22} skeletonType='tinygrail' />
+        ) : (
+          <View style={styles.blank} />
+        )
       ) : (
-        <View style={stl(styles.blank, { height, borderRadius: radius })} />
+        <TempleCover
+          cover={hero?.Icon}
+          width={44}
+          height={60}
+          size={150}
+          radius={RADIUS.sm}
+          imageViewer={false}
+          fallback={<Text type='tinygrailText'>{name.slice(0, 1)}</Text>}
+        />
       )}
       <View style={styles.info}>
-        <Text type='tinygrailPlain' size={getDuelNameSize(name, 15, 12)} bold numberOfLines={1}>
-          {name}
-        </Text>
+        <View style={styles.versus}>
+          {qualified && <Rank value={rank} />}
+          <Text
+            style={styles.name}
+            type='tinygrailPlain'
+            size={getDuelNameSize(name, 15, 12)}
+            bold
+            numberOfLines={1}
+          >
+            {name}
+          </Text>
+        </View>
         {!!hero && <HeroMeta hero={hero} />}
         <Text type='tinygrailText' size={11} numberOfLines={1}>
           {player

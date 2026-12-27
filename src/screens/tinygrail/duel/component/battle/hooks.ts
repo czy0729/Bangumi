@@ -2,22 +2,25 @@
  * @Author: czy0729
  * @Date: 2026-12-20 15:30:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 16:30:00
+ * @Last Modified time: 2026-12-27
  *
  * 实时对战与逐回合回放
  */
 import { useEffect, useMemo, useState } from 'react'
 import { Animated, Easing } from 'react-native'
 import { feedback } from '@utils'
+import { isAnimationDisabled } from '@utils/animation'
 import { useActive, useStableFn } from '@utils/hooks'
+import { USE_NATIVE_DRIVER } from '@constants'
 import { ACTION_LABELS } from './ds'
+import { getTiming } from './timing'
 
 import type { BattleProps, DuelRoundData } from '../../types'
 
 export function useBattle({ duel, record, onClose }: BattleProps) {
   const [position, setPosition] = useState(0)
   const [expanded, setExpanded] = useState(false)
-  const [initial] = useState(() => [duel.hero.hp, duel.enemy.hp])
+  const [initial, setInitial] = useState(() => [duel.hero.hp, duel.enemy.hp])
   const source = record || duel
   const { rounds } = source
   const index = record ? position : rounds.length - 1
@@ -29,8 +32,8 @@ export function useBattle({ duel, record, onClose }: BattleProps) {
   const previous = rounds[index - 1]
   const count = round ? index : rounds.length
   const finished = record ? index >= rounds.length - 1 : duel.status === 'done'
-  const { revealing, progress, lanes } = useReveal(round)
-  const disabled = revealing || (!record && duel.busy)
+  const reveal = useReveal(round, !!record)
+  const disabled = reveal.revealing || (!record && duel.busy)
   const action = record
     ? finished
       ? '退出回放'
@@ -39,7 +42,7 @@ export function useBattle({ duel, record, onClose }: BattleProps) {
     ? round
       ? `下一回合 · 第 ${duel.currentRound} 回合`
       : `开始第 ${duel.currentRound} 回合`
-    : ACTION_LABELS[duel.status]
+    : ACTION_LABELS[duel.status] || ''
 
   const move = useStableFn((offset: number) => {
     setExpanded(false)
@@ -55,6 +58,7 @@ export function useBattle({ duel, record, onClose }: BattleProps) {
     }
     switch (duel.status) {
       case 'step':
+        setInitial([duel.hero.hp, duel.enemy.hp])
         return duel.nextStep()
       case 'retry':
         return duel.retryStart()
@@ -71,85 +75,94 @@ export function useBattle({ duel, record, onClose }: BattleProps) {
     const fighter = side ? source.enemy : source.hero
     const player = round?.players[side]
     const max = player?.max || fighter.max
-    if (!revealing || !round) return { hp: player?.hp ?? fighter.hp, max }
-    const before = previous?.attempt === round.attempt ? previous.players[side]?.hp : undefined
-    return { hp: before ?? (!record && !index ? initial[side] : max), max }
+    const after = record ? player?.hp ?? fighter.hp : fighter.hp
+    const before = !record
+      ? initial[side]
+      : previous && previous.attempt === round?.attempt
+      ? previous.players[side]?.hp ?? max
+      : max
+    return {
+      hp: reveal.landed ? after : before,
+      max,
+      delta: after - before,
+      progress: reveal.progress,
+      impact: reveal.impact
+    }
   }
 
   return {
-    /** 当前展示的数据源（回放或实时对局） */
     source,
-    /** 当前展示的回合 */
     round,
-    /** 此前可展开的回合数 */
     count,
-    /** 是否已到回放最后一回合 */
     finished,
-    /** 是否正在播放本回合揭晓动画 */
-    revealing,
-    /** 回合揭晓动画进度 */
-    progress,
-    /** 当前回合交锋路数 */
-    lanes,
-    /** 主按钮是否禁用 */
+    ...reveal,
     disabled,
-    /** 主按钮文案 */
     action,
-    /** 是否展开此前回合 */
     expanded,
-    /** 更新是否展开此前回合 */
     setExpanded,
-    /** 切换回放回合 */
     move,
-    /** 主按钮点击 */
     handleAction,
-    /** 读取一方在动画关键帧的血量 */
     getHp,
-    /** 当前展示的回合下标 */
     index
   }
 }
 
 /** 单回合揭晓动画 */
-function useReveal(round?: DuelRoundData) {
+function useReveal(round: DuelRoundData | undefined, replay: boolean) {
   const active = useActive()
-  const [settled, setSettled] = useState<DuelRoundData>()
-  const progress = useMemo(() => new Animated.Value(round ? 0 : 1), [round])
-  const lanes = round
-    ? Math.max(
-        round.plans[0]?.actions.length || 0,
-        round.plans[1]?.actions.length || 0,
-        round.lanes.length
-      )
-    : 0
-  const revealing = !!round && round !== settled
+  // 实时重进时已有的回合是同步记录，不是新出牌。
+  const [settled, setSettled] = useState(replay ? undefined : round)
+  const [hit, setHit] = useState<Animated.Value>()
+  const clock = useMemo(() => new Animated.Value(round ? 0 : 1), [round])
+  const { lanes, impact, end } = getTiming(round)
+  const pending = !!round && round !== settled
+  const revealing = pending && active && lanes > 0 && !isAnimationDisabled()
+  const skip = useStableFn(() => {
+    if (revealing) setSettled(round)
+  })
+
   useEffect(() => {
-    if (!revealing) return
-    if (!active || !lanes) {
-      progress.setValue(1)
+    if (!pending) return
+    if (!revealing) {
       setSettled(round)
       return
     }
-    progress.setValue(0)
-    const animation = Animated.timing(progress, {
-      toValue: 1,
-      duration: 170 + (lanes - 1) * 85,
-      easing: Easing.linear,
-      useNativeDriver: true
-    })
-    animation.start(({ finished }) => {
-      if (!finished) return
-      setSettled(round)
+    clock.setValue(0)
+    const play = (toValue: number, duration: number) =>
+      Animated.timing(clock, {
+        toValue,
+        duration,
+        easing: Easing.linear,
+        isInteraction: false,
+        useNativeDriver: USE_NATIVE_DRIVER
+      })
+    const deal = play(impact, impact)
+    const settle = play(end, end - impact)
+    let current = true
+    deal.start(({ finished }) => {
+      if (!current) return
+      if (!finished) {
+        setSettled(round)
+        return
+      }
+      setHit(clock)
       if (round.players.some(player => player.damage > 0)) feedback(true)
+      settle.start(() => {
+        if (current) setSettled(round)
+      })
     })
-    return () => animation.stop()
-  }, [active, lanes, progress, revealing, round])
+    return () => {
+      current = false
+      deal.stop()
+      settle.stop()
+    }
+  }, [clock, end, impact, pending, revealing, round])
+
   return {
-    /** 回合揭晓动画进度 */
-    progress,
-    /** 是否正在播放揭晓动画 */
+    progress: revealing ? clock : undefined,
     revealing,
-    /** 当前回合交锋路数 */
-    lanes
+    landed: !revealing || hit === clock,
+    impact,
+    skip
   }
 }

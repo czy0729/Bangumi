@@ -2,17 +2,18 @@
  * @Author: czy0729
  * @Date: 2026-12-20 15:30:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 16:30:00
+ * @Last Modified time: 2026-12-27
  *
  * 实时对战与回放的对阵栏、战报和操作区
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Iconfont, Loading, SafeAreaBottom, Text, Touchable } from '@components'
+import { Flex, Iconfont, SafeAreaBottom, Text, Touchable } from '@components'
 import { _ } from '@stores'
 import { stl } from '@utils'
 import TinygrailScrollView from '@tinygrail/_/scroll-view'
-import { DUEL_BUTTON_TEXT } from '../../ds'
+import { COLOR_SECTION, GrailBurst, GrailSubmit } from '@tinygrail/ui'
+import { DUEL_ROUNDS } from '../../ds'
 import { getMoveColor, MOVE_LABELS } from '../../utils'
 import MoveIcon from '../move-icon'
 import Receipt from '../receipt'
@@ -34,7 +35,9 @@ function Battle(props: BattleProps) {
     finished,
     revealing,
     progress,
-    lanes,
+    impact,
+    landed,
+    skip,
     disabled,
     action,
     expanded,
@@ -46,14 +49,12 @@ function Battle(props: BattleProps) {
   } = useBattle(props)
   const { hero, enemy, rounds, practice, result, bonus, fee, held, net } = source
   const showResult =
-    !revealing && (finished || (!record && ['retry', 'pending', 'claiming'].includes(duel.status)))
+    landed && (finished || (!record && ['retry', 'pending', 'claiming'].includes(duel.status)))
   const error = !record && duel.status === 'error'
   const hasBattle = !!round || !!enemy.max
-  const title = error
-    ? '操作未完成'
-    : showResult
-    ? RESULTS[result]
-    : `第 ${round?.round || duel.currentRound} 回合`
+  const number = round?.round || duel.currentRound
+  const title = error ? '操作未完成' : showResult ? RESULTS[result] : `第 ${number} 回合`
+  const showRoundTitle = error || (showResult && (!!record || !!bonus.length))
   const color =
     showResult && result === 'win'
       ? _.colorBid
@@ -63,16 +64,25 @@ function Battle(props: BattleProps) {
   const mode = practice ? '免费练习' : '刮刮乐'
   const status = record
     ? `${mode} · ${rounds.length ? `回放 ${index + 1} / ${rounds.length}` : '无回合明细'}`
-    : showResult || error || duel.busy
+    : showResult && round
+    ? `第 ${number} 回合 · ${duel.message}`
+    : showResult || error || (!revealing && duel.busy)
     ? duel.message
-    : mode
+    : `${mode} · 自动出牌`
 
   return (
     <>
       {hasBattle && (
         <View style={styles.hud}>
           <Side fighter={hero} {...getHp(0)} />
-          <Text style={styles.vs} type='tinygrailText' size={16} bold>
+          <Text
+            style={styles.vs}
+            type='tinygrailText'
+            size={20}
+            lineHeight={24}
+            align='center'
+            bold
+          >
             VS
           </Text>
           <Side fighter={enemy} enemy {...getHp(1)} />
@@ -83,9 +93,38 @@ function Battle(props: BattleProps) {
         contentContainerStyle={styles.content}
       >
         <View style={stl(styles.title, !round && !bonus.length && styles.center)}>
-          <Text style={stl({ color })} size={25} bold align='center'>
-            {title}
-          </Text>
+          <Flex justify='center'>
+            {showResult && result === 'win' && progress && (
+              <GrailBurst
+                clock={progress}
+                start={impact}
+                color={_.select(...COLOR_SECTION.amber)}
+                size={112}
+              />
+            )}
+            <Text style={stl({ color })} size={25} bold align='center'>
+              {title}
+            </Text>
+          </Flex>
+          {!error && (round || !showResult) && (
+            <Flex
+              justify='center'
+              style={styles.track}
+              accessible
+              accessibilityLabel={`第 ${number} 回合，最多 ${DUEL_ROUNDS} 回合`}
+            >
+              {Array.from({ length: DUEL_ROUNDS }, (_, i) => (
+                <View
+                  key={i}
+                  style={stl(
+                    styles.pip,
+                    i + 1 < number && styles.passed,
+                    i + 1 === number && styles.current
+                  )}
+                />
+              ))}
+            </Flex>
+          )}
           <Text style={styles.caption} type='tinygrailText' size={13} align='center'>
             {status}
           </Text>
@@ -93,7 +132,7 @@ function Battle(props: BattleProps) {
             <>
               <View style={styles.lineup}>
                 {[0, 1, 2, 0].map((move, i) => (
-                  <View key={i} style={styles.identity}>
+                  <Flex key={i}>
                     {i > 0 && (
                       <Iconfont name='md-navigate-next' size={16} color={_.colorTinygrailText} />
                     )}
@@ -103,11 +142,11 @@ function Battle(props: BattleProps) {
                         {MOVE_LABELS[move]}
                       </Text>
                     </View>
-                  </View>
+                  </Flex>
                 ))}
               </View>
               <Text style={styles.caption} type='tinygrailText' size={12} align='center'>
-                箭头指向被克制的招式
+                箭头指向被克制的招式 · 第 6 回合起双方疲劳掉血
               </Text>
             </>
           )}
@@ -115,15 +154,7 @@ function Battle(props: BattleProps) {
         {showResult && finished && !!bonus.length && (
           <Receipt bonus={bonus} fee={fee} held={held} net={net} />
         )}
-        {!!round && (
-          <Round
-            data={round}
-            progress={progress}
-            lanes={lanes}
-            revealing={revealing}
-            showTitle={showResult || error}
-          />
-        )}
+        {!!round && <Round data={round} progress={progress} showTitle={showRoundTitle} />}
         {count > 0 && (
           <>
             <Touchable style={styles.history} onPress={() => setExpanded(!expanded)}>
@@ -141,7 +172,7 @@ function Battle(props: BattleProps) {
                 .slice(0, count)
                 .reverse()
                 .map((item, i) => (
-                  <Round key={`${item.attempt}-${item.round}-${i}`} data={item} showTitle />
+                  <Round key={`${item.attempt}-${item.round}-${i}`} data={item} showTitle history />
                 ))}
           </>
         )}
@@ -155,19 +186,21 @@ function Battle(props: BattleProps) {
               </Text>
             </Touchable>
           )}
-          <Touchable
-            style={stl(styles.next, disabled && styles.disabled)}
-            disabled={disabled}
-            onPress={handleAction}
-          >
-            {disabled ? (
-              <Loading.Raw color={DUEL_BUTTON_TEXT} size='small' />
-            ) : (
-              <Text style={styles.nextText} size={15} bold>
-                {action}
+          {revealing ? (
+            <Touchable style={styles.skip} onPress={skip}>
+              <Text type='tinygrailText' size={14}>
+                跳过演出
               </Text>
-            )}
-          </Touchable>
+            </Touchable>
+          ) : (
+            <GrailSubmit
+              style={styles.next}
+              title={action}
+              loading={disabled}
+              showIcon={!record && duel.status === 'pending'}
+              onPress={handleAction}
+            />
+          )}
         </View>
       </SafeAreaBottom>
     </>
