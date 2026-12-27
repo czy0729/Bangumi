@@ -12,7 +12,7 @@ import GrailFireworks from '..'
 import { playFireworks, stopFireworks } from '../api'
 import { useFireworks } from '../hooks'
 import { ASCENT, createShow, GOLD } from '../ds'
-import { useSvgFireworks } from '../svg/hooks'
+import { useRefineFireworks, useSvgFireworks } from '../svg/hooks'
 import { BLOOM, DURATION } from '../svg/ds'
 
 jest.mock('react-native', () => ({
@@ -41,6 +41,54 @@ jest.mock('@utils/hooks', () => ({
 }))
 jest.mock('../api', () => ({ playFireworks: jest.fn(), stopFireworks: jest.fn() }))
 jest.mock('@utils/ui', () => ({ feedback: jest.fn() }))
+
+describe('useRefineFireworks', () => {
+  const receipt = { Outcome: 1, FinalLevel: 15 } as const
+
+  afterEach(() => {
+    systemStore.setting.tinygrailFireworks = true
+    jest.mocked(useAppState).mockReturnValue(true)
+  })
+
+  it('全局烟花关闭时弹窗仍在揭晓时播放一次，结束后不补放', () => {
+    systemStore.setting.tinygrailFireworks = false
+    const { result, unmount } = renderHook(() => useRefineFireworks(receipt, true))
+    expect(result.current.revealed).toBe(false)
+    expect(result.current.playing).toBe(false)
+    act(() => result.current.onReveal())
+    expect(result.current.revealed).toBe(true)
+    expect(result.current.playing).toBe(true)
+    act(() => result.current.onFinish())
+    act(() => result.current.onReveal())
+    expect(result.current.playing).toBe(false)
+    unmount()
+  })
+
+  it('静态结算直接显示，临时打开动画也不补放', () => {
+    const { result, rerender, unmount } = renderHook(
+      (animated: boolean) => useRefineFireworks(receipt, animated),
+      { initialProps: false }
+    )
+    expect(result.current.revealed).toBe(true)
+    rerender(true)
+    act(() => result.current.onReveal())
+    expect(result.current.playing).toBe(false)
+    unmount()
+  })
+
+  it('进入后台时结束烟花，回到前台保留回执', () => {
+    const { result, rerender, unmount } = renderHook(() => useRefineFireworks(receipt, true))
+    act(() => result.current.onReveal())
+    jest.mocked(useAppState).mockReturnValue(false)
+    rerender(undefined)
+    expect(result.current.playing).toBe(false)
+    jest.mocked(useAppState).mockReturnValue(true)
+    rerender(undefined)
+    expect(result.current.playing).toBe(false)
+    expect(result.current.revealed).toBe(true)
+    unmount()
+  })
+})
 
 describe('useFireworks', () => {
   beforeEach(() => {

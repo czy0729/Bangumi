@@ -11,7 +11,9 @@ import { observer } from 'mobx-react'
 import { Text, Touchable } from '@components'
 import { useStore } from '@stores'
 import { stl } from '@utils'
-import { amount, COLORS, fee, historyChange, historyOdds, MODES } from '../../refine'
+import { GrailOrbitMark } from '@tinygrail/ui'
+import { amount, fee, historyChange, historyOdds, MODES } from '../../refine'
+import { COLORS } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
@@ -42,7 +44,7 @@ function History() {
         <View style={styles.record}>
           <View style={styles.between}>
             <View style={styles.detail}>
-              <View style={stl(styles.dot, { backgroundColor: COLORS[item.Outcome] })} />
+              <GrailOrbitMark size={12} color={COLORS[item.Outcome]} />
               <Text type='tinygrailPlain' bold>
                 {historyChange(item)}
               </Text>

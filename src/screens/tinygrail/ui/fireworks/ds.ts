@@ -4,12 +4,13 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-27
  *
- * 烟花配色与分段编排
+ * 烟花配色、触发阈值与分段编排
  */
 import { COLOR_ACCENT, COLOR_SECTION, RAINBOW } from '../theme'
 
 export const GOLD = COLOR_ACCENT[1]
 export const ASCENT = 1120
+export const MIN_REFINE = 15
 
 const PALETTE = [GOLD, COLOR_SECTION.coral[0], RAINBOW[5], RAINBOW[2], RAINBOW[0], RAINBOW[3]]
 

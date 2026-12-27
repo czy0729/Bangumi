@@ -29,6 +29,9 @@ export type Props = WithViewStyles<{
   /** 满宽基准，不传按自身满宽 */
   max?: number
 
+  /** 按完整轨道比例分段，不设最小段宽 */
+  proportional?: boolean
+
   /** 高度尺寸 */
   size?: 'sm' | 'lg'
 }>

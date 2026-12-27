@@ -10,7 +10,9 @@ import { ScrollView, View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Text } from '@components'
 import { stl } from '@utils'
-import { COLORS, RESULTS, STATES } from '../../refine'
+import { GrailOrbitMark } from '@tinygrail/ui'
+import { RESULTS, STATES } from '../../refine'
+import { COLORS } from './ds'
 import { memoStyles } from './styles'
 
 const RULES = [
@@ -55,7 +57,7 @@ function Rules() {
       ))}
       {EFFECTS.map((description, i) => (
         <View key={description} style={styles.detail}>
-          <View style={stl(styles.dot, { backgroundColor: COLORS[i] })} />
+          <GrailOrbitMark size={12} color={COLORS[i]} />
           <Text type='tinygrailPlain' size={13} bold>
             {RESULTS[i]} · {STATES[i]}
           </Text>

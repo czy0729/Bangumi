@@ -18,8 +18,8 @@ export type SubmitProps = Pick<ButtonProps, 'style'> & {
   /** 是否显示契约印章图标 */
   showIcon?: boolean
 
-  /** 外观: gold 契约印章 (默认) / green 实心绿色操作 */
-  tone?: 'gold' | 'green'
+  /** 外观: gold 契约印章 (默认) / green 实心绿色 / violet 精炼水晶紫 */
+  tone?: 'gold' | 'green' | 'violet'
 
   /** 加载状态 */
   loading?: boolean

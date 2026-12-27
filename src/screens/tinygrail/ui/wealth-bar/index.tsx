@@ -24,7 +24,7 @@ function hexagonPath(width: number, half: number, height: number) {
   return `M0 ${half}L${half} 0H${Math.max(half, width - half)}L${width} ${half}L${Math.max(half, width - half)} ${height}H${half}Z`
 }
 
-function WealthBar({ parts, total, max, size = 'sm', style }: Props) {
+function WealthBar({ parts, total, max, proportional, size = 'sm', style }: Props) {
   const clipId = `wb${useId().replace(/:/g, '')}`
   const [railWidth, setRailWidth] = useState(0)
   const height = size === 'lg' ? WEALTH_BAR.largeHeight : WEALTH_BAR.height
@@ -55,8 +55,8 @@ function WealthBar({ parts, total, max, size = 'sm', style }: Props) {
   const bodyWidth = Math.max(0, fillWidth - height)
   const widths = allocateWidths(
     active.map(part => part.value),
-    bodyWidth,
-    height
+    proportional ? fillWidth : bodyWidth,
+    proportional ? 0 : height
   )
 
   const diamonds = useMemo(() => {
@@ -72,7 +72,8 @@ function WealthBar({ parts, total, max, size = 'sm', style }: Props) {
   const facetOpacity = _.select(...FACET.opacity)
   const scale = height / 4
 
-  let offset = half
+  const tip = proportional ? 0 : half
+  let offset = tip
   const segments = active.map((part, index) => {
     const x = index === 0 ? 0 : offset
     const end = offset + (widths[index] ?? 0)
@@ -81,7 +82,7 @@ function WealthBar({ parts, total, max, size = 'sm', style }: Props) {
       color: part.color,
       key: part.key ?? index,
       x,
-      width: end - x + (index === active.length - 1 ? half : 0.5)
+      width: end - x + (index === active.length - 1 ? tip : 0.5)
     }
   })
 

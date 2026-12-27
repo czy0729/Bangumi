@@ -8,8 +8,9 @@
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Iconfont, Text, Touchable } from '@components'
+import { Iconfont } from '@components'
 import { useStore } from '@stores'
+import { GrailSubmit, REFINE_GRADIENT } from '@tinygrail/ui'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../../types'
@@ -21,14 +22,12 @@ function Action() {
   const styles = memoStyles()
 
   return (
-    <Touchable style={styles.button} onPress={$.openRefine}>
-      <Text style={styles.label} size={15} bold>
-        选择精炼方式
-      </Text>
+    <View style={styles.button}>
+      <GrailSubmit tone='violet' title='选择精炼方式' showIcon={false} onPress={$.openRefine} />
       <View style={styles.arrow} pointerEvents='none'>
-        <Iconfont name='md-navigate-next' color={styles.label.color} size={18} />
+        <Iconfont name='md-navigate-next' color={REFINE_GRADIENT.ink} size={18} />
       </View>
-    </Touchable>
+    </View>
   )
 }
 

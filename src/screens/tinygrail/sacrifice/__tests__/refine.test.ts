@@ -16,7 +16,10 @@ jest.mock('@tinygrail/_/characters-modal', () => ({ ITEMS_TYPE: {} }))
 jest.mock('@utils', () => ({ feedback: jest.fn() }))
 jest.mock('@utils/fetch', () => ({ t: jest.fn() }))
 jest.mock('@stores', () => ({
+  userStore: { myId: 'me' },
   tinygrailStore: {
+    fetchStarLogPage: jest.fn(),
+    error: jest.fn(),
     checkAuth: jest.fn(() => true),
     fetchRefineV2: jest.fn(),
     doRefineV2: jest.fn(),
@@ -30,6 +33,7 @@ jest.mock(
   () =>
     class {
       monoId = '42'
+      assets = { id: '7' }
       state = { focused: true }
       setState(patch: object) {
         Object.assign(this.state, patch)
@@ -116,6 +120,34 @@ describe('精炼面板', () => {
     read.mockReset().mockResolvedValue(panel)
     submit.mockReset()
   })
+
+  it.each([true, false])(
+    '升至 +15 时仅有全局监听才同步日志，日志失败不影响回执：%s',
+    async enabled => {
+      const store = new Action()
+      const logs = jest.mocked(tinygrailStore.fetchStarLogPage)
+      logs.mockReset().mockRejectedValue(new Error('日志请求失败'))
+      tinygrailStore.onStarLogs = enabled ? jest.fn() : undefined
+      try {
+        read.mockResolvedValueOnce({ ...panel, Refine: 14 })
+        await store.openRefine()
+        await store.doRefine()
+        expect(logs).not.toHaveBeenCalled()
+        submit.mockResolvedValueOnce({
+          ...panel,
+          Refine: 15,
+          History: [{ ...row, Outcome: 1, PreviousLevel: 14, FinalLevel: 15 }]
+        })
+        await store.doRefine()
+        expect(logs).toHaveBeenCalledTimes(enabled ? 1 : 0)
+        expect(store.state.refineResult).toBe(true)
+        expect(store.state.refinePanel.Refine).toBe(15)
+        expect(tinygrailStore.fetchAssets).toHaveBeenCalledTimes(1)
+      } finally {
+        tinygrailStore.onStarLogs = undefined
+      }
+    }
+  )
 
   it('极限切换页签后重新确认，连点只结算一次，崩坏切回普通并同步资产', async () => {
     const store = new Action()

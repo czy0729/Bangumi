@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-20 18:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 20:00:00
+ * @Last Modified time: 2026-12-27 14:31:03
  *
  * 圣殿精炼全屏面板
  */
@@ -12,11 +12,12 @@ import { observer } from 'mobx-react'
 import { LinearGradient, Loading, Text, Touchable } from '@components'
 import { _, useStore } from '@stores'
 import { isAnimationDisabled, stl } from '@utils'
-import { GrailNavigation, HERO_GRADIENT, TempleCover } from '@tinygrail/ui'
+import { GrailNavigation, GrailSubmit, heroGradient, TempleCover } from '@tinygrail/ui'
 import { amount, TABS } from '../../refine'
 import History from './history'
 import Refining from './refining'
 import Rules from './rules'
+import Settlement from './settlement'
 import { isWide, memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
@@ -28,20 +29,15 @@ const Temple = observer(function Temple() {
   const cover = $.myTemple.cover || $.icon
   const wide = isWide()
   return (
-    <LinearGradient
-      style={styles.hero}
-      colors={HERO_GRADIENT.colors}
-      start={HERO_GRADIENT.start}
-      end={HERO_GRADIENT.end}
-      hue={false}
-    >
+    <LinearGradient style={styles.hero} {...heroGradient(panel?.Refine)}>
       <TempleCover
         cover={cover}
         width={styles.portrait.width}
         height={styles.portrait.height}
-        radius={10}
+        framed
+        level={$.myTemple.level}
+        refine={panel?.Refine ?? $.myTemple.refine}
         imageViewer={false}
-        style={styles.portrait}
         fallback={
           <Text style={styles.gold} size={26} bold>
             {$.name?.slice(0, 1) || '—'}
@@ -50,7 +46,7 @@ const Temple = observer(function Temple() {
       />
       <View style={wide ? styles.identityWide : styles.identity}>
         <Text
-          style={styles.white}
+          style={styles.name}
           size={18}
           lineHeight={1.35}
           align={wide ? 'center' : 'left'}
@@ -67,9 +63,9 @@ const Temple = observer(function Temple() {
       </View>
       {!!panel && (
         <View style={styles.level}>
-          <View style={styles.orbit} />
-          <View style={styles.diamond} />
-          <Text style={styles.gold} size={34} lineHeight={1.2} bold>
+          <View style={styles.orbit} pointerEvents='none' />
+          <View style={styles.diamond} pointerEvents='none' />
+          <Text style={styles.gold} size={28} bold>
             +{panel.Refine}
           </Text>
           <Text style={styles.silver} size={12}>
@@ -86,8 +82,11 @@ function RefineModal() {
   if (!$.state.refineVisible) return null
 
   const styles = memoStyles()
-  const { refinePanel, refineBusy, refineTab, refineAnimated, refineError } = $.state
+  const { refinePanel, refineBusy, refineTab, refineAnimated, refineError, refineConfirming } =
+    $.state
   const animated = !isAnimationDisabled()
+  const settling =
+    !!refinePanel && !refineError && (refineBusy === 'submit' || $.state.refineResult)
   const wide = isWide()
   return (
     <Modal
@@ -99,6 +98,7 @@ function RefineModal() {
     >
       <SafeAreaView style={styles.screen}>
         <GrailNavigation
+          close={!refineConfirming}
           sections={TABS}
           firstTitle={_.window.width >= 360 ? '圣殿精炼' : undefined}
           maxWidth={styles.body.maxWidth}
@@ -125,31 +125,37 @@ function RefineModal() {
             </Touchable>
           )}
         </GrailNavigation>
-        <View style={stl(styles.body, wide && styles.wide)}>
-          <Temple />
-          <View style={styles.fill}>
-            {refineTab === '规则' ? (
-              <Rules />
-            ) : refineError ? (
-              <ScrollView contentContainerStyle={styles.message}>
-                <Text type='tinygrailPlain' align='center' lineHeight={1.6}>
-                  {refineError}
-                </Text>
-                <Touchable style={styles.primary} disabled={!!refineBusy} onPress={$.fetchRefine}>
-                  <Text style={styles.ink} size={15} bold>
-                    {refineBusy ? '刷新中…' : '刷新精炼状态'}
+        {settling ? (
+          <Settlement />
+        ) : (
+          <View style={stl(styles.body, wide && styles.wide)}>
+            <Temple />
+            <View style={styles.fill}>
+              {refineTab === '规则' ? (
+                <Rules />
+              ) : refineError ? (
+                <ScrollView contentContainerStyle={styles.message}>
+                  <Text type='tinygrailPlain' align='center' lineHeight={1.6}>
+                    {refineError}
                   </Text>
-                </Touchable>
-              </ScrollView>
-            ) : !refinePanel ? (
-              <Loading />
-            ) : refineTab === '记录' ? (
-              <History />
-            ) : (
-              <Refining />
-            )}
+                  <GrailSubmit
+                    tone='violet'
+                    style={styles.primary}
+                    title={refineBusy ? '刷新中…' : '刷新精炼状态'}
+                    loading={!!refineBusy}
+                    onPress={$.fetchRefine}
+                  />
+                </ScrollView>
+              ) : !refinePanel ? (
+                <Loading />
+              ) : refineTab === '记录' ? (
+                <History />
+              ) : (
+                <Refining />
+              )}
+            </View>
           </View>
-        </View>
+        )}
       </SafeAreaView>
     </Modal>
   )

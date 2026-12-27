@@ -9,9 +9,9 @@
 import type { ReactNode } from 'react'
 import type { StyleProp, ViewStyle } from 'react-native'
 import type { EventType } from '@types'
-import type { TempleTone } from '../temple-frame/types'
+import type { FrameProps } from '../temple-frame/types'
 
-export type Props = {
+export type Props = Pick<FrameProps, 'level' | 'refine' | 'tone'> & {
   /** 原始封面图地址 (内部统一走 tinygrailOSS) */
   cover?: string
 
@@ -26,15 +26,6 @@ export type Props = {
 
   /** 是否套 TempleFrame 圣殿外框 */
   framed?: boolean
-
-  /** 圣殿等级 (外框配色) */
-  level?: number
-
-  /** 精炼等级 (外框配色与铭牌) */
-  refine?: number
-
-  /** 强制指定外框金属色 (优先于 level / refine 判定) */
-  tone?: TempleTone
 
   /** 无框时图片圆角 */
   radius?: number

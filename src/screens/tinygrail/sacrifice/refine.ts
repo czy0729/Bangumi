@@ -13,7 +13,6 @@ export const MODES = ['普通', '稳固', '极限'] as const
 export const RESULTS = ['奇迹', '成功', '停滞', '受损', '崩坏'] as const
 export const CHANGES = ['+2', '+1', '不变', '−1', '归零'] as const
 export const STATES = ['神眷', '顺势', '领悟', '逆境', '余烬'] as const
-export const COLORS = ['#9471d5', '#269d91', '#91a4b9', '#df983e', '#de6276'] as const
 
 export function amount(value: number | string) {
   const [integer, fraction] = String(value).split('.')

@@ -5,7 +5,7 @@
  * @Last Modified time: 2026-12-27
  */
 import { ASCENT, createShow, GOLD } from '../ds'
-import { createFireworksTrigger } from '../utils'
+import { createFireworksTrigger, createRefineTracker, qualifiesForFireworks } from '../utils'
 
 describe('createShow', () => {
   it('即使随机源不变，相邻两场的开场、中段和压轴也不重复', () => {
@@ -53,7 +53,71 @@ function log(Id: number, Type: number = 3, Amount: number = 15) {
   return { Id, Type, Amount }
 }
 
+describe('qualifiesForFireworks', () => {
+  it('仅奇迹和成功升至 +15 及以上触发，未收到回执时不触发', () => {
+    expect(qualifiesForFireworks()).toBe(false)
+    expect(qualifiesForFireworks({ Outcome: 0, FinalLevel: 15 })).toBe(true)
+    expect(qualifiesForFireworks({ Outcome: 1, FinalLevel: 16 })).toBe(true)
+    expect(qualifiesForFireworks({ Outcome: 1, FinalLevel: 14 })).toBe(false)
+    expect(qualifiesForFireworks({ Outcome: 2, FinalLevel: 15 })).toBe(false)
+    expect(qualifiesForFireworks({ Outcome: 3, FinalLevel: 15 })).toBe(false)
+    expect(qualifiesForFireworks({ Outcome: 4, FinalLevel: 0 })).toBe(false)
+  })
+})
+
 describe('createFireworksTrigger', () => {
+  const mine = { ...log(2), CharacterId: 23, UserId: '7', UserName: 'me' }
+
+  it('日志先到也只消费一次，之后同角色同等级仍可触发', () => {
+    const tracker = createRefineTracker()
+    const trigger = createFireworksTrigger(tracker)
+    trigger([log(1)])
+    const finish = tracker.begin(23, '7', 'me', 13)
+    expect(trigger([mine])).toBe(false)
+    finish({ Outcome: 0, FinalLevel: 15 })
+    expect(trigger([mine])).toBe(false)
+    expect(trigger([{ ...mine, Id: 3 }])).toBe(true)
+  })
+
+  it('回执先到时去重，保留他人、其他角色、其他等级和同批独立事件', () => {
+    const tracker = createRefineTracker()
+    const trigger = createFireworksTrigger(tracker)
+    trigger([log(1)])
+    tracker.begin(23, '7', 'me', 14)({ Outcome: 1, FinalLevel: 15 })
+    expect(trigger([{ ...mine, UserId: '8' }])).toBe(true)
+    expect(trigger([{ ...mine, Id: 3, CharacterId: 24 }])).toBe(true)
+    expect(trigger([{ ...mine, Id: 4, Amount: 16 }])).toBe(true)
+    expect(trigger([{ ...mine, Id: 5 }])).toBe(false)
+    tracker.begin(23, '7', 'me', 14)({ Outcome: 1, FinalLevel: 15 })
+    expect(trigger([{ ...mine, Id: 6 }, log(7)])).toBe(true)
+    expect(trigger([log(7), { ...mine, Id: 6 }])).toBe(false)
+  })
+
+  it('资产尚未加载时按用户名匹配，不跳过他人的日志', () => {
+    const tracker = createRefineTracker()
+    const trigger = createFireworksTrigger(tracker)
+    trigger([log(1)])
+    tracker.begin(23, '', 'me', 14)({ Outcome: 1, FinalLevel: 15 })
+    expect(trigger([{ ...mine, UserName: 'other' }])).toBe(true)
+    expect(trigger([{ ...mine, Id: 3 }])).toBe(false)
+  })
+
+  it('请求失败释放登记，超时未匹配不吞后续日志', () => {
+    jest.useFakeTimers()
+    try {
+      const tracker = createRefineTracker()
+      const trigger = createFireworksTrigger(tracker)
+      trigger([log(1)])
+      tracker.begin(23, '7', 'me', 14)()
+      expect(trigger([mine])).toBe(true)
+      tracker.begin(23, '7', 'me', 14)({ Outcome: 1, FinalLevel: 15 })
+      jest.advanceTimersByTime(61000)
+      expect(trigger([{ ...mine, Id: 3 }])).toBe(true)
+    } finally {
+      jest.useRealTimers()
+    }
+  })
+
   it('首批静默，重复和过期记录不触发', () => {
     const trigger = createFireworksTrigger()
     expect(trigger([log(12), log(11)])).toBe(false)

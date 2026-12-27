@@ -2,20 +2,19 @@
  * @Author: czy0729
  * @Date: 2026-12-20 18:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-22 07:47:51
+ * @Last Modified time: 2026-12-27
  *
  * 精炼方式、概率与结算确认
  */
 import { ScrollView, View } from 'react-native'
-import Animated, { FadeInDown } from 'react-native-reanimated'
 import { observer } from 'mobx-react'
 import { Iconfont, Text, Touchable } from '@components'
 import { useStore } from '@stores'
-import { formatNumber, isAnimationDisabled, stl } from '@utils'
+import { formatNumber, stl } from '@utils'
+import { GrailCheck, GrailOrbitMark, GrailSubmit, GrailWealthBar } from '@tinygrail/ui'
 import {
   amount,
   CHANGES,
-  COLORS,
   effect,
   fee,
   getRefineAction,
@@ -23,12 +22,10 @@ import {
   MODES,
   RESULTS
 } from '../../refine'
-import { MODES_ORDER } from './ds'
+import { COLORS, MODES_ORDER } from './ds'
 import { memoStyles } from './styles'
 
 import type { Ctx } from '../../types'
-
-const ENTER = FadeInDown.duration(260)
 
 const Modes = observer(function Modes() {
   const { $ } = useStore<Ctx>()
@@ -40,11 +37,9 @@ const Modes = observer(function Modes() {
         <Text type='tinygrailPlain' size={16} bold>
           精炼方式
         </Text>
-        {!$.state.refineConfirming && (
-          <Text style={styles.secondary} size={13}>
-            每次消耗 1 股固定资产
-          </Text>
-        )}
+        <Text style={styles.secondary} size={13}>
+          每次消耗 1 股固定资产
+        </Text>
       </View>
       <View style={styles.modes}>
         {MODES_ORDER.map(id => {
@@ -59,11 +54,7 @@ const Modes = observer(function Modes() {
               accessibilityState={{ checked: active }}
               onPress={() => $.selectRefineMode(id)}
             >
-              {active && (
-                <View style={styles.check}>
-                  <Iconfont name='md-check' color={styles.ink.color} size={12} />
-                </View>
-              )}
+              {active && <GrailCheck style={styles.check} selected />}
               <Text type='tinygrailPlain' style={active && styles.accent} size={15} bold>
                 {MODES[id]}
               </Text>
@@ -101,19 +92,17 @@ const Odds = observer(function Odds() {
           {effect(Previous)} · {changed ? '较基础概率变化（百分点）' : '基础概率'}
         </Text>
       </View>
-      <View style={styles.bar}>
-        {odds.map(
-          (value, i) =>
-            value > 0 && (
-              <View key={RESULTS[i]} style={{ flex: value, backgroundColor: COLORS[i] }} />
-            )
-        )}
-      </View>
+      <GrailWealthBar
+        style={styles.bar}
+        size='lg'
+        proportional
+        parts={odds.map((value, i) => ({ key: RESULTS[i], value, color: COLORS[i] }))}
+      />
       {RESULTS.map((title, i) => {
         const delta = odds[i] - BaseOdds[i]
         return (
           <View key={title} style={styles.oddsRow}>
-            <View style={stl(styles.dot, { backgroundColor: COLORS[i] })} />
+            <GrailOrbitMark size={12} color={COLORS[i]} />
             <Text style={styles.outcome} type='tinygrailPlain' size={15} bold>
               {title}
             </Text>
@@ -144,161 +133,113 @@ const Odds = observer(function Odds() {
   )
 })
 
+const Footer = observer(function Footer() {
+  const { $ } = useStore<Ctx>()
+  const styles = memoStyles()
+  const { refinePanel: panel, refineMode: mode, refineConfirming: confirming, refineBusy } = $.state
+  const { Balance, Legacy } = panel
+  const { option, blocked, review } = getRefineAction(panel, mode, confirming)
+  const cost = fee(option.Cost)
+  const action = review ? '查看风险' : `${MODES[mode]}精炼`
+  return (
+    <View style={styles.footer}>
+      <View style={styles.summary} accessibilityLiveRegion='polite'>
+        {confirming && !blocked ? (
+          <View style={styles.risk}>
+            <View style={styles.between}>
+              <Text type='tinygrailPlain' size={13} lineHeight={18} bold>
+                受损 {option.Odds[3]}% · 降一级
+              </Text>
+              <Text style={styles.warning} size={13} lineHeight={18} bold>
+                崩坏 {option.Odds[4]}% · {Legacy ? '继承等级一并清零' : '等级归零'}
+              </Text>
+            </View>
+            <Text style={styles.secondary} size={13} lineHeight={18}>
+              {MODES[mode]}精炼 · 消耗 {cost} 和 1 股固定资产
+            </Text>
+          </View>
+        ) : (
+          <View style={styles.between}>
+            <Text style={styles.secondary} size={13}>
+              可用余额
+            </Text>
+            <Text type='tinygrailPlain' size={14} accessibilityLabel={`${amount(Balance)} cc`}>
+              {formatNumber(Balance, 2, $.short)} cc
+            </Text>
+          </View>
+        )}
+      </View>
+      <View style={styles.actions}>
+        {confirming && (
+          <Touchable style={styles.cancel} onPress={$.cancelRefineConfirm}>
+            <Text type='tinygrailPlain' size={15}>
+              取消
+            </Text>
+          </Touchable>
+        )}
+        {blocked ? (
+          <View
+            style={stl(styles.primary, styles.fill, styles.disabled)}
+            accessibilityRole='button'
+            accessibilityState={{ disabled: true }}
+            accessible
+          >
+            <Text style={styles.secondary} size={15} align='center' bold>
+              {blocked}
+            </Text>
+          </View>
+        ) : (
+          <GrailSubmit
+            tone='violet'
+            style={stl(styles.primary, styles.fill)}
+            title={confirming ? '确认精炼' : `${action}  ·  ${cost}`}
+            loading={!!refineBusy}
+            onPress={$.doRefine}
+          />
+        )}
+      </View>
+    </View>
+  )
+})
+
 function Refining() {
   const { $ } = useStore<Ctx>()
-  const {
-    refinePanel: panel,
-    refineMode: mode,
-    refineConfirming: confirming,
-    refineResult,
-    refineAnimated,
-    refineBusy,
-    refined
-  } = $.state
+  const { refinePanel: panel, refined } = $.state
   if (!panel) return null
 
   const styles = memoStyles()
-  const { Balance, Legacy, Refine, Previous, History } = panel
-  const { option, blocked, review } = getRefineAction(panel, mode, confirming)
+  const { Legacy, Refine, History } = panel
   const last = History[0]
-  const state = effect(Previous)
-  const cost = fee(option.Cost)
-  const action = review ? '查看风险' : `${MODES[mode]}精炼`
-  const label = refineBusy === 'submit' ? '结算中…' : blocked || (confirming ? '确认精炼' : action)
-
-  if (refineResult && last) {
-    return (
-      <ScrollView contentContainerStyle={styles.message}>
-        <Animated.View
-          entering={refineAnimated && !isAnimationDisabled() ? ENTER : undefined}
-          style={styles.receipt}
-        >
-          <View style={stl(styles.seal, { borderColor: COLORS[last.Outcome] })}>
-            <Text type='tinygrailPlain' size={20} bold>
-              {RESULTS[last.Outcome]}
-            </Text>
-          </View>
-          <Text type='tinygrailPlain' size={28} align='center' bold>
-            +{last.PreviousLevel} → +{last.FinalLevel}
-          </Text>
-          <Text style={styles.accent} size={15} bold>
-            下一次 · {state}
-          </Text>
-          <Text style={styles.secondary} size={14} align='center'>
-            {MODES[last.Mode]}精炼 · 消耗 {fee(last.Cost)} 和 1 股固定资产
-          </Text>
-          <Text type='tinygrailPlain' size={14}>
-            余额 {amount(Balance)} cc
-          </Text>
-        </Animated.View>
-        <Touchable style={styles.primary} onPress={$.returnRefine}>
-          <Text style={styles.ink} size={15} bold>
-            返回精炼
-          </Text>
-        </Touchable>
-      </ScrollView>
-    )
-  }
-
   return (
     <>
-      <ScrollView
-        style={styles.fill}
-        contentContainerStyle={styles.content}
-        key={confirming ? 'review' : 'odds'}
-      >
-        {confirming && (
-          <View style={styles.review}>
-            <Text type='tinygrailPlain' size={16} lineHeight={1.4} bold>
-              {Legacy
-                ? `已继承 +${Refine}，原有收益规则不变。`
-                : `确认${MODES[mode]}精炼 +${Refine}？`}
-            </Text>
-            <View style={styles.between}>
-              <Text type='tinygrailPlain' size={14}>
-                受损 · 降一级
-              </Text>
-              <Text type='tinygrailPlain' size={16} bold>
-                {option.Odds[3]}%
-              </Text>
-            </View>
-            <View style={styles.between}>
-              <Text style={styles.warning} size={14} bold>
-                崩坏 · {Legacy ? '继承等级一并清零' : '等级归零'}
-              </Text>
-              <Text style={styles.warning} size={16} bold>
-                {option.Odds[4]}%
-              </Text>
-            </View>
-            <View style={styles.divider} />
-            <Text type='tinygrailPlain' size={14} lineHeight={1.5}>
-              {MODES[mode]}精炼将消耗 {cost} 和 1 股固定资产。
-            </Text>
-          </View>
-        )}
+      <ScrollView style={styles.fill} contentContainerStyle={styles.content}>
         <Modes />
         <Odds />
-        {!confirming && (
-          <View style={styles.note}>
-            <Iconfont
-              name='md-info-outline'
-              size={17}
-              color={Legacy ? styles.accent.color : styles.secondary.color}
-            />
-            <View style={styles.noteText}>
-              <Text type='tinygrailPlain' size={14} bold>
-                {Legacy
-                  ? `已继承 +${Refine}`
-                  : last
-                  ? `${refined ? '本次' : '上次'} · ${historyChange(last)}`
-                  : '精炼提示'}
-              </Text>
-              <Text style={styles.secondary} size={13} lineHeight={1.55}>
-                {Legacy
-                  ? '原有收益不变。首次精炼需确认风险，崩坏会清零。'
-                  : last
-                  ? `消耗 ${fee(last.Cost)} 和 1 股固定资产`
-                  : '每次结果只影响下一次精炼的概率，关闭面板后仍保留。'}
-              </Text>
-            </View>
-          </View>
-        )}
-      </ScrollView>
-      <View style={styles.footer}>
-        <View style={styles.between}>
-          <Text style={styles.secondary} size={13}>
-            可用余额
-          </Text>
-          <Text type='tinygrailPlain' size={14} accessibilityLabel={`${amount(Balance)} cc`}>
-            {formatNumber(Balance, 2, $.short)} cc
-          </Text>
-        </View>
-        <View style={styles.actions}>
-          {confirming && (
-            <Touchable style={styles.cancel} onPress={$.cancelRefineConfirm}>
-              <Text type='tinygrailPlain' size={15}>
-                取消
-              </Text>
-            </Touchable>
-          )}
-          <Touchable
-            style={stl(styles.primary, styles.fill, !!blocked && styles.disabled)}
-            disabled={!!refineBusy || !!blocked}
-            onPress={$.doRefine}
-          >
-            <Text
-              style={!blocked && styles.ink}
-              type='tinygrailPlain'
-              size={16}
-              align='center'
-              bold
-            >
-              {label}
-              {!confirming && !blocked && refineBusy !== 'submit' ? `  ·  ${cost}` : ''}
+        <View style={styles.note}>
+          <Iconfont
+            name='md-info-outline'
+            size={17}
+            color={Legacy ? styles.accent.color : styles.secondary.color}
+          />
+          <View style={styles.noteText}>
+            <Text type='tinygrailPlain' size={14} bold>
+              {Legacy
+                ? `已继承 +${Refine}`
+                : last
+                ? `${refined ? '本次' : '上次'} · ${historyChange(last)}`
+                : '精炼提示'}
             </Text>
-          </Touchable>
+            <Text style={styles.secondary} size={13} lineHeight={1.55}>
+              {Legacy
+                ? '原有收益不变。首次精炼需确认风险，崩坏会清零。'
+                : last
+                ? `消耗 ${fee(last.Cost)} 和 1 股固定资产`
+                : '每次结果只影响下一次精炼的概率，关闭面板后仍保留。'}
+            </Text>
+          </View>
         </View>
-      </View>
+      </ScrollView>
+      <Footer />
     </>
   )
 }

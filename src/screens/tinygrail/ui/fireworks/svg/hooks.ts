@@ -8,13 +8,38 @@
  */
 import { useEffect, useState } from 'react'
 import { Animated, Easing } from 'react-native'
-import { useTimerBag } from '@utils/hooks'
+import { useAppState, useStableFn, useTimerBag } from '@utils/hooks'
 import { feedback } from '@utils/ui'
 import { USE_NATIVE_DRIVER } from '@constants'
+import { qualifiesForFireworks } from '../utils'
 import { ASCENT } from '../ds'
 import { createBursts, DURATION } from './ds'
 
+import type { FireworksResult } from '../utils'
 import type { Props } from './types'
+
+export function useRefineFireworks(result: FireworksResult | undefined, animated: boolean) {
+  const active = useAppState()
+  const [stage, setStage] = useState<'pending' | 'fireworks' | 'revealed'>('pending')
+  const enabled = animated && active
+  const onReveal = useStableFn(() => {
+    if (!result) return
+    const next = enabled && qualifiesForFireworks(result) ? 'fireworks' : 'revealed'
+    setStage(current => (current === 'pending' ? next : current))
+  })
+  const onFinish = useStableFn(() => setStage('revealed'))
+
+  useEffect(() => {
+    if (result && !enabled) onFinish()
+  }, [enabled, result, onFinish])
+
+  return {
+    revealed: stage !== 'pending' || !animated,
+    playing: enabled && stage === 'fireworks',
+    onReveal,
+    onFinish
+  }
+}
 
 export function useSvgFireworks(onFinish: Props['onFinish']) {
   const [clock] = useState(() => new Animated.Value(0))

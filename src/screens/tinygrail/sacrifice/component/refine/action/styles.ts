@@ -8,21 +8,13 @@
  */
 import { _ } from '@stores'
 import { flexStyle } from '@components'
-import { CONTROL, RADIUS, SPACE } from '@tinygrail/ui'
+import { SPACE } from '@tinygrail/ui'
 
 export const memoStyles = _.memoStyles(() => ({
   button: {
-    ...flexStyle({ justify: 'center' }),
     width: '100%',
-    minHeight: CONTROL.field,
-    paddingHorizontal: SPACE.block,
-    paddingVertical: SPACE.row,
-    marginTop: _.window.height < 720 ? SPACE.row : SPACE.block,
-    borderRadius: RADIUS.md,
-    backgroundColor: _.isDark ? '#efbc82' : '#f5c16e',
-    position: 'relative'
+    marginTop: _.window.height < 720 ? SPACE.row : SPACE.block
   },
-  label: { color: '#272b30' },
   arrow: {
     ...flexStyle({ direction: 'column', justify: 'center' }),
     position: 'absolute',

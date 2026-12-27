@@ -18,6 +18,10 @@ describe('allocateWidths', () => {
     expect(widths[2]).toBeGreaterThan(widths[3])
   })
 
+  it('精炼概率不放大小概率分段，零概率不占宽', () => {
+    expect(allocateWidths([1, 75, 20, 4, 0], 300, 0)).toEqual([3, 225, 60, 12, 0])
+  })
+
   it('目标宽足够时每段保底一个菱形间距', () => {
     const values = [0.1, 100, 0.1, 0.1]
     const widths = allocateWidths(values, 120, 12)

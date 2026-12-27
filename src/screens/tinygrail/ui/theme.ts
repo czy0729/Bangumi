@@ -186,6 +186,12 @@ export const COLOR_SECTION = {
   coral: ['#f28d80', '#f28d80']
 } as const
 
+/** 精炼操作与选中态 (浅色, 深色) */
+export const COLOR_REFINE = ['#6945b5', COLOR_SECTION.violet[1]] as const
+
+/** 精炼风险提示 (浅色, 深色) */
+export const COLOR_REFINE_WARNING = ['#a12e40', '#ffacb6'] as const
+
 /** 等级背景固定色值 (其余档位取主题 bid/primary/warning/main/ask) */
 export const LEVEL_FIXED_BG = {
   zero: '#aaa',
@@ -239,6 +245,13 @@ export const HERO_RAINBOW_GRADIENT = {
 export const ENAMEL_GRADIENT = {
   light: ['#ffe0a1', '#f5b66f'],
   dark: ['#f6d4b3', '#efbc82']
+} as const
+
+/** 精炼按钮浅紫渐变与印章 */
+export const REFINE_GRADIENT = {
+  light: ['#ece2ff', '#c5a7f7'],
+  dark: ['#ded0fa', '#c1a7f2'],
+  ink: '#513674'
 } as const
 
 /** 契约印章配色 */

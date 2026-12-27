@@ -81,7 +81,7 @@ function Flare({ id, color, edge }: FlareProps) {
   )
 }
 
-export default function SvgFireworks({ onFinish }: Props) {
+export default function SvgFireworks({ onFinish, skyOpacity = 0.6 }: Props) {
   const { clock, bursts } = useSvgFireworks(onFinish)
   const { width, height, scale } = useWindowDimensions()
   const tween = (inputRange: number[], outputRange: number[]) =>
@@ -97,7 +97,7 @@ export default function SvgFireworks({ onFinish }: Props) {
       <Animated.View
         style={[
           styles.sky,
-          { opacity: tween([0, ASCENT, DURATION - 1600, DURATION], [0, 0.6, 0.6, 0]) }
+          { opacity: tween([0, ASCENT, DURATION - 1600, DURATION], [0, skyOpacity, skyOpacity, 0]) }
         ]}
       />
       {bursts.map(({ x, y, size, color, light, delay, angles }, burst) => {

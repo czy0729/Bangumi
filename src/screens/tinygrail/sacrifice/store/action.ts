@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-20 20:00:00
  */
-import { tinygrailStore } from '@stores'
+import { tinygrailStore, userStore } from '@stores'
 import {
   alert,
   feedback,
@@ -17,6 +17,7 @@ import {
 } from '@utils'
 import { t } from '@utils/fetch'
 import { ITEMS_TYPE } from '@tinygrail/_/characters-modal'
+import { localRefines, qualifiesForFireworks } from '@tinygrail/ui/fireworks/utils'
 import { getRefineAction } from '../refine'
 import Fetch from './fetch'
 
@@ -437,10 +438,19 @@ export default class Action extends Fetch {
     }
     if (!request) return
 
+    const finishRefine =
+      tinygrailStore.onStarLogs &&
+      localRefines.begin(
+        Number(this.monoId),
+        String(this.assets?.id || ''),
+        String(userStore.myId || ''),
+        refinePanel.Refine
+      )
     this.setState({ refineBusy: 'submit', refineConfirming: false })
+    let result: (typeof refinePanel.History)[number] | undefined
     try {
       const panel = await tinygrailStore.doRefineV2(this.monoId, request)
-      const result = panel.History[0]
+      result = panel.History[0]
       if (!result) throw new Error('未收到本次精炼记录')
       this.setState({
         refinePanel: panel,
@@ -458,7 +468,11 @@ export default class Action extends Fetch {
       })
       return
     } finally {
+      finishRefine?.(result)
       this.setState({ refineBusy: '' })
+    }
+    if (tinygrailStore.onStarLogs && qualifiesForFireworks(result)) {
+      tinygrailStore.fetchStarLogPage().catch(error => tinygrailStore.error('fetchStarLogPage', error))
     }
     this.syncRefineAssets()
     feedback()

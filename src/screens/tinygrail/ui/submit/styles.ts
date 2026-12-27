@@ -8,7 +8,7 @@
  */
 import { _ } from '@stores'
 import { flexStyle } from '@components'
-import { CONTROL, RADIUS, SEAL_COLOR, SPACE } from '../theme'
+import { CONTROL, RADIUS, REFINE_GRADIENT, SEAL_COLOR, SPACE } from '../theme'
 
 export const memoStyles = _.memoStyles(() => ({
   submit: {
@@ -26,6 +26,8 @@ export const memoStyles = _.memoStyles(() => ({
   ink: { color: SEAL_COLOR.ink },
   green: { backgroundColor: _.colorBid },
   greenInk: { color: _.colorTinygrailTradeInk },
+  violet: { backgroundColor: _.isDark ? REFINE_GRADIENT.dark[1] : REFINE_GRADIENT.light[1] },
+  violetInk: { color: REFINE_GRADIENT.ink },
   trade: {
     ...flexStyle({ justify: 'center' }),
     width: '100%',

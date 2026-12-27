@@ -8,7 +8,9 @@
  */
 import type { Props as FireworksProps } from '../types'
 
-export type Props = Pick<FireworksProps, 'onFinish'>
+export type Props = Pick<FireworksProps, 'onFinish'> & {
+  skyOpacity?: number
+}
 
 export type FlareProps = {
   id: string
