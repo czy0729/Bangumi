@@ -18,11 +18,17 @@ jest.mock('../utils', () => ({
   request: jest.fn()
 }))
 
+const mockSystem = { advance: false }
 jest.mock('../../async', () => ({
-  syncSystemStore: () => ({ advance: false })
+  syncSystemStore: () => mockSystem
 }))
 
-import { fetchCollectionV0 } from '../index'
+import {
+  fetchCollectionSingleV0,
+  fetchCollectionV0,
+  fetchSubjectV0,
+  fetchUserProgressV0
+} from '../index'
 import { request } from '../utils'
 
 const mockRequest = request as jest.Mock
@@ -49,7 +55,8 @@ function makeItem(subjectId: number) {
 }
 
 beforeEach(() => {
-  jest.clearAllMocks()
+  mockSystem.advance = false
+  mockRequest.mockReset()
 })
 
 describe('fetchCollectionV0', () => {
@@ -118,5 +125,162 @@ describe('fetchCollectionV0', () => {
 
     expect(result._ok).toBe(true)
     expect(result._failedTypes).toEqual(['1', '6'])
+  })
+
+  it('逐页传递配置, 正常返回的 invalid_token 错误体也报告给 onError', async () => {
+    const config = { auth: true, onError: jest.fn() }
+    mockRequest.mockResolvedValue({ error: 'invalid_token', data: [], total: 0 })
+    const result = await fetchCollectionV0('test', ['anime'], '3', config)
+    expect(mockRequest).toHaveBeenCalledWith(expect.any(String), null, config)
+    expect(config.onError).toHaveBeenCalledWith(new Error('invalid_token'))
+    expect(result).toMatchObject({ _ok: false, _failedTypes: ['2'] })
+  })
+
+  it.each([
+    { data: [], total: 1 },
+    { data: [], total: -1 },
+    { data: [] },
+    { data: [], total: 0, offset: 100 },
+    { data: [null, {}], total: 2 },
+    { data: [{ ...makeItem(1), subject_id: 2 }], total: 1 },
+    { data: [{ ...makeItem(1), subject_type: 6 }], total: 1 }
+  ])('空页矛盾或全部条目无效时标记失败: %j', async body => {
+    mockRequest.mockResolvedValue(body)
+    expect(await fetchCollectionV0('test', ['anime'])).toMatchObject({
+      list: [],
+      _ok: false,
+      _failedTypes: ['2']
+    })
+  })
+
+  it('坏条目、重复条目和其他类型请求异常不截断后续有效条目', async () => {
+    mockRequest
+      .mockResolvedValueOnce({ data: [makeItem(1), null, makeItem(1), makeItem(2)], total: 4 })
+      .mockRejectedValueOnce(new Error('network'))
+      .mockResolvedValueOnce({ data: [{ ...makeItem(3), subject_type: 6 }], total: 1 })
+    const result = await fetchCollectionV0('test')
+    expect(result.list.map(item => item.subject_id)).toEqual([1, 2, 3])
+    expect(result).toMatchObject({ _ok: true, _failedTypes: ['2', '1'] })
+  })
+
+  it.each([0, 2, 100])('条目数与 total=%i 不符时只合并有效条目', async total => {
+    mockRequest.mockResolvedValue({ data: [makeItem(1)], total })
+    const result = await fetchCollectionV0('test', ['anime'])
+    expect(result).toMatchObject({ _ok: true, _failedTypes: ['2'] })
+    expect(result.list).toHaveLength(1)
+  })
+
+  it('跨页总数变化时按不完整处理, 保留两页有效条目', async () => {
+    mockSystem.advance = true
+    const data = Array.from({ length: 100 }, (_, index) => makeItem(index + 1))
+    mockRequest
+      .mockResolvedValueOnce({ data, total: 101 })
+      .mockResolvedValueOnce({ data: [makeItem(101)], total: 102 })
+    const result = await fetchCollectionV0('test', ['anime'])
+    expect(result.list).toHaveLength(101)
+    expect(result._failedTypes).toEqual(['2'])
+  })
+
+  it.each([
+    [false, 101, 1, ['2']],
+    [true, 101, 2, []],
+    [true, 300, 3, []],
+    [true, 301, 3, ['2']]
+  ] as const)(
+    '高级会员=%s, total=%i 按页数上限标记不完整类型',
+    async (advance, total, pages, failed) => {
+      mockSystem.advance = advance
+      const data = Array.from({ length: total }, (_, index) => makeItem(index + 1))
+      mockRequest.mockImplementation(async (url: string) => {
+        const offset = Number(url.split('offset=')[1])
+        return { data: data.slice(offset, offset + 100), total, offset, limit: 100 }
+      })
+      const result = await fetchCollectionV0('test', ['anime'])
+      expect(mockRequest).toHaveBeenCalledTimes(pages)
+      expect(result._failedTypes).toEqual(failed)
+      expect(result.list).toHaveLength(Math.min(total, pages * 100))
+    }
+  )
+})
+
+describe('fetchCollectionSingleV0', () => {
+  it('仅接受请求 id、条目 id 及进度均有效的单条收藏', async () => {
+    const item = { ...makeItem(1), type: 3 }
+    for (const body of [
+      { ...item, error: 'invalid_token' },
+      { ...item, subject_id: 2 },
+      { ...item, subject: makeItem(2).subject },
+      { ...item, type: 0 },
+      { ...item, ep_status: -1 },
+      { ...item, vol_status: undefined },
+      { ...makeItem(2), type: 3 }
+    ]) {
+      mockRequest.mockResolvedValueOnce(body)
+      expect(await fetchCollectionSingleV0('test', '1')).toBeNull()
+    }
+    mockRequest.mockResolvedValueOnce(item)
+    expect(await fetchCollectionSingleV0('test', '1')).toMatchObject({ subject_id: 1, type: 3 })
+  })
+})
+
+describe('fetchUserProgressV0', () => {
+  const data = Array.from({ length: 1301 }, (_, i) => ({
+    episode: { id: i + 1, subject_id: 1 },
+    type: i % 4
+  }))
+
+  it('长篇进度取齐全部分页, 保留未标记章节并归零偏移', async () => {
+    mockRequest.mockImplementation(async (url: string) => {
+      const offset = Number(url.split('offset=')[1])
+      return { data: data.slice(offset, offset + 100), offset, total: data.length, limit: 100 }
+    })
+    expect(await fetchUserProgressV0('1')).toEqual({ data, total: data.length, offset: 0 })
+    expect(mockRequest).toHaveBeenCalledTimes(14)
+    expect(mockRequest).toHaveBeenLastCalledWith(
+      expect.stringContaining('/1/episodes?limit=100&offset=1300')
+    )
+  })
+
+  it('合法空进度只请求一页', async () => {
+    const empty = { data: [], offset: 0, total: 0 }
+    mockRequest.mockResolvedValueOnce(empty)
+    expect(await fetchUserProgressV0(1)).toEqual(empty)
+    expect(mockRequest).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([
+    {},
+    { error: 'network', data: [data[1]], offset: 1, total: 2 },
+    { data: [], offset: 1, total: 2 },
+    { data: [data[1]], offset: 0, total: 2 },
+    { data: [data[1]], offset: 1, total: 3 },
+    { data: [data[0]], offset: 1, total: 2 },
+    { data: [{ ...data[1], type: 4 }], offset: 1, total: 2 },
+    { data: [{ type: 3, episode: { id: 2, subject_id: 2 } }], offset: 1, total: 2 }
+  ])('分页不全、重复或错条目时拒绝整份进度: %j', async body => {
+    mockRequest
+      .mockResolvedValueOnce({ data: [data[0]], offset: 0, limit: 1, total: 2 })
+      .mockResolvedValueOnce(body)
+    expect(await fetchUserProgressV0(1)).toBeNull()
+    expect(mockRequest).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('fetchSubjectV0', () => {
+  const config = { url: '/subject/1' }
+  it('条目请求失败时不伪造请求 id', async () => {
+    mockRequest.mockResolvedValueOnce({ error: 'invalid_token' })
+    expect(await fetchSubjectV0(config)).not.toHaveProperty('id')
+    expect(mockRequest).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([
+    [{}, undefined],
+    [{ error: 'network', data: [] }, undefined],
+    [{ total: 2, data: [{ id: 3, sort: 1 }] }, undefined],
+    [{ total: 0, data: [] }, []]
+  ])('区分章节请求异常与合法空目录: %j', async (body, expected) => {
+    mockRequest.mockResolvedValueOnce({ id: 1, name: '名称' }).mockResolvedValueOnce(body)
+    expect(await fetchSubjectV0(config)).toMatchObject({ id: 1, eps: expected })
   })
 })

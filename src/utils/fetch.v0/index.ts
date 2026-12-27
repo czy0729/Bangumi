@@ -46,7 +46,16 @@ import type {
 export async function fetchSubjectV0(config: { url: string }) {
   const subjectId = Number(config.url.split('/subject/')[1])
   const subject = await request<V0Subject>(`${API_V0}/subjects/${subjectId}`)
-  const eps = await request<V0Episodes>(`${API_V0}/episodes?subject_id=${subjectId}`)
+  if (!subjectId || hasError(subject) || String(subject?.id) !== String(subjectId)) return {}
+
+  const eps = await request<V0Episodes>(
+    `${API_V0}/episodes?subject_id=${subjectId}`
+  ).catch<V0Episodes>(() => ({}))
+  const complete =
+    !hasError(eps) &&
+    Array.isArray(eps?.data) &&
+    (eps.offset === undefined || eps.offset === 0) &&
+    (eps.total === undefined || eps.total === eps.data.length)
   const data = {
     id: subjectId,
     url: `${HOST}/subject/${subjectId}` as const,
@@ -54,7 +63,7 @@ export async function fetchSubjectV0(config: { url: string }) {
     name: subject?.name,
     name_cn: subject?.name_cn,
     summary: subject?.summary,
-    eps: eps?.data || [],
+    eps: complete ? eps.data : undefined,
     eps_count: subject?.eps,
     air_date: subject?.date,
     // air_weekday: 2,
@@ -103,86 +112,141 @@ export async function fetchSubjectV0(config: { url: string }) {
   return data
 }
 
+function hasError(body: unknown) {
+  if (!body || typeof body !== 'object') return true
+  return (
+    ('error' in body && !!body.error) ||
+    ('code' in body && Number(body.code) >= 400) ||
+    ('status' in body && Number(body.status) >= 400)
+  )
+}
+
+function mapCollectionItem(item: CollectionItem, type?: CollectionStatusValue): UserCollectionItem {
+  try {
+    const { subject_id: id, subject_type, subject, ep_status, vol_status } = item
+    const status = item.type === undefined ? type : item.type
+    if (
+      hasError(item) ||
+      !/^[1-9]\d*$/.test(String(id)) ||
+      String(subject?.id) !== String(id) ||
+      !/^[12346]$/.test(String(subject_type)) ||
+      (subject.type !== undefined && String(subject.type) !== String(subject_type)) ||
+      !/^[1-5]$/.test(String(status)) ||
+      (type && String(status) !== String(type)) ||
+      !Number.isSafeInteger(ep_status) ||
+      ep_status < 0 ||
+      !Number.isSafeInteger(vol_status) ||
+      vol_status < 0 ||
+      typeof item.updated_at !== 'string' ||
+      typeof (subject.name_cn || subject.name) !== 'string' ||
+      !(subject.name_cn || subject.name)
+    ) {
+      return null
+    }
+
+    const lasttouch = dayjs(item.updated_at).valueOf() / 1000
+    if (!Number.isFinite(lasttouch)) return null
+    const base: BaseSubject = {
+      id,
+      url: `//lain.bgm.tv/subject/${id}`,
+      type: subject_type,
+      name: subject.name,
+      name_cn: subject.name_cn,
+      summary: '',
+      eps: subject.eps,
+      eps_count: type ? subject.total_episodes || subject.eps : subject.total_episodes,
+      air_date: subject.date,
+      air_weekday: dayjs(subject.date).day() || 0,
+      images: subject.images,
+      collection: subject.collection
+    }
+    return {
+      name: base.name_cn || base.name,
+      subject_id: id,
+      type: status,
+      ep_status,
+      vol_status,
+      lasttouch,
+      subject: base
+    }
+  } catch {
+    return null
+  }
+}
+
 /** 获取所有类型的在看收藏 */
 async function fetchCollectionAll(
   userId: UserId,
-  includeTypes: SubjectType[] = ['anime', 'book', 'real'],
-  type: CollectionStatusValue = '3',
+  includeTypes: SubjectType[],
+  type: CollectionStatusValue,
   config?: RequestConfig
-): Promise<{ all: Collection['data']; ok: boolean; failedTypes: SubjectTypeValue[] }> {
-  const all: Collection['data'] = []
-
-  // 是否至少有一个请求拿到了有效数组响应 (空数组也算成功)
-  // 用于区分「请求失败 / 授权过期」与「用户确实没有在看收藏」, 二者不能再被上层混为一谈
+) {
+  const all: UserCollectionItem[] = []
+  const seen = new Set<string>()
+  const failedTypes = new Set<SubjectTypeValue>()
   let ok = false
 
-  // 任一页未拿到有效响应的 subject_type: 该类型数据残缺, 上层需与本地缓存合并
-  const failedTypes = new Set<SubjectTypeValue>()
-
-  let temp: Collection
-
-  // 动画请求最多 3 页
-  if (includeTypes.includes('anime')) {
-    temp = await request<Collection>(API_COLLECTIONS(userId, '2', 1, 100, type), null, config)
-    if (Array.isArray(temp?.data)) {
-      ok = true
-      all.push(...temp.data)
-    } else {
-      failedTypes.add('2')
-    }
-
-    // 高级会员才开放 3 页
-    const systemStore = syncSystemStore()
-    if (systemStore.advance) {
-      if (temp?.total > 100) {
-        temp = await request<Collection>(API_COLLECTIONS(userId, '2', 2, 100, type), null, config)
-        if (Array.isArray(temp?.data)) {
-          ok = true
-          all.push(...temp.data)
-        } else {
-          failedTypes.add('2')
-        }
+  const groups = [
+    ['anime', '2'],
+    ['book', '1'],
+    ['real', '6']
+  ] as const
+  for (const [group, subjectType] of groups) {
+    if (!includeTypes.includes(group)) continue
+    const pages = group === 'anime' && syncSystemStore().advance ? 3 : 1
+    const start = all.length
+    let total: number
+    for (let page = 1; page <= pages; page += 1) {
+      const url = API_COLLECTIONS(userId, subjectType, page, 100, type)
+      let body: Collection & { error?: string }
+      try {
+        body = await request(url, null, config)
+      } catch (error) {
+        if (error instanceof Error) config?.onError?.(error)
+        failedTypes.add(subjectType)
+        break
+      }
+      if (body?.error === 'invalid_token') config?.onError?.(new Error('invalid_token'))
+      if (hasError(body) || !Array.isArray(body?.data)) {
+        failedTypes.add(subjectType)
+        break
       }
 
-      if (temp?.total > 200) {
-        temp = await request<Collection>(API_COLLECTIONS(userId, '2', 3, 100, type), null, config)
-        if (Array.isArray(temp?.data)) {
-          ok = true
-          all.push(...temp.data)
-        } else {
-          failedTypes.add('2')
-        }
+      const offset = (page - 1) * 100
+      if (page === 1) total = body.total
+      if (
+        !Number.isSafeInteger(total) ||
+        total < 0 ||
+        body.total !== total ||
+        (body.offset !== undefined && body.offset !== offset) ||
+        (body.limit !== undefined && body.limit !== 100) ||
+        body.data.length !== Math.min(100, total - offset)
+      ) {
+        failedTypes.add(subjectType)
       }
+
+      for (const item of body.data) {
+        const entry = mapCollectionItem(item, type)
+        if (
+          !entry ||
+          String(entry.subject.type) !== subjectType ||
+          seen.has(String(entry.subject_id))
+        ) {
+          failedTypes.add(subjectType)
+          continue
+        }
+        seen.add(String(entry.subject_id))
+        all.push(entry)
+      }
+      if (!Number.isSafeInteger(total) || total <= page * 100) break
     }
+
+    // 页数受限或中途缺页时, 该类型仅用于增量合并。
+    if (all.length - start !== total) failedTypes.add(subjectType)
+    if (!failedTypes.has(subjectType) || all.length > start) ok = true
   }
 
-  // 书籍 1 页
-  if (includeTypes.includes('book')) {
-    temp = await request<Collection>(API_COLLECTIONS(userId, '1', 1, 100, type), null, config)
-    if (Array.isArray(temp?.data)) {
-      ok = true
-      all.push(...temp.data)
-    } else {
-      failedTypes.add('1')
-    }
-  }
-
-  // 三次元 1 页
-  if (includeTypes.includes('real')) {
-    temp = await request<Collection>(API_COLLECTIONS(userId, '6', 1, 100, type), null, config)
-    if (Array.isArray(temp?.data)) {
-      ok = true
-      all.push(...temp.data)
-    } else {
-      failedTypes.add('6')
-    }
-  }
-
-  return {
-    all,
-    ok,
-    failedTypes: Array.from(failedTypes)
-  }
+  return { all, ok, failedTypes: Array.from(failedTypes) }
 }
 
 /** 获取用户 [在看] 收藏 */
@@ -215,34 +279,7 @@ export async function fetchCollectionV0(
     // 部分类型失败时列表残缺, 交给上层与本地缓存合并
     data._failedTypes = failedTypes
 
-    if (all.length) {
-      all.forEach((_item, index) => {
-        const cItem = all[index]
-        const subject: BaseSubject = {
-          id: cItem.subject_id,
-          url: `//lain.bgm.tv/subject/${cItem.subject_id}`,
-          type: cItem.subject_type,
-          name: cItem.subject.name,
-          name_cn: cItem.subject.name_cn,
-          summary: '',
-          eps: cItem.subject.eps,
-          eps_count: cItem.subject.total_episodes || cItem.subject.eps,
-          air_date: cItem.subject.date,
-          air_weekday: dayjs(cItem.subject.date).day() || 0,
-          images: cItem.subject.images,
-          collection: cItem.subject.collection
-        }
-        data.list.push({
-          name: subject.name_cn || subject.name,
-          subject_id: subject.id,
-          type: cItem.type,
-          ep_status: cItem.ep_status,
-          vol_status: cItem.vol_status,
-          lasttouch: dayjs(cItem.updated_at).valueOf() / 1000,
-          subject
-        })
-      })
-    }
+    data.list = all
   } catch {}
 
   return data
@@ -255,30 +292,8 @@ export async function fetchCollectionSingleV0(
 ): Promise<UserCollectionItem> {
   try {
     const cItem = await request<CollectionItem>(API_COLLECTION(userId, subjectId))
-    const subject: BaseSubject = {
-      id: cItem.subject.id,
-      url: `//lain.bgm.tv/subject/${cItem.subject.id}`,
-      type: cItem.subject_type,
-      name: cItem.subject.name,
-      name_cn: cItem.subject.name_cn,
-      summary: '',
-      eps: cItem.subject.eps,
-      eps_count: cItem.subject.total_episodes,
-      air_date: cItem.subject.date,
-      air_weekday: dayjs(cItem.subject.date).day() || 0,
-      images: cItem.subject.images,
-      collection: cItem.subject.collection
-    }
-
-    return {
-      name: subject.name_cn || subject.name,
-      subject_id: subject.id,
-      type: cItem.type,
-      ep_status: cItem.ep_status,
-      vol_status: cItem.vol_status,
-      lasttouch: dayjs(cItem.updated_at).valueOf() / 1000,
-      subject
-    }
+    if (String(cItem?.subject_id) !== String(subjectId)) return null
+    return mapCollectionItem(cItem)
   } catch {
     return null
   }
@@ -294,9 +309,47 @@ export async function fetchMeV0() {
 }
 
 /** 获取用户条目章节收藏状态 (需登录) */
-export async function fetchUserProgressV0(subjectId: SubjectId) {
+export async function fetchUserProgressV0(subjectId: SubjectId): Promise<V0UserProgress> {
+  const data: V0UserProgress['data'] = []
+  const seen = new Set<number>()
+  const limit = 100
+  let total: number
   try {
-    return request<V0UserProgress>(API_EPS_COLLECTION(subjectId))
+    do {
+      const offset = data.length
+      const page = await request<V0UserProgress>(API_EPS_COLLECTION(subjectId, offset, limit))
+      if (hasError(page) || !Array.isArray(page?.data)) return null
+      if (!offset) total = page.total
+      const size = page.limit === undefined ? limit : page.limit
+      if (
+        !Number.isSafeInteger(total) ||
+        total < 0 ||
+        page.total !== total ||
+        page.offset !== offset ||
+        !Number.isSafeInteger(size) ||
+        size <= 0 ||
+        size > limit ||
+        page.data.length !== Math.min(size, total - offset)
+      ) {
+        return null
+      }
+
+      for (const item of page.data) {
+        const ep = item?.episode
+        if (
+          !Number.isSafeInteger(ep?.id) ||
+          ep.id <= 0 ||
+          seen.has(ep.id) ||
+          (ep.subject_id !== undefined && String(ep.subject_id) !== String(subjectId)) ||
+          ![0, 1, 2, 3].includes(item.type)
+        ) {
+          return null
+        }
+        seen.add(ep.id)
+        data.push(item)
+      }
+    } while (data.length < total)
+    return { data, total, offset: 0 }
   } catch {
     return null
   }

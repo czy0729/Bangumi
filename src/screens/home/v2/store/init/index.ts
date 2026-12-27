@@ -18,15 +18,16 @@ import type { STATE } from '../ds'
 let inited: boolean
 
 /** 上次初始化时的登录态 */
-let initedLogin: boolean
+let initedUser: string
 
 export default class HomeInit extends InitUser {
   /** 初始化 */
   init = async () => {
     const loggedIn = this.isLogin
+    const user = loggedIn ? String(this.userId) : ''
 
     // 登录态变化 (未登录 -> 登录 / 退出后重新登录) 需要按新账号重建状态与请求
-    if (inited && initedLogin === loggedIn) {
+    if (inited && initedUser === user) {
       // 回 Tab 时静默全量刷新收视进度, 应对上游进度已变化的情况 (内部 1 小时节流, 失败已记录日志)
       this.fetchUserProgressAll()
       return
@@ -37,7 +38,8 @@ export default class HomeInit extends InitUser {
     this.clearListSnapshots()
 
     inited = false
-    initedLogin = loggedIn
+    initedUser = user
+    this.userProgressAllTask = null
 
     if (loggedIn) {
       // 设备信息每次进程只上报一次, 重新登录不重复 boot+1

@@ -45,28 +45,20 @@ export default class Fetch extends Computed {
   private _fetchingUserCollections?: Promise<void>
 
   /** 用户收藏概览 */
-  fetchUserCollectionsNormal = async (refreshOrPage: boolean | number = false) => {
-    // 如果上一个请求还没结束，先等它结束
-    if (this._fetchingUserCollections) {
-      await this._fetchingUserCollections
-    }
-
-    // 定义当前请求任务
+  fetchUserCollectionsNormal = async (refreshOrPage: boolean | number = false, staged = false) => {
+    const { subjectType, order, tag } = this.state
+    const type = this.type
+    const userId = this.username
+    const previous = this._fetchingUserCollections
     const task = (async () => {
-      const { subjectType, order, tag } = this.state
+      if (previous) await previous
       const data = await collectionStore.fetchUserCollections(
-        {
-          subjectType,
-          type: this.type,
-          order,
-          tag,
-          userId: this.username
-        },
+        { subjectType, type, order, tag, userId, staged },
         refreshOrPage
       )
 
       // 别人的空间：延迟获取收藏状态
-      if (!this.isMe) {
+      if (data._ok && !this.isMe) {
         setTimeout(() => {
           collectionStore.fetchCollectionStatusQueue(
             data.list.filter(item => item.collected).map(item => item.id)
@@ -78,20 +70,15 @@ export default class Fetch extends Computed {
     })()
 
     // 记录执行中的 Promise，用于后续等待
-    this._fetchingUserCollections = (async () => {
-      try {
-        await task
-      } catch {
-        // 忽略错误，只用来等待
-      }
-    })()
-
+    const waiting = task.then(
+      () => {},
+      () => {}
+    )
+    this._fetchingUserCollections = waiting
     try {
-      const result = await task
-      return result
+      return await task
     } finally {
-      // 当前任务结束后清除标志
-      this._fetchingUserCollections = undefined
+      if (this._fetchingUserCollections === waiting) this._fetchingUserCollections = undefined
     }
   }
 
@@ -149,27 +136,38 @@ export default class Fetch extends Computed {
     finger: string,
     refresh: boolean
   ) => {
-    const { subjectType } = this.state
-    if (token !== this._scoreToken) return false
+    const { subjectType, tag, order } = this.state
+    const userId = this.username
+    const type = this.type
+    const account = userStore.myUserId
+    const cached = collectionStore.userCollections(userId, subjectType, type, tag)
+    const stale = () =>
+      token !== this._scoreToken ||
+      fetched.get(finger) !== token ||
+      this.getScoreFinger() !== finger ||
+      this.state.order !== order ||
+      userStore.myUserId !== account ||
+      collectionStore.userCollections(userId, subjectType, type, tag) !== cached
 
     if (!refresh && fetched.get(finger)) {
-      const { list, pagination } = collectionStore.userCollections(
-        this.username,
-        subjectType,
-        this.type
-      )
+      const { list, pagination } = cached
       // 列表仍是全量数据时只需重新本地排序, 被其他排序覆盖则重新拉取
-      if (list.length && pagination.page >= pagination.pageTotal) {
+      if (
+        pagination.pageTotal > 0 &&
+        list.length > (pagination.pageTotal - 1) * 24 &&
+        pagination.page === pagination.pageTotal
+      ) {
         if (token !== this._scoreToken) return false
 
         // 标记归属更新为当前链, 避免旧链 abort 时误删
         fetched.set(finger, token)
         this.setState({ scoreFetching: true })
         const sorted = await collectionStore.sortUserCollectionsByScore(
-          this.username,
+          userId,
           subjectType,
-          this.type,
-          () => token !== this._scoreToken
+          type,
+          stale,
+          tag
         )
         // 写回被放弃时清掉标记, 下次重新拉取
         if (!sorted) {
@@ -198,23 +196,33 @@ export default class Fetch extends Computed {
     }
 
     try {
-      const { pagination } = await this.fetchUserCollectionsNormal(true)
-      const { pageTotal } = pagination
-      let { page } = pagination
-      for (; page < pageTotal; page += 1) {
-        // 参数已变化时尽快结束旧请求链
-        if (token !== this._scoreToken) return abort()
+      const first = await this.fetchUserCollectionsNormal(true, true)
+      if (stale() || !first._ok || first.pagination.page !== 1 || first.pagination.pageTotal < 1)
+        return abort()
 
-        await this.fetchUserCollectionsNormal()
+      const { pageTotal } = first.pagination
+      const list = [...first.list]
+      for (let page = 2; page <= pageTotal; page += 1) {
+        const next = await this.fetchUserCollectionsNormal(page, true)
+        if (
+          stale() ||
+          !next._ok ||
+          next.pagination.page !== page ||
+          next.pagination.pageTotal !== pageTotal ||
+          !next.list.length
+        )
+          return abort()
+        list.push(...next.list)
       }
-
-      if (token !== this._scoreToken) return abort()
+      if (new Set(list.map(item => String(item.id))).size !== list.length) return abort()
 
       const sorted = await collectionStore.sortUserCollectionsByScore(
-        this.username,
+        userId,
         subjectType,
-        this.type,
-        () => token !== this._scoreToken
+        type,
+        stale,
+        tag,
+        { list, pagination: { page: pageTotal, pageTotal }, _loaded: first._loaded }
       )
       // 写回被放弃时清掉标记, 下次重新拉取
       if (!sorted) {
@@ -234,30 +242,29 @@ export default class Fetch extends Computed {
   /** 当前 Tab 一直请求到最后, 用于页内搜索 */
   fetchUntilTheEnd = async (
     lastSubjectType: SubjectType,
-    lastType: CollectionStatus,
-    isNext: boolean = false
+    lastType: CollectionStatus
   ): Promise<void> => {
     if (!this.isTabActive(lastSubjectType, lastType, false)) return
 
-    const { subjectType, page } = this.state
-    const { key: type } = TABS[page]
-    const { pagination } = collectionStore.userCollections(this.username, subjectType, type)
-    if (pagination.page >= pagination.pageTotal) {
-      if (isNext) {
-        logger.log(NAMESPACE, 'fetchUntilTheEnd end')
-        this.setState({
-          fetching: false
-        })
+    const { tag, order } = this.state
+    const userId = this.username
+    const current = () => collectionStore.userCollections(userId, lastSubjectType, lastType, tag)
+    this.setState({ fetching: true })
+    try {
+      while (
+        this.isTabActive(lastSubjectType, lastType, false) &&
+        tag === this.state.tag &&
+        order === this.state.order &&
+        userId === this.username
+      ) {
+        const { page, pageTotal } = current().pagination
+        if (page >= pageTotal) break
+        const result = await this.fetchUserCollections()
+        if (!result || result === true || !result._ok || current().pagination.page <= page) break
       }
-      return
+    } finally {
+      this.setState({ fetching: false })
     }
-
-    this.setState({
-      fetching: true
-    })
-    await this.fetchUserCollections()
-
-    return this.fetchUntilTheEnd(lastSubjectType, lastType, true)
   }
 
   /** 若在搜索模式下, 请求到底, 否则正常请求 */
@@ -272,7 +279,8 @@ export default class Fetch extends Computed {
   fetchIsNeedRefreshToEnd = async (): Promise<unknown> => {
     const { showFilter, filter, subjectType, page } = this.state
     if (showFilter && filter) {
-      await this.fetchUserCollections(true)
+      const result = await this.fetchUserCollections(true)
+      if (!result || result === true || !result._ok) return
       return this.fetchUntilTheEnd(subjectType, TABS[page].key)
     }
 

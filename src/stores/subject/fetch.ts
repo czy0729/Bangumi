@@ -54,7 +54,15 @@ import {
 import { isRankFresh, isSnapshotFresh, mapV0Episodes, RANK_KV_LIMIT, uniqById } from './utils'
 
 import type { ResultData } from '@utils/kv/type'
-import type { V0Subject, EpId, MonoId, RatingStatus, ResponseV0Episodes, SubjectId } from '@types'
+import type {
+  EpId,
+  MonoId,
+  RatingStatus,
+  ResponseV0Episodes,
+  SubjectId,
+  V0Episodes,
+  V0Subject
+} from '@types'
 import type { STATE } from './init'
 import type {
   ApiSubjectResponse,
@@ -68,6 +76,24 @@ import type {
   SubjectFormCDN,
   SubjectRank
 } from './types'
+
+function validEpisodes(eps: Pick<Ep, 'id' | 'sort'>[], subjectId: SubjectId) {
+  if (!Array.isArray(eps)) return false
+  const ids = new Set<string>()
+  for (const ep of eps) {
+    const id = String(ep?.id)
+    if (
+      !/^[1-9]\d*$/.test(id) ||
+      ids.has(id) ||
+      !Number.isFinite(ep.sort) ||
+      ('subject_id' in ep && String(ep.subject_id) !== String(subjectId))
+    ) {
+      return false
+    }
+    ids.add(id)
+  }
+  return true
+}
 
 export default class Fetch extends Computed {
   /** 条目信息 */
@@ -85,29 +111,51 @@ export default class Fetch extends Computed {
         responseGroup
       },
       info: '条目信息'
-    })) as ApiSubjectResponse
+    })) as ApiSubjectResponse & { error?: string }
 
+    if (
+      !response?.id ||
+      String(response.id) !== String(subjectId) ||
+      response.error ||
+      Number(response.code) >= 400 ||
+      !(response.name || response.name_cn)
+    ) {
+      return { ...response, _loaded: false }
+    }
+
+    await this.init(STATE_KEY)
+    const previous = this.subject(subjectId)
     let data: Subject
     if (responseGroup === 'large') {
-      // eps 只有在 large 的时候才是数组数据, 才能进行保存
+      // 非章节类条目可能不返回 eps。
+      const eps = response.eps
+      const noDirectory =
+        !response.v0 &&
+        ['1', '3', '4'].includes(String(response.type)) &&
+        !eps &&
+        !previous.eps?.length
+      const unconfirmedEmpty =
+        !eps?.length && previous.eps?.length && Number(response.eps_count) > 0
+      if (unconfirmedEmpty || (!noDirectory && !validEpisodes(eps, subjectId))) {
+        return { ...response, eps: previous.eps, _loaded: false }
+      }
+
       data = {
-        ...this.subject(subjectId),
+        ...previous,
         ...response,
 
         // 章节数据可能会很巨大, 减少储存用不上的数据
-        eps: (response?.eps || []).map((item: Ep) => {
-          if (item.name_cn) item.name = ''
-          return {
-            ...item,
-            desc: ''
-          }
-        }),
+        eps: (eps || []).map(item => ({
+          ...item,
+          name: item.name_cn ? '' : item.name,
+          desc: ''
+        })),
         _responseGroup: 'large',
         _loaded: getTimestamp()
       }
     } else {
       data = {
-        ...this.subject(subjectId),
+        ...previous,
         ...omit(response, ['eps']),
         _responseGroup: responseGroup,
         _loaded: getTimestamp()
@@ -115,7 +163,6 @@ export default class Fetch extends Computed {
       if (data.eps && typeof data.eps !== 'object') data.eps = []
     }
 
-    await this.init(STATE_KEY)
     if (!this.isEqual(data, this.subject(subjectId))) {
       this.setState({
         [STATE_KEY]: {
@@ -341,36 +388,45 @@ export default class Fetch extends Computed {
       `${API_HOST}/v0/episodes?subject_id=${subjectId}&type=0&limit=100&offset=${offset}`
 
     try {
-      /** @todo 以后再优化 */
-      const data1000: ResponseV0Episodes = await request(url(1000))
-      if (Array.isArray(data1000?.data) && data1000?.data?.length) {
-        let list = mapV0Episodes(data1000.data)
+      const episodes: ResponseV0Episodes['data'] = []
+      let total: number | undefined
+      let offset = 1000
+      while (true) {
+        const body = await request<V0Episodes>(url(offset))
+        if (!Array.isArray(body?.data) || 'error' in body || 'code' in body) return false
+        if (total === undefined) {
+          total = body.total
+          if (!Number.isSafeInteger(total) || total <= 1000) return false
+        }
+        if (
+          body.total !== total ||
+          (body.offset !== undefined && body.offset !== offset) ||
+          (body.limit !== undefined && body.limit !== 100) ||
+          body.data.length !== Math.min(100, total - offset)
+        ) {
+          return false
+        }
+        episodes.push(...body.data)
+        if (episodes.length === total - 1000) break
+        offset += 100
+      }
 
-        const data1100: ResponseV0Episodes = await request(url(1100))
-        if (Array.isArray(data1100?.data) && data1100?.data?.length) {
-          list = [...list, ...mapV0Episodes(data1100.data)]
-
-          const data1200: ResponseV0Episodes = await request(url(1200))
-          if (Array.isArray(data1200?.data) && data1200?.data?.length) {
-            list = [...list, ...mapV0Episodes(data1200.data)]
+      if (!validEpisodes(episodes, subjectId)) return false
+      const key = 'epV2'
+      await this.init(key)
+      this.setState({
+        [key]: {
+          [subjectId]: {
+            list: mapV0Episodes(episodes),
+            _loaded: getTimestamp()
           }
         }
-
-        const key = 'epV2'
-        this.setState({
-          [key]: {
-            [subjectId]: {
-              list,
-              _loaded: getTimestamp()
-            }
-          }
-        })
-        this.save(key)
-        return this.epV2(subjectId)
-      }
-    } catch (ex) {}
-
-    return false
+      })
+      this.save(key)
+      return this.epV2(subjectId)
+    } catch {
+      return false
+    }
   }
 
   /** 包含条目的目录 */

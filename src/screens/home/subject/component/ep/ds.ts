@@ -20,7 +20,7 @@ export const COMPONENT_MAIN = rc(COMPONENT)
 
 export const DEFAULT_PROPS = {
   styles: {} as ReturnType<typeof memoStyles>,
-  watchedEps: '0' as $['state']['watchedEps'],
+  watchedEps: '' as $['state']['watchedEps'],
   totalEps: '0' as $['subjectFormHTML']['totalEps'],
   onAirCustom: {} as $['onAirCustom'],
   status: {

@@ -14,22 +14,22 @@ import { styles } from './styles'
 import type { Ctx } from '../../../types'
 import type { Props } from './types'
 
-function BtnEpNext({ subjectId, epStatus, isFirst }: Props) {
+function BtnEpNext({ subjectId, isFirst }: Props) {
   const { $ } = useStore<Ctx>()
 
+  const { id, sort } = $.nextWatchEp(subjectId)
   const handlePress = useCallback(() => {
-    $.doWatchedNextEp(subjectId)
-  }, [$, subjectId])
+    $.doWatchedNextEp(subjectId, id)
+  }, [$, subjectId, id])
 
-  const { sort } = $.nextWatchEp(subjectId)
-  if (!sort) return null
+  if (!id || !Number.isFinite(sort)) return null
 
   return (
     <Touchable style={styles.touch} onPress={handlePress}>
       <Flex style={styles.btn} justify='center'>
         <Iconfont style={styles.icon} name='md-check-circle-outline' size={19} />
         <View style={styles.text}>
-          <Text type='sub'>{Math.max(sort, $.countFixed(subjectId, epStatus) + 1)}</Text>
+          <Text type='sub'>{sort}</Text>
         </View>
       </Flex>
       {isFirst && <Heatmap right={26} id='首页.观看下一章节' />}

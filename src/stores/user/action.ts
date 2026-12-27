@@ -4,15 +4,12 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-09-05 04:43:28
  */
-import { toJS } from 'mobx'
 import { getFormhash, getTimestamp, info, loading, urlStringify } from '@utils'
-import fetch, { xhr } from '@utils/fetch'
-import { fetchCollectionSingleV0 } from '@utils/fetch.v0'
+import { xhr } from '@utils/fetch'
+import { createCooldown } from '@utils/throttle'
 import { axiosWithProxy, axiosWithProxyRedirect, parseOAuthCode } from '@utils/proxy'
 import { axios } from '@utils/thirdParty'
 import {
-  API_EP_STATUS,
-  API_SUBJECT_UPDATE_WATCHED,
   APP_ID,
   APP_SECRET,
   DEV,
@@ -31,7 +28,7 @@ import Fetch from './fetch'
 import { INIT_ACCESS_TOKEN, INIT_USER_COOKIE, INIT_USER_INFO } from './init'
 
 import type { ProxyAxiosResponse } from '@utils/proxy/types'
-import type { EpId, EpStatus, SubjectId } from '@types'
+import type { SubjectId } from '@types'
 import type { STATE } from './init'
 import type { AccessToken, PMParams } from './types'
 
@@ -55,6 +52,7 @@ export default class Action extends Fetch {
 
   /** 更新 accessToken */
   updateAccessToken = (accessToken: AccessToken = INIT_ACCESS_TOKEN) => {
+    this.expiredToken = ''
     this.clearState('accessToken', {})
     this.setState({
       accessToken: {
@@ -98,76 +96,10 @@ export default class Action extends Fetch {
   /** 打印游客登录 sercet */
   logTourist = FROZEN_FN
 
-  /** 设置授权信息过期提示 */
-  setOutdate = (outdate: boolean = true) => {
-    this.setState({
-      outdate
-    })
-  }
-
   /** 设置主站 502 提示 */
   setWebsiteError = () => {
     this.setState({
       websiteError: true
-    })
-  }
-
-  /** 删掉在看收藏的条目信息 */
-  removeCollection = (subjectId: SubjectId) => {
-    const index = this.collection.list.findIndex(
-      item => Number(item.subject_id) === Number(subjectId)
-    )
-    if (index === -1) return false
-
-    const collection = toJS(this.collection)
-    collection.list.splice(index, 1)
-    this.setState({
-      collection
-    })
-    this.save('collection')
-
-    return true
-  }
-
-  /** 添加在看收藏的条目信息 */
-  addCollection = async (subjectId: SubjectId) => {
-    const index = this.collection.list.findIndex(
-      item => Number(item.subject_id) === Number(subjectId)
-    )
-    if (index !== -1) return false
-
-    const data = await fetchCollectionSingleV0(this.myId, subjectId)
-    if (!data) return false
-
-    const collection = toJS(this.collection)
-    collection.list.unshift(data)
-    this.setState({
-      collection
-    })
-    this.save('collection')
-
-    return true
-  }
-
-  // -------------------- action --------------------
-  /** 更新收视进度 */
-  doUpdateEpStatus = async (config: { id: EpId; status: EpStatus }) => {
-    const { id, status } = config || {}
-    return fetch({
-      url: API_EP_STATUS(id, status),
-      method: 'POST'
-    })
-  }
-
-  /** 批量更新收视进度 */
-  doUpdateSubjectWatched = async (config: { subjectId: SubjectId; sort: number }) => {
-    const { subjectId, sort } = config || {}
-    return fetch({
-      url: API_SUBJECT_UPDATE_WATCHED(subjectId),
-      method: 'POST',
-      data: {
-        watched_eps: sort
-      }
     })
   }
 
@@ -177,9 +109,12 @@ export default class Action extends Fetch {
    *  - setCookie 是 html 中后续在请求头中获取的更新 cookie 的标志
    */
   doCheckCookie = async () => {
+    const cookie = this.userCookie.cookie
+    const token = this.accessToken.access_token
     const data = await RakuenStore.fetchNotify()
+    if (cookie !== this.userCookie.cookie || token !== this.accessToken.access_token) return
     const { setCookie = '', html } = data
-    if (html.includes('抱歉，当前操作需要您') && !DEV) this.setOutdate()
+    if (html.includes('抱歉，当前操作需要您') && !DEV) this.setState({ outdate: true })
 
     const matchLogout = html.match(/logout\/([A-Za-z0-9]+)/)
     if (matchLogout) {
@@ -272,20 +207,24 @@ export default class Action extends Fetch {
     )
   }
 
-  /** 存放 loading.hide */
-  private _hide: (() => void) | null = null
+  private oauthTask: Promise<boolean> | null = null
+  private oauthCooldown = createCooldown('user.reOauth', { ttl: M1 })
 
-  /** 重新授权次数 */
-  private _reOauthCount: number = 0
+  reOauth = () => {
+    if (this.oauthTask) return this.oauthTask
+    this.oauthTask = this.refreshAuthorization().finally(() => {
+      this.oauthTask = null
+    })
+    return this.oauthTask
+  }
 
-  /** 获取授权表单码 */
-  reOauth = async () => {
+  private refreshAuthorization = async () => {
+    const current = this.currentSession()
+    const userId = this.myUserId
+    const cookie = this.userCookie.cookie
+    if (!cookie || (await this.oauthCooldown.cooling(userId)) || !current()) return false
+    const hide = loading('正在重新授权...')
     try {
-      if (this._reOauthCount < 2) {
-        this._hide = loading('正在重新授权...')
-        this._reOauthCount += 1
-      }
-
       const { data } = await axiosWithProxy<ProxyAxiosResponse<string>>(
         axios,
         {
@@ -298,14 +237,20 @@ export default class Action extends Fetch {
         },
         true
       )
+      if (!current() || cookie !== this.userCookie.cookie) return false
       const formhash = getFormhash(data)
-      return await this.authorize(formhash)
+      if (!formhash) throw new TypeError('401')
+      const code = await this.authorize(formhash)
+      if (!current() || cookie !== this.userCookie.cookie) return false
+      if (!code) throw new TypeError('401')
+      const token = await this.getAccessToken(code)
+      if (!current() || cookie !== this.userCookie.cookie) return false
+      if (String(token.user_id) !== String(userId)) throw new TypeError('401')
+      this.updateAccessToken(token)
+      await this.oauthCooldown.mark(userId)
+      return true
     } catch (error) {
-      // 失败必须隐藏授权 loading, 否则它会永远挂在界面上 (原本只在成功路径隐藏)
-      if (typeof this._hide === 'function') {
-        this._hide()
-        this._hide = null
-      }
+      if (!current()) return false
 
       // 响应状态码失败 (如 cookie 失效后 bgm 返回 4xx), 提示重新登录, 保留现有登录信息不清除
       const status = Number((error as TypeError)?.message)
@@ -316,6 +261,8 @@ export default class Action extends Fetch {
 
       info('重新授权失败，请检查网络后重试，也可能是官方接口出错')
       return false
+    } finally {
+      hide?.()
     }
   }
 
@@ -343,8 +290,7 @@ export default class Action extends Fetch {
       true
     )
 
-    const code = parseOAuthCode(redirectUrl)
-    return this.getAccessToken(code)
+    return parseOAuthCode(redirectUrl)
   }
 
   /** code 获取 access_token */
@@ -372,16 +318,16 @@ export default class Action extends Fetch {
       true
     )
 
-    if (status !== 200 || !data) {
+    if (
+      status !== 200 ||
+      typeof data?.access_token !== 'string' ||
+      !data.access_token.trim() ||
+      !data.token_type ||
+      !data.user_id
+    ) {
       throw new TypeError(String(status))
     }
-
-    if (typeof this._hide === 'function') {
-      this._hide()
-      this._hide = null
-    }
-    this.updateAccessToken(data)
-    return true
+    return data
   }
 
   /** 检查登录状态 */

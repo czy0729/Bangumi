@@ -5,10 +5,11 @@
  * @Last Modified time: 2026-08-31 05:17:24
  */
 import { subjectStore, userStore } from '@stores'
-import { asc, confirm, info } from '@utils'
+import { confirm, info } from '@utils'
 import { getBucketId } from '@utils/bucket'
 import { logger } from '@utils/dev'
 import { t } from '@utils/fetch'
+import { resolveWatchedSort } from '@utils/subject/progress'
 import { webhookEp } from '@utils/webhooks'
 import { MODEL_EP_STATUS, TEXT_MENU_TOPIC } from '@constants'
 import { COMPONENT } from '../../ds'
@@ -22,19 +23,17 @@ export default class Progress extends Collection {
   /** 更新收视进度 */
   doUpdateEpStatus = async (value: string, item: EpsItem) => {
     const status = MODEL_EP_STATUS.getValue<EpStatus>(value)
-    this.prepareEpsFlip()
+    if (!item?.id || !status) return
 
-    try {
-      // 更新收视进度
-      await userStore.doUpdateEpStatus({
-        id: item.id,
-        status
-      })
-    } catch (error) {
-      info('更新失败，请重试')
+    const success: boolean = await userStore
+      .doUpdateEpStatus({ id: item.id, status })
+      .catch(() => false)
+    if (success !== true) {
+      info('进度更新未确认，请刷新后重试')
       return
     }
 
+    this.prepareEpsFlip()
     this.refreshProgress()
 
     webhookEp(
@@ -77,51 +76,24 @@ export default class Progress extends Collection {
 
   /** 章节按钮点击「看到」, 批量更新收视进度到该集 (绕过 doUpdateEp, 直接走 userStore) */
   doUpdateSubjectWatched = async (item: EpsItem) => {
-    t('条目.章节菜单操作', {
-      title: '批量更新收视进度',
-      subjectId: this.subjectId
-    })
-
-    /**
-     * 批量更新收视进度
-     * @issue 多季度非 1 开始的番不能直接使用 sort, 需要把 sp 去除后使用当前 item.sort 查找 index
-     */
-    const mainEps = (this.subject.eps || [])
-      .filter(i => i.type === 0)
-      .sort((a, b) => asc(a, b, item => item.sort || 0))
-    const sort = mainEps.findIndex(i => i.sort === item.sort)
-
-    let value: number
-    if (sort === -1) {
-      /**
-       * @issue 老 API bug, 多季度番剧使用 item.sort 不适用, 若item.sort > totalEps, 适用排序的 index
-       * @date 2022/02/12
-       * @note 此分支 sort 恒为 -1, 不能再用 sort + 1 (会提交 0 清空进度), 取正篇最后一集的序号兜底
-       */
-      const totalEps = Number(this.subjectFormHTML.totalEps)
-      value = totalEps && item.sort >= totalEps ? mainEps.length || totalEps : item.sort
-    } else {
-      value = sort + 1
+    const sort = resolveWatchedSort(this.rawEps, item?.id)
+    if (!sort) {
+      info('无法确认正篇位置，请刷新章节')
+      return
     }
 
     // [待迁移] 老 API 不支持任何 NSFW 的修改
-    if (this.nsfw) {
-      this.doUpdateEp({
-        eps: value
-      })
+    if (this.nsfw) return this.doUpdateEp({ eps: sort })
+
+    const success: boolean = await userStore
+      .doUpdateSubjectWatched({ subjectId: this.subjectId, sort })
+      .catch(() => false)
+    if (success !== true) {
+      info('进度更新未确认，请刷新后重试')
       return
     }
 
     this.prepareEpsFlip()
-    try {
-      await userStore.doUpdateSubjectWatched({
-        subjectId: this.subjectId,
-        sort: value
-      })
-    } catch (error) {
-      info('更新失败，请重试')
-      return
-    }
     this.refreshProgress()
 
     webhookEp(
@@ -133,6 +105,10 @@ export default class Progress extends Collection {
       this.subject,
       userStore.userInfo
     )
+    t('条目.章节菜单操作', {
+      title: '批量更新收视进度',
+      subjectId: this.subjectId
+    })
   }
 
   /** 章节按钮长按弹出菜单, 根据选择分发到 doUpdateSubjectWatched / doUpdateEpStatus / toEp / toPlay */
@@ -186,23 +162,14 @@ export default class Progress extends Collection {
 
   /** 书籍 +1 按钮, 将 chap 或 vol 自增后提交 → doUpdateEp */
   doUpdateNext = async (name: 'chap' | 'vol') => {
-    const { chap, vol } = this.state
-    const next = String(Number(this.state[name] || 0) + 1)
-    const query = {
-      subjectId: this.subjectId,
-      chap,
-      vol,
-      [name]: next
+    const current = this.state[name]
+    const next = Number(current) + 1
+    if (!/^\d+$/.test(String(current)) || !Number.isSafeInteger(next)) {
+      info('请先填写当前进度')
+      return
     }
 
-    // 20220414 nsfw 无效，待废弃，改用 doUpdateSubjectEp
-    this.doUpdateEp(
-      {
-        eps: query.chap,
-        vol: query.vol
-      },
-      true
-    )
+    this.doUpdateEp(name === 'chap' ? { eps: next } : { vol: next }, true)
 
     t('条目.更新书籍下一个章节', {
       subjectId: this.subjectId
@@ -212,15 +179,14 @@ export default class Progress extends Collection {
   /** 书籍输入框点「更新」, 提交当前 chap 和 vol → doUpdateEp */
   doUpdateBookEp = async () => {
     const { chap, vol } = this.state
+    const eps = /^\d+$/.test(String(chap)) ? chap : undefined
+    const vols = /^\d+$/.test(String(vol)) ? vol : undefined
+    if (eps === undefined && vols === undefined) {
+      info('请先填写当前进度')
+      return
+    }
 
-    // 20220414 nsfw 无效，待废弃，改用 doUpdateEp
-    this.doUpdateEp(
-      {
-        eps: chap || '0',
-        vol: vol || '0'
-      },
-      true
-    )
+    this.doUpdateEp({ eps, vol: vols }, true)
 
     t('条目.更新书籍章节', {
       subjectId: this.subjectId
@@ -229,12 +195,13 @@ export default class Progress extends Collection {
 
   /** 普通条目输入框点「更新」/ 键盘 done, 提交当前 watchedEps → doUpdateEp */
   doUpdateSubjectEp = async (value?: string) => {
-    const { watchedEps } = this.state
+    const eps = value ?? this.state.watchedEps
+    if (!/^\d+$/.test(String(eps))) {
+      info('请先填写当前进度')
+      return
+    }
 
-    // 20220414 nsfw 无效，待废弃，改用 doUpdateEp
-    this.doUpdateEp({
-      eps: value || watchedEps || '0'
-    })
+    this.doUpdateEp({ eps })
 
     t('条目.输入框更新章节', {
       subjectId: this.subjectId

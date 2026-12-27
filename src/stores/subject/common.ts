@@ -96,7 +96,7 @@ export function cheerioSubjectFromHTML(html: string) {
 
   return {
     type,
-    watchedEps: cData($('#watchedeps'), 'value') || 0,
+    watchedEps: cData($('#watchedeps'), 'value'),
     totalEps,
     info: rawInfo,
     tags: cMap($('div.subject_tag_section div.inner a.l'), $row => ({
@@ -129,8 +129,8 @@ export function cheerioSubjectFromHTML(html: string) {
     },
     disc,
     book: {
-      chap: cData($('#watchedeps'), 'value') || '0',
-      vol: cData($('#watched_vols'), 'value') || '0',
+      chap: cData($('#watchedeps'), 'value'),
+      vol: cData($('#watched_vols'), 'value'),
       totalChap: cText($('#watchedeps').parent()).replace('Chap.  / ', ''),
       totalVol: cText($('#watched_vols').parent()).replace('Vol.  / ', '')
     },

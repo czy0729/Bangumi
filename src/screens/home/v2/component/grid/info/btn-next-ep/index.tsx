@@ -17,12 +17,12 @@ import type { Props } from './types'
 function BtnNextEp({ subjectId }: Props) {
   const { $ } = useStore<Ctx>()
 
+  const { id, sort } = $.nextWatchEp(subjectId)
   const handlePress = useCallback(() => {
-    $.doWatchedNextEp(subjectId)
-  }, [$, subjectId])
+    $.doWatchedNextEp(subjectId, id)
+  }, [$, subjectId, id])
 
-  const { sort } = $.nextWatchEp(subjectId)
-  if (!sort) return null
+  if (!id || !Number.isFinite(sort)) return null
 
   return (
     <Touchable style={styles.touchable} onPress={handlePress}>

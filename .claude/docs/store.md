@@ -11,6 +11,8 @@ State → Computed → Fetch → Action
 - **Fetch**（extends Computed）— API 请求 → setState() + save()
 - **Action**（extends Fetch）— 业务逻辑
 
+`userStore` 的继承链为 `State → Computed → Progress → Fetch → Action`。`src/stores/user/progress.ts` 处理在看列表与章节进度。写入前等待缓存读取，按账号、令牌和请求顺序校验结果；仅确认真实为空时清空已有记录。
+
 ## 节流句柄
 
 页面请求冷却、配额与定时器规范见 [throttle.md](throttle.md)。页面 store 基类 `state.ts` 持有一个集中在 `throttle.ts` 工厂中创建的 `throttle` 实例，继承链上的 fetch/action 通过 `this.throttle` 访问，不在子类中分散声明冷却字段或新增继承层。

@@ -52,9 +52,15 @@ jest.mock('@utils/kv', () => ({
   report: jest.fn()
 }))
 
-jest.mock('@constants', () => ({}))
+jest.mock('@utils/request', () => ({ DEFAULT_TIMEOUT: 8000 }))
+jest.mock('@constants', () => ({
+  API_USER_PROGRESS: () => '/progress',
+  API_EP_STATUS: () => '/status',
+  API_SUBJECT_UPDATE_WATCHED: () => '/watched'
+}))
 
-import { fetchCollectionV0 } from '@utils/fetch.v0'
+import fetch from '@utils/fetch'
+import { fetchCollectionSingleV0, fetchCollectionV0, fetchUserProgressV0 } from '@utils/fetch.v0'
 import Fetch from '../fetch'
 
 const mockFetchCollectionV0 = fetchCollectionV0 as jest.Mock
@@ -63,6 +69,11 @@ const mockFetchCollectionV0 = fetchCollectionV0 as jest.Mock
 function createContext(localList: any[] = []) {
   const $: any = new Fetch()
   $.myId = 'test'
+  $.myUserId = 1
+  $.accessToken = { access_token: 'test', user_id: 1 }
+  $.init = jest.fn(async () => true)
+  $.userProgress = jest.fn(() => ({}))
+  $.error = jest.fn()
   $.collection = {
     list: localList,
     _loaded: 1700000000
@@ -72,11 +83,177 @@ function createContext(localList: any[] = []) {
   return $
 }
 
+const mockFetch = fetch as jest.Mock
+const mockEpisodes = fetchUserProgressV0 as jest.Mock
+const mockSingle = fetchCollectionSingleV0 as jest.Mock
+
 beforeEach(() => {
-  jest.clearAllMocks()
+  jest.resetAllMocks()
+})
+
+function row(subject_id: number, ...ids: number[]) {
+  return { subject_id, eps: ids.map(id => ({ id, status: { cn_name: '看过' } })) }
+}
+
+describe('fetchUserProgress', () => {
+  it('重试失败不保存空进度，重试只请求数据', async () => {
+    const $ = createContext()
+    mockFetch
+      .mockImplementationOnce(({ retryCb }) => retryCb())
+      .mockRejectedValueOnce(Error('timeout'))
+    await expect($.fetchUserProgress(1)).resolves.toBeUndefined()
+    expect(mockFetch).toHaveBeenCalledTimes(2)
+    expect(mockFetch.mock.calls[1][0].retryCb).toBeUndefined()
+    expect($.setState).not.toHaveBeenCalled()
+    expect($.save).not.toHaveBeenCalled()
+  })
+
+  it.each([undefined, '', {}, { error: 'invalid_token' }, row(2, 10), row(1, 0), row(1, 1, 1)])(
+    '拒绝无效、错条目或重复响应 %p',
+    async data => {
+      const $ = createContext()
+      mockFetch.mockResolvedValue(data)
+      await expect($.fetchUserProgress(1)).resolves.toBeUndefined()
+      expect($.setState).not.toHaveBeenCalled()
+      expect($.save).not.toHaveBeenCalled()
+    }
+  )
+
+  it('空响应清除已有进度前必须确认完整的章节状态', async () => {
+    const $ = createContext()
+    $.userProgress.mockReturnValue({ 11: '看过' })
+    mockFetch.mockResolvedValue(null)
+    mockEpisodes
+      .mockResolvedValueOnce({ total: 3, data: [] })
+      .mockResolvedValueOnce({ total: 1, data: [{ episode: { id: 11 }, type: 2 }] })
+      .mockResolvedValueOnce({ total: 1, data: [{ episode: { id: 11 }, type: 0 }] })
+    await $.fetchUserProgress(1)
+    await $.fetchUserProgress(1)
+    expect($.save).not.toHaveBeenCalled()
+    await expect($.fetchUserProgress(1)).resolves.toEqual(row(1))
+    expect($.setState).toHaveBeenCalledWith({ userProgress: { 1: { _loaded: 1700000000 } } })
+    expect($.save).toHaveBeenCalledTimes(1)
+  })
+
+  it('全量响应缺少部分章节时保留已确认的标记', async () => {
+    const $ = createContext()
+    $.userProgress.mockReturnValue({ 11: '抛弃' })
+    mockFetch.mockResolvedValue([row(1, 10)])
+    await $.fetchUserProgress()
+    expect($.setState.mock.calls[0][0].userProgress[1]).toMatchObject({ 10: '看过', 11: '抛弃' })
+  })
+
+  it('冷启动时必须等进度缓存读完再写入', async () => {
+    const $ = createContext()
+    let finish: () => void
+    $.init.mockReturnValueOnce(
+      new Promise<void>(resolve => {
+        finish = resolve
+      })
+    )
+    mockFetch.mockResolvedValue(row(1, 10))
+    const task = $.fetchUserProgress(1)
+    await Promise.resolve()
+    expect($.init).toHaveBeenCalledWith('userProgress')
+    expect($.save).not.toHaveBeenCalled()
+    finish!()
+    await task
+    expect($.save).toHaveBeenCalledTimes(1)
+  })
+
+  it('单条请求完成后清理顺序记录，旧全量未结束前保留保护', async () => {
+    const $ = createContext()
+    let resolveFull: (value: unknown) => void
+    mockFetch
+      .mockReturnValueOnce(
+        new Promise(r => {
+          resolveFull = r
+        })
+      )
+      .mockResolvedValueOnce(row(1, 10))
+    const full = $.fetchUserProgress()
+    await $.fetchUserProgress(1)
+    expect($.progressRequests.size).toBe(1)
+    resolveFull!([row(1, 10)])
+    await full
+    expect($.progressRequests.size).toBe(0)
+
+    await $.fetchUserProgress(2)
+    expect($.progressRequests.size).toBe(0)
+  })
+
+  it('旧全量响应只写入未被新单条请求接管的条目', async () => {
+    const $ = createContext()
+    let resolve: (value: unknown) => void
+    mockFetch
+      .mockReturnValueOnce(
+        new Promise(r => {
+          resolve = r
+        })
+      )
+      .mockResolvedValueOnce(row(1, 10, 11))
+    const full = $.fetchUserProgress()
+    await $.fetchUserProgress(1)
+    resolve!([row(1, 10), row(2, 21)])
+    await full
+    expect($.setState.mock.calls[0][0].userProgress[1][11]).toBe('看过')
+    expect($.setState.mock.calls[1][0].userProgress).toEqual({
+      2: { 21: '看过', _loaded: 1700000000 }
+    })
+  })
+
+  it('切换令牌时丢弃旧进度与收藏', async () => {
+    const $ = createContext()
+    mockFetch.mockResolvedValue(row(1, 10))
+    mockFetchCollectionV0.mockResolvedValue({ list: [], _ok: true })
+    const tasks = [$.fetchUserProgress(1), $.fetchCollection()]
+    $.accessToken.access_token = 'next'
+    await Promise.all(tasks)
+    expect($.save).not.toHaveBeenCalled()
+  })
+
+  it('收藏移除后未完成的添加不能复活条目', async () => {
+    const $ = createContext()
+    mockSingle.mockResolvedValue({ subject_id: 1, type: 3 })
+    const task = $.addCollection(1)
+    $.removeCollection(1)
+    await expect(task).resolves.toBe(false)
+    expect($.save).not.toHaveBeenCalled()
+  })
+
+  it('单条回查不修改服务端返回的零进度', async () => {
+    const $ = createContext([{ subject_id: 1, ep_status: 5 }])
+    mockSingle.mockResolvedValue({ subject_id: 1, type: 3, ep_status: 0 })
+    await $.fetchCollectionSingle(1)
+    expect($.setState.mock.calls[0][0].collection.list[0].ep_status).toBe(0)
+  })
+
+  it('提交错误或无效目标不算成功', async () => {
+    const $ = createContext()
+    mockFetch
+      .mockResolvedValueOnce({ code: 404, error: 'failed' })
+      .mockResolvedValueOnce({ code: 200 })
+    await expect($.doUpdateEpStatus({ status: 'watched' })).resolves.toBe(false)
+    await expect($.doUpdateSubjectWatched({ subjectId: 1, sort: 0 })).resolves.toBe(false)
+    await expect($.doUpdateEpStatus({ id: 1, status: 'watched' })).resolves.toBe(false)
+    await expect($.doUpdateSubjectWatched({ subjectId: 1, sort: 2 })).resolves.toBe(true)
+    expect(mockFetch).toHaveBeenCalledTimes(2)
+  })
 })
 
 describe('fetchCollection', () => {
+  it.each([401, 429, 503])('仅明确 401 标记当前授权失效：%i', async status => {
+    const $ = createContext()
+    mockFetchCollectionV0.mockImplementationOnce(async (_id, _types, _type, config) => {
+      expect(config).toMatchObject({ auth: true, timeout: 8000 })
+      config.onError({ response: { status } })
+      return { list: [], _ok: false }
+    })
+    await $.fetchCollection()
+    expect($.tokenExpired).toBe(status === 401)
+    expect($.save).not.toHaveBeenCalled()
+  })
+
   it('新列表为空且本地已有 >= 2 条: 返回 null 且不覆盖本地缓存', async () => {
     const $ = createContext([{ subject_id: 1 }, { subject_id: 2 }])
     mockFetchCollectionV0.mockResolvedValue({

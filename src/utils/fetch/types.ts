@@ -40,6 +40,9 @@ export type FetchAPIArgs = {
   /** 请求参数 */
   data?: Record<string, string | number | boolean>
 
+  /** 保留 HTTP 200 的顶层 JSON null */
+  preserveNull?: boolean
+
   /** 失败重试回调 */
   retryCb?: () => unknown
 

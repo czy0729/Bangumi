@@ -40,13 +40,9 @@ export async function fetchAPI(args: FetchAPIArgs): Promise<any> {
   if (!WEB) config.headers['User-Agent'] = UA
 
   const { accessToken } = syncUserStore()
-  if (accessToken.access_token) {
-    if (WEB && url.includes(API_HOST) && !url.includes(API_V0)) {
-      log('fetchAPI', 'fetchAPI ignored token:', { url })
-    } else {
-      config.headers.Authorization = `${accessToken.token_type} ${accessToken.access_token}`
-    }
-  }
+  const skipAuth = WEB && url.includes(API_HOST) && !url.includes(API_V0)
+  const token = skipAuth ? '' : accessToken.access_token
+  if (token) config.headers.Authorization = `${accessToken.token_type} ${token}`
 
   const body: Body = { app_id: APP_ID, ...data }
   let requestUrl = url
@@ -70,19 +66,28 @@ export async function fetchAPI(args: FetchAPIArgs): Promise<any> {
     const response = await fetch(requestUrl, config)
     hideCb?.()
 
-    // @ts-expect-error fetch polyfill 类型问题
-    const json = await response.json()
+    const { status } = response as Response
+    const json = (await (response as Response).json().catch(error => {
+      if (status >= 400) return { error: `HTTP ${status}` }
+      throw error
+    })) as Record<string, unknown> | null
 
     if (isGet) {
       const key = `${url}|${urlStringify(data)}`
       if (retryCache[key]) retryCache[key] = 0
     }
 
-    if (json?.error) {
-      if (json.error === 'invalid_token') syncUserStore().setOutdate()
-      return { code: json.code, error: json.error, request: json.request }
+    const httpError = status < 200 || status >= 300
+    if (json?.error || httpError || json?.code === 401) {
+      const code = httpError ? status : json.code
+      if (token && (json?.error === 'invalid_token' || code === 401)) {
+        const user = syncUserStore()
+        if (user.accessToken.access_token === token) user.setOutdate()
+      }
+      return { code, error: json?.error || `HTTP ${code}`, request: json?.request }
     }
 
+    if (args.preserveNull && status === 200 && json === null) return null
     return safe(json)
   } catch (error) {
     hideCb?.()

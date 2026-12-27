@@ -40,6 +40,8 @@ function createStore(username: string) {
   $.type = 'collect'
   $.setState = jest.fn((partial: Record<string, unknown>) => Object.assign($.state, partial))
   $.fetchUserCollectionsNormal = jest.fn(async () => ({
+    list: [{ id: 1 }],
+    _ok: true,
     pagination: { page: 1, pageTotal: 1 }
   }))
 
@@ -70,7 +72,7 @@ describe('fetchUserCollectionsByScore', () => {
     const first = $.fetchUserCollectionsByScore()
     const second = $.fetchUserCollectionsByScore()
 
-    resolveTask({ pagination: { page: 1, pageTotal: 1 } })
+    resolveTask({ _ok: true, list: [{ id: 1 }], pagination: { page: 1, pageTotal: 1 } })
     await Promise.all([first, second])
     expect($.fetchUserCollectionsNormal).toHaveBeenCalledTimes(1)
   })
@@ -88,12 +90,14 @@ describe('fetchUserCollectionsByScore', () => {
     const first = $.fetchUserCollectionsByScore()
     $.state.subjectType = 4
     $.fetchUserCollectionsNormal = jest.fn(async () => ({
+      list: [{ id: 1 }],
+      _ok: true,
       pagination: { page: 1, pageTotal: 1 }
     }))
     const second = $.fetchUserCollectionsByScore()
     expect(second).not.toBe(first)
 
-    resolveFirst({ pagination: { page: 1, pageTotal: 1 } })
+    resolveFirst({ _ok: true, list: [{ id: 1 }], pagination: { page: 1, pageTotal: 1 } })
     await first
     await second
     // 只有新链完成排序
@@ -113,10 +117,12 @@ describe('fetchUserCollectionsByScore', () => {
     const old = $.fetchUserCollectionsByScore()
     $.state.subjectType = 4
     $.fetchUserCollectionsNormal = jest.fn(async () => ({
+      list: [{ id: 1 }],
+      _ok: true,
       pagination: { page: 1, pageTotal: 1 }
     }))
     const next = $.fetchUserCollectionsByScore()
-    resolveOld({ pagination: { page: 1, pageTotal: 1 } })
+    resolveOld({ _ok: true, list: [{ id: 1 }], pagination: { page: 1, pageTotal: 1 } })
     await old
     await next
 
@@ -143,6 +149,8 @@ describe('fetchUserCollectionsByScore', () => {
     // 切到 B 完成
     $.state.subjectType = 4
     $.fetchUserCollectionsNormal = jest.fn(async () => ({
+      list: [{ id: 1 }],
+      _ok: true,
       pagination: { page: 1, pageTotal: 1 }
     }))
     await $.fetchUserCollectionsByScore()
@@ -152,7 +160,7 @@ describe('fetchUserCollectionsByScore', () => {
     await $.fetchUserCollectionsByScore()
 
     // 旧链 A 恢复后作废, 不能删掉新链标记
-    resolveOld({ pagination: { page: 1, pageTotal: 1 } })
+    resolveOld({ _ok: true, list: [{ id: 1 }], pagination: { page: 1, pageTotal: 1 } })
     await old
 
     // 再次调用应命中标记, 只排序不重拉
@@ -178,13 +186,76 @@ describe('fetchUserCollectionsByScore', () => {
     await $b.fetchUserCollectionsByScore()
 
     // A 作废
-    resolveA({ pagination: { page: 1, pageTotal: 1 } })
+    resolveA({ _ok: true, list: [{ id: 1 }], pagination: { page: 1, pageTotal: 1 } })
     await a
 
     // B 再次调用应命中标记, 不重拉
     const before = ($b.fetchUserCollectionsNormal as jest.Mock).mock.calls.length
     await $b.fetchUserCollectionsByScore()
     expect(($b.fetchUserCollectionsNormal as jest.Mock).mock.calls.length).toBe(before)
+  })
+
+  it.each([
+    { _ok: false, list: [{ id: 2 }], pagination: { page: 2, pageTotal: 2 } },
+    { _ok: true, list: [{ id: 2 }], pagination: { page: 1, pageTotal: 2 } },
+    { _ok: true, list: [{ id: 1 }], pagination: { page: 2, pageTotal: 2 } }
+  ])('分页失败、停滞或重复时不提交，允许重试 %#', async next => {
+    const $ = createStore('incomplete')
+    $.fetchUserCollectionsNormal
+      .mockResolvedValueOnce({
+        _ok: true,
+        list: [{ id: 1 }],
+        pagination: { page: 1, pageTotal: 2 }
+      })
+      .mockResolvedValueOnce(next)
+    await expect($.fetchUserCollectionsByScore(true)).resolves.toBe(false)
+    expect(mockSortUserCollections).not.toHaveBeenCalled()
+    expect($.state.scoreFetching).toBe(false)
+    await expect($.fetchUserCollectionsByScore()).resolves.toBe(true)
+    expect($.fetchUserCollectionsNormal).toHaveBeenCalledTimes(3)
+  })
+
+  it('全量分页完成后只排序提交一次，并使用筛选标签', async () => {
+    const $ = createStore('staged')
+    $.state.tag = '夏'
+    $.fetchUserCollectionsNormal
+      .mockResolvedValueOnce({
+        _ok: true,
+        list: [{ id: 1 }],
+        pagination: { page: 1, pageTotal: 2 }
+      })
+      .mockResolvedValueOnce({
+        _ok: true,
+        list: [{ id: 2 }],
+        pagination: { page: 2, pageTotal: 2 }
+      })
+    await expect($.fetchUserCollectionsByScore()).resolves.toBe(true)
+    expect($.fetchUserCollectionsNormal.mock.calls).toEqual([
+      [true, true],
+      [2, true]
+    ])
+    expect(mockSortUserCollections).toHaveBeenCalledTimes(1)
+    expect(mockSortUserCollections).toHaveBeenCalledWith(
+      'staged',
+      2,
+      'collect',
+      expect.any(Function),
+      '夏',
+      expect.objectContaining({ list: [{ id: 1 }, { id: 2 }] })
+    )
+  })
+
+  it('搜索翻页失败或未推进时停止请求并复位', async () => {
+    const $ = createStore('search')
+    $.isTabActive = () => true
+    mockUserCollections.mockReturnValue({ pagination: { page: 1, pageTotal: 3 } })
+    $.fetchUserCollections = jest
+      .fn()
+      .mockResolvedValueOnce({ _ok: true })
+      .mockResolvedValueOnce(false)
+    await $.fetchUntilTheEnd(2, 'collect')
+    expect($.fetchUserCollections).toHaveBeenCalledTimes(1)
+    expect($.state.fetching).toBe(false)
   })
 
   it('refresh 不复用已完成的全量结果, 会重新拉取', async () => {

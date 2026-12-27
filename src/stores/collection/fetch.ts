@@ -15,25 +15,21 @@ import {
   H,
   H12,
   HTML_USER_COLLECTIONS,
-  MODEL_COLLECTION_STATUS,
   MODEL_SUBJECT_TYPE,
   WEB
 } from '@constants'
 import userStore from '../user'
-import { cheerioUserCollections, cheerioUserCollectionsTags } from './common'
+import { cheerioUserCollections, cheerioUserCollectionsTags, isCollection } from './common'
 import Computed from './computed'
-import { DEFAULT_COLLECTION_STATUS, DEFAULT_ORDER, DEFAULT_SUBJECT_TYPE, NAMESPACE } from './init'
+import { DEFAULT_COLLECTION_STATUS, DEFAULT_ORDER, DEFAULT_SUBJECT_TYPE } from './init'
 
 import type {
-  CollectionStatus,
   CollectionStatusCn,
-  CollectionsOrder,
   ResponseApi,
   SubjectId,
   SubjectType,
   SubjectTypeCn,
   SubjectTypeValue,
-  UserCollectionItem,
   UserId,
   V0UserSubjectCollection
 } from '@types'
@@ -80,40 +76,44 @@ export default class Fetch extends Computed {
     this.save(STATE_KEY, temp)
   }
 
-  /** 获取指定条目收藏信息 */
-  fetchCollection = (subjectId: SubjectId): Promise<ResponseApi<Collection>> => {
-    return this.fetch(
-      {
-        url: API_COLLECTION(subjectId),
-        info: '条目收藏信息'
-      },
-      ['collection', subjectId],
-      {
-        storage: true,
-        namespace: NAMESPACE
-      }
-    )
+  private collectionRequests = new Map<string, symbol>()
+
+  protected invalidateCollection(subjectId: SubjectId) {
+    this.collectionRequests.delete(String(subjectId))
   }
 
-  /** 倒序刷新：获取第一页确定 pageTotal，返回 pageTotal 和 page1 数据供复用 */
-  private fetchReverseFirstPage = async (
-    userId: UserId,
-    subjectType: SubjectType,
-    type: CollectionStatus,
-    order: CollectionsOrder,
-    tag: string
-  ) => {
-    const firstHtml = await fetchHTML({
-      url: HTML_USER_COLLECTIONS(userId, subjectType, type, order, tag, 1)
-    })
-    if (!firstHtml) return { earlyReturn: true, pageTotal: 0, firstPage: null } as const
+  /** 获取指定条目收藏信息 */
+  fetchCollection = async (subjectId: SubjectId): Promise<ResponseApi<Collection>> => {
+    const key = String(subjectId)
+    const token = Symbol()
+    this.collectionRequests.set(key, token)
+    const userId = userStore.myUserId
+    const accessToken = userStore.accessToken?.access_token
+    try {
+      const data = (await this.fetch({
+        url: API_COLLECTION(subjectId),
+        info: '条目收藏信息'
+      })) as ResponseApi<Collection>
+      if (
+        this.collectionRequests.get(key) !== token ||
+        userId !== userStore.myUserId ||
+        accessToken !== userStore.accessToken?.access_token ||
+        (data?.user?.id != null && String(data.user.id) !== String(userId))
+      ) {
+        return { error: 'Stale collection response' } as ResponseApi<Collection>
+      }
+      if (typeof data?.error === 'string' && data.error) return data
+      const code = data?.code
+      if (!isCollection(data)) {
+        return { code, error: 'Invalid collection response' } as ResponseApi<Collection>
+      }
 
-    const firstPage = cheerioUserCollections(firstHtml)
-    // 页面结构不对 (登录失效 / 错误页) 时视为请求失败, 不覆盖已有列表
-    if (!firstPage._ok) return { earlyReturn: true, pageTotal: 0, firstPage: null } as const
-
-    const pageTotal = firstPage.pagination.pageTotal
-    return { earlyReturn: false, pageTotal, firstPage } as const
+      this.setState({ collection: { [subjectId]: data } })
+      this.save('collection')
+      return data
+    } finally {
+      if (this.collectionRequests.get(key) === token) this.invalidateCollection(subjectId)
+    }
   }
 
   /** 用户收藏概览 */
@@ -125,142 +125,103 @@ export default class Fetch extends Computed {
       order = DEFAULT_ORDER,
       tag = '',
       forMilestone = false,
-      reverse = false
+      reverse = false,
+      staged = false
     }: FetchUserCollectionsArgs = {},
-    refreshOrPage?: boolean | number,
+    refreshOrPage: boolean | number = true,
     maxPage?: number
   ) => {
     const STATE_KEY = forMilestone ? 'userCollectionsForMilestone' : 'userCollections'
-    const ITEM_ARGS = [userId, subjectType, type] as const
-    const ITEM_KEY = ITEM_ARGS.join('|')
+    const ITEM_ARGS = [userId, subjectType, type, forMilestone ? '' : tag] as const
+    const ITEM_KEY = this.userCollectionsKey(...ITEM_ARGS)
+    const current = () =>
+      forMilestone
+        ? this.userCollectionsForMilestone(userId, subjectType, type)
+        : this.userCollections(...ITEM_ARGS)
+    const failed = () => ({ ...current(), _ok: false })
+    const account = userStore.myUserId
 
     try {
-      const data = this[STATE_KEY](...ITEM_ARGS)
+      const data = current()
       const { list, pagination } = data
-
-      let page: number
-      let refresh: boolean
-      let firstPage: ReturnType<typeof cheerioUserCollections> | null = null
-      if (typeof refreshOrPage === 'boolean') {
-        refresh = refreshOrPage
-        if (reverse) {
-          if (refresh) {
-            // 倒序刷新：先获取第一页获取 pageTotal，然后从最后一页开始
-            const result = await this.fetchReverseFirstPage(userId, subjectType, type, order, tag)
-            if (result.earlyReturn) return this[STATE_KEY](...ITEM_ARGS)
-
-            // pageTotal 为 0 说明请求失败
-            if (!result.pageTotal) return data
-
-            firstPage = result.firstPage
-            // 多页，从最后一页开始
-            page = result.pageTotal
-          } else {
-            // 倒序加载更多：获取前一页（page是API页码，从pageTotal递减）
-            page = pagination.pageTotal - pagination.page
-          }
-        } else {
-          page = refresh ? 1 : pagination.page + 1
-        }
-      } else {
-        refresh = true
-        page = refreshOrPage
-      }
-
-      // 没有更多不再请求（正序/倒序 displayPage 都从 1 递增到 pageTotal）
+      const refresh = refreshOrPage !== false
       if (
         !refresh &&
         (pagination.page >= pagination.pageTotal || (maxPage && pagination.page >= maxPage))
-      ) {
-        return data
-      }
+      )
+        return failed()
 
-      const html = await fetchHTML({
-        url: HTML_USER_COLLECTIONS(userId, subjectType, type, order, tag, page)
-      })
-      const next = cheerioUserCollections(html)
-
-      // 页面结构不对 (登录失效 / 错误页): 不推进页码, 也不覆盖已有列表
-      if (!next._ok) return data
-
-      // 倒序时，每页数据需要反转（API返回的是正序，倒序需要最新在前）
-      const pageList = reverse ? [...next.list].reverse() : next.list
-
-      // 新数据追加到列表后面
-      let newList = refresh ? pageList : [...list, ...pageList]
-
-      // 计算pagination：倒序时page从1开始递增（表示已加载页数）
-      let displayPage: number
-      if (reverse) {
-        if (refresh) {
-          // 倒序刷新：已加载1页（可能多页如果最后一页不满）
-          displayPage = Math.ceil(newList.length / 24)
-        } else {
-          // 倒序加载更多：page递增
-          displayPage = pagination.page + 1
-        }
+      const fetchPage = (page: number) =>
+        fetchHTML({
+          url: HTML_USER_COLLECTIONS(userId, subjectType, type, order, tag, page)
+        })
+      let firstHtml = ''
+      let firstPage: ReturnType<typeof cheerioUserCollections> | null = null
+      let page: number
+      if (typeof refreshOrPage === 'number') {
+        page = refreshOrPage
+      } else if (reverse && refresh) {
+        firstHtml = await fetchPage(1)
+        firstPage = cheerioUserCollections(firstHtml)
+        if (!firstPage._ok || firstPage.pagination.page !== 1) return failed()
+        page = firstPage.pagination.pageTotal
+      } else if (reverse) {
+        page = pagination.pageTotal - pagination.page
       } else {
-        displayPage = page
+        page = refresh ? 1 : pagination.page + 1
       }
+      const html = page === 1 && firstPage ? firstHtml : await fetchPage(page)
+      const next = page === 1 && firstPage ? firstPage : cheerioUserCollections(html)
+      const { pageTotal } = next.pagination
+      if (
+        !next._ok ||
+        next.pagination.page !== page ||
+        (!refresh && (pageTotal !== pagination.pageTotal || !next.list.length)) ||
+        (firstPage && firstPage.pagination.pageTotal !== pageTotal)
+      )
+        return failed()
 
-      const currentPagination = {
-        page: displayPage,
-        pageTotal: Math.max(
-          next.pagination.pageTotal,
-          pagination.pageTotal || next.pagination.pageTotal
-        )
-      }
+      const pageList = reverse ? [...next.list].reverse() : next.list
+      const newList = refresh ? [...pageList] : [...list, ...pageList]
+      let displayPage = reverse ? (refresh ? 1 : pagination.page + 1) : page
 
-      // 倒序刷新时，如果最后一页不满，继续往前获取多页
+      // 倒序首屏不足一页时补取前一页, 两页均完整才提交
       if (reverse && refresh && next.list.length < 24 && page > 1) {
-        let fetchPage = page - 1
-        let extraPagesLoaded = 1 // 主 fetch 已加载1页，从此开始计数
-        while (fetchPage >= 1) {
-          let extraPage: ReturnType<typeof cheerioUserCollections>
-
-          // 复用 fetchReverseFirstPage 已获取的 page1 数据，避免重复请求
-          if (fetchPage === 1 && firstPage) {
-            extraPage = firstPage
-          } else {
-            const extraHtml = await fetchHTML({
-              url: HTML_USER_COLLECTIONS(userId, subjectType, type, order, tag, fetchPage)
-            })
-            if (!extraHtml) break
-            extraPage = cheerioUserCollections(extraHtml)
-          }
-
-          if (!extraPage.list.length) break
-
-          // 反转每页数据，追加到列表后面
-          const reversedList = [...extraPage.list].reverse()
-          newList = [...newList, ...reversedList]
-          extraPagesLoaded += 1
-
-          // 如果已获取足够数据或到达第一页，停止
-          if (extraPage.list.length === 24 || fetchPage <= 1) break
-          fetchPage -= 1
-        }
-        // 更新显示页码（已加载的总页数）
-        currentPagination.page = extraPagesLoaded
+        const extra =
+          page === 2 && firstPage ? firstPage : cheerioUserCollections(await fetchPage(page - 1))
+        if (
+          !extra._ok ||
+          extra.pagination.page !== page - 1 ||
+          extra.pagination.pageTotal !== pageTotal
+        )
+          return failed()
+        newList.push(...[...extra.list].reverse())
+        displayPage += 1
       }
 
-      this.setState({
-        [STATE_KEY]: {
-          [ITEM_KEY]: {
-            list: newList,
-            pagination: currentPagination,
-            _loaded: getTimestamp()
-          }
-        }
-      })
+      if (
+        userStore.myUserId !== account ||
+        (!refresh && data !== current()) ||
+        new Set(newList.map(item => String(item.id))).size !== newList.length
+      )
+        return failed()
 
-      // 只本地化自己的收藏
-      if (WEB || userId === userStore.userInfo.username || userId === userStore.myUserId) {
-        this.saveUserCollections(forMilestone)
+      const result = {
+        list: newList,
+        pagination: { page: displayPage, pageTotal },
+        _loaded: getTimestamp()
+      }
+      if (!staged) {
+        this.setState({ [STATE_KEY]: { [ITEM_KEY]: result } })
+
+        // 只本地化自己的收藏
+        if (WEB || userId === userStore.userInfo.username || userId === userStore.myUserId) {
+          this.saveUserCollections(forMilestone)
+        }
       }
 
-      if (refreshOrPage === true || refreshOrPage === 1) {
-        const tags = cheerioUserCollectionsTags(html)
+      if ((!tag || forMilestone) && (refreshOrPage === true || refreshOrPage === 1)) {
+        const tags = cheerioUserCollectionsTags(firstHtml || html)
         if (tags?.length) {
           const STATE_KEY_TAGS = forMilestone
             ? 'userCollectionsTagsForMilestone'
@@ -273,11 +234,11 @@ export default class Fetch extends Computed {
           if (userId === userStore.myUserId) this.saveUserCollectionsTags(forMilestone)
         }
       }
+      return { ...(staged ? result : current()), _ok: true }
     } catch (error) {
       this.error('fetchUserCollections', error)
+      return failed()
     }
-
-    return this[STATE_KEY](...ITEM_ARGS)
   }
 
   /** @deprecated 排队获取自己的所有动画收藏列表记录 (每种最多取 10 页 240 条数据) */
@@ -414,7 +375,10 @@ export default class Fetch extends Computed {
 
       const now = getTimestamp()
       const lastFetchMS: CollectionStatusLastFetchMS = {}
-      const results: UserCollectionItem[] = []
+      const userId = userStore.myId
+      const accessToken = userStore.accessToken?.access_token
+      const isCurrent = () =>
+        userId === userStore.myId && accessToken === userStore.accessToken?.access_token
 
       const fetchs: (() => unknown)[] = []
       const logSubjectIds: SubjectId[] = []
@@ -448,8 +412,12 @@ export default class Fetch extends Computed {
               return
             }
 
-            const collection = await fetchCollectionSingleV0(userStore.myId, subjectId)
-            if (collection) results.push(collection)
+            if (!isCurrent()) return
+            const collection = await fetchCollectionSingleV0(userId, subjectId)
+            if (!collection || String(collection.subject_id) !== String(subjectId)) return
+            const status = COLLECTION_STATUS.find(item => item.title === String(collection.type))
+            if (!status) return
+            userCollectionStatus[subjectId] = status.label
             lastFetchMS[subjectId] = getTimestamp()
           })
           logSubjectIds.push(subjectId)
@@ -459,12 +427,7 @@ export default class Fetch extends Computed {
       if (logSubjectIds.length) this.log('fetchCollectionStatusQueue', logSubjectIds)
       await queue(fetchs, 2)
 
-      results.forEach(result => {
-        if (result?.subject_id && result?.type) {
-          userCollectionStatus[result.subject_id] =
-            MODEL_COLLECTION_STATUS.getLabel<CollectionStatusCn>(result.type)
-        }
-      })
+      if (!isCurrent() || !Object.keys(lastFetchMS).length) return {}
 
       this.setState({
         [STATE_KEY_COLLECTION_STATUS]: userCollectionStatus,

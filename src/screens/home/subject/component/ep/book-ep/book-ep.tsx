@@ -25,8 +25,8 @@ import type { InputBlockParams } from './types'
 const BookEp = memo(
   ({
     styles,
-    chap = '0',
-    vol = '0',
+    chap = '',
+    vol = '',
     book = {},
     comicLength = 0,
     status = {
@@ -89,7 +89,7 @@ const BookEp = memo(
               style={styles.inputRaw}
               keyboardType='numeric'
               value={String(value)}
-              placeholder={String(placeholder) || '0'}
+              placeholder={String(placeholder ?? '') || '—'}
               editable={canSubmit}
               clearButtonMode='never'
               returnKeyType='done'
@@ -140,7 +140,7 @@ const BookEp = memo(
             {renderInputBlock({
               label: 'Chap.',
               value: chap,
-              placeholder: book.chap || '0',
+              placeholder: book.chap,
               total: totalChap,
               totalNumber: totalChap,
               type: 'chap'
@@ -150,7 +150,7 @@ const BookEp = memo(
               {renderInputBlock({
                 label: 'Vol.',
                 value: vol,
-                placeholder: book.vol || '0',
+                placeholder: book.vol,
                 total: textVol,
                 totalNumber: book.totalVol,
                 type: 'vol'

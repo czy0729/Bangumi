@@ -5,6 +5,7 @@
  * @Last Modified time: 2026-12-06 02:23:21
  */
 import { appNavigate, getTimestamp, info, matchBgmUrl, navigationReference } from '@utils'
+import { logger } from '@utils/dev'
 import { t } from '@utils/fetch'
 import { webhookCollection } from '@utils/webhooks'
 import { LIKE_TYPE_RAKUEN, MODEL_COLLECTION_STATUS } from '@constants'
@@ -254,9 +255,7 @@ export default class Action extends Computed {
       }
     })
 
-    if (typeof submitCallback === 'function') {
-      this._manageModalSubmitCallback = submitCallback
-    }
+    this._manageModalSubmitCallback = submitCallback
   }
 
   /** 关闭全局条目管理 Modal */
@@ -300,33 +299,29 @@ export default class Action extends Computed {
 
   /** 提交全局条目管理 Modal */
   submitManageModal = async (values: SubmitManageModalValues) => {
-    const { visible, screen } = this.state.manageModal
-    if (!visible) return
-
-    t('其他.管理条目', {
-      subjectId: values.subjectId,
-      screen
-    })
+    const { visible, screen, subjectId, disabled } = this.state.manageModal
+    if (!visible || disabled || subjectId !== values.subjectId) return 'failed' as const
 
     this.disabledManageModal()
-    const result = await collectionStore.doUpdateCollection(values)
-    this.enabledManageModal()
+    try {
+      const result = await collectionStore.doUpdateCollection(values)
+      if (result !== 'success') return result
+      if (this.state.manageModal.subjectId === subjectId) await this.callManageModalCallback(values)
+    } finally {
+      this.enabledManageModal()
+    }
 
-    // 失败 / 结果未确认: 弹窗层统一提示, 不关弹窗可直接重试
-    if (result !== 'success') return result
-
-    await this.callManageModalCallback(values)
-    this.closeManageModal()
-
-    this.preFlip(values.subjectId)
-    await collectionStore.fetchCollectionStatusQueue([values.subjectId])
+    t('其他.管理条目', { subjectId, screen })
+    this.preFlip(subjectId)
+    const report = (error: unknown) => logger.error('UI', 'submitManageModal', error)
+    collectionStore.fetchCollectionStatusQueue([subjectId]).catch(report)
 
     if (values.status !== MODEL_COLLECTION_STATUS.getValue<RatingStatus>('在看')) {
       // 不是在看的话要在进度中删掉对应条目信息
       userStore.removeCollection(values.subjectId)
     } else {
       // 在看的话要在进度中添加对应条目信息
-      userStore.addCollection(values.subjectId)
+      userStore.addCollection(values.subjectId).catch(report)
     }
 
     // 虽然 Flip 组件会通过 onAnimated 调用, 但是要保证之后无论如何都关闭动画
@@ -335,6 +330,7 @@ export default class Action extends Computed {
     }, 4000)
 
     this.callWebhookCollection(values)
+    return 'success' as const
   }
 
   /** ==================== flip ==================== */

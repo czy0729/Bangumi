@@ -16,6 +16,7 @@ import type {
   SubjectId,
   UserId
 } from './bangumi'
+import type { ResponseV0Episodes } from './response'
 
 type Subject = {
   date: string
@@ -86,9 +87,9 @@ export type V0Subject = {
   nsfw?: boolean
 }
 
-export type V0Episodes = {
-  data?: unknown[]
-}
+export type V0Episodes = Partial<
+  ResponseV0Episodes & Pick<V0Collection, 'total' | 'limit' | 'offset'>
+>
 
 /** v0 单个条目的收藏 (只声明消费到的字段) */
 export type V0UserSubjectCollection = {
@@ -104,11 +105,15 @@ export type V0UserSubjectCollection = {
 
 /** v0 条目章节收藏状态 */
 export type V0UserProgress = {
-  data?: {
+  total: number
+  offset: number
+  limit?: number
+  data: {
     episode: {
       id: number
+      subject_id?: SubjectId
     }
-    type: CollectionStatusValue
+    type: 0 | 1 | 2 | 3
   }[]
 }
 
@@ -140,7 +145,7 @@ export type UserCollectionItem = {
 }
 
 export type V0UserCollection = ListEmpty<UserCollectionItem> & {
-  /** 本次请求是否拿到有效响应 (空数组也算成功), 用于区分「确实没有在看收藏」与「请求失败 / 授权过期」 */
+  /** 本次请求是否拿到有效收藏项或确认某类型收藏为零 */
   _ok?: boolean
 
   /** 未拿到完整有效响应的 subject_type, 非空时上层需与本地缓存合并 */

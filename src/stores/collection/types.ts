@@ -108,4 +108,7 @@ export type FetchUserCollectionsArgs = {
   auth?: boolean
   forMilestone?: boolean
   reverse?: boolean
+
+  /** 评分排序逐页暂存, 全量成功后统一入库 */
+  staged?: boolean
 }

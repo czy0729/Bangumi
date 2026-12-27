@@ -174,7 +174,7 @@ export default class Computed extends State {
       list,
       // eslint-disable-next-line prefer-const
       ...other
-    } = collectionStore.userCollections(this.username, subjectType, type)
+    } = collectionStore.userCollections(this.username, subjectType, type, this.state.tag)
 
     // 当前 TAB 激活且存在筛选关键字时，进行过滤
     if (this.isTabActive(subjectType, type, true) && this.filter) {

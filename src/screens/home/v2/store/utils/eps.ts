@@ -12,10 +12,7 @@ import { findLastIndex } from '@utils'
 import type { UserProgress } from '@stores/user/types'
 import type { Ep } from '@stores/subject/types'
 
-/** 排除 SP 章节 */
-export function getEpsNoSp(eps: readonly Ep[] | undefined) {
-  return (eps || []).filter(item => item.type === 0)
-}
+export { getMainEps as getEpsNoSp } from '@utils/subject/progress'
 
 /** 获取排除 SP 章节的数量 */
 export function getEpsCount(
@@ -51,9 +48,7 @@ export function getLastWatchedIndex(eps: Ep[], userProgress: UserProgress) {
 
 /** 获取下一个未看章节 */
 export function getNextWatchEp(eps: Ep[], userProgress: UserProgress) {
-  const index = getFirstUnwatchedIndex(eps, userProgress)
-  if (index === -1) return {}
-  return eps[index]
+  return eps.find(item => !userProgress[item.id]) || {}
 }
 
 /** 获取当前放送的章节集数 */
@@ -117,39 +112,4 @@ export function getVisibleEps(eps: Ep[], userProgress: UserProgress, maxLength: 
   // 找到第 1 个未看过的集数, 返回 1 个看过的集数和剩余的集数
   // 注意这里第一个值不能小于 0, 不然会返回空
   return eps.slice(Math.max(0, index - maxLength + 1), index + maxLength - 1)
-}
-
-/** 解析「看到」批量更新需要提交的集数 */
-export function resolveWatchedSort(
-  displayEps: readonly Ep[],
-  allEps: readonly Ep[],
-  itemSort: number
-) {
-  const firstDisplaySort = displayEps?.[0]?.sort
-  const firstAllSort = allEps?.[0]?.sort
-  let sort: number | undefined
-
-  // 从小于 10 开始的番剧都认为是非多季番, 直接使用正常 sort 去更新
-  if (firstDisplaySort < 10) {
-    sort = Math.max(itemSort, 0)
-  } else {
-    // 因 displayEps 是分页后的结果, 所以需要从原始数据中获取
-
-    // 多季度非 1 开始的番 (如巨人第三季) 不能直接使用 sort,
-    // 需要把 sp 去除后使用当前 itemSort 查找 index
-    if (firstAllSort > 10) {
-      const index = allEps.findIndex(i => i.sort === itemSort)
-      sort = index === -1 ? undefined : index
-    } else {
-      // 正常的多章节番剧
-      sort = allEps.find(i => i.sort === itemSort)?.sort
-    }
-  }
-
-  // 查找失败回退当前章节的 sort, 不能让 NaN 参与提交
-  if (sort === undefined || sort === -1) return itemSort
-
-  // 原始章节第一个不是从 1 开始的, 才需要 +1
-  if (firstAllSort !== 1) return sort + 1
-  return sort
 }

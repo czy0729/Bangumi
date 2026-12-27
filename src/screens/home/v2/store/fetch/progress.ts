@@ -39,15 +39,18 @@ export default class FetchProgress extends Computed {
     // (典型场景: reOauth 后旧 token 的请求可能还卡在重试中, 必须用新 token 重拉)
     if (!refresh && this.userProgressAllTask) return this.userProgressAllTask
 
-    const task = this.fetchUserProgressAllTask(refresh).finally(() => {
+    const request = ++this.progressRequest
+    const task = this.fetchUserProgressAllTask(refresh, request).finally(() => {
       if (this.userProgressAllTask === task) this.userProgressAllTask = null
     })
     this.userProgressAllTask = task
     return task
   }
 
+  private progressRequest = 0
+
   /** 全量刷新收视进度实现, 由 fetchUserProgressAll 包装以做 in-flight 去重 */
-  fetchUserProgressAllTask = async (refresh: boolean = false) => {
+  fetchUserProgressAllTask = async (refresh: boolean, request: number) => {
     try {
       if (!this.isLogin) return false
 
@@ -62,11 +65,10 @@ export default class FetchProgress extends Computed {
         if (getTimestamp() - Number(this.state.lastFailedUserProgress) < M5) return false
       }
 
+      const user = this.userId
       const data = await this.fetchUserProgress()
+      if (request !== this.progressRequest || user !== this.userId) return false
 
-      // 成功响应是无参接口返回的数组; undefined 表示请求失败,
-      // { code, error } 表示 API 错误体 (如 invalid_token), fetchAPI 不抛错而是原样返回。
-      // 成功写节流时间戳; 失败写抑制窗口, 窗口内不再重发, 由单条目请求兜底
       if (!Array.isArray(data)) {
         logger.error(NAMESPACE, 'fetchUserProgressAll', '全量收视进度请求失败')
         this.setState({
@@ -80,6 +82,7 @@ export default class FetchProgress extends Computed {
       })
       return true
     } catch (error) {
+      if (request !== this.progressRequest) return false
       logger.error(NAMESPACE, 'fetchUserProgressAll', error)
       this.setState({
         lastFailedUserProgress: getTimestamp()

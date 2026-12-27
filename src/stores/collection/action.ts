@@ -5,37 +5,84 @@
  * @Last Modified time: 2026-12-06 03:12:13
  */
 import { toJS } from 'mobx'
-import { confirm, sleep } from '@utils'
+import { confirm, info, sleep } from '@utils'
 import { logger } from '@utils/dev'
 import fetch, { xhr } from '@utils/fetch'
-import { fetchCollectionSingleV0 } from '@utils/fetch.v0'
+import { fetchCollectionSingleV0, request } from '@utils/fetch.v0'
 import { SORT } from '@utils/subject/anime'
 import {
   API_COLLECTION_ACTION,
   API_SUBJECT_UPDATE_WATCHED,
+  API_USERS_SUBJECT_COLLECTION,
+  COLLECTION_STATUS,
   FROZEN_FN,
   HTML_ACTION_SUBJECT_INTEREST_UPDATE,
-  HTML_ACTION_SUBJECT_SET_WATCHED,
-  MODEL_COLLECTION_STATUS
+  HTML_ACTION_SUBJECT_SET_WATCHED
 } from '@constants'
 import subjectStore from '../subject'
 import userStore from '../user'
+import { isCollection } from './common'
 import Fetch from './fetch'
 
 import type {
+  CollectionItem,
   CollectionStatus,
   CollectionStatusCn,
-  CollectionStatusValue,
+  ResponseApi,
   SubjectId,
   SubjectType,
   UserId
 } from '@types'
 import type { HeatmapType } from '@utils/kv/type'
-import type {
-  CollectionUpdateResult,
-  UpdateCollectionPrivacy,
-  UpdateCollectionStatus
-} from './types'
+import type { SubmitManageModalValues } from '../ui/types'
+import type { Collection, CollectionUpdateResult, UserCollections } from './types'
+
+function hasProgress(value?: string | number) {
+  return /^\d+$/.test(String(value)) && Number.isSafeInteger(Number(value))
+}
+
+function submitHTML(args: Parameters<typeof xhr>[0]) {
+  return new Promise<CollectionUpdateResult>(resolve => {
+    const timeout = setTimeout(() => resolve('unknown'), 15000)
+    const finish = (result: CollectionUpdateResult) => {
+      clearTimeout(timeout)
+      resolve(result)
+    }
+    try {
+      xhr(
+        args,
+        html => {
+          const loggedIn =
+            typeof html === 'string' && /href=["'][^"']*\/logout\/[a-z0-9]+/i.test(html)
+          finish(loggedIn ? 'success' : 'failed')
+        },
+        () => finish('failed')
+      )
+    } catch {
+      finish('failed')
+    }
+  })
+}
+
+function normalizeTags(value: readonly string[] | string) {
+  const items = typeof value === 'string' ? value.split(/\s+/) : value
+  return Array.from(new Set(items.map(tag => tag.trim()).filter(Boolean))).sort()
+}
+
+function matches(data: Collection, values: SubmitManageModalValues) {
+  const { status, tags, comment, rating, privacy } = values
+  const expectedTags = tags === undefined ? null : normalizeTags(tags)
+  const actualTags = normalizeTags(data.tag)
+  return (
+    data.status.type === status &&
+    (expectedTags === null ||
+      (actualTags.length === expectedTags.length &&
+        actualTags.every((tag, index) => tag === expectedTags[index]))) &&
+    (comment === undefined || data.comment === comment) &&
+    (rating === undefined || data.rating === Number(rating)) &&
+    (privacy === undefined || data.private === Number(privacy))
+  )
+}
 
 export default class Action extends Fetch {
   /** 设置瓷砖数据类型: 全应用唯一, 本地化保存 */
@@ -49,16 +96,19 @@ export default class Action extends Fetch {
     userId: UserId,
     subjectType: SubjectType,
     type: CollectionStatus,
-    shouldAbort?: () => boolean
+    shouldAbort?: () => boolean,
+    tag = '',
+    pending?: UserCollections
   ) => {
-    const subjectIds = this.userCollections(userId, subjectType, type).list.map(item => item.id)
+    const current = () => pending || this.userCollections(userId, subjectType, type, tag)
+    const subjectIds = current().list.map(item => item.id)
 
     await subjectStore.init('rank')
     await subjectStore.init('nsfw')
     await subjectStore.fetchRanks(subjectIds)
 
     // 评分获取期间列表可能被刷新, 排序必须基于最新数据
-    const data = this.userCollections(userId, subjectType, type)
+    const data = current()
     const list = data.list
       .slice()
       .sort((a, b) => SORT.rating(subjectStore.rank(a.id), subjectStore.rank(b.id), 's', 'r'))
@@ -67,7 +117,7 @@ export default class Action extends Fetch {
     if (shouldAbort?.()) return false
 
     const key = 'userCollections'
-    const stateKey = `${userId}|${subjectType}|${type}`
+    const stateKey = this.userCollectionsKey(userId, subjectType, type, tag)
     this.setState({
       [key]: {
         [stateKey]: {
@@ -95,24 +145,22 @@ export default class Action extends Fetch {
     const { userId, subjectType, type, subjectId } = args || {}
     if (!subjectId) return false
 
-    const key = 'userCollections'
-    const stateKey = `${userId}|${subjectType}|${type}`
-    const data = this.userCollections(userId, subjectType, type)
-    this.setState({
-      [key]: {
-        [stateKey]: {
-          ...data,
-          list: data.list.filter(item => item.id != subjectId)
-        }
-      }
-    })
-
-    this.save(key)
+    const stateKey = this.userCollectionsKey(userId, subjectType, type)
+    const userCollections: Record<string, UserCollections> = {}
+    for (const [key, data] of Object.entries(this.state.userCollections)) {
+      if (key !== stateKey && !key.startsWith(`${stateKey}|`)) continue
+      const list = data.list.filter(item => item.id != subjectId)
+      if (list.length !== data.list.length) userCollections[key] = { ...data, list }
+    }
+    if (!Object.keys(userCollections).length) return false
+    this.setState({ userCollections })
+    this.saveUserCollections()
     return true
   }
 
   /** 移除一个条目收藏信息 */
   removeCollection = (subjectId: SubjectId) => {
+    this.invalidateCollection(subjectId)
     const STATE_KEY = 'collection'
     const ITEM_KEY = subjectId
 
@@ -165,160 +213,127 @@ export default class Action extends Fetch {
   // -------------------- action --------------------
   private showFailNotice = true
 
-  /**
-   * 提交条目收藏
-   *  - success 确认成功, failed 明确失败, unknown 无法确认
-   *  - 网络异常与网页兜底先回查真实状态再定论
-   */
-  doUpdateCollection = (args: {
-    subjectId: SubjectId
-    status?: UpdateCollectionStatus
-    tags?: string
-    comment?: string
-    rating?: string | number
-    privacy?: UpdateCollectionPrivacy
-    noConsole?: boolean
-  }) => {
-    const { subjectId, status, tags, comment, rating, privacy, noConsole = false } = args || {}
-
-    // 提交前状态: 回查只有在该状态确实变化时才能证明本次提交生效
-    const before = this.collection(subjectId)?.status?.type || ''
-
-    return new Promise<CollectionUpdateResult>(async resolve => {
-      let data: { code?: number; error?: string } | undefined
-      try {
-        data = (await fetch({
-          url: API_COLLECTION_ACTION(subjectId),
-          method: 'POST',
-          data: {
-            status,
-            tags,
-            comment,
-            rating,
-            privacy
-          },
-          noConsole
-        })) as { code?: number; error?: string } | undefined
-      } catch (error) {
-        logger.error('Collection', 'doUpdateCollection', error)
-
-        // 请求被本地拦截, 确认未送达服务端
-        if ((error as Error)?.message === 'denied') return resolve('failed')
-
-        // 已发出但结果未知 (断网 / 超时 / 响应异常), 回查真实状态确认
-        return resolve(await this.verifyCollection(subjectId, status, before))
+  /** 受限条目与写入结果回查使用 v0 完整表单，不写入旧 API 缓存。 */
+  readCollectionV0 = async (subjectId: SubjectId): Promise<ResponseApi<Collection> | null> => {
+    const userId = userStore.myUserId
+    if (!userId) return null
+    try {
+      const data = await request<ResponseApi<CollectionItem>>(
+        API_USERS_SUBJECT_COLLECTION(userId, subjectId)
+      )
+      if (
+        !data ||
+        data.error ||
+        (data.code !== undefined && data.code !== 200) ||
+        userId !== userStore.myUserId ||
+        String(data.subject_id) !== String(subjectId) ||
+        typeof data.private !== 'boolean'
+      )
+        return null
+      const item = {
+        user: { id: userId },
+        status: { type: COLLECTION_STATUS.find(row => row.title === String(data.type))?.value },
+        private: Number(data.private),
+        rating: data.rate,
+        tag: data.tags,
+        comment: data.comment
       }
-
-      // @todo 20220216 以下旧 API 不再响应敏感条目, 暂时使用请求网页代替
-      if (data?.code === 404) {
-        const interest = MODEL_COLLECTION_STATUS.getTitle<CollectionStatusValue>(status)
-        const failCallback = () => {
-          // 「暂不再提示」仅抑制该解释性 confirm, 失败判定与弹窗层轻提示不受影响
-          if (!this.showFailNotice) return
-
-          confirm(
-            `此次提交可能未成功。若为登录状态已过期，请重新登录后再试；管理 NSFW 条目需账号注册满三个月，且已在网页端设置页面勾选「显示受限条目内容」。\n若还没能解决，可尝试联系作者。`,
-            FROZEN_FN,
-            '提示',
-            () => {
-              this.showFailNotice = false
-            },
-            '知道了',
-            '暂不再提示'
-          )
-        }
-
-        // 网页兜底依赖 xhr readyState 收尾且无超时, 连接停滞时按结果未确认收尾
-        const fallbackTimeout = setTimeout(() => resolve('unknown'), 15000)
-
-        xhr(
-          {
-            url: HTML_ACTION_SUBJECT_INTEREST_UPDATE(subjectId, userStore.formhash),
-            data: {
-              referer: 'subject',
-              interest,
-              rating,
-              tags,
-              comment,
-              privacy,
-              update: '保存'
-            }
-          },
-          async () => {
-            clearTimeout(fallbackTimeout)
-
-            // 兜底已返回 200, 回查只需排除「未生效」;
-            // 回查非成功时解释原因 (登录过期 / 受限条目对当前账号不可见)
-            const result = await this.verifyCollection(subjectId, status)
-            if (result !== 'success') failCallback()
-            resolve(result)
-          },
-          () => {
-            clearTimeout(fallbackTimeout)
-            failCallback()
-            return resolve('failed')
-          }
-        )
-        // 网页兜底完成前不 resolve (15s 超时兜底)
-        return
-      }
-
-      // 接口明确返回错误 (如授权失效)
-      if (data?.error) {
-        return resolve('failed')
-      }
-
-      return resolve('success')
-    })
+      return isCollection(item) ? item : null
+    } catch (error) {
+      logger.error('Collection', 'readCollectionV0', error)
+      return null
+    }
   }
 
-  /**
-   * 回查条目收藏状态 (v0 单条查询: 最快且支持受限条目)
-   *  - v0 的 type 是数字 title ('1'~'5'), 与提交状态 value 需经 getTitle 换算
-   *  - 传入提交前状态时, 前后一致则回查无法区分本次是否生效, 直接判 unknown
-   *  - 首次不一致时等待后复查一次, 覆盖服务端写入延迟
-   */
-  private verifyCollection = async (
-    subjectId: SubjectId,
-    status?: UpdateCollectionStatus,
-    before?: CollectionStatus | ''
+  /** 提交收藏，异常响应与网页兜底按实际提交字段回查。 */
+  doUpdateCollection = async (
+    args: SubmitManageModalValues & { noConsole?: boolean }
   ): Promise<CollectionUpdateResult> => {
-    const toTitle = (value?: UpdateCollectionStatus) =>
-      String(MODEL_COLLECTION_STATUS.getTitle<CollectionStatusValue>(value) || '')
-
-    const expected = toTitle(status)
-    if (!expected || expected === toTitle(before)) return 'unknown'
-
-    const readType = async (): Promise<string | null> => {
-      const collection = await fetchCollectionSingleV0(userStore.myId, subjectId)
-      return collection ? String(collection.type ?? '') : null
+    const { subjectId, status, tags, comment, rating, privacy, noConsole = false } = args
+    const userId = userStore.myUserId
+    const interest = COLLECTION_STATUS.find(row => row.value === status)?.title
+    if (!userId || !subjectId || !interest) return 'failed'
+    const before = this.collection(subjectId)
+    const unchanged =
+      isCollection(before) && String(before.user?.id) === String(userId) && matches(before, args)
+    const fields = { tags, comment, rating, privacy }
+    const data = Object.fromEntries(
+      Object.entries(fields).filter(([, value]) => value !== undefined)
+    )
+    let response: ResponseApi<Collection>
+    try {
+      response = (await fetch({
+        url: API_COLLECTION_ACTION(subjectId),
+        method: 'POST',
+        data: { status, ...data },
+        noConsole
+      })) as ResponseApi<Collection>
+    } catch (error) {
+      logger.error('Collection', 'doUpdateCollection', error)
+      if ((error as Error)?.message === 'denied') return 'failed'
     }
 
-    const first = await readType()
-    if (first === null) return 'unknown'
-    if (first === expected) return 'success'
+    if (userId !== userStore.myUserId) return 'unknown'
+    if (response?.code === 404) {
+      if (!userStore.formhash) return 'failed'
+      const result = await submitHTML({
+        url: HTML_ACTION_SUBJECT_INTEREST_UPDATE(subjectId, userStore.formhash),
+        data: { referer: 'subject', interest, ...data, update: '保存' },
+        noConsole
+      })
+      if (userId !== userStore.myUserId) return 'unknown'
+      const verified = result === 'success' ? await this.verifyCollection(args, userId) : result
+      if (verified !== 'success' && this.showFailNotice) {
+        confirm(
+          `此次提交可能未成功。若为登录状态已过期，请重新登录后再试；管理 NSFW 条目需账号注册满三个月，且已在网页端设置页面勾选「显示受限条目内容」。\n若还没能解决，可尝试联系作者。`,
+          FROZEN_FN,
+          '提示',
+          () => {
+            this.showFailNotice = false
+          },
+          '知道了',
+          '暂不再提示'
+        )
+      }
+      return verified
+    }
 
-    await sleep(600)
-    const second = await readType()
-    if (second === null) return 'unknown'
-    return second === expected ? 'success' : 'failed'
+    if (response?.error || (response?.code !== undefined && response.code !== 200)) return 'failed'
+    if (
+      isCollection(response) &&
+      String(response.user?.id) === String(userId) &&
+      matches(response, args)
+    )
+      return 'success'
+    if (unchanged) return 'unknown'
+    return this.verifyCollection(args, userId)
+  }
+
+  private verifyCollection = async (
+    values: SubmitManageModalValues,
+    userId: UserId
+  ): Promise<CollectionUpdateResult> => {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (attempt) await sleep(600)
+      const item = await this.readCollectionV0(values.subjectId)
+      if (!item || userId !== userStore.myUserId) return 'unknown'
+      if (matches(item, values)) return 'success'
+    }
+    return 'failed'
   }
 
   /** 更新书籍章节 */
   doUpdateBookEp = (args: { subjectId: SubjectId; chap?: string; vol?: string }) => {
     const { subjectId, chap, vol } = args || {}
-    return fetch({
-      url: API_SUBJECT_UPDATE_WATCHED(subjectId),
-      method: 'POST',
-      data: {
-        watched_eps: chap,
-        watched_vols: vol
-      }
-    })
+    const data: Record<string, string> = {}
+    if (hasProgress(chap)) data.watched_eps = chap
+    if (hasProgress(vol)) data.watched_vols = vol
+    if (!subjectId || !Object.keys(data).length) return Promise.resolve(false)
+    return fetch({ url: API_SUBJECT_UPDATE_WATCHED(subjectId), method: 'POST', data })
   }
 
-  /** 输入框更新章节进度 */
-  doUpdateSubjectEp = (
+  /** 输入框更新章节进度，网页提交后核对本次写入的字段。 */
+  doUpdateSubjectEp = async (
     args: {
       subjectId: SubjectId
       watchedEps?: string | number
@@ -328,20 +343,38 @@ export default class Action extends Fetch {
     success?: () => void
   ) => {
     const { subjectId, watchedEps, watchedVols, noConsole = false } = args || {}
-    const query: Record<string, string | number | boolean> = {
-      referer: 'subject',
-      submit: '更新',
-      watchedeps: watchedEps
-    }
-    if (watchedVols) query.watched_vols = watchedVols
+    const userId = userStore.myUserId
+    const eps = hasProgress(watchedEps)
+    const vols = hasProgress(watchedVols)
+    if (!userId || !subjectId || (!eps && !vols)) return false
+    const data: Record<string, string | number> = { referer: 'subject', submit: '更新' }
+    if (eps) data.watchedeps = watchedEps
+    if (vols) data.watched_vols = watchedVols
 
-    return xhr(
-      {
-        url: HTML_ACTION_SUBJECT_SET_WATCHED(subjectId),
-        data: query,
-        noConsole
-      },
-      success
+    const fail = () => {
+      if (!noConsole) info('进度更新未确认，请稍后刷新查看')
+      return false
+    }
+    const result = await submitHTML({
+      url: HTML_ACTION_SUBJECT_SET_WATCHED(subjectId),
+      data,
+      noConsole
+    })
+    if (result !== 'success' || userId !== userStore.myUserId) return fail()
+    const item = await fetchCollectionSingleV0(userId, subjectId).catch(() => null)
+    if (
+      !item ||
+      userId !== userStore.myUserId ||
+      String(item.subject_id) !== String(subjectId) ||
+      (eps && item.ep_status !== Number(watchedEps)) ||
+      (vols && item.vol_status !== Number(watchedVols))
     )
+      return fail()
+    try {
+      await success?.()
+    } catch (error) {
+      logger.error('Collection', 'doUpdateSubjectEp', error)
+    }
+    return true
   }
 }

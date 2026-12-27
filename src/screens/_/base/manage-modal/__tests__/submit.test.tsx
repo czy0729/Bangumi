@@ -30,6 +30,7 @@ jest.mock('@components', () => ({
 }))
 jest.mock('@constants', () => ({
   IOS: true,
+  COLLECTION_STATUS: [{ value: 'collect' }],
   MODEL_COLLECTION_STATUS: { getLabel: () => '看过' },
   MODEL_PRIVATE: { getLabel: () => '公开', getValue: () => '0' }
 }))
@@ -43,16 +44,23 @@ jest.mock('@stores', () => ({
     r: (value: number) => value,
     create: (styles: object) => styles
   },
-  collectionStore: { collection: jest.fn(), fetchCollection: jest.fn() },
+  collectionStore: {
+    collection: jest.fn(),
+    fetchCollection: jest.fn(),
+    removeCollection: jest.fn(),
+    removeStatus: jest.fn()
+  },
   subjectStore: {},
   systemStore: { setting: {} },
-  userStore: {}
+  userStore: { myUserId: 7, tags: () => ({}), removeCollection: jest.fn() }
 }))
 jest.mock('@utils/throttle', () => jest.requireActual('@utils/throttle/timer'))
 jest.mock('@utils', () => ({
   timing: jest.fn((value: number) => value),
   feedback: jest.fn(),
   info: jest.fn(),
+  getTimestamp: () => 1,
+  setStorage: jest.fn(),
   HTMLDecode: (value: string) => value,
   getStorage: jest.fn(),
   getType: (label: string) => (label === '读过' ? 'warning' : 'main')
@@ -96,14 +104,74 @@ async function render(flip: boolean = true, id: string = '1') {
 
 beforeEach(() => {
   jest.useFakeTimers()
-  ;(collectionStore.fetchCollection as jest.Mock).mockResolvedValue(undefined)
-  submit.mockResolvedValue(true)
+  ;(collectionStore.fetchCollection as jest.Mock)
+    .mockReset()
+    .mockResolvedValueOnce({ code: 400, error: 'Nothing found' })
+  submit.mockReset().mockResolvedValue(true)
 })
 afterEach(() => {
   if (renderer) act(() => renderer.unmount())
   renderer = undefined
   jest.clearAllMocks()
   jest.useRealTimers()
+})
+
+const current = {
+  user: { id: 7 },
+  status: { type: 'collect' },
+  rating: 0,
+  tag: [],
+  comment: '',
+  private: 0
+}
+
+it.each([
+  undefined,
+  {},
+  { ...current, user: undefined },
+  { ...current, user: { id: 8 } },
+  { ...current, private: undefined },
+  { ...current, tag: null },
+  { ...current, rating: undefined },
+  { ...current, comment: undefined },
+  { code: 400, error: 'Bad request' }
+])('已预设状态但回填不完整 %j 也不提交', async data => {
+  ;(collectionStore.fetchCollection as jest.Mock).mockReset().mockResolvedValue(data)
+  await render(false)
+  await act(async () => press().onPress())
+  expect(submit).not.toHaveBeenCalled()
+  expect(close).not.toHaveBeenCalled()
+  expect(collectionStore.removeStatus).not.toHaveBeenCalled()
+})
+
+it('读取中禁止提交，本人完整空字段可以提交', async () => {
+  let resolve: (data: unknown) => void
+  ;(collectionStore.fetchCollection as jest.Mock).mockReset().mockReturnValue(
+    new Promise(done => {
+      resolve = done
+    })
+  )
+  await render(false)
+  await act(async () => press().onPress())
+  expect(submit).not.toHaveBeenCalled()
+  await act(async () => resolve(current))
+  await act(async () => press().onPress())
+  expect(submit).toHaveBeenCalledWith({
+    subjectId: '1',
+    status: 'collect',
+    rating: 0,
+    tags: '',
+    comment: '',
+    privacy: '0'
+  })
+})
+
+it('明确未收藏可新建，提交回调缺少成功结果不关窗', async () => {
+  submit.mockResolvedValueOnce(undefined)
+  await render(false)
+  await act(async () => press().onPress())
+  expect(submit).toHaveBeenCalledTimes(1)
+  expect(close).not.toHaveBeenCalled()
 })
 
 it('翻面成功展示回查状态，动画完成后停留再关窗', async () => {

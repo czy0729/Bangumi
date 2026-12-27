@@ -2,84 +2,42 @@
  * @Author: czy0729
  * @Date: 2026-08-24 12:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-24 18:47:53
+ * @Last Modified time: 2026-12-28 12:00:00
+ *
+ * 「看到」按完整正篇目录定位章节
  */
-import { resolveWatchedSort } from '../utils'
+import { resolveWatchedSort } from '@utils/subject/progress'
 
 import type { Ep } from '@stores/subject/types'
 
-/** 构造最小章节 */
-function makeEp(sort: number): Ep {
-  return {
-    id: sort,
-    sort,
-    type: 0,
-    status: 'Air',
-    name: '',
-    name_cn: '',
-    airdate: ''
-  } as unknown as Ep
+function makeEp(id: number, sort: number, type: Ep['type'] = 0) {
+  return { id, sort, type } as Ep
 }
 
-function makeEps(sorts: number[]) {
-  return sorts.map(makeEp)
-}
-
-// ==================== 普通番 (首集 < 10) ====================
-describe('resolveWatchedSort: 普通番', () => {
-  it('原始章节从 1 开始, 直接使用当前 sort', () => {
-    const displayEps = makeEps([1, 2, 3])
-    const allEps = makeEps([1, 2, 3])
-    expect(resolveWatchedSort(displayEps, allEps, 2)).toBe(2)
+describe('resolveWatchedSort', () => {
+  it('按升序正篇位置提交，保留第 0 集且不改变原始顺序', () => {
+    const eps = Object.freeze([makeEp(13, 2), makeEp(12, 1), makeEp(11, 0)])
+    expect(resolveWatchedSort(eps, 11)).toBe(1)
+    expect(resolveWatchedSort(eps, '12')).toBe(2)
+    expect(resolveWatchedSort(eps, 13)).toBe(3)
   })
 
-  it('零基番剧 (从第 0 集开始), 需要 +1', () => {
-    const displayEps = makeEps([0, 1, 2])
-    const allEps = makeEps([0, 1, 2])
-    expect(resolveWatchedSort(displayEps, allEps, 5)).toBe(6)
+  it.each([1, 2, 10, 13])('编号从 %i 开始，跳号及同号 SP 不影响正篇数量', first => {
+    const eps = [makeEp(12, first + 2), makeEp(13, first, 1), makeEp(11, first)]
+    expect(resolveWatchedSort(eps, 12)).toBe(2)
+    expect(resolveWatchedSort(eps, 13)).toBeUndefined()
   })
 
-  it('看到第 0 集, 提交 1', () => {
-    const displayEps = makeEps([0, 1, 2])
-    const allEps = makeEps([0, 1, 2])
-    expect(resolveWatchedSort(displayEps, allEps, 0)).toBe(1)
-  })
-})
-
-// ==================== 多季番 (原始首集 > 10) ====================
-describe('resolveWatchedSort: 多季番', () => {
-  it('使用当前 sort 在原始章节中的 index, 再 +1', () => {
-    const displayEps = makeEps([13, 14, 15])
-    const allEps = makeEps([13, 14, 15, 16])
-    // 点击 14, 在原始章节中 index 为 1, 原始首集非 1, 提交 2
-    expect(resolveWatchedSort(displayEps, allEps, 14)).toBe(2)
+  it('长篇使用完整目录位置', () => {
+    const eps = Array.from({ length: 100 }, (_, i) => makeEp(i + 100, i + 1))
+    expect(resolveWatchedSort(eps, 141)).toBe(42)
   })
 
-  it('原始章节中找不到时回退当前 sort', () => {
-    const displayEps = makeEps([13, 14, 15])
-    const allEps = makeEps([13, 15, 16])
-    expect(resolveWatchedSort(displayEps, allEps, 14)).toBe(14)
-  })
-})
-
-// ==================== 正常多章节番 (分页窗口首集 >= 10) ====================
-describe('resolveWatchedSort: 分页窗口', () => {
-  it('显示窗口首集 >= 10 但原始从 1 开始, 使用原始 sort', () => {
-    const displayEps = makeEps([40, 41, 42])
-    const allEps = makeEps(Array.from({ length: 100 }, (_, i) => i + 1))
-    expect(resolveWatchedSort(displayEps, allEps, 42)).toBe(42)
-  })
-
-  it('[回归] 原始章节中找不到时回退当前 sort, 不能产生 NaN', () => {
-    const displayEps = makeEps([40, 41, 42])
-    const allEps = makeEps(Array.from({ length: 100 }, (_, i) => i + 1))
-    expect(resolveWatchedSort(displayEps, allEps, 999)).toBe(999)
-  })
-})
-
-// ==================== 边界 ====================
-describe('resolveWatchedSort: 边界', () => {
-  it('空章节数据回退当前 sort', () => {
-    expect(resolveWatchedSort([], [], 3)).toBe(3)
+  it('目录为空、目标不存在或标识不明确时不回退章节编号', () => {
+    expect(resolveWatchedSort([], 3)).toBeUndefined()
+    expect(resolveWatchedSort([makeEp(1, 14)], 14)).toBeUndefined()
+    expect(resolveWatchedSort([makeEp(1, 1), makeEp(1, 2)], 1)).toBeUndefined()
+    expect(resolveWatchedSort([makeEp(0, 1)], 0)).toBeUndefined()
+    expect(resolveWatchedSort([makeEp(1, NaN), makeEp(2, 2)], 2)).toBeUndefined()
   })
 })

@@ -6,7 +6,7 @@
  *
  * initQueue / initFetch / fetchUserProgressAll 的语义:
  *  - initQueue true: 本次成功 (用户确实没有在看收藏时同样 true, 由 _ok 区分), 不会重新授权
- *  - initQueue false: 列表为空且本次没有拿到有效响应 (请求失败 / 授权过期), 走原有的重新授权分支
+ *  - initQueue false: 仅当前令牌已确认失效时重新授权
  *  - fetchUserProgressAll: 全量收视进度刷新, 节流时间戳仅在成功后写入, 失败允许下一周期重试
  *
  * 旧实现把「列表为空」直接当成授权过期的信号, 于是 0 在看用户每次冷启动都重新授权一次
@@ -76,6 +76,7 @@ import Fetch from '../fetch'
 
 const mockUserStore = userStore as unknown as {
   isWebLogin: boolean
+  tokenExpired: boolean
   fetchCollection: jest.Mock
   reOauth: jest.Mock
 }
@@ -97,6 +98,7 @@ function createContext(overrides: Record<string, unknown> = {}, keepInitQueue: b
 beforeEach(() => {
   jest.clearAllMocks()
   mockUserStore.isWebLogin = true
+  mockUserStore.tokenExpired = false
   mockUserStore.reOauth.mockResolvedValue(true)
 })
 
@@ -182,8 +184,20 @@ describe('initFetch', () => {
     expect($.fetchCollectionTimelines).not.toHaveBeenCalled()
   })
 
-  it('拿不到收藏数据 (initQueue false): 重新授权, 成功后强制重建全量进度任务并重新拉取数据', async () => {
+  it('收藏和进度请求失败但未确认令牌失效时不重新授权', async () => {
+    const $ = createContext({}, true)
+    mockUserStore.fetchCollection.mockResolvedValue(null)
+    await $.initFetch(true)
+    expect(mockUserStore.reOauth).not.toHaveBeenCalled()
+  })
+
+  it('明确令牌过期时重新授权并强制重建全量进度任务', async () => {
     const $ = createContext()
+    mockUserStore.tokenExpired = true
+    mockUserStore.reOauth.mockImplementationOnce(async () => {
+      mockUserStore.tokenExpired = false
+      return true
+    })
     $.initQueue = jest.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true)
     const fetchUserProgressAllSpy = jest.spyOn($, 'fetchUserProgressAll')
     $.fetchUserProgress = jest.fn(async () => [])
@@ -308,8 +322,9 @@ describe('fetchUserProgressAll', () => {
     expect($.fetchUserProgress).toHaveBeenCalledTimes(2)
 
     resolveOld([])
-    await expect(first).resolves.toBe(true)
+    await expect(first).resolves.toBe(false)
     await expect(second).resolves.toBe(true)
+    expect($.setState).toHaveBeenCalledTimes(1)
     // 旧任务迟到的 finally 不会误清新任务的缓存标记
     expect($.userProgressAllTask).toBeNull()
   })

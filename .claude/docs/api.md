@@ -2,7 +2,7 @@
 
 ## 两种请求方式
 
-- **`fetchAPI()`** — JSON API 调用，自动附加 Authorization header，支持重试
+- **`fetchAPI()`** — JSON API 调用，自动附加 Authorization header，支持重试。非 2xx JSON 返回错误体，仅当前请求所用令牌仍有效时标记授权过期。`preserveNull: true` 保留 HTTP 200 的顶层 JSON `null`，用于区分无进度与请求失败。
 - **`fetchHTML()`** — HTML 页面抓取，携带 cookies，支持代理，cheerio 解析
 
 ## HTML 解析引擎

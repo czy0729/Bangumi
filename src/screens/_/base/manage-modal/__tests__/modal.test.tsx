@@ -41,6 +41,7 @@ jest.mock('@constants/device', () => ({ PAD: false }))
 jest.mock('@constants', () => ({
   IOS: true,
   H: 3600,
+  COLLECTION_STATUS: [{ value: 'collect' }],
   MODEL_PRIVATE: { getValue: () => '0' },
   MODEL_SUBJECT_TYPE: { getLabel: () => 'anime' }
 }))
@@ -56,6 +57,7 @@ jest.mock('@utils', () => ({
   t2s: (text: string) => text,
   detectSensitiveWords: () => ['提示一', '提示二']
 }))
+jest.mock('@utils/throttle', () => jest.requireActual('@utils/throttle/timer'))
 jest.mock('@utils/hooks', () => ({
   useKeyboardHide: jest.fn(),
   useStableFn: jest.requireActual('@utils/hooks/useStableFn').default
@@ -122,6 +124,7 @@ const { create, act } = jest.requireActual('react-test-renderer')
 const cached = {
   _loaded: 1,
   user: { id: 7 },
+  status: { type: 'collect' },
   rating: 8,
   tag: ['A', 'B'],
   comment: '原文',
@@ -337,7 +340,7 @@ it('快速切换条目时不串值，旧请求和当前回填均不覆盖新评�
   expect(node('Mask').props.onPress).toBeUndefined()
   await act(async () => requests[0](cached))
   expect(node('Stars').props.value).toBe(0)
-  await act(async () => requests[1]({ rating: 6, tag: ['C'], comment: '服务器' }))
+  await act(async () => requests[1]({ ...cached, rating: 6, tag: ['C'], comment: '服务器' }))
   expect(node('Stars').props.value).toBe(6)
   expect(tagsInput().props.value).toBe('C')
   expect(node(CommentInput).props.comment).toBe('编辑中')

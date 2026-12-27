@@ -61,6 +61,7 @@
   - 普通接口：成功响应后 `mark(key)`；若数据层按 `_loaded` 更新（如 `subjectStore.fetchSubject`、`fetchSubjectFromHTML`），记录请求前 `startedAt`，确认状态 `_loaded >= startedAt` 后再 `mark`，避免响应无变化未写入 `_loaded` 时被误节流
   - 404 表示条目确定无数据：可按空结果落盘并 `mark`
   - 非 404 网络错误、超时、JSON 解析异常、配额不足：`return false`，不 `mark`、不覆盖已有状态
+- `user.reOauth` 按账号合并并发授权，成功更新令牌后进入 1 分钟内存冷却。
 - **快照 / 缓存命中按数据自身时间 `mark`**
   - 例如 `anitabi` / `vib` 的云端快照命中：`mark('vib', key, Number(snapshot._loaded))`，且状态 `_loaded` 保持快照时间；不要用当前时间重新起算，否则旧快照可用窗口会被放大到接近 `2 × ttl`
   - 快照缺字段需要后台补抓时，补抓成功后再用当前时间 `mark`

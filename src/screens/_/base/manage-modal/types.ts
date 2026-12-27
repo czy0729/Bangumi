@@ -47,6 +47,9 @@ export type UseManageModalArgs = Pick<
 export type State = Partial<{
   focus: boolean
   activeId: SubjectId | null
+
+  /** 本轮完整回填或确认未收藏的账号 */
+  readyUser: string
   defaultPrivacy: Private
   fetching: boolean
   rating: number

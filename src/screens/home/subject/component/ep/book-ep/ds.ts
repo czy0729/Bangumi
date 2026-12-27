@@ -20,8 +20,8 @@ export const COMPONENT_MAIN = rc(COMPONENT)
 
 export const DEFAULT_PROPS = {
   styles: {} as ReturnType<typeof memoStyles>,
-  chap: '0' as $['state']['chap'],
-  vol: '0' as $['state']['vol'],
+  chap: '' as $['state']['chap'],
+  vol: '' as $['state']['vol'],
   book: {} as $['subjectFormHTML']['book'],
   comicLength: 0 as number,
   status: {

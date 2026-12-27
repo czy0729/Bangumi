@@ -20,8 +20,8 @@ function BookEpWrap({ onScrollIntoViewIfNeeded }: Props) {
   return (
     <BookEp
       styles={memoStyles()}
-      chap={isCollected ? $.state.chap : '0'}
-      vol={isCollected ? $.state.vol : '0'}
+      chap={isCollected ? $.state.chap : ''}
+      vol={isCollected ? $.state.vol : ''}
       book={$.subjectFormHTML.book}
       comicLength={$.comic.length}
       status={$.collection.status}

@@ -59,10 +59,21 @@ export default class Computed extends State implements StoreConstructor<typeof S
     return (this.state.collection[subjectId] || {}) as Collection
   })
 
+  /** 未筛选列表沿用原有存储键 */
+  protected userCollectionsKey(
+    userId: UserId,
+    subjectType: SubjectType,
+    type: CollectionStatus,
+    tag: string = ''
+  ) {
+    const key = [userId || userStore.myUserId, subjectType, type].join('|')
+    return tag ? `${key}|${tag}` : key
+  }
+
   /** 用户收藏概览 */
   private _userCollections = computedFn(
-    (userId: UserId, subjectType: SubjectType, type: CollectionStatus) => {
-      const ITEM_KEY = [userId || userStore.myUserId, subjectType, type].join('|')
+    (userId: UserId, subjectType: SubjectType, type: CollectionStatus, tag: string) => {
+      const ITEM_KEY = this.userCollectionsKey(userId, subjectType, type, tag)
       return (this.state.userCollections[ITEM_KEY] || LIST_EMPTY) as UserCollections
     }
   )
@@ -137,9 +148,14 @@ export default class Computed extends State implements StoreConstructor<typeof S
   }
 
   /** 用户收藏概览 */
-  userCollections(userId: UserId, subjectType: SubjectType, type: CollectionStatus) {
+  userCollections(
+    userId: UserId,
+    subjectType: SubjectType,
+    type: CollectionStatus,
+    tag: string = ''
+  ) {
     this.init('userCollections', true)
-    return this._userCollections(userId, subjectType, type)
+    return this._userCollections(userId, subjectType, type, tag)
   }
 
   /** 用户收藏概览 (照片墙专用) */

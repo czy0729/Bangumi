@@ -5,6 +5,7 @@
  * @Last Modified time: 2026-11-16 06:38:46
  */
 import { collectionStore, userStore } from '@stores'
+import { isCollection, isNotCollected } from '@stores/collection/common'
 import { confirmDanger, feedback, info, sleep } from '@utils'
 import { logger } from '@utils/dev'
 import { t } from '@utils/fetch'
@@ -13,22 +14,15 @@ import { MODEL_COLLECTION_STATUS, MODEL_EP_STATUS } from '@constants'
 import { COMPONENT } from '../../ds'
 import Social from './social'
 
-import type {
-  CollectionStatus,
-  CollectionStatusCn,
-  EpStatus,
-  Id,
-  RatingStatus,
-  SubjectId
-} from '@types'
+import type { CollectionStatus, EpStatus, Id, RatingStatus, SubjectId } from '@types'
 
 /** 收藏管理 */
 export default class Collection extends Social {
   /** 管理收藏 */
   doUpdateCollection = async (values: Parameters<typeof collectionStore.doUpdateCollection>[0]) => {
+    if (this.state.disabled || this.subjectId != values.subjectId) return 'failed' as const
     let submitted = false
     try {
-      this.prepareFlip()
       this.setState({
         disabled: true
       })
@@ -46,6 +40,7 @@ export default class Collection extends Social {
         // 提交已确认成功, 后续同步失败只记日志, 不改变结果
         const report = (error: unknown) => logger.error(COMPONENT, 'doUpdateCollection', error)
 
+        this.prepareFlip()
         collectionStore.fetchCollection(this.subjectId).catch(report)
         collectionStore.fetchCollectionStatusQueue([this.subjectId]).catch(report)
 
@@ -86,17 +81,16 @@ export default class Collection extends Social {
     { eps, vol }: { eps?: string | number; vol?: string | number },
     isNeedFeedback: boolean = false
   ) => {
-    const submit = () => {
+    const submit = async () => {
       try {
-        this.prepareEpsFlip()
-
-        collectionStore.doUpdateSubjectEp(
+        await collectionStore.doUpdateSubjectEp(
           {
             subjectId: this.subjectId,
             watchedEps: eps,
             watchedVols: vol
           },
           async () => {
+            this.prepareEpsFlip()
             await this.refreshProgress()
             await this.fetchSubjectFromHTML(true, false)
 
@@ -124,7 +118,7 @@ export default class Collection extends Social {
       }
     }
 
-    if (Number(eps) === 0 && (this.type === '动画' || this.type === '三次元')) {
+    if (/^0+$/.test(String(eps)) && (this.type === '动画' || this.type === '三次元')) {
       confirmDanger('进度更新为 0 的同时会清空所有章节状态，确定？', submit)
       return
     }
@@ -140,6 +134,10 @@ export default class Collection extends Social {
   }>) => {
     try {
       const userProgress = this.userProgress
+      if (!id || !userProgress?._loaded) {
+        info('进度尚未确认，请刷新后重试')
+        return
+      }
       let status: EpStatus
       if (userProgress[id]) {
         // 已观看 -> 撤销
@@ -149,12 +147,16 @@ export default class Collection extends Social {
         status = MODEL_EP_STATUS.getValue<EpStatus>('看过')
       }
 
-      await userStore.doUpdateEpStatus({
+      const success = await userStore.doUpdateEpStatus({
         id,
         status
       })
+      if (success !== true) {
+        info('更新失败，请重试')
+        return
+      }
+      this.prepareEpsFlip()
       feedback()
-
       this.refreshProgress()
 
       t('条目.章节按钮长按', {
@@ -165,82 +167,48 @@ export default class Collection extends Social {
     }
   }
 
-  /** 删除收藏 */
+  /** 删除收藏，XHR 成功或失败均以回查结果为准。 */
   doEraseCollection = async () => {
+    const { subjectId } = this
     const { formhash } = this.subjectFormHTML
-    if (!formhash) return
+    const userId = userStore.myUserId
+    if (!formhash || !subjectId || !userId || this.state.disabled) return
 
+    this.setState({ disabled: true })
     try {
-      this.setState({
-        disabled: true
+      await new Promise<void>((resolve, reject) => {
+        const timeout = setTimeout(resolve, 15000)
+        const finish = () => {
+          clearTimeout(timeout)
+          resolve()
+        }
+        userStore.doEraseCollection({ subjectId, formhash }, finish, finish).catch(error => {
+          clearTimeout(timeout)
+          reject(error)
+        })
       })
 
-      // 接口状态不可靠 (代理返回 500 时实际也可能已删除), 报错分支由回查的实际收藏状态决定结果
-      await userStore.doEraseCollection(
-        {
-          subjectId: this.subjectId,
-          formhash
-        },
-        this.onEraseCollection,
-        this.onEraseCollectionFail
-      )
-    } catch (error) {
-      logger.error(COMPONENT, 'doEraseCollection', error)
-      info('删除失败，请重试')
-    }
-
-    this.setState({
-      disabled: false
-    })
-  }
-
-  /** 删除后先本地生效并反馈, 再回查纠正 (代理返回 500 时实际也可能已删除) */
-  private onEraseCollection = async () => {
-    try {
-      const { subjectId } = this
+      const status = await this.fetchErasedStatus(subjectId)
+      if (status === null || userId !== userStore.myUserId) {
+        info('删除结果未确认，请稍后刷新查看')
+        return
+      }
+      if (status) {
+        info('删除未生效，请重试')
+        return
+      }
 
       collectionStore.removeCollection(subjectId)
       collectionStore.removeStatus(subjectId)
       userStore.removeCollection(subjectId)
       feedback()
-
-      const status = await this.fetchErasedStatus(subjectId)
-      // 回查失败: 保持乐观结果, 不提示也不上报埋点
-      if (status === null) return
-
-      if (status) {
-        // 回查仍有收藏: 网页提交未真正生效, 恢复本地状态并提示重试
-        this.restoreCollection(subjectId, status)
-        info('删除未生效，请重试')
-        return
-      }
-
       info('已删除收藏')
       t('条目.删除收藏', { subjectId })
     } catch (error) {
       logger.error(COMPONENT, 'doEraseCollection', error)
-    }
-  }
-
-  /** 删除接口报错: 不提示, 回查实际收藏状态, 已无收藏即视为删除成功 */
-  private onEraseCollectionFail = async () => {
-    try {
-      const { subjectId } = this
-
-      const status = await this.fetchErasedStatus(subjectId)
-      if (status === null) return
-
-      if (status) {
-        info('删除失败，请重试')
-        return
-      }
-
-      collectionStore.removeCollection(subjectId)
-      collectionStore.removeStatus(subjectId)
-      userStore.removeCollection(subjectId)
-      t('条目.删除收藏', { subjectId })
-    } catch (error) {
-      logger.error(COMPONENT, 'doEraseCollection', error)
+      info('删除结果未确认，请稍后刷新查看')
+    } finally {
+      this.setState({ disabled: false })
     }
   }
 
@@ -251,7 +219,10 @@ export default class Collection extends Social {
     const read = async () => {
       try {
         const collection = await collectionStore.fetchCollection(subjectId)
-        return collection?.status?.type || ('' as const)
+        if (isNotCollected(collection)) return '' as const
+        if (!isCollection(collection) || String(collection.user?.id) !== String(userStore.myUserId))
+          return null
+        return collection.status.type || null
       } catch (error) {
         logger.error(COMPONENT, 'doEraseCollection', error)
         return null
@@ -266,22 +237,4 @@ export default class Collection extends Social {
     await sleep(600)
     return (await read()) ?? first
   }
-
-  /** 恢复回查到的收藏状态, collectionStatus 被 removeStatus 清空需单独写回 */
-  private restoreCollection = (subjectId: SubjectId, status: CollectionStatus) => {
-    collectionStore.setState({
-      collectionStatus: {
-        [subjectId]: MODEL_COLLECTION_STATUS.getLabel<CollectionStatusCn>(status)
-      }
-    })
-    collectionStore.save('collectionStatus')
-
-    if (String(status) === String(MODEL_COLLECTION_STATUS.getValue('在看'))) {
-      userStore.addCollection(subjectId).catch(error => {
-        logger.error(COMPONENT, 'doEraseCollection', error)
-      })
-    }
-  }
-
-  /** 翻译简介 */
 }

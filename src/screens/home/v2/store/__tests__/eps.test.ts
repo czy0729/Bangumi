@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-10-08 12:00:00
  */
-import { getAiredCount, getCurrentOnAir } from '../utils/eps'
+import { getAiredCount, getCurrentOnAir, getEpsNoSp, getNextWatchEp } from '../utils/eps'
 
 import type { Ep } from '@stores/subject/types'
 
@@ -20,6 +20,22 @@ function makeEp(sort: number, status: Ep['status'] = 'Air'): Ep {
     airdate: ''
   } as unknown as Ep
 }
+
+describe('getNextWatchEp', () => {
+  it('未看目标按正篇排序取首个缺口，保留第 0 集，全部看过时无目标', () => {
+    const first = { ...makeEp(0), id: 10 }
+    const next = { ...makeEp(1), id: 11 }
+    const last = { ...makeEp(2), id: 12 }
+    const sp = { ...makeEp(0), id: 13, type: 1 as const }
+    const eps = getEpsNoSp([last, sp, next, first])
+    expect(getNextWatchEp(eps, { _loaded: 1 })).toBe(first)
+    const watched = { _loaded: 1, 10: '看过', 12: '看过' } as const
+    expect(getNextWatchEp(eps, watched)).toBe(next)
+    expect(getNextWatchEp(eps, { ...watched, 11: '看过' })).toEqual({})
+    expect(getNextWatchEp(eps, { ...watched, 11: '抛弃' })).toEqual({})
+    expect(getNextWatchEp(eps, { _loaded: 1, 10: '想看', 11: '抛弃' })).toBe(last)
+  })
+})
 
 describe('getAiredCount', () => {
   it('空章节返回 0', () => {

@@ -112,7 +112,39 @@ describe('fetchAPI', () => {
     expect(result).toEqual({ a: '', b: { c: '' } })
   })
 
+  it('仅在显式请求时区分 HTTP 200 的 null 与空字符串', async () => {
+    for (const body of [null, '', null]) {
+      fetchMock.mockResolvedValueOnce({ ...response(body), status: 200 })
+    }
+    const args = { url: '/progress', preserveNull: true }
+    await expect(fetchAPI(args)).resolves.toBeNull()
+    await expect(fetchAPI(args)).resolves.toBe('')
+    await expect(fetchAPI({ url: '/progress' })).resolves.toBe('')
+  })
+
+  it('HTTP 错误没有 error 字段时仍返回失败', async () => {
+    fetchMock.mockResolvedValueOnce({ ...response({ message: 'busy' }), status: 503 })
+    await expect(fetchAPI({ url: '/collection' })).resolves.toMatchObject({
+      code: 503,
+      error: expect.any(String)
+    })
+  })
+
+  it('旧令牌的迟到响应不标记新会话过期', async () => {
+    const accessToken = { access_token: 'old', token_type: 'Bearer' }
+    syncUserStoreMock.mockReturnValue({ accessToken, setOutdate })
+    fetchMock.mockResolvedValueOnce(response({ code: 401, error: 'invalid_token' }))
+    const task = fetchAPI({ url: '/progress' })
+    accessToken.access_token = 'new'
+    await task
+    expect(setOutdate).not.toHaveBeenCalled()
+  })
+
   it('invalid_token 时标记登录过期并返回错误体', async () => {
+    syncUserStoreMock.mockReturnValue({
+      accessToken: { access_token: 'abc', token_type: 'Bearer' },
+      setOutdate
+    })
     fetchMock.mockResolvedValueOnce(response({ code: 401, error: 'invalid_token', request: 'r' }))
 
     const result = await fetchAPI({ url: 'https://api.bgm.tv/x' })

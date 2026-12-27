@@ -51,13 +51,13 @@ export default class Fetch extends Extend {
     const data = await subjectStore.fetchSubjectFromHTML(this.subjectId, autoPrevent)
     if (Number(data?._loaded || 0) >= startedAt) {
       await this.throttle.mark('html', this.subjectId)
+      const { watchedEps, book } = data
+      this.setState({
+        watchedEps: watchedEps ?? '',
+        chap: book?.chap ?? '',
+        vol: book?.vol ?? ''
+      })
     }
-    const { watchedEps, book } = data
-    this.setState({
-      watchedEps: watchedEps || '0',
-      chap: book.chap || '0',
-      vol: book.vol || '0'
-    })
     return data
   }
 

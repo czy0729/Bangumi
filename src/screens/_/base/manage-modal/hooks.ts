@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { BackHandler } from 'react-native'
 import { collectionStore, systemStore, userStore } from '@stores'
+import { isCollection } from '@stores/collection/common'
 import { getStorage, getTimestamp, info } from '@utils'
 import useStableFn from '@utils/hooks/useStableFn'
 import { logger } from '@utils/dev'
@@ -24,12 +25,16 @@ import type { State, UseManageModalArgs } from './types'
 function openForm(prev: State, subjectId: State['activeId'], status: State['status']): State {
   const data = collectionStore.collection(subjectId)
   const cached =
-    data?._loaded && data.user?.id && String(data.user.id) === String(userStore.myUserId)
+    isCollection(data) &&
+    data._loaded &&
+    data.user?.id &&
+    String(data.user.id) === String(userStore.myUserId)
       ? data
       : undefined
   return {
     ...prev,
     activeId: subjectId,
+    readyUser: '',
     focus: false,
     fetching: false,
     submitting: false,
@@ -95,7 +100,6 @@ export function useManageModal({
   )
 
   const commentRef = useRef<InputInstance>(null)
-  const fetchedRef = useRef(false)
   const submittedRef = useRef(false)
   const closedRef = useRef(false)
   const stateRef = useRef(state)
@@ -122,8 +126,12 @@ export function useManageModal({
     if (!visible || state.flipLabel || state.submitting || pendingKey.current === state.flipKey)
       return
     const { rating, tags, comment, status } = state
-    if (!fetchedRef.current && !status) {
-      info('收藏数据仍在获取中，请稍等')
+    if (!state.readyUser || state.readyUser !== String(userStore.myUserId)) {
+      info('收藏数据尚未确认，请稍后重试或重新打开')
+      return
+    }
+    if (!status) {
+      info('请选择收藏状态')
       return
     }
 
@@ -183,7 +191,7 @@ export function useManageModal({
   useEffect(() => {
     if (!visible) return
     submittedRef.current = false
-    fetchedRef.current = false
+    closedRef.current = false
     const initial = stateRef.current
     let active = true
     openCollection({
@@ -194,7 +202,6 @@ export function useManageModal({
         active &&
         stateRef.current.activeId === subjectId &&
         stateRef.current.flipKey === initial.flipKey,
-      fetchedRef,
       handleClose,
       updateState,
       fetchUserTags: async () => {
@@ -217,8 +224,12 @@ export function useManageModal({
       (systemStore.setting.autoCompleteEps && (type === 'anime' || type === 'real')) ||
       (systemStore.setting.autoCompleteBooks && type === 'book')
     ) {
+      const { flipKey, readyUser } = stateRef.current
       setTimeout(() => {
-        autoCompleteEps(subjectId, type, onAutoCompleteEps)
+        if (stateRef.current.flipKey !== flipKey || readyUser !== String(userStore.myUserId)) return
+        autoCompleteEps(subjectId, type, onAutoCompleteEps).catch(error =>
+          logger.error(COMPONENT, 'autoCompleteEps', error)
+        )
       }, 320)
     }
   }, [visible, subjectId, type, onAutoCompleteEps])

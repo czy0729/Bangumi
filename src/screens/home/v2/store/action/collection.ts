@@ -7,13 +7,13 @@
  * 首页收藏操作: 条目收藏状态修改
  */
 import { collectionStore, userStore } from '@stores'
-import { feedback } from '@utils'
+import { feedback, info } from '@utils'
 import { t } from '@utils/fetch'
 import { webhookCollection, webhookEp } from '@utils/webhooks'
 import { MODEL_COLLECTION_STATUS, MODEL_EP_STATUS } from '@constants'
 import Ui from './ui'
 
-import type { EpStatus, RatingStatus, SubjectId } from '@types'
+import type { EpId, EpStatus, RatingStatus, SubjectId } from '@types'
 
 export default class Collection extends Ui {
   /** 管理收藏 */
@@ -37,82 +37,56 @@ export default class Collection extends Ui {
     t('首页.管理收藏', {
       subjectId: values.subjectId
     })
+    return 'success' as const
   }
 
-  /** 观看下一章节 */
-  doWatchedNextEp = async (subjectId: SubjectId) => {
-    const state = this.itemState(subjectId)
-    if (state.doing) {
-      /**
-       * 若干秒后没有状态变化强制还原, 以避免网络出错导致没有复原
-       * 也有可能是上次在请求时, 销毁了程序导致保存了错误的状态
-       */
-      setTimeout(() => {
-        const state = this.itemState(subjectId)
-        if (state.doing) {
-          this.setState({
-            item: {
-              [subjectId]: {
-                ...state,
-                doing: false
-              }
-            }
-          })
-        }
-      }, 2000)
-      return
-    }
+  /** 仅锁定本次会话内进行中的请求 */
+  private readonly watchingNext = new Set<string>()
 
-    this.setState({
-      item: {
-        [subjectId]: {
-          ...state,
-          doing: true
-        }
+  /** 观看按钮显示的下一章节 */
+  doWatchedNextEp = async (subjectId: SubjectId, id: EpId) => {
+    const key = String(subjectId)
+    if (this.watchingNext.has(key) || !/^[1-9]\d*$/.test(String(id))) return
+
+    this.watchingNext.add(key)
+    try {
+      const data = await this.fetchUserProgress(subjectId)
+      const progress = Array.isArray(data) ? data[0] : data
+      if (String(progress?.subject_id) !== key || !Array.isArray(progress?.eps)) {
+        info('无法确认进度，请刷新后重试')
+        return
       }
-    })
-
-    // 更新最新章节数据
-    await this.fetchUserProgress(subjectId)
-    this.prepareEpsFlip(subjectId)
-
-    const { id } = this.nextWatchEp(subjectId)
-    await userStore.doUpdateEpStatus({
-      id,
-      status: MODEL_EP_STATUS.getValue<EpStatus>('看过')
-    })
-
-    t('首页.观看下一章节', {
-      subjectId
-    })
-
-    this.setState({
-      item: {
-        [subjectId]: {
-          ...state,
-          doing: false
-        }
+      if (String(this.nextWatchEp(subjectId).id) !== String(id)) {
+        info('下一章节已变化，请重新选择')
+        return
       }
-    })
-    userStore.fetchCollectionSingle(subjectId, undefined, true)
 
-    // 震动反馈是使用翻转按钮触发的, 若没有展开则没有渲染按钮组件, 需要主动触发
-    if (state.expand) {
-      this.fetchUserProgress(subjectId)
-    } else {
-      await this.fetchUserProgress(subjectId)
-      feedback()
-    }
-
-    webhookEp(
-      {
-        status: 'watched',
+      const success: boolean = await userStore.doUpdateEpStatus({
         id,
-        batch: false
-      },
-      this.subject(subjectId),
-      userStore.userInfo
-    )
+        status: MODEL_EP_STATUS.getValue<EpStatus>('看过')
+      })
+      if (success !== true) {
+        info('进度更新未确认，请刷新后重试')
+        return
+      }
+
+      this.prepareEpsFlip(subjectId)
+      userStore.fetchCollectionSingle(subjectId)
+      webhookEp(
+        { status: 'watched', id, batch: false },
+        this.subject(subjectId),
+        userStore.userInfo
+      )
+      t('首页.观看下一章节', { subjectId })
+
+      await this.fetchUserProgress(subjectId)
+      // 展开时由章节翻转按钮触发震动
+      if (!this.itemState(subjectId).expand) feedback()
+    } catch {
+      info('无法确认进度，请刷新后重试')
+    } finally {
+      this.watchingNext.delete(key)
+    }
   }
 
   /** 更新书籍下一个章节 */
@@ -121,30 +95,32 @@ export default class Collection extends Ui {
     epStatus?: string | number,
     volStatus?: string | number
   ) => {
-    collectionStore.doUpdateSubjectEp(
-      {
-        subjectId,
-        watchedEps: epStatus,
-        watchedVols: volStatus
-      },
-      () => {
-        feedback()
-        userStore.fetchCollectionSingle(subjectId)
-        webhookEp(
-          {
-            status: 'watched',
-            sort: epStatus,
-            vols: volStatus,
-            batch: false
-          },
-          this.subject(subjectId),
-          userStore.userInfo
-        )
-      }
-    )
+    const current = this.collectionMap[subjectId]
+    const changeChap = epStatus !== current?.ep_status
+    const changeVol = volStatus !== current?.vol_status
+    const previous = changeChap ? current?.ep_status : current?.vol_status
+    const next = changeChap ? epStatus : volStatus
+    if (
+      changeChap === changeVol ||
+      !Number.isSafeInteger(previous) ||
+      previous < 0 ||
+      next !== previous + 1
+    ) {
+      info('无法确认进度，请刷新后重试')
+      return
+    }
 
-    t('首页.更新书籍下一个章节', {
-      subjectId
+    const watchedEps = changeChap ? next : undefined
+    const watchedVols = changeVol ? next : undefined
+    collectionStore.doUpdateSubjectEp({ subjectId, watchedEps, watchedVols }, () => {
+      feedback()
+      userStore.fetchCollectionSingle(subjectId)
+      webhookEp(
+        { status: 'watched', sort: watchedEps, vols: watchedVols, batch: false },
+        this.subject(subjectId),
+        userStore.userInfo
+      )
+      t('首页.更新书籍下一个章节', { subjectId })
     })
   }
 }

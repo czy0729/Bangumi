@@ -23,7 +23,7 @@ import { COMPONENT_MAIN, DEFAULT_PROPS } from './ds'
 const Ep = memo(
   ({
     styles,
-    watchedEps = '0',
+    watchedEps = '',
     totalEps = '0',
     onAirCustom = {},
     status = {
@@ -80,8 +80,8 @@ const Ep = memo(
                       style={styles.inputRaw}
                       pointerEvents='box-none'
                       keyboardType='numeric'
-                      value={String(watchedEps || '')}
-                      placeholder={String(watchedEps || '0')}
+                      value={String(watchedEps ?? '')}
+                      placeholder='—'
                       editable={canSubmit}
                       clearButtonMode='never'
                       returnKeyType='done'

@@ -63,21 +63,12 @@ export default class FetchInit extends FetchMisc {
     const needFullFetch =
       refresh || getTimestamp() - _loaded > D * 6 || !this.collection.list.length
 
-    if (!needFullFetch) {
-      // 不需要全刷新也至少刷新首屏
-      const result = await this.fetchCollectionTimelines()
-      this.initQueue(6, userProgressAllTask, generation).catch(error => {
-        logger.error(NAMESPACE, 'initQueue', error)
-      })
-      return result
-    }
-
     let queued: boolean | 'busy'
     try {
-      queued = await this.initQueue(undefined, userProgressAllTask, generation)
+      queued = await this.initQueue(needFullFetch ? undefined : 6, userProgressAllTask, generation)
     } catch (error) {
       logger.error(NAMESPACE, 'initQueue', error)
-      return true
+      return false
     }
 
     // 已有队列在跑: 本次没有真正排队, 也不需要再拉收藏时间线
@@ -88,29 +79,26 @@ export default class FetchInit extends FetchMisc {
       return true
     }
 
-    // 可能是 access_token 过期了, 需要重新刷新 access_token
-    if (!userStore.isWebLogin || reOauthing) return true
+    if (!userStore.isWebLogin || !userStore.tokenExpired || reOauthing) return false
 
     reOauthing = true
-    const authorized = await userStore.reOauth()
-    reOauthing = false
-    if (!authorized) return true
-
-    // oauth 成功后重新刷新数据, 全量进度同样需要重新拉取
-    // (不传任务时队列会对每条收藏各发一次进度请求, 收藏多时请求量大且易触发限流)
-    feedback()
-    info('重新授权成功')
-    t('其他.重新授权')
-
-    let result: boolean | 'busy'
     try {
-      result = await this.initQueue(undefined, this.fetchUserProgressAll(true), generation)
+      if (!(await userStore.reOauth()) || generation !== this.queueGeneration) return false
+      const result = await this.initQueue(undefined, this.fetchUserProgressAll(true), generation)
+      if (result !== true || generation !== this.queueGeneration || userStore.tokenExpired)
+        return false
+
+      feedback()
+      info('重新授权成功')
+      t('其他.重新授权')
+      this.fetchCollectionTimelines()
+      return true
     } catch (error) {
       logger.error(NAMESPACE, 'initQueue', error)
-      result = true
+      return false
+    } finally {
+      reOauthing = false
     }
-    if (result !== 'busy') this.fetchCollectionTimelines()
-    return result
   }
 
   /** 初始化进度和条目等数据 */
@@ -127,10 +115,8 @@ export default class FetchInit extends FetchMisc {
         : Promise.resolve(false)
     ])
 
-    // 网络等待期间登录态切换: 这次拿到的收藏属于旧账号, 不能再驱动队列 (也不能返回 false 触发重新授权)
-    // 注意 userStore.fetchCollection 已在等待期间写入 collection, 这里只保证不用旧数据驱动队列,
-    // 列表在下一次成功拉取前可能短暂显示旧账号数据 (跨模块的写入校验不在本页面处理)
     if (generation !== this.queueGeneration) return 'busy'
+    if (userStore.tokenExpired) return false
 
     // 本次请求确实成功 (拿到过有效响应), 只是在看收藏为空: 用户是真的 0 在看, 授权正常, 不能当成过期
     // (_ok 缺失表示旧缓存或请求失败, 落回原有分支)

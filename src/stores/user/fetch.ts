@@ -4,10 +4,8 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-16 00:00:00
  */
-import { toJS } from 'mobx'
 import { getTimestamp, HTMLDecode, HTMLTrim } from '@utils'
 import fetch, { fetchHTML } from '@utils/fetch'
-import { fetchCollectionSingleV0, fetchCollectionV0, fetchUserProgressV0 } from '@utils/fetch.v0'
 import { onlines, report } from '@utils/kv'
 import {
   API_ACCESS_TOKEN,
@@ -15,7 +13,6 @@ import {
   API_USER_COLLECTIONS,
   API_USER_COLLECTIONS_STATUS,
   API_USER_INFO,
-  API_USER_PROGRESS,
   APP_ID,
   APP_SECRET,
   HTML_PM,
@@ -26,7 +23,6 @@ import {
   HTML_USER_SETTING,
   HTML_USERS,
   LIST_EMPTY,
-  MODEL_COLLECTION_STATUS,
   URL_OAUTH_REDIRECT
 } from '@constants'
 import {
@@ -36,21 +32,14 @@ import {
   cheerioTags,
   cheerioUserSetting
 } from './common'
-import Computed from './computed'
 import { DEFAULT_SCOPE, NAMESPACE } from './init'
+import Progress from './progress'
 
-import type {
-  CollectionStatusCn,
-  Id,
-  ResponseUserProgress,
-  SubjectId,
-  SubjectType,
-  UserId
-} from '@types'
+import type { Id, SubjectId, SubjectType, UserId } from '@types'
 import type { UserInfo } from './init'
-import type { PmType, UserProgress } from './types'
+import type { PmType } from './types'
 
-export default class Fetch extends Computed {
+export default class Fetch extends Progress {
   /**
    * 获取授权信息
    * @param {*} code 回调获取的 code
@@ -106,133 +95,6 @@ export default class Fetch extends Computed {
         namespace: NAMESPACE
       }
     )
-  }
-
-  /** 获取在看收藏 (新 API, 取代 userCollection) */
-  fetchCollection = async (userId: UserId = this.myId) => {
-    const collection = await fetchCollectionV0(userId)
-
-    // 本次没有任何有效响应: 可能是 access_token 过期或网络失败, 保留本地缓存
-    if (!collection._ok && !collection.list.length) return null
-
-    // 部分类型请求失败时列表残缺, 按 subject_type 补齐本地缓存中的旧条目
-    if (collection._failedTypes?.length) {
-      const failed = new Set(collection._failedTypes.map(String))
-      const ids = new Set(collection.list.map(item => item.subject_id))
-      toJS(this.collection).list.forEach(item => {
-        if (!ids.has(item.subject_id) && failed.has(String(item.subject?.type))) {
-          collection.list.push(item)
-        }
-      })
-    }
-
-    this.setState({
-      collection
-    })
-
-    this.save('collection')
-    return collection
-  }
-
-  /** 获取并更新单个在看收藏 */
-  fetchCollectionSingle = async (
-    subjectId: SubjectId,
-    userId: UserId = this.myId,
-
-    /**
-     * 在某些观看完第一集章节的情况下, 接口依然返回 ep_status: 0,
-     * 若为 true 会强制把 ep_status 修改为 1 后再进行更新
-     * */
-    fixedEpStatus: boolean = false
-  ) => {
-    const data = await fetchCollectionSingleV0(userId, subjectId)
-    if (!data) return false
-
-    if (fixedEpStatus && data?.ep_status === 0) data.ep_status = 1
-
-    const index = this.collection.list.findIndex(item => item.subject_id === data.subject_id)
-    if (index === -1) return false
-
-    const collection = toJS(this.collection)
-    collection.list[index] = data
-    this.setState({
-      collection
-    })
-
-    this.save('collection')
-    return true
-  }
-
-  /** 获取某人的收视进度 */
-  fetchUserProgress = async (subjectId?: SubjectId, userId: UserId = this.myUserId) => {
-    const STATE_KEY = 'userProgress'
-
-    let data: ResponseUserProgress
-    try {
-      data = await fetch({
-        url: API_USER_PROGRESS(userId),
-        data: subjectId ? { subject_id: subjectId } : {},
-        retryCb: () => this.fetchUserProgress(subjectId, userId),
-        info: '收视进度'
-      })
-
-      const merged: Record<string, UserProgress> = {}
-      const loaded = getTimestamp()
-      if (data) {
-        const items = Array.isArray(data) ? data : [data]
-        items.forEach(item => {
-          if (!item.eps) return
-
-          const userProgress: UserProgress = {
-            _loaded: loaded
-          }
-          item.eps.forEach(i => (userProgress[i.id] = i.status.cn_name))
-          merged[item.subject_id] = userProgress
-        })
-      } else if (subjectId) {
-        // 没有数据也要记得设置 _loaded
-        merged[subjectId] = {
-          _loaded: loaded
-        }
-      }
-
-      if (Object.keys(merged).length) {
-        this.setState({
-          [STATE_KEY]: merged
-        })
-        this.save(STATE_KEY)
-      }
-    } catch (error) {
-      this.error('fetchUserProgress', error)
-    }
-
-    return data
-  }
-
-  /** 获取登录用户条目章节收藏状态 */
-  fetchUserProgressV0 = async (subjectId: SubjectId) => {
-    const data = await fetchUserProgressV0(subjectId)
-
-    // 请求失败时保留已有进度, 不用空进度覆盖
-    if (!Array.isArray(data?.data)) return this.userProgress(subjectId)
-
-    const userProgress: UserProgress = {
-      _loaded: getTimestamp()
-    }
-
-    data.data.forEach(item => {
-      userProgress[item.episode.id] = MODEL_COLLECTION_STATUS.getLabel<CollectionStatusCn>(
-        item.type
-      )
-    })
-
-    this.setState({
-      userProgress: {
-        [subjectId]: userProgress
-      }
-    })
-    this.save('userProgress')
-    return userProgress
   }
 
   /** 获取用户收藏概览 */

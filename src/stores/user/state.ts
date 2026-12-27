@@ -18,24 +18,28 @@ export default class State extends Store<typeof STATE> {
 
   state = observable(STATE)
 
+  private reads = new Map<CacheKey, Promise<unknown>>()
+
   init = async (key: CacheKey, async?: boolean) => {
     if (!key) return false
-
     if (this._loaded[key]) return true
+    const pending = this.reads.get(key)
+    if (pending) return pending
 
-    if (!async) {
-      this._loaded[key] = true
-      return this.readStorage([key], NAMESPACE)
+    if (async) {
+      postTask(() => this.init(key), 0)
+      return false
     }
 
-    postTask(() => {
-      if (this._loaded[key]) return
-
+    const read = this.readStorage([key], NAMESPACE)
+    this.reads.set(key, read)
+    try {
+      const result = await read
       this._loaded[key] = true
-      this.readStorage([key], NAMESPACE)
-    }, 0)
-
-    return this._loaded[key]
+      return result
+    } finally {
+      this.reads.delete(key)
+    }
   }
 
   save = (key: CacheKey) => {
