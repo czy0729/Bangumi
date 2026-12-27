@@ -180,6 +180,16 @@ hold-menu/
 
 - `stl()` 对同一组样式引用会复用同一个数组（引用稳定，利于 `React.memo` / `observer` 比较），因此**不要修改它的返回值**
 
+## 容器驱动布局（`@components` 的 `layout`）
+
+新布局优先通过局部容器测量获得可用宽度，不读取 `_.window` / `_.wind` / `_.isPad`。旧页面保留原写法逐步迁移。
+
+- `Layout`：用 `onLayout` 测量自身尺寸，向子级提供 `LayoutContext`；`useLayout()` 返回 `{ width, height, breakpoint, measured }`。可嵌套，每一层独立。
+- `Container`：按 `variant` 约束内容宽度并居中，实际测量放在任意分栏/窄容器里都成立。`variant` 为 `default` / `reading` / `list` / `grid` / `full`，默认手机 `compact` 留白 16，平板 `medium` / `expanded` 分别 24 / 32；`maxWidth` 按策略与档位组合取值（例如 `default` 在 `medium` / `expanded` 分别为 600 / 720），`padded={false}` 关闭留白，`maxWidth` / `gutter` 可覆盖策略值。子级经内部 `Layout` 拿到内容区宽度。
+- `Grid`：传入 `data`、`renderItem`、`minItemWidth`、`gap`、`maxColumns`，按自身宽度自动计算列数与单元格宽度；`renderItem({ item, index, itemWidth, columns })` 使用 `itemWidth` 约束单元格。长列表需要虚拟化时用 `getGridMetrics()` 计算 `numColumns`（`ListView` 的 `numColumns` 仍需按行渲染），列数与宽度保持同一来源。
+- `SplitView`：先分栏，再在各栏内用 `Container` 限宽。达到 `breakpoint`（默认 720）后按 `leftWidth` 分配左栏，优先保留 `minRightWidth`。任一栏无可用宽度时退回单栏。单栏由 `showRight` 选择可见栏，另一栏卸载；切换时持续可见的栏保留组件状态。选中项与窄屏导航由业务层管理。
+- 布局 token 集中在 `src/components/layout/ds.ts`，纯计算在 `utils.ts`（有单测）；不要为单个页面复制断点或最大宽度数值。
+
 ## 禁止用 ts 抑制注释掩盖类型错误
 
 - 不使用 `// @ts-ignore` / `@ts-expect-error` 掩盖**可修复**的类型错误，从根因解决

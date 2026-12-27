@@ -26,8 +26,9 @@
 
 - 颜色：浅色页面底 `colorPlain`、边界 `colorBorder`；暗色 `_colorPlain`、`_colorDarkModeLevel1` / `_colorDarkModeLevel2`、`_colorBorder`；选择用 `_.select(light, dark)`。
 - 间距：两侧 `_.wind`（手机 16，平板居中），刻度 `_.xs` / `_.sm` / `_.md` / `_.lg` / `_.space`，工具类 `_.mt/mb/ml/mr` 等。
+- 容器驱动布局：新组件 / 新页面优先用 `@components` 的 `Layout`、`Container`、`Grid`、`SplitView`（见 [component.md](./component.md#容器驱动布局components-的-layout)），按自身容器宽度决定留白、列数和单双栏，不在组件内自行读取全局窗口；手机与平板差异继续由 `Container` 的内容策略和全局主题 token 承担，迁移前旧页面的 `_.wind` / `_._wind` 保持原样。
 - 圆角：`_.radiusXs` / `radiusSm` / `radiusMd` / `radiusLg`（6 / 8 / 12 / 16）。
-- 适配：`_.window`、`_.isPad`、`_.isLandscape`、`_.num()`、`_.r()`、`_.ios()` / `_.android()` / `_.web()`，不散落 `Dimensions` / `Platform.OS`。
+- 适配：**待迁移旧页面**沿用 `_.window`、`_.isPad`、`_.isLandscape`、`_.num()`、`_.r()`、`_.ios()` / `_.android()` / `_.web()`；新增内容不要新增散落的 `Dimensions` / `Platform.OS` 读取，优先使用容器布局组件。
 - 文字：统一 `@components` `Text`（`type` / `size` / `bold` / `numberOfLines`），跟随字体缩放与简繁设置；不直接用 RN `Text`，不手写 `color` / `fontFamily`。
 - 样式：主题依赖用 `_.memoStyles()`，静态用 `_.create()`；布局用 `Flex` / `Flex.Item`；样式数组用 `stl()`；属性顺序见 [code-style.md](./code-style.md)。
 
