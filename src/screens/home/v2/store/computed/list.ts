@@ -6,6 +6,7 @@
  *
  * 首页列表派生: 按当前 Tab 与设置筛选排序后的条目列表
  */
+import { computed } from 'mobx'
 import { calendarStore, systemStore } from '@stores'
 import { computedFn } from '@utils/computed-fn'
 import { MODEL_SETTING_HOME_SORTING, MODEL_SUBJECT_TYPE, WEB } from '@constants'
@@ -24,16 +25,18 @@ export default class List extends Air {
     clearSnapshots()
   }
 
+  /** 单条增删不更新收藏批次，队列期间仅冻结同一组条目 */
+  @computed get collectionSnapshotKey() {
+    const { _loaded, list } = this.collection
+    const ids = list.map(item => item.subject_id).join(',')
+    return `${SNAPSHOT_KEY_PREFIX}${this.userId || 0}|${_loaded || 0}|${ids}`
+  }
+
   /** 列表当前数据 */
   currentCollection = computedFn((title: TabsLabel) => {
     const isFetching = this.state.progress.fetching
-
-    // 快照 key 带上用户与收藏批次: 切换账号或收藏整体替换后不会命中上一批的旧快照
-    const key = `${SNAPSHOT_KEY_PREFIX}${this.userId || 0}|${this.collection._loaded || 0}|${title}`
-
-    // 列队刷新收藏状态期间优先返回快照, 避免队列中数据逐步变化导致列表闪烁
     if (isFetching) {
-      const cachedData = getListSnapshot(key)
+      const cachedData = getListSnapshot(this.collectionSnapshotKey, title)
       if (cachedData) return cachedData
     }
 
@@ -43,7 +46,7 @@ export default class List extends Air {
 
     // 空表不写快照, 避免刷新期间把「暂无数据」钉在列表上;
     // data 为本次新构造的对象与数组, 队列只更新条目数据与进度, 不会原地改写收藏项, 直接存引用即可
-    if (isFetching && data.list.length) setListSnapshot(key, data as UserCollection)
+    if (isFetching && data.list.length) setListSnapshot(title, data as UserCollection)
 
     return data
   })

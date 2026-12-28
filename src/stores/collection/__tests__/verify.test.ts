@@ -45,6 +45,7 @@ jest.mock('@utils/kv', () => ({ heatmap: jest.fn() }))
 jest.mock('@utils/subject/anime', () => ({ SORT: {} }))
 
 jest.mock('@constants', () => ({
+  API_COLLECTION: () => '/collection',
   API_COLLECTION_ACTION: () => '/api',
   API_USERS_SUBJECT_COLLECTION: () => '/v0',
   API_SUBJECT_UPDATE_WATCHED: () => '/watched',
@@ -99,6 +100,20 @@ describe('doUpdateCollection', () => {
     mockFetch.mockResolvedValue(collection)
     await expect($.doUpdateCollection(values)).resolves.toBe('success')
     expect(mockRead).not.toHaveBeenCalled()
+  })
+
+  it('提交后迟到的旧收藏读取不能写回缓存', async () => {
+    const store = new Action() as any
+    store.collection = jest.fn(() => ({}))
+    store.setState = jest.fn()
+    store.save = jest.fn()
+    store.fetch = jest.fn().mockResolvedValue({ ...collection, comment: '旧' })
+    mockFetch.mockResolvedValue(collection)
+    const read = store.fetchCollection(values.subjectId)
+    await expect(store.doUpdateCollection(values)).resolves.toBe('success')
+    expect((await read).error).toBeTruthy()
+    expect(store.setState).not.toHaveBeenCalled()
+    expect(store.save).not.toHaveBeenCalled()
   })
 
   it('服务端重排或去重标签时仍确认成功', async () => {

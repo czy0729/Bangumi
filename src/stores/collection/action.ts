@@ -253,6 +253,7 @@ export default class Action extends Fetch {
     const userId = userStore.myUserId
     const interest = COLLECTION_STATUS.find(row => row.value === status)?.title
     if (!userId || !subjectId || !interest) return 'failed'
+    this.invalidateCollection(subjectId)
     const before = this.collection(subjectId)
     const unchanged =
       isCollection(before) && String(before.user?.id) === String(userId) && matches(before, args)

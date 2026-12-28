@@ -7,7 +7,7 @@
  * 在看收藏与章节进度同步
  */
 import { toJS } from 'mobx'
-import { getTimestamp } from '@utils'
+import { getTimestamp, sleep } from '@utils'
 import fetch from '@utils/fetch'
 import { fetchCollectionSingleV0, fetchCollectionV0, fetchUserProgressV0 } from '@utils/fetch.v0'
 import { DEFAULT_TIMEOUT } from '@utils/request'
@@ -66,6 +66,7 @@ export default class Progress extends Computed {
   protected expiredToken = ''
   private collectionRevision = 0
   private collectionRequests = new Map<string, number>()
+  private pendingAdds = new Map<string, number>()
   private progressRevision = 0
   private fullProgress = 0
   private progressRequests = new Map<string, number>()
@@ -152,6 +153,7 @@ export default class Progress extends Computed {
   removeCollection = (subjectId: SubjectId) => {
     const key = String(subjectId)
     this.collectionRevision++
+    this.pendingAdds.delete(key)
     this.collectionRequests.delete(key)
     const collection = toJS(this.collection)
     const list = collection.list.filter(item => String(item.subject_id) !== key)
@@ -161,12 +163,46 @@ export default class Progress extends Computed {
     return true
   }
 
-  addCollection = (subjectId: SubjectId) => this.syncCollectionItem(subjectId, this.myId, true)
+  /** 主动新增仅由同条目的下一次提交或会话变化作废 */
+  addCollection = async (subjectId: SubjectId) => {
+    const current = this.currentSession()
+    const userId = this.myId
+    if (!current() || !userId || !isId(subjectId)) return false
+    const key = String(subjectId)
+    const revision = ++this.collectionRevision
+    this.collectionRequests.delete(key)
+    this.pendingAdds.set(key, revision)
+    const active = () => current() && this.pendingAdds.get(key) === revision
+    try {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        if (attempt) {
+          await sleep(600)
+          if (!active()) return false
+        }
+        const data = await fetchCollectionSingleV0(userId, subjectId)
+        if (!active()) return false
+        if (String(data?.subject_id) !== key || String(data?.type) !== '3') {
+          if (attempt) this.error('addCollection', subjectId, data?.type ?? '无有效收藏响应')
+          continue
+        }
 
-  fetchCollectionSingle = (subjectId: SubjectId, userId: UserId = this.myId) =>
-    this.syncCollectionItem(subjectId, userId, false)
+        await this.init('collection')
+        if (!active()) return false
+        if (this.collection.list.some(item => String(item.subject_id) === key)) return true
+        const collection = toJS(this.collection)
+        collection.list.unshift(data)
+        this.collectionRevision++
+        this.setState({ collection })
+        this.save('collection')
+        return true
+      }
+      return false
+    } finally {
+      if (this.pendingAdds.get(key) === revision) this.pendingAdds.delete(key)
+    }
+  }
 
-  private syncCollectionItem = async (subjectId: SubjectId, userId: UserId, add: boolean) => {
+  fetchCollectionSingle = async (subjectId: SubjectId, userId: UserId = this.myId) => {
     const current = this.currentSession()
     const key = String(subjectId)
     const revision = ++this.collectionRevision
@@ -178,9 +214,8 @@ export default class Progress extends Computed {
     if (String(data?.subject_id) !== key || String(data?.type) !== '3') return false
     const collection = toJS(this.collection)
     const index = collection.list.findIndex(item => String(item.subject_id) === key)
-    if (index === -1 && !add) return false
-    if (index === -1) collection.list.unshift(data)
-    else collection.list[index] = data
+    if (index === -1) return false
+    collection.list[index] = data
     this.collectionRevision++
     this.setState({ collection })
     this.save('collection')

@@ -45,22 +45,16 @@ export function createManageModalHandlers({ subjectId, stateRef, commentRef, upd
   }
 
   const handleChangeRating = (value: number) => {
-    updateState({
-      rating: value
-    })
+    updateState({ rating: value, ratingChanged: true })
     feedback(true)
   }
 
   const handleChangeTags = (text: string) => {
-    updateState({
-      tags: text
-    })
+    updateState({ tags: text, tagsChanged: true })
   }
 
   const handleChangeStatus = (status: RatingStatus | CollectionStatus) => {
-    updateState({
-      status
-    })
+    updateState({ status, statusChanged: true })
   }
 
   const handleToggleTag = (name: string) => {
@@ -68,7 +62,7 @@ export function createManageModalHandlers({ subjectId, stateRef, commentRef, upd
       const selected = new Set(prev.tags.split(' ').filter(Boolean))
       if (selected.has(name)) selected.delete(name)
       else selected.add(name)
-      return { tags: Array.from(selected).join(' ') }
+      return { tags: Array.from(selected).join(' '), tagsChanged: true }
     })
     feedback(true)
   }
@@ -79,6 +73,7 @@ export function createManageModalHandlers({ subjectId, stateRef, commentRef, upd
     const value = MODEL_PRIVATE.getValue<Private>(label === '公开' ? '私密' : '公开')
     updateState({
       privacy: value,
+      privacyChanged: true,
       defaultPrivacy: value
     })
     feedback(true)

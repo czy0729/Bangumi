@@ -31,6 +31,7 @@ jest.mock('../common', () => ({
 
 jest.mock('@utils', () => ({
   getTimestamp: () => 1700000000,
+  sleep: jest.fn(),
   HTMLDecode: (value: string) => value,
   HTMLTrim: (value: string) => value
 }))
@@ -59,6 +60,7 @@ jest.mock('@constants', () => ({
   API_SUBJECT_UPDATE_WATCHED: () => '/watched'
 }))
 
+import { sleep } from '@utils'
 import fetch from '@utils/fetch'
 import { fetchCollectionSingleV0, fetchCollectionV0, fetchUserProgressV0 } from '@utils/fetch.v0'
 import Fetch from '../fetch'
@@ -238,6 +240,98 @@ describe('fetchUserProgress', () => {
     await expect($.doUpdateEpStatus({ id: 1, status: 'watched' })).resolves.toBe(false)
     await expect($.doUpdateSubjectWatched({ subjectId: 1, sort: 2 })).resolves.toBe(true)
     expect(mockFetch).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('addCollection', () => {
+  const item = { subject_id: 1, type: 3, ep_status: 0 }
+
+  function setup() {
+    const $ = createContext([{ subject_id: 2 }])
+    $.setState.mockImplementation(patch => Object.assign($, patch))
+    return $
+  }
+
+  it('新增写入列表头部，保留全量刷新时间且不重复插入', async () => {
+    const $ = setup()
+    $.collection._loaded = 0
+    mockSingle.mockResolvedValue(item)
+    await expect($.addCollection('1')).resolves.toBe(true)
+    expect($.collection).toEqual({ list: [item, { subject_id: 2 }], _loaded: 0 })
+    expect(sleep).not.toHaveBeenCalled()
+    await $.addCollection(1)
+    expect($.collection.list).toHaveLength(2)
+    expect($.save).toHaveBeenCalledTimes(1)
+    expect(mockFetchCollectionV0).not.toHaveBeenCalled()
+  })
+
+  it.each([null, { subject_id: 1, type: 1 }])('首次回查为 %p 时延迟重试一次', async first => {
+    const $ = setup()
+    mockSingle.mockResolvedValueOnce(first).mockResolvedValueOnce(item)
+    await expect($.addCollection(1)).resolves.toBe(true)
+    expect(sleep).toHaveBeenCalledWith(600)
+    expect(mockSingle).toHaveBeenCalledTimes(2)
+    expect($.collection.list[0]).toEqual(item)
+  })
+
+  it('两次回查均未确认在看时保留原列表并记录失败', async () => {
+    const $ = setup()
+    mockSingle.mockResolvedValue({ subject_id: 1, type: 2 })
+    await expect($.addCollection(1)).resolves.toBe(false)
+    expect(mockSingle).toHaveBeenCalledTimes(2)
+    expect($.save).not.toHaveBeenCalled()
+    expect($.error).toHaveBeenCalledTimes(1)
+  })
+
+  it.each(['取消收藏', '切换账号'])('重试等待期间%s时停止回查', async action => {
+    const $ = setup()
+    mockSingle.mockResolvedValueOnce(null).mockResolvedValueOnce(item)
+    ;(sleep as jest.Mock).mockImplementationOnce(() => {
+      if (action === '取消收藏') $.removeCollection(1)
+      else $.myUserId = 2
+    })
+    await expect($.addCollection(1)).resolves.toBe(false)
+    expect(mockSingle).toHaveBeenCalledTimes(1)
+    expect($.save).not.toHaveBeenCalled()
+  })
+
+  it('后发全量先返回时，新增合入最新列表', async () => {
+    const $ = setup()
+    let finish: (value: unknown) => void
+    mockSingle.mockReturnValueOnce(new Promise(resolve => (finish = resolve)))
+    const add = $.addCollection(1)
+    mockFetchCollectionV0.mockResolvedValue({ list: [{ subject_id: 3 }], _ok: true, _loaded: 42 })
+    await $.fetchCollection()
+    finish(item)
+    await expect(add).resolves.toBe(true)
+    expect($.collection.list).toEqual([item, { subject_id: 3 }])
+    expect($.collection._loaded).toBe(42)
+  })
+
+  it.each([true, false])('全量晚于新增返回时不能覆盖新增，先发全量：%s', async fullFirst => {
+    const $ = setup()
+    let finish: (value: unknown) => void
+    mockFetchCollectionV0.mockReturnValueOnce(new Promise(resolve => (finish = resolve)))
+    mockSingle.mockResolvedValue(item)
+    const first = fullFirst ? $.fetchCollection() : $.addCollection(1)
+    const second = fullFirst ? $.addCollection(1) : $.fetchCollection()
+    await (fullFirst ? second : first)
+    finish({ list: [], _ok: true })
+    await (fullFirst ? first : second)
+    expect($.collection.list).toEqual([item, { subject_id: 2 }])
+  })
+
+  it('同条目的普通回查不抢占新增，也不自行插入', async () => {
+    const $ = setup()
+    let finish: (value: unknown) => void
+    mockSingle
+      .mockReturnValueOnce(new Promise(resolve => (finish = resolve)))
+      .mockResolvedValue(item)
+    const add = $.addCollection(1)
+    await expect($.fetchCollectionSingle(1)).resolves.toBe(false)
+    finish(item)
+    await expect(add).resolves.toBe(true)
+    expect($.collection.list[0]).toEqual(item)
   })
 })
 

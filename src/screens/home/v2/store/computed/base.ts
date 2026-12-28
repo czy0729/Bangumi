@@ -99,6 +99,11 @@ export default class Base extends State {
     return getCollection()
   }
 
+  /** 单条新增可能先于首次全量刷新完成 */
+  @computed get collectionReady() {
+    return !!(this.collection._loaded || this.collection.list.length)
+  }
+
   /** 收藏项映射 (subjectId → item) */
   @computed get collectionMap() {
     const { list } = this.collection

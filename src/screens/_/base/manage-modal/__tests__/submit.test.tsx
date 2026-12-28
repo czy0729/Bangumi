@@ -6,7 +6,7 @@
  *
  * 提交结果、翻面完成与关窗时序
  */
-import { collectionStore } from '@stores'
+import { collectionStore, userStore } from '@stores'
 import { feedback, info, timing } from '@utils'
 import { useManageModal } from '../hooks'
 import Submit from '../submit'
@@ -47,6 +47,7 @@ jest.mock('@stores', () => ({
   collectionStore: {
     collection: jest.fn(),
     fetchCollection: jest.fn(),
+    readCollectionV0: jest.fn().mockResolvedValue(null),
     removeCollection: jest.fn(),
     removeStatus: jest.fn()
   },
@@ -135,16 +136,17 @@ it.each([
   { ...current, rating: undefined },
   { ...current, comment: undefined },
   { code: 400, error: 'Bad request' }
-])('已预设状态但回填不完整 %j 也不提交', async data => {
+])('回填不完整 %j 不清空本地数据且不阻止提交', async data => {
   ;(collectionStore.fetchCollection as jest.Mock).mockReset().mockResolvedValue(data)
   await render(false)
   await act(async () => press().onPress())
-  expect(submit).not.toHaveBeenCalled()
-  expect(close).not.toHaveBeenCalled()
+  expect(submit).toHaveBeenCalledTimes(1)
+  expect(collectionStore.removeCollection).not.toHaveBeenCalled()
   expect(collectionStore.removeStatus).not.toHaveBeenCalled()
+  expect(userStore.removeCollection).not.toHaveBeenCalled()
 })
 
-it('读取中禁止提交，本人完整空字段可以提交', async () => {
+it('读取中按当前表单完整提交，迟到的未收藏响应不再清理缓存', async () => {
   let resolve: (data: unknown) => void
   ;(collectionStore.fetchCollection as jest.Mock).mockReset().mockReturnValue(
     new Promise(done => {
@@ -153,8 +155,23 @@ it('读取中禁止提交，本人完整空字段可以提交', async () => {
   )
   await render(false)
   await act(async () => press().onPress())
-  expect(submit).not.toHaveBeenCalled()
-  await act(async () => resolve(current))
+  expect(submit).toHaveBeenCalledWith({
+    subjectId: '1',
+    status: 'collect',
+    rating: 0,
+    tags: '',
+    comment: '',
+    privacy: '0'
+  })
+  await act(async () => resolve({ code: 400, error: 'Nothing found' }))
+  expect(collectionStore.removeCollection).not.toHaveBeenCalled()
+  expect(collectionStore.removeStatus).not.toHaveBeenCalled()
+  expect(userStore.removeCollection).not.toHaveBeenCalled()
+})
+
+it('本人完整空字段可以提交', async () => {
+  ;(collectionStore.fetchCollection as jest.Mock).mockReset().mockResolvedValue(current)
+  await render(false)
   await act(async () => press().onPress())
   expect(submit).toHaveBeenCalledWith({
     subjectId: '1',
@@ -172,6 +189,76 @@ it('明确未收藏可新建，提交回调缺少成功结果不关窗', async (
   await act(async () => press().onPress())
   expect(submit).toHaveBeenCalledTimes(1)
   expect(close).not.toHaveBeenCalled()
+})
+
+it('等待 v0 时提交完整预填值，提交失败后迟到的回填不改变重试内容', async () => {
+  let resolve: (data: unknown) => void
+  ;(collectionStore.collection as jest.Mock).mockReturnValueOnce({
+    ...current,
+    _loaded: 1,
+    rating: 8,
+    tag: ['A', 'B'],
+    comment: '原文',
+    private: 1
+  })
+  ;(collectionStore.fetchCollection as jest.Mock).mockReset().mockResolvedValue({ code: 404 })
+  ;(collectionStore.readCollectionV0 as jest.Mock).mockReturnValueOnce(
+    new Promise(done => {
+      resolve = done
+    })
+  )
+  submit.mockResolvedValueOnce(false)
+  await render(false)
+  await act(async () => press().onPress())
+  const values = {
+    subjectId: '1',
+    status: 'collect',
+    rating: 8,
+    tags: 'A B',
+    comment: '原文',
+    privacy: '1'
+  }
+  expect(submit).toHaveBeenNthCalledWith(1, values)
+  await act(async () => resolve(current))
+  await act(async () => press().onPress())
+  expect(submit).toHaveBeenNthCalledWith(2, values)
+})
+
+it('打开后切换账号禁止沿用旧表单提交', async () => {
+  await render(false)
+  Object.assign(userStore, { myUserId: 8 })
+  try {
+    await act(async () => press().onPress())
+    expect(submit).not.toHaveBeenCalled()
+  } finally {
+    Object.assign(userStore, { myUserId: 7 })
+  }
+})
+
+it('旧接口 404 且 v0 回查无结果时不清空本地数据且仍可提交', async () => {
+  ;(collectionStore.fetchCollection as jest.Mock).mockReset().mockResolvedValue({
+    code: 404,
+    error: 'HTTP 404'
+  })
+  await render(false)
+  await act(async () => press().onPress())
+  expect(submit).toHaveBeenCalledTimes(1)
+  expect(collectionStore.removeCollection).not.toHaveBeenCalled()
+  expect(collectionStore.removeStatus).not.toHaveBeenCalled()
+})
+
+it('旧接口请求异常时仍可提交', async () => {
+  ;(collectionStore.fetchCollection as jest.Mock).mockReset().mockRejectedValue(new Error('timeout'))
+  await render(false)
+  await act(async () => press().onPress())
+  expect(submit).toHaveBeenCalledTimes(1)
+})
+
+it('旧接口响应无法识别时仍可提交', async () => {
+  ;(collectionStore.fetchCollection as jest.Mock).mockReset().mockResolvedValue({})
+  await render(false)
+  await act(async () => press().onPress())
+  expect(submit).toHaveBeenCalledTimes(1)
 })
 
 it('翻面成功展示回查状态，动画完成后停留再关窗', async () => {

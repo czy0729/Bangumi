@@ -20,7 +20,7 @@ import type { FindItem, Props } from './types'
 function Layout({ title }: Props) {
   const { $ } = useStore<Ctx>()
 
-  if (!$.collection._loaded) return <Loading />
+  if (!$.collectionReady) return <Loading />
 
   const styles = memoStyles()
 

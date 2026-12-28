@@ -45,7 +45,7 @@ function ListWrap({ title = '全部' }: Props) {
   if (systemStore.setting.homeLayout === MODEL_SETTING_HOME_LAYOUT.getValue('网格')) {
     return <Grid title={title} />
   }
-  if (!$.collection._loaded) return <Loading />
+  if (!$.collectionReady) return <Loading />
   if (!showItem) return null
 
   const hasInfoInline =

@@ -34,7 +34,11 @@ function openForm(prev: State, subjectId: State['activeId'], status: State['stat
   return {
     ...prev,
     activeId: subjectId,
-    readyUser: '',
+    activeUser: String(userStore.myUserId || ''),
+    ratingChanged: false,
+    tagsChanged: false,
+    statusChanged: false,
+    privacyChanged: false,
     focus: false,
     fetching: false,
     submitting: false,
@@ -100,6 +104,7 @@ export function useManageModal({
   )
 
   const commentRef = useRef<InputInstance>(null)
+  const submittedKey = useRef<number | null>(null)
   const submittedRef = useRef(false)
   const closedRef = useRef(false)
   const stateRef = useRef(state)
@@ -126,8 +131,8 @@ export function useManageModal({
     if (!visible || state.flipLabel || state.submitting || pendingKey.current === state.flipKey)
       return
     const { rating, tags, comment, status } = state
-    if (!state.readyUser || state.readyUser !== String(userStore.myUserId)) {
-      info('收藏数据尚未确认，请稍后重试或重新打开')
+    if (!state.activeUser || state.activeUser !== String(userStore.myUserId)) {
+      info('登录状态已变化，请重新打开收藏')
       return
     }
     if (!status) {
@@ -135,12 +140,14 @@ export function useManageModal({
       return
     }
 
+    const fields = { rating, tags, status, privacy, comment }
+    submittedKey.current = state.flipKey
     setCommentHistory(comment)
-    updateState({ submitting: true })
+    updateState({ ...fields, submitting: true })
     pendingKey.current = state.flipKey
     try {
       await submitCollection({
-        values: { subjectId, rating, tags, status, privacy, comment },
+        values: { subjectId, ...fields },
         action,
         onSubmit,
         onClose,
@@ -200,6 +207,9 @@ export function useManageModal({
       initial,
       isCurrent: () =>
         active &&
+        !closedRef.current &&
+        submittedKey.current !== initial.flipKey &&
+        initial.activeUser === String(userStore.myUserId) &&
         stateRef.current.activeId === subjectId &&
         stateRef.current.flipKey === initial.flipKey,
       handleClose,
@@ -224,9 +234,9 @@ export function useManageModal({
       (systemStore.setting.autoCompleteEps && (type === 'anime' || type === 'real')) ||
       (systemStore.setting.autoCompleteBooks && type === 'book')
     ) {
-      const { flipKey, readyUser } = stateRef.current
+      const { flipKey } = stateRef.current
       setTimeout(() => {
-        if (stateRef.current.flipKey !== flipKey || readyUser !== String(userStore.myUserId)) return
+        if (stateRef.current.flipKey !== flipKey) return
         autoCompleteEps(subjectId, type, onAutoCompleteEps).catch(error =>
           logger.error(COMPONENT, 'autoCompleteEps', error)
         )

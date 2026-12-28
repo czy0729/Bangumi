@@ -20,7 +20,7 @@ function List({ title }: Props) {
   const { $ } = useStore<Ctx>()
 
   // 收藏未拉回时不渲染空态, 避免闪现「暂无数据」
-  if (!$.collection._loaded) return <Loading />
+  if (!$.collectionReady) return <Loading />
 
   const styles = memoStyles()
   const numColumns = _.isMobileLanscape ? 9 : _.device(4, 5)

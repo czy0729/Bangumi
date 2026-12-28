@@ -346,6 +346,27 @@ it('快速切换条目时不串值，旧请求和当前回填均不覆盖新评�
   expect(node(CommentInput).props.comment).toBe('编辑中')
 })
 
+it('回填未完成时提交当前编辑值和其余可见字段', async () => {
+  const submit = jest.fn().mockResolvedValue(true)
+  await act(async () => {
+    renderer = create(<ManageModal subjectId='1' visible onSubmit={submit} />)
+  })
+  act(() => {
+    node('Status').props.onSelect('do')
+    node('Stars').props.onChange(0)
+    node(CommentInput).props.onChangeText('')
+  })
+  await act(async () => node('Submit').props.onSubmit())
+  expect(submit).toHaveBeenCalledWith({
+    subjectId: '1',
+    status: 'do',
+    rating: 0,
+    tags: 'A B',
+    comment: '',
+    privacy: '1'
+  })
+})
+
 it('回填只更新未编辑字段，保留本轮评分和标签', async () => {
   await render(true)
   act(() => {
@@ -355,6 +376,20 @@ it('回填只更新未编辑字段，保留本轮评分和标签', async () => {
   await act(async () => requests[0]({ ...cached, rating: 5, tag: ['C'], comment: '新评论' }))
   expect(node('Stars').props.value).toBe(9)
   expect(tagsInput().props.value).toBe('自选')
+  expect(node(CommentInput).props.comment).toBe('新评论')
+})
+
+it('评分和标签改回初始值后仍保留，未编辑字段继续回填', async () => {
+  await render(true)
+  act(() => {
+    node('Stars').props.onChange(9)
+    node('Stars').props.onChange(8)
+    tagsInput().props.onChangeText('')
+    tagsInput().props.onChangeText('A B')
+  })
+  await act(async () => requests[0]({ ...cached, rating: 5, tag: ['C'], comment: '新评论' }))
+  expect(node('Stars').props.value).toBe(8)
+  expect(tagsInput().props.value).toBe('A B')
   expect(node(CommentInput).props.comment).toBe('新评论')
 })
 

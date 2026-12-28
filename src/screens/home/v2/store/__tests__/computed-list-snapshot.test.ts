@@ -21,7 +21,7 @@ jest.mock('@stores', () => ({
   userStore: { collection: { list: [] }, isLimit: false }
 }))
 
-import { autorun, observable } from 'mobx'
+import { autorun, observable, runInAction } from 'mobx'
 import List from '../computed/list'
 
 /** 构造被测实例: 真实 List + 桩掉外部依赖 */
@@ -55,7 +55,7 @@ beforeEach(() => {
 })
 
 describe('currentCollection 快照', () => {
-  it('刷新期间返回同一份快照, 收藏变化不立即反映到列表', () => {
+  it('刷新期间条目集合未变时返回同一份快照', () => {
     const $ = createContext()
     const first = $.currentCollection('动画')
 
@@ -64,6 +64,53 @@ describe('currentCollection 快照', () => {
 
     expect($.currentCollection('动画')).toBe(first)
     expect(first.list).toHaveLength(1)
+  })
+
+  it('刷新期间新增在看立即可见，同一批条目的进度更新仍复用快照', () => {
+    const $ = createContext()
+    $.collection = observable({ list: [{ subject_id: 1 }], _loaded: 100 })
+    $.computeCollection.mockImplementation(() => ({ list: [...$.collection.list] }))
+    const seen: number[][] = []
+    const dispose = autorun(() => {
+      const data = $.currentCollection('动画')
+      seen.push(data.list.map(item => item.subject_id))
+    })
+    runInAction(() => {
+      $.collection.list = [{ subject_id: 2 }, { subject_id: 1 }]
+    })
+    runInAction(() => {
+      $.collection.list = [{ subject_id: 2, ep_status: 1 }, { subject_id: 1 }]
+    })
+    dispose()
+    expect(seen).toEqual([[1], [2, 1]])
+    expect($.computeCollection).toHaveBeenCalledTimes(2)
+  })
+
+  it('同批次各 Tab 独立复用，增删后恢复原集合也不再命中历史快照', () => {
+    const $ = createContext()
+    $.collection.list = [{ subject_id: 1 }]
+    const anime = $.currentCollection('动画')
+    const all = $.currentCollection('全部')
+    expect(all).not.toBe(anime)
+    expect($.currentCollection('动画')).toBe(anime)
+    expect($.currentCollection('全部')).toBe(all)
+
+    $.collection.list = [{ subject_id: 2 }, { subject_id: 1 }]
+    expect($.currentCollection('动画')).not.toBe(anime)
+    $.collection.list = [{ subject_id: 1 }]
+    expect($.currentCollection('动画')).not.toBe(anime)
+    expect($.currentCollection('全部')).not.toBe(all)
+  })
+
+  it('收藏清空后重新加入同一条目不复用清空前的快照', () => {
+    const $ = createContext()
+    $.collection.list = [{ subject_id: 1, ep_status: 1 }]
+    $.computeCollection.mockImplementation(() => ({ list: $.collection.list }))
+    expect($.currentCollection('动画').list[0].ep_status).toBe(1)
+    $.collection.list = []
+    expect($.currentCollection('动画').list).toHaveLength(0)
+    $.collection.list = [{ subject_id: 1, ep_status: 3 }]
+    expect($.currentCollection('动画').list[0].ep_status).toBe(3)
   })
 
   it('空表不写快照', () => {

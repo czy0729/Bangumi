@@ -78,6 +78,7 @@ export async function openCollection({
     }
     const empty = isNotCollected(result)
     if (empty) {
+      // 仅明确未收藏时才清理本地缓存, 异常/未知响应保留本地数据
       collectionStore.removeCollection(subjectId)
       collectionStore.removeStatus(subjectId)
       userStore.removeCollection(subjectId)
@@ -85,16 +86,14 @@ export async function openCollection({
       return
     }
 
-    // 提交资格和字段同一次更新，避免先放行再回填。
     updateState(prev => {
       if (prev.flipKey !== initial.flipKey || prev.activeId !== subjectId) return {}
-      const patch: Partial<State> = { readyUser: String(userId) }
-      if (prev.rating === initial.rating) patch.rating = empty ? 0 : result.rating
-      if (prev.tags === initial.tags) patch.tags = empty ? '' : result.tag.join(' ')
+      const patch: Partial<State> = {}
+      if (!prev.ratingChanged) patch.rating = empty ? 0 : result.rating
+      if (!prev.tagsChanged) patch.tags = empty ? '' : result.tag.join(' ')
       if (!prev.commentChanged) patch.comment = empty ? '' : result.comment
-      if (!statusProp && prev.status === initial.status)
-        patch.status = empty ? '' : result.status.type
-      if (prev.privacy === initial.privacy) {
+      if (!statusProp && !prev.statusChanged) patch.status = empty ? '' : result.status.type
+      if (!prev.privacyChanged) {
         patch.privacy = empty ? undefined : (String(result.private) as State['privacy'])
       }
 

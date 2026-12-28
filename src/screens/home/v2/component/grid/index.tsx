@@ -28,7 +28,7 @@ function Grid({ title = '全部' }: Props) {
   if ($.tabsLabel === title) RENDERED.set(title, true)
   if ($.tabsLabel !== title && !RENDERED.has(title)) return null
 
-  if (!$.collection._loaded) return <Loading />
+  if (!$.collectionReady) return <Loading />
 
   const styles = memoStyles()
 
