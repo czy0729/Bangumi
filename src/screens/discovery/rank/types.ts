@@ -7,6 +7,7 @@
 import type { Rank } from '@stores/tag/types'
 import type { GetRouteParams, Override, RouteRank, WithNavigation } from '@types'
 import type Store from './store'
+import type { DEFAULT_FILTERS, STATE } from './store/ds'
 
 export type Ctx = WithNavigation<{
   $: InstanceType<typeof Store>
@@ -14,19 +15,10 @@ export type Ctx = WithNavigation<{
 
 export type Params = GetRouteParams<RouteRank>
 
-export type ToolBarKeys = 'list' | 'fixed' | 'fixedPagination' | 'collected'
-
-/** 可用统一处理的选择器筛选字段 */
-export type FilterKey = 'source' | 'tag' | 'area' | 'target' | 'classification' | 'theme'
-
-/** 选择器筛选的埋点事件 */
-export type FilterEvent =
-  | '排行榜.来源选择'
-  | '排行榜.公共标签选择'
-  | '排行榜.地区选择'
-  | '排行榜.受众选择'
-  | '排行榜.分级选择'
-  | '排行榜.题材选择'
+export type RankOptions = Pick<
+  typeof STATE,
+  keyof typeof DEFAULT_FILTERS | 'list' | 'pagination' | 'fixed' | 'fixedPagination' | 'collected'
+>
 
 export type ComputedRank = Override<
   Rank,

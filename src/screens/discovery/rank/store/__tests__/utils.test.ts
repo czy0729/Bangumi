@@ -15,12 +15,18 @@ jest.mock('@stores', () => ({
 const mockX18 = jest.fn((_id: any, title?: string) => !!title && title.includes('敏感'))
 
 jest.mock('@utils', () => ({
+  feedback: jest.fn(),
+  updateVisibleBottom: jest.fn(),
   x18: (id: any, title?: string) => mockX18(id, title)
 }))
+jest.mock('@utils/dom', () => ({}))
+jest.mock('@utils/fetch', () => ({ t: jest.fn() }))
+jest.mock('../fetch', () => class {})
 
 // @constants barrel 存在循环依赖 (constants → html → @utils → @constants),
 // jest 下 export-star 会丢成员, 这里只提供 ds 需要的常量
 jest.mock('@constants', () => ({
+  SUBJECT_TYPE: [],
   DATA_AIRTIME: ['全部'],
   DATA_ANIME_AREA: ['全部'],
   DATA_ANIME_TAG: ['全部'],
@@ -33,10 +39,106 @@ jest.mock('@constants', () => ({
   MODEL_TAG_ORDERBY: { getValue: (value: any) => value }
 }))
 
-import { EMPTY_RANK } from '../ds'
-import { filterNSFW, pickRankList } from '../utils'
+import Action from '../action'
+import { DEFAULT_FILTERS, EMPTY_RANK, STATE } from '../ds'
+import ScreenRank from '../index'
+import {
+  filterNSFW,
+  getPendingOptions,
+  hasFilterChanges,
+  hasRankFilters,
+  pickRankList
+} from '../utils'
 
 import type { ComputedRank } from '../../types'
+
+describe('排行榜设置', () => {
+  it('反复点选只在收起时查询最终条件，恢复原值不查询', () => {
+    jest.useFakeTimers()
+    try {
+      const store = new Action()
+      store.state = { ...STATE, showOptions: true }
+      store.setState = jest.fn(patch => Object.assign(store.state, patch))
+      store.refresh = jest.fn()
+      store.setOptions({ filter: 'tv' })
+      store.scheduleOptions(store.pendingOptions.get())
+      jest.advanceTimersByTime(1000)
+      store.setOptions({ source: '原创', pagination: false })
+      store.scheduleOptions(store.pendingOptions.get())
+      jest.advanceTimersByTime(1000)
+      expect(store.refresh).not.toHaveBeenCalled()
+      store.onCloseOptions()
+      expect(store.state).toMatchObject({ filter: 'tv', source: '原创', pagination: false })
+      expect(store.refresh).toHaveBeenCalledTimes(1)
+      expect(store.refresh).toHaveBeenCalledWith(true)
+      store.onOpenOptions()
+      store.setOptions({ filter: 'web' })
+      store.setOptions({ filter: 'tv' })
+      store.onCloseOptions()
+      expect(store.refresh).toHaveBeenCalledTimes(1)
+    } finally {
+      jest.useRealTimers()
+    }
+  })
+
+  it('合并多项筛选，撤销最后一项后不再刷新', () => {
+    const first = getPendingOptions(STATE, null, { filter: 'tv' })
+    const next = getPendingOptions(STATE, first, { source: '原创' })
+    expect(next).toEqual({ filter: 'tv', source: '原创' })
+    expect(getPendingOptions(STATE, next, { filter: 'tv' })).toBe(next)
+    expect(hasRankFilters(STATE, next)).toBe(true)
+    expect(getPendingOptions(STATE, next, DEFAULT_FILTERS)).toBeNull()
+  })
+
+  it('布局与开关先提交，筛选与加载方式留到收起时查询', () => {
+    jest.useFakeTimers()
+    try {
+      const store = new Action()
+      store.state = { ...STATE, showOptions: true }
+      store.setState = jest.fn(patch => Object.assign(store.state, patch))
+      store.refresh = jest.fn()
+      store.save = jest.fn()
+      store.setOptions({ list: false, pagination: false, filter: 'tv' })
+      store.scheduleOptions(store.pendingOptions.get())
+      jest.advanceTimersByTime(40)
+      expect(store.state).toMatchObject({ list: false, pagination: true, filter: '' })
+      expect(store.save).toHaveBeenCalledTimes(1)
+      expect(store.refresh).not.toHaveBeenCalled()
+      expect(store.pendingOptions.get()).toEqual({ pagination: false, filter: 'tv' })
+      store.onCloseOptions()
+      expect(store.state).toMatchObject({ pagination: false, filter: 'tv', showOptions: false })
+      expect(store.refresh).toHaveBeenCalledTimes(1)
+      expect(store.refresh).toHaveBeenCalledWith(true)
+    } finally {
+      jest.useRealTimers()
+    }
+  })
+
+  it('初始化丢弃已移除的旧版持久化字段', async () => {
+    const store = new ScreenRank()
+    store.params = {} as any
+    store.getStorageOnce = jest.fn(async () => ({
+      expand: true,
+      list: false
+    })) as unknown as typeof store.getStorageOnce
+    store.setState = jest.fn()
+    store.fetchRank = jest.fn(async () => {}) as unknown as typeof store.fetchRank
+    await store.init()
+    const patch = (store.setState as jest.Mock).mock.calls[0][0]
+    expect(patch.list).toBe(false)
+    expect('expand' in patch).toBe(false)
+    expect(patch._loaded).toBe(true)
+  })
+
+  it('重置已有筛选保留布局，空分类值仍需刷新', () => {
+    const state = { ...STATE, filter: 'tv' as const }
+    const next = getPendingOptions(state, { list: false, tag: '喜剧' }, DEFAULT_FILTERS)
+    expect(next).toEqual({ list: false, filter: '' })
+    expect(hasRankFilters(state, next)).toBe(false)
+    expect(hasFilterChanges(next)).toBe(true)
+    expect(hasFilterChanges({ list: false, fixed: false })).toBe(false)
+  })
+})
 
 beforeEach(() => {
   mockX18.mockClear()

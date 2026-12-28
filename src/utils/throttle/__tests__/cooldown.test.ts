@@ -7,6 +7,7 @@
  * 时间窗冷却: 内存与本地存储两种模式, key 隔离与边界判断
  */
 jest.mock('../../storage', () => ({
+  getAllKeys: jest.fn(async () => []),
   getStorage: jest.fn(),
   removeStorage: jest.fn(),
   setStorage: jest.fn()
@@ -16,10 +17,11 @@ jest.mock('../../thirdParty/date', () => ({
   getTimestamp: jest.fn()
 }))
 
-import { getStorage, removeStorage, setStorage } from '../../storage'
+import { getAllKeys, getStorage, removeStorage, setStorage } from '../../storage'
 import { getTimestamp } from '../../thirdParty/date'
 import { createCooldown } from '../cooldown'
 
+const getAllKeysMock = getAllKeys as jest.Mock
 const getStorageMock = getStorage as jest.Mock
 const setStorageMock = setStorage as jest.Mock
 const removeStorageMock = removeStorage as jest.Mock
@@ -28,6 +30,7 @@ const getTimestampMock = getTimestamp as jest.Mock
 beforeEach(() => {
   jest.clearAllMocks()
   getTimestampMock.mockReturnValue(1000)
+  getAllKeysMock.mockResolvedValue([])
   getStorageMock.mockResolvedValue(0)
   setStorageMock.mockResolvedValue(undefined)
   removeStorageMock.mockResolvedValue(undefined)
@@ -166,5 +169,27 @@ describe('持久化模式', () => {
     expect(await pending).toBe(true)
     await markPromise
     expect(removeStorageMock).not.toHaveBeenCalled()
+  })
+
+  it('创建时清理该策略下已过期的存储键, 保留其他策略与未过期键', async () => {
+    getAllKeysMock.mockResolvedValue([
+      'throttle|subject.rec|1',
+      'throttle|subject.rec|2',
+      'throttle|subject.rec',
+      'throttle|subject.html|1',
+      'Tag|rank|1'
+    ])
+    getStorageMock.mockImplementation(async (key: string) => {
+      if (key === 'throttle|subject.rec|2') return 1010
+      return 1000
+    })
+    getTimestampMock.mockReturnValue(1060)
+
+    createCooldown('subject.rec', { ttl: 60, persist: true })
+    await new Promise(resolve => setTimeout(resolve, 0))
+
+    expect(removeStorageMock).toHaveBeenCalledTimes(2)
+    expect(removeStorageMock).toHaveBeenCalledWith('throttle|subject.rec|1')
+    expect(removeStorageMock).toHaveBeenCalledWith('throttle|subject.rec')
   })
 })

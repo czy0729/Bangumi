@@ -51,6 +51,7 @@
 - **图示选择**：互斥的浏览方式、条目布局分组展示。`ItemSettingBlock` 内用等宽双列卡，上图下文，以 `View` / `Flex` 绘制日期分组、封面排列等差异。卡片用 `_.radiusMd` 圆角，选中时用 `_.colorMainLight` 底、`_.colorMain` 描边和小勾，并标记 `radio` 的 `checked` 状态。独立开关用 `ItemSetting` + `SwitchPro`，特殊规则在对应行下方常驻说明。见 [放送设置](../../src/screens/discovery/calendar/component/options/index.tsx)。
 - **卡片留白**：同组缩略图的实际绘制高度相同，顶部到图、图到标题、标题到底部三处视觉间距一致。以 `_.sm + _.xs` 为基准，标题上下外距各减去 `(computedLineHeight(size) - 实际字号) / 2`，实际字号含字号调整和平板增量。保留 `Text` 的行高比例，随字号重新计算，卡片由内容撑高。见 [图示卡样式](../../src/screens/discovery/calendar/component/options/styles.ts)。
 - **乐观更新**：设置面板挂在页面 Provider 内、可切换内容之外。卡片选中态、受控开关和触觉反馈先响应，面板内容独立订阅，渲染后再提交会触发列表重算或页面切换的设置。不等待关闭，不逐项弹提示。见 [放送设置](../../src/screens/discovery/calendar/component/options/index.tsx)。
+- **联网筛选**：[排行榜](../../src/screens/discovery/rank/component/options/filters.tsx) 在面板内用分组标签直接点选，长组折叠时保留选中项。工具栏左侧留空，右侧滑杆高亮表示已筛选，重置放在面板内。筛选和加载方式收起后按最终条件查询一次，改回原值不查询。
 - **状态一致性**：面板仅覆盖待提交字段，其余实时读 Store。卡片传明确选项，开关用回调目标值，延后执行时不取反。互斥选项用 `Pressable` 接收连续点选，按字段保留最后值，改回原值撤销该项。合并更新并保存，重复值不写入。关闭或卸载先提交剩余变更并清理调度，旧批次、迟到的确认或失败回调不得覆盖新选择。显隐和待提交值不持久化。异步操作失败时，仅将仍属该批次的字段回退到已确认值。
 - **底部间距**：这类设置面板用 `contentContainerStyle={_.container.bottom}`，在滚动内容末尾与固定「收起」按钮间留 `_.bottom`。原生端配合 `autoHeight`，高度上限计入留白；小屏可滚动到底。按钮自身安全区独立处理，不额外叠加占位。
 

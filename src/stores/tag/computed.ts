@@ -7,19 +7,13 @@
 import { createItemKey } from '@utils'
 import { computedFn } from '@utils/computed-fn'
 import { LIST_EMPTY } from '@constants'
+import userStore from '../user'
 import { DEFAULT_TYPE } from './init'
 import State from './state'
 
-import type {
-  BrowserSort,
-  RankFilter,
-  StoreConstructor,
-  SubjectType,
-  TagOrder,
-  UserId
-} from '@types'
+import type { BrowserSort, StoreConstructor, SubjectType, TagOrder, UserId } from '@types'
 import type { STATE } from './init'
-import type { Browser, Rank, Tag } from './types'
+import type { Browser, FetchRankArgs, Rank, Tag } from './types'
 
 export default class Computed extends State implements StoreConstructor<typeof STATE> {
   // -------------------- 有副作用 (分离 init + computedFn) --------------------
@@ -38,20 +32,10 @@ export default class Computed extends State implements StoreConstructor<typeof S
     }
   )
 
-  /** 排行榜 */
-  private _rank = computedFn(
-    (type: SubjectType, filter: RankFilter, order: TagOrder, airtime: string, page: number) => {
-      const ITEM_KEY = createItemKey([type, filter, order, airtime, page])
-      return (this.state.rank[ITEM_KEY] || LIST_EMPTY) as Rank
-    }
-  )
+  private _rank = computedFn((key: string) => (this.state.rank[key] || LIST_EMPTY) as Rank)
 
-  /** 排行榜 (不分页) */
   private _rankWithoutPagination = computedFn(
-    (type: SubjectType, filter: RankFilter, order: TagOrder, airtime: string) => {
-      const ITEM_KEY = createItemKey([type, filter, order, airtime])
-      return (this.state.rankWithoutPagination[ITEM_KEY] || LIST_EMPTY) as Rank
-    }
+    (key: string) => (this.state.rankWithoutPagination[key] || LIST_EMPTY) as Rank
   )
 
   /** 索引 */
@@ -81,15 +65,46 @@ export default class Computed extends State implements StoreConstructor<typeof S
   }
 
   /** 排行榜 */
-  rank(type: SubjectType, filter: RankFilter, order: TagOrder, airtime: string, page: number) {
+  rank(args: FetchRankArgs) {
     this.init('rank', true)
-    return this._rank(type, filter, order, airtime, page)
+    return this._rank(this.rankKey(args))
   }
 
   /** 排行榜 (不分页) */
-  rankWithoutPagination(type: SubjectType, filter: RankFilter, order: TagOrder, airtime: string) {
+  rankWithoutPagination(args: FetchRankArgs) {
     this.init('rankWithoutPagination', true)
-    return this._rankWithoutPagination(type, filter, order, airtime)
+    return this._rankWithoutPagination(this.rankKey(args, 1))
+  }
+
+  protected rankKey(args: FetchRankArgs, page: number = args.page) {
+    const {
+      type,
+      filter,
+      filterSub,
+      source,
+      theme,
+      tag,
+      area,
+      target,
+      classification,
+      airtime,
+      order
+    } = args
+    return JSON.stringify([
+      userStore.myUserId || '',
+      type,
+      filter,
+      filterSub,
+      source,
+      theme,
+      tag,
+      area,
+      target,
+      classification,
+      airtime,
+      order,
+      page
+    ])
   }
 
   /** 索引 */

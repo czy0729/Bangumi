@@ -1,0 +1,100 @@
+/*
+ * @Author: czy0729
+ * @Date: 2026-12-28 21:00:00
+ * @Last Modified by: czy0729
+ * @Last Modified time: 2026-12-28 21:00:00
+ *
+ * 排行榜筛选与浏览设置
+ */
+import { useLayoutEffect } from 'react'
+import { observer } from 'mobx-react'
+import { ActionSheet, Divider, SwitchPro } from '@components'
+import { ItemSetting, ItemSettingBlock } from '@_'
+import { _, useStore } from '@stores'
+import useStableFn from '@utils/hooks/useStableFn'
+import {
+  TEXT_MENU_GRID,
+  TEXT_MENU_LIST,
+  TEXT_MENU_LIST_FOOTER_REFRESH,
+  TEXT_MENU_LIST_PAGINATION
+} from '@constants'
+import Choice from './choice'
+import Filters from './filters'
+
+import type { Ctx } from '../../types'
+import type { Props } from './types'
+
+const Content = observer(function Content({ $ }: Pick<Ctx, '$'>) {
+  const pending = $.pendingOptions.get()
+  const pagination = pending?.pagination ?? $.state.pagination
+  const list = pending?.list ?? $.state.list
+  const fixed = pending?.fixed ?? $.state.fixed
+  const fixedPagination = pending?.fixedPagination ?? $.state.fixedPagination
+  const collected = pending?.collected ?? $.state.collected
+
+  useLayoutEffect(() => {
+    if (pending) $.scheduleOptions(pending)
+  }, [$, pending])
+
+  const handleSelect = useStableFn((kind: Props['kind']) => {
+    if (kind === 'list' || kind === 'grid') $.setOptions({ list: kind === 'list' })
+    else $.setOptions({ pagination: kind === 'pagination' })
+  })
+  const handleFixed = useStableFn((value: boolean) => $.setOptions({ fixed: value }))
+  const handlePagination = useStableFn((value: boolean) => $.setOptions({ fixedPagination: value }))
+  const handleCollected = useStableFn((value: boolean) => $.setOptions({ collected: value }))
+
+  return (
+    <>
+      <Filters $={$} pending={pending} />
+      <ItemSettingBlock title='加载方式'>
+        <Choice
+          kind='pagination'
+          title={TEXT_MENU_LIST_PAGINATION}
+          active={pagination}
+          onSelect={handleSelect}
+        />
+        <Choice
+          kind='continuous'
+          title={TEXT_MENU_LIST_FOOTER_REFRESH}
+          active={!pagination}
+          onSelect={handleSelect}
+        />
+      </ItemSettingBlock>
+      <ItemSettingBlock title='条目布局'>
+        <Choice kind='list' title={TEXT_MENU_LIST} active={list} onSelect={handleSelect} />
+        <Choice kind='grid' title={TEXT_MENU_GRID} active={!list} onSelect={handleSelect} />
+      </ItemSettingBlock>
+      <Divider />
+      <ItemSetting hd='固定工具栏' ft={<SwitchPro value={fixed} onSyncPress={handleFixed} />} />
+      {pagination && (
+        <ItemSetting
+          hd='固定分页器'
+          ft={<SwitchPro value={fixedPagination} onSyncPress={handlePagination} />}
+        />
+      )}
+      <ItemSetting
+        hd='显示已收藏条目'
+        ft={<SwitchPro value={collected} onSyncPress={handleCollected} />}
+      />
+    </>
+  )
+})
+
+function Options() {
+  const { $ } = useStore<Ctx>()
+  return (
+    <ActionSheet
+      show={$.state.showOptions}
+      title='排行榜设置'
+      contentContainerStyle={_.container.bottom}
+      height={_.web(840, 840 + _.bottom - _.md)}
+      autoHeight
+      onClose={$.onCloseOptions}
+    >
+      <Content $={$} />
+    </ActionSheet>
+  )
+}
+
+export default observer(Options)

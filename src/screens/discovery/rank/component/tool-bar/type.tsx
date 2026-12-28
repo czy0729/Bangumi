@@ -10,6 +10,7 @@ import { observer } from 'mobx-react'
 import { ToolBar } from '@components'
 import { _, useStore } from '@stores'
 import { DATA_TYPE } from './ds'
+import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
@@ -19,6 +20,7 @@ function Type() {
 
   return (
     <ToolBar.Popover
+      itemStyle={styles.item}
       data={DATA_TYPE}
       value={$.typeCn}
       icon='md-filter-list'

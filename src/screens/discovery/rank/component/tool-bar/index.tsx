@@ -2,60 +2,32 @@
  * @Author: czy0729
  * @Date: 2019-06-08 04:35:20
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-29 10:00:00
+ * @Last Modified time: 2026-12-28 21:00:00
  *
- * 工具栏: 排序与筛选入口
+ * 排行榜筛选与设置工具栏
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { ToolBar as ToolBarComp } from '@components'
-import { useStore } from '@stores'
-import { TEXT_MUSIC } from '../../ds'
-import Area from './area'
-import Classification from './classification'
-import Expand from './expand'
-import Filter from './filter'
-import FilterSub from './filter-sub'
+import { Flex, ToolBar as ToolBarComp } from '@components'
 import Month from './month'
 import More from './more'
 import Sort from './sort'
-import Source from './source'
-import Tag from './tag'
-import Target from './target'
-import Theme from './theme'
 import Type from './type'
 import Year from './year'
-
-import type { Ctx } from '../../types'
+import { styles } from './styles'
 
 function ToolBar() {
-  const { $ } = useStore<Ctx>()
-
-  const showExpand = $.typeCn !== TEXT_MUSIC
-
   return (
-    <View>
-      <ToolBarComp>
+    <ToolBarComp>
+      <View style={styles.action} />
+      <Flex style={styles.filters} justify='center' wrap='wrap'>
         <Type />
         <Sort />
         <Year />
         <Month />
-        {showExpand && <Expand />}
-        <More />
-      </ToolBarComp>
-      {showExpand && $.state.expand && (
-        <ToolBarComp>
-          <Filter />
-          <FilterSub />
-          <Source />
-          <Tag />
-          <Theme />
-          <Area />
-          <Target />
-          <Classification />
-        </ToolBarComp>
-      )}
-    </View>
+      </Flex>
+      <More />
+    </ToolBarComp>
   )
 }
 

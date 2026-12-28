@@ -55,7 +55,20 @@ export const EMPTY_RANK: ComputedRank = {
   _loaded: false
 }
 
+export const DEFAULT_FILTERS = {
+  filter: '' as RankFilter,
+  filterSub: '' as RankFilterSub,
+  source: DATA_SOURCE[0] as Source,
+  tag: DATA_ANIME_TAG[0] as Tag,
+  area: DATA_ANIME_AREA[0] as Area,
+  target: DATA_ANIME_TARGET[0] as Target,
+  classification: DATA_CLASSIFICATION[0] as Classification,
+  theme: DATA_THEME[0] as Theme
+}
+
 export const RESET_STATE = {
+  showOptions: false,
+
   /** 可视范围底部 y */
   visibleBottom: _.window.height
 }
@@ -93,9 +106,6 @@ export const STATE = {
     real: '1'
   },
 
-  /** 展开更多选项 */
-  expand: false,
-
   /** 类型 */
   type: MODEL_SUBJECT_TYPE.getLabel('动画'),
 
@@ -108,29 +118,7 @@ export const STATE = {
   /** 月 */
   month: DATA_MONTH[0] as Month,
 
-  /** 一级分类 */
-  filter: '' as RankFilter,
-
-  /** 二级分类 */
-  filterSub: '' as RankFilterSub,
-
-  /** 来源 */
-  source: DATA_SOURCE[0] as Source,
-
-  /** 类型公共标签 */
-  tag: DATA_ANIME_TAG[0] as Tag,
-
-  /** 地区 */
-  area: DATA_ANIME_AREA[0] as Area,
-
-  /** 受众 */
-  target: DATA_ANIME_TARGET[0] as Target,
-
-  /** 分级 */
-  classification: DATA_CLASSIFICATION[0] as Classification,
-
-  /** 题材 */
-  theme: DATA_THEME[0] as Theme,
+  ...DEFAULT_FILTERS,
 
   /** 是否列表布局 (工具条) */
   list: true,

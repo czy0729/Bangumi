@@ -7,10 +7,39 @@
  * 排行榜列表数据门控与敏感过滤 (纯函数, 供 computed 与单测使用)
  */
 import { x18 } from '@utils'
-import { EMPTY_RANK } from './ds'
+import { DEFAULT_FILTERS, EMPTY_RANK } from './ds'
 
 import type { SubjectId } from '@types'
-import type { ComputedRank, OtaSnapshot } from '../types'
+import type { ComputedRank, OtaSnapshot, RankOptions } from '../types'
+
+const FILTER_KEYS = Object.keys(DEFAULT_FILTERS) as (keyof typeof DEFAULT_FILTERS)[]
+
+export function hasRankFilters(
+  state: typeof DEFAULT_FILTERS,
+  pending?: Partial<RankOptions> | null
+) {
+  return FILTER_KEYS.some(key => (pending?.[key] ?? state[key]) !== DEFAULT_FILTERS[key])
+}
+
+export function hasFilterChanges(pending: Partial<RankOptions>) {
+  return FILTER_KEYS.some(key => pending[key] !== undefined)
+}
+
+/** 只保留与列表不同的选项 */
+export function getPendingOptions(
+  state: RankOptions,
+  pending: Partial<RankOptions> | null,
+  patch: Partial<RankOptions>
+) {
+  const keys = Object.keys(patch) as (keyof RankOptions)[]
+  if (!keys.some(key => patch[key] !== (pending?.[key] ?? state[key]))) return pending
+
+  const next = { ...pending, ...patch }
+  for (const key of keys) {
+    if (next[key] === state[key]) delete next[key]
+  }
+  return Object.keys(next).length ? next : null
+}
 
 /** 敏感条目过滤 (isLimit 用户), 返回过滤后列表与命中数 */
 export function filterNSFW<

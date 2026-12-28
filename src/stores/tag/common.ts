@@ -56,6 +56,17 @@ export function cheerioTags(html: string): {
   }
 }
 
+/** 排行榜列表是否完整解析 (截断页面会解析出部分条目) */
+export function isRankComplete(html: string, list: TagItem[]) {
+  return (
+    list.length > 0 &&
+    /<ul\b[^>]*\bid=["']browserItemList["'][^>]*>[\s\S]*<\/li>\s*<\/ul>/i.test(html) &&
+    /id=["']columnSubjectBrowserB["']/.test(html) &&
+    list.every(item => item.id && (item.nameCn || item.name)) &&
+    new Set(list.map(item => item.id)).size === list.length
+  )
+}
+
 /** 排行榜、索引 */
 export function cheerioRank(html: string) {
   const $ = cheerio(htmlMatch(html, '<ul id="browserItemList', '<div id="columnSubjectBrowserB'))

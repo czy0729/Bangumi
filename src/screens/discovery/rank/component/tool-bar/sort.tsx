@@ -11,6 +11,7 @@ import { ToolBar } from '@components'
 import { _, useStore } from '@stores'
 import { MODEL_TAG_ORDERBY } from '@constants'
 import { DATA_SORT } from './ds'
+import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
@@ -22,6 +23,7 @@ function Sort() {
 
   return (
     <ToolBar.Popover
+      itemStyle={styles.item}
       data={DATA_SORT}
       value={sort ? MODEL_TAG_ORDERBY.getLabel(sort) : '收藏'}
       icon='md-sort'

@@ -44,6 +44,8 @@ if (setStorageInterval) clearInterval(setStorageInterval)
 
 let flushScheduled = false
 
+export { getAllKeys } from './utils'
+
 /** 读取数据 */
 export async function getStorage<T = unknown>(key: string) {
   try {

@@ -8,14 +8,16 @@
  */
 import { SUBJECT_TYPE } from '@constants'
 import Action from './action'
-import { EXCLUDE_STATE, NAMESPACE, RESET_STATE } from './ds'
-
-import type { STATE } from './ds'
+import { EXCLUDE_STATE, NAMESPACE, RESET_STATE, STATE } from './ds'
 
 /** 排行榜页面状态机 */
 export default class ScreenRank extends Action {
   init = async () => {
     const storageData = await this.getStorageOnce<typeof STATE, typeof EXCLUDE_STATE>(NAMESPACE)
+    const data = storageData as Record<string, unknown>
+    Object.keys(data).forEach(key => {
+      if (!(key in STATE)) delete data[key]
+    })
     const { type } = this.params
     if (type && SUBJECT_TYPE.some(item => item.label === type)) {
       storageData.type = type
@@ -31,6 +33,7 @@ export default class ScreenRank extends Action {
   }
 
   unmount = () => {
+    this.flushOptions(false)
     this.clearDelayTasks()
     this.setState(RESET_STATE)
   }

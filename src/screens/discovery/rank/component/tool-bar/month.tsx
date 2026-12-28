@@ -10,6 +10,7 @@ import { observer } from 'mobx-react'
 import { ToolBar } from '@components'
 import { useStore } from '@stores'
 import { DATA_MONTH } from '@constants'
+import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
@@ -21,6 +22,7 @@ function Month() {
 
   return (
     <ToolBar.Popover
+      itemStyle={styles.item}
       data={DATA_MONTH}
       value={$.state.month}
       text={$.month ? `${$.month}月` : '月'}

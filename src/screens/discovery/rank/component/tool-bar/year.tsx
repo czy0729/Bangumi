@@ -10,6 +10,7 @@ import { observer } from 'mobx-react'
 import { ToolBar } from '@components'
 import { useStore } from '@stores'
 import { DATA_AIRTIME } from '@constants'
+import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
@@ -19,6 +20,7 @@ function Year() {
 
   return (
     <ToolBar.Popover
+      itemStyle={styles.item}
       data={DATA_AIRTIME}
       value={$.state.airtime}
       text={$.airtime || '时间'}

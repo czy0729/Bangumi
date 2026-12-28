@@ -4,29 +4,12 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-11-29 01:11:14
  *
- * 排行榜派生: 筛选参数聚合 / 列表数据过滤与工具栏菜单
+ * 排行榜派生: 筛选参数聚合与列表数据过滤
  */
 import { computed } from 'mobx'
 import { tagStore, userStore } from '@stores'
-import {
-  HTML_RANK_V2,
-  MODEL_SUBJECT_TYPE,
-  TEXT_MENU_FAVOR,
-  TEXT_MENU_FIXED,
-  TEXT_MENU_FLOAT,
-  TEXT_MENU_GRID,
-  TEXT_MENU_LAYOUT,
-  TEXT_MENU_LIST,
-  TEXT_MENU_LIST_FOOTER_REFRESH,
-  TEXT_MENU_LIST_LOADED,
-  TEXT_MENU_LIST_PAGINATION,
-  TEXT_MENU_NOT_SHOW,
-  TEXT_MENU_PAGINATION,
-  TEXT_MENU_SHOW,
-  TEXT_MENU_TOOLBAR,
-  withSplit
-} from '@constants'
-import { filterNSFW, pickRankList } from './utils'
+import { HTML_RANK_V2, MODEL_SUBJECT_TYPE } from '@constants'
+import { filterNSFW, hasRankFilters, pickRankList } from './utils'
 import State from './state'
 
 import type { SubjectId, SubjectTypeCn } from '@types'
@@ -98,12 +81,9 @@ export default class Computed extends State {
 
   /** 排行榜原始数据 (未做敏感过滤, 云快照上传用) */
   @computed get rankRaw(): ComputedRank {
-    const { type, filter, sort, currentPage, pagination } = this.state
-
-    const airtime = this.month ? `${this.airtime}-${this.month}` : this.airtime
-    return pagination
-      ? tagStore.rank(type, filter, sort, airtime, currentPage[type])
-      : tagStore.rankWithoutPagination(type, filter, sort, airtime)
+    return this.state.pagination
+      ? tagStore.rank(this.query)
+      : tagStore.rankWithoutPagination(this.query)
   }
 
   /** 排行榜 */
@@ -177,25 +157,9 @@ export default class Computed extends State {
       .join('_')}`
   }
 
-  /** 工具栏菜单 */
-  @computed get toolBar() {
-    const { pagination } = this.state
-    const data = [
-      `${TEXT_MENU_TOOLBAR}${withSplit(this.state.fixed ? TEXT_MENU_FIXED : TEXT_MENU_FLOAT)}`,
-      `${TEXT_MENU_LIST_LOADED}${withSplit(
-        pagination ? TEXT_MENU_LIST_PAGINATION : TEXT_MENU_LIST_FOOTER_REFRESH
-      )}`,
-      `${TEXT_MENU_LAYOUT}${withSplit(this.state.list ? TEXT_MENU_LIST : TEXT_MENU_GRID)}`,
-      `${TEXT_MENU_FAVOR}${withSplit(this.state.collected ? TEXT_MENU_SHOW : TEXT_MENU_NOT_SHOW)}`
-    ]
-    if (pagination) {
-      data.push(
-        `${TEXT_MENU_PAGINATION}${withSplit(
-          this.state.fixedPagination ? TEXT_MENU_FIXED : TEXT_MENU_FLOAT
-        )}`
-      )
-    }
-    return data
+  /** 已启用高级筛选 */
+  @computed get hasFilters() {
+    return hasRankFilters(this.state)
   }
 
   /** 云快照封面索引缓存 (只保留当前快照, 避免随快照组合持续增长) */

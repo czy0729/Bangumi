@@ -41,13 +41,12 @@ export default class Fetch extends Computed {
 
   /** 获取排行榜 */
   fetchRank = async () => {
-    if (!this.state.pagination) {
-      this.fetchRankWithoutPagination(true)
-      return
-    }
+    if (!this.state.pagination) return this.fetchRankWithoutPagination(true, false)
 
-    this.fetchThirdParty()
+    const key = this.thirdPartyKey
+    if (!this.rankRaw._loaded) this.fetchThirdParty()
     const data = await tagStore.fetchRank(this.query)
+    if (!this.state.pagination || key !== this.thirdPartyKey) return data
 
     if (
       data.list.length &&
@@ -65,17 +64,21 @@ export default class Fetch extends Computed {
   }
 
   /** 获取排行榜 (不分页) */
-  fetchRankWithoutPagination = async (refresh: boolean = false) => {
-    const data = await tagStore.fetchRankWithoutPagination(this.query, refresh)
+  fetchRankWithoutPagination = async (refresh: boolean = false, force: boolean = refresh) => {
+    const key = this.thirdPartyKey
+    const data = await tagStore.fetchRankWithoutPagination(this.query, refresh, force)
 
-    this.fetchCollectionStatusQueue(data)
+    if (!this.state.pagination && key === this.thirdPartyKey) this.fetchCollectionStatusQueue(data)
 
     return data
   }
 
   /** 延迟获取收藏中的条目的具体收藏状态 */
   fetchCollectionStatusQueue = (data: Rank) => {
+    if (!data._loaded || !data.list.some(item => item.collected)) return
+    const key = this.thirdPartyKey
     this.delay(() => {
+      if (key !== this.thirdPartyKey || this.rankRaw !== data) return
       collectionStore.fetchCollectionStatusQueue(
         data.list
           .filter(item => item.collected)
@@ -86,12 +89,11 @@ export default class Fetch extends Computed {
 
   /** 获取排行榜云快照 */
   fetchThirdParty = async () => {
+    const key = this.thirdPartyKey
     await tagStore.init('rank')
 
     this.delay(async () => {
-      // 读写全程使用入口时的 key, 避免等待期间切换筛选把数据写错 key
-      const key = this.thirdPartyKey
-      if (this.state.ota[key] || this.rank._loaded) return
+      if (key !== this.thirdPartyKey || this.state.ota[key] || this.rank._loaded) return
 
       const start = getTimestamp()
       const data = await get<Rank>(key)

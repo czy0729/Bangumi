@@ -6,7 +6,7 @@
  *
  * 时间窗冷却: 按 key 记录最近一次打点时间, 支持内存 / 本地存储两种载体
  */
-import { getStorage, removeStorage, setStorage } from '../storage'
+import { getAllKeys, getStorage, removeStorage, setStorage } from '../storage'
 import { getTimestamp } from '../thirdParty/date'
 import { emitThrottle } from './events'
 
@@ -44,6 +44,27 @@ function buildStorageKey(name: string, key: string) {
   return key ? `throttle|${name}|${key}` : `throttle|${name}`
 }
 
+/** 清理该策略下已过期的持久化键, 内存已有冷却新值时不清理 */
+async function sweepExpiredKeys(name: string, ttl: number, memory: Map<string, number>) {
+  try {
+    const base = `throttle|${name}`
+    const keys = (await getAllKeys()).filter(key => key === base || key.startsWith(`${base}|`))
+    if (!keys.length) return
+
+    const now = getTimestamp()
+    await Promise.all(
+      keys.map(async key => {
+        const target = key === base ? '' : key.slice(base.length + 1)
+        const timestamp = Number(await getStorage<number>(key)) || 0
+        if (timestamp && now - timestamp < ttl) return
+        const current = memory.get(target)
+        if (current && now - current < ttl) return
+        await removeStorage(key)
+      })
+    )
+  } catch {}
+}
+
 /**
  * 创建冷却窗
  *
@@ -54,6 +75,7 @@ export function createCooldown(name: string, policy: CooldownPolicy): Cooldown {
   const { ttl, persist = false } = policy
   const memory = new Map<string, number>()
   const loading = new Map<string, Promise<ReadResult>>()
+  if (persist && ttl > 0) void sweepExpiredKeys(name, ttl, memory)
 
   const read = async (key: string): Promise<ReadResult> => {
     if (memory.has(key)) return { timestamp: memory.get(key) as number, source: 'memory' }

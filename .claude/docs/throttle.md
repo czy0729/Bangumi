@@ -8,6 +8,7 @@
   - 返回 `cooling(key?)` / `mark(key?, timestamp?)`
   - `ttl` 单位为秒；`ttl <= 0` 时永不冷却
   - `persist: true` 写入 storage 键 `throttle|<name>|<key>`（无 key 时为 `throttle|<name>`），跨启动生效
+  - `persist: true` 创建时扫描并清理该策略下已过期的 storage 键，内存已有新值时不清理
   - `cooling()` 过期时自动清理存储键（经 `removeStorage` 走 storage 写队列），不要直接调用底层 `removeItem`
   - 内存值与 storage 值并发时以内存新值优先；清理前若已被 `mark` 更新则按新值判断
 - `takeQuota(name, limit)`
@@ -62,6 +63,7 @@
   - 404 表示条目确定无数据：可按空结果落盘并 `mark`
   - 非 404 网络错误、超时、JSON 解析异常、配额不足：`return false`，不 `mark`、不覆盖已有状态
 - `user.reOauth` 按账号合并并发授权，成功更新令牌后进入 1 分钟内存冷却。
+- `tag.rank` 按账号、完整筛选、排序和实际页码合并并发请求。分页与到底加载共用单页结果，数据与持久化冷却均在 10 分钟内才复用。下拉刷新绕过缓存，失败不推进页码。缓存保存前丢弃过期与旧格式键，只保留最近 20 份。
 - **快照 / 缓存命中按数据自身时间 `mark`**
   - 例如 `anitabi` / `vib` 的云端快照命中：`mark('vib', key, Number(snapshot._loaded))`，且状态 `_loaded` 保持快照时间；不要用当前时间重新起算，否则旧快照可用窗口会被放大到接近 `2 × ttl`
   - 快照缺字段需要后台补抓时，补抓成功后再用当前时间 `mark`

@@ -8,6 +8,7 @@ import { observer } from 'mobx-react'
 import { Component, HeaderPlaceholder, Page } from '@components'
 import { StoreContext } from '@stores'
 import FlatList from './component/flat-list'
+import Options from './component/options'
 import Scroll from './component/scroll'
 import Header from './header'
 import { useRankPage } from './hooks'
@@ -26,6 +27,7 @@ function Rank(props: NavigationProps) {
           {$.state.pagination ? <Scroll /> : <FlatList />}
         </Page>
         <Header />
+        <Options />
       </StoreContext.Provider>
     </Component>
   )

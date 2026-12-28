@@ -4,12 +4,14 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2023-03-20 04:40:36
  */
-import { MODEL_SUBJECT_TYPE } from '@constants'
+import { MODEL_SUBJECT_TYPE, M5 } from '@constants'
 
 import type { SubjectType, UserId } from '@types'
 import type { Browser, Rank, Tag } from './types'
 
 export const NAMESPACE = 'Tag'
+
+export const RANK_TTL = M5 * 2
 
 export const DEFAULT_TYPE = MODEL_SUBJECT_TYPE.getLabel<SubjectType>('动画')
 
