@@ -8,9 +8,8 @@
  */
 import { useMemo } from 'react'
 import { observer } from 'mobx-react'
-import { Component, Cover, Highlight, Text, Touchable } from '@components'
+import { Component, Cover, Highlight, InView, Text, Touchable } from '@components'
 import { getCoverSrc } from '@components/cover/utils'
-import { InView } from '@components/in-view'
 import { _, useStore } from '@stores'
 import { appNavigate, cnjp, stl } from '@utils'
 import { useStableFn } from '@utils/hooks'
