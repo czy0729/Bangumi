@@ -6,13 +6,14 @@
  */
 import { useMemo } from 'react'
 import { observer } from 'mobx-react'
-import { ActionSheet, Flex, SegmentedControl, SwitchPro, Text, Touchable } from '@components'
+import { ActionSheet, Flex, SegmentedControl, Switch, Text, Touchable } from '@components'
 import { BreathingLight, ItemSetting } from '@_'
 import { _, systemStore } from '@stores'
+import { syncS2T } from '@utils/async'
 import { t } from '@utils/fetch'
 import { useBoolean, useMount, useNavigation } from '@utils/hooks'
+import useStableFn from '@utils/hooks/useStableFn'
 import { API_MK_STATUS_HOST, MODEL_SETTING_SERVER_STATUS } from '@constants'
-import commonStyles from '../../styles'
 import { useAsyncSetSetting, useAsyncSwitchSetting } from '../../hooks'
 import { getYuqueThumbs } from '../../utils'
 import { IconActivity, IconBellRing, IconRipple } from '../icons'
@@ -114,28 +115,25 @@ function Status() {
     ),
     [handleSet, serverStatus]
   )
-  const elServerStatusBreathing = useMemo(
-    () => (
-      <ItemSetting
-        icon={<IconRipple />}
-        hd='呼吸灯效果'
-        ft={
-          <SwitchPro
-            style={commonStyles.switch}
-            value={serverStatusBreathing}
-            onAsyncPress={() => {
-              handleSwitch()
+  const handleBreathingChange = useStableFn((next: boolean) => {
+    if (!handleSwitch(next)) return
 
-              t('设置.切换', {
-                title: '呼吸灯效果',
-                checked: !serverStatusBreathing
-              })
-            }}
-          />
-        }
-      />
-    ),
-    [handleSwitch, serverStatusBreathing]
+    t('设置.切换', { title: '呼吸灯效果', checked: next })
+  })
+  const elServerStatusBreathing = (
+    <ItemSetting
+      switchRow
+      icon={<IconRipple />}
+      hd='呼吸灯效果'
+      ft={
+        <Switch
+          checked={serverStatusBreathing}
+          accessibilityLabel={syncS2T('呼吸灯效果')}
+          testID='serverStatusBreathing'
+          onChange={handleBreathingChange}
+        />
+      }
+    />
   )
 
   useMount(() => {

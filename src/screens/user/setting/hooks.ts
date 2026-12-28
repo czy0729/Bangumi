@@ -74,25 +74,21 @@ export function useSettingPage({ navigation, route }: NavigationProps<Params>) {
   }
 }
 
-/** 延迟切换设置, 更快响应且避免卡住 UI */
+/** 开关直接跟随 Store, 无参旧调用按该次渲染的值取反 */
 export function useAsyncSwitchSetting(key: SwitchSettingKeys) {
-  const [value, setValue] = useState(systemStore.setting[key])
-  const handleSwitch = useCallback(() => {
-    setValue(!value)
-    feedback(true)
+  const value = systemStore.setting[key]
+  const handleSwitch = useCallback(
+    (target: boolean = !value) => {
+      if (systemStore.setting[key] === target) return false
 
-    setTimeout(() => {
-      systemStore.switchSetting(key)
-    }, 40)
-  }, [key, value])
+      feedback(true)
+      systemStore.setSetting(key, target)
+      return true
+    },
+    [key, value]
+  )
 
-  return {
-    /** 开关当前值 */
-    value,
-
-    /** 切换开关 (本地先行, 延迟写入设置) */
-    handleSwitch
-  }
+  return { value, handleSwitch }
 }
 
 /** 延迟更新设置, 更快响应且避免卡住 UI */

@@ -5,15 +5,11 @@
  * @Last Modified time: 2026-08-28 01:20:14
  */
 import { systemStore } from '@stores'
-import { info } from '@utils'
-import { checkAdvanceCDN } from '../utils'
+import { getAdvanceCDNResult } from '../utils'
 
-/** 检查当前用户是否有权限开启高级 CDN */
+/** 头像加速的提示由当前有效的请求显示 */
 export async function checkAdvance() {
-  if (!systemStore.advance) {
-    info('此为高级用户功能')
-    return false
-  }
+  if (!systemStore.advance) return { allowed: false, message: '此为高级用户功能' }
 
-  return checkAdvanceCDN('你是老打赏用户或特殊关照用户，允许开启')
+  return getAdvanceCDNResult('你是老打赏用户或特殊关照用户，允许开启')
 }

@@ -95,11 +95,11 @@ jest.mock('@components', () => {
     Flex: Object.assign(({ children }) => children, { Item: 'View' }),
     Text: 'Text',
     Touchable: 'View',
-    SwitchPro: ({ value, onSyncPress, accessibilityLabel }) =>
+    Switch: ({ checked, onChange, accessibilityLabel }) =>
       createElement('View', {
         accessibilityLabel,
-        accessibilityState: { checked: value },
-        onPress: (target = !value) => onSyncPress(target)
+        accessibilityState: { checked },
+        onPress: (target = !checked) => onChange(target)
       }),
     HeaderPlaceholder: () => null,
     Iconfont: () => null,
@@ -108,7 +108,7 @@ jest.mock('@components', () => {
 })
 jest.mock('@_', () => ({
   ItemSettingBlock: 'View',
-  ItemSetting: ({ hd, ft }) => require('react').cloneElement(ft, { accessibilityLabel: hd })
+  ItemSetting: ({ ft }) => ft
 }))
 
 let mockStore: Action

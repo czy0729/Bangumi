@@ -1,0 +1,98 @@
+/*
+ * @Author: czy0729
+ * @Date: 2026-12-28 21:00:00
+ * @Last Modified by: czy0729
+ * @Last Modified time: 2026-12-28 21:00:00
+ */
+.web-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  &[aria-checked='true'] {
+    --switch-position: 1;
+  }
+
+  &[aria-checked='true']:not([data-preview]),
+  &[data-preview='true'] {
+    --switch-track: var(--switch-on);
+    --switch-thumb: var(--switch-thumb-on);
+  }
+
+  > span {
+    position: relative;
+    pointer-events: none;
+    background-color: var(--switch-track, var(--switch-off));
+    transition: background-color var(--switch-duration, 160ms) ease-out;
+  }
+
+  > span,
+  > span > span {
+    border-radius: 999px;
+    outline: 1px solid var(--switch-border);
+    outline-offset: -1px;
+  }
+
+  > span > span {
+    position: absolute;
+    top: 2px;
+    inset-inline-start: calc(2px + var(--switch-position, 0) * var(--switch-travel));
+    background-color: var(--switch-thumb, var(--switch-thumb-off));
+    transition: inset-inline-start var(--switch-duration, 160ms) ease-out,
+      background-color var(--switch-duration, 160ms) ease-out, transform 80ms ease-out;
+  }
+
+  &[data-pressed] > span > span {
+    transform: scale(0.92);
+  }
+
+  &[data-preview] > span,
+  &[data-preview] > span > span {
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    > span,
+    > span > span {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    &:focus-visible {
+      outline-color: Highlight;
+    }
+
+    > span,
+    > span > span {
+      outline-color: ButtonText;
+    }
+
+    > span > span {
+      forced-color-adjust: none;
+      background-color: ButtonText;
+    }
+  }
+}

@@ -15,12 +15,20 @@ import type { Props } from './types'
  *  - 接收已计算的样式与内容, 纯转发 RNText
  *  - memo 浅比较: style 数组引用稳定 (getTextStyle 缓存) 时跳过重渲染
  */
-function TextContent({ forwardRef, style, selectable, content, ...other }: Props) {
+function TextContent({
+  forwardRef,
+  style,
+  selectable,
+  allowFontScaling = false,
+  content,
+  ...other
+}: Props) {
   return (
     <RNText
       ref={forwardRef}
       style={style}
       selectable={selectable}
+      allowFontScaling={allowFontScaling}
       numberOfLines={0}
       {...other}
       {...TEXT_STATIC_PROPS}

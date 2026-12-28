@@ -19,8 +19,10 @@ import {
 } from '@components'
 import { _ } from '@stores'
 import { navigationReference, showImageViewer, stl } from '@utils'
-import { WEB } from '@constants'
+import useStableFn from '@utils/hooks/useStableFn'
+import { IOS, WEB } from '@constants'
 import { memoStyles } from './styles'
+import SwitchRow from './switch-row'
 
 import type { Props as ItemSettingProps } from './types'
 export type { ItemSettingProps }
@@ -32,7 +34,10 @@ export const ItemSetting = observer(
     show = true,
     icon,
     hd,
-    hdSize = WEB ? 13 : 14,
+    switchRow,
+    switchStatus,
+    switchError,
+    hdSize = switchRow && IOS ? 17 : WEB ? 13 : 14,
     ft,
     arrow,
     arrowStyle,
@@ -40,7 +45,7 @@ export const ItemSetting = observer(
     arrowSize = 22,
     information,
     informationStyle,
-    informationType = 'sub',
+    informationType = switchRow ? 'desc' : 'sub',
     thumb,
     filter,
     sub,
@@ -52,12 +57,46 @@ export const ItemSetting = observer(
   }: ItemSettingProps) => {
     /** 处于分组卡片内时, 行顶部绘制细线 (卡片会裁掉第一行的细线) */
     const divided = useContext(HairlineContext)
+    const handlePreview = useStableFn(() => {
+      if (!thumb) return
+      if (WEB) {
+        const navigation = navigationReference()
+        if (navigation) {
+          navigation.push('Information', {
+            title: String(hd),
+            message: [information],
+            images: thumb.map(item => item.url)
+          })
+          return
+        }
+      }
+
+      showImageViewer(thumb, 0, true)
+    })
 
     if (!show) return null
 
     const styles = memoStyles()
 
-    const content = (
+    const content = switchRow ? (
+      <SwitchRow
+        contentStyle={contentStyle}
+        icon={icon}
+        hd={hd}
+        hdSize={hdSize}
+        ft={ft}
+        information={information}
+        informationStyle={informationStyle}
+        informationType={informationType}
+        filter={filter}
+        sub={sub}
+        switchStatus={switchStatus}
+        switchError={switchError}
+        onInfoPress={thumb ? handlePreview : onInfoPress}
+      >
+        {children}
+      </SwitchRow>
+    ) : (
       <View
         style={stl(styles.item, contentStyle, sub && styles.sub, !!extra && styles.itemWithExtra)}
       >
@@ -69,24 +108,7 @@ export const ItemSetting = observer(
                 {hd}
               </Highlight>
               {!!thumb && (
-                <Touchable
-                  style={styles.touch}
-                  onPress={() => {
-                    if (WEB) {
-                      const navigation = navigationReference()
-                      if (navigation) {
-                        navigation.push('Information', {
-                          title: String(hd),
-                          message: [information],
-                          images: thumb.map(item => item.url)
-                        })
-                        return
-                      }
-                    }
-
-                    showImageViewer(thumb, 0, true)
-                  }}
-                >
+                <Touchable style={styles.touch} onPress={handlePreview}>
                   <Iconfont name='md-info-outline' size={14} />
                 </Touchable>
               )}
@@ -115,7 +137,7 @@ export const ItemSetting = observer(
 
     let el: React.ReactNode
 
-    if (onPress) {
+    if (onPress && !switchRow) {
       if (extra) {
         el = (
           <Component id='item-setting' data-type='press'>
@@ -141,7 +163,7 @@ export const ItemSetting = observer(
       }
     } else {
       el = (
-        <Component id='item-setting' style={stl(styles.touchable, style)} {...other}>
+        <Component id='item-setting' style={stl(!switchRow && styles.touchable, style)} {...other}>
           {content}
         </Component>
       )

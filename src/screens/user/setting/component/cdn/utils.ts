@@ -30,24 +30,26 @@ function isReachAmount(value: AdvanceValue) {
  *
  * @param tip 老打赏用户命中时的提示文案
  */
-export async function checkAdvanceCDN(tip: string) {
+export async function getAdvanceCDNResult(tip: string) {
   const { myId, myUserId } = userStore
   if (myId || myUserId) {
     const advance = advanceJSON as Record<string, Advance>
     if (isReachAmount(advance[myId] || advance[myUserId])) {
-      info(tip)
-      return true
+      return { allowed: true, message: tip }
     }
   }
 
   // 获取历史打赏金额
   const value = await systemStore.fetchAdvanceDetail()
-  if (isReachAmount(value)) {
-    info(tip)
-    return true
-  }
+  if (isReachAmount(value)) return { allowed: true, message: tip }
 
   const [, amount] = String(value).split('|')
-  info(`历史打赏为 ${amount || 0}，不足条件 ${APP_ADVANCE_CDN}`)
-  return false
+  return { allowed: false, message: `历史打赏为 ${amount || 0}，不足条件 ${APP_ADVANCE_CDN}` }
+}
+
+/** 封面加速沿用即时提示 */
+export async function checkAdvanceCDN(tip: string) {
+  const { allowed, message } = await getAdvanceCDNResult(tip)
+  info(message)
+  return allowed
 }

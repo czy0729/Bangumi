@@ -11,9 +11,8 @@ import { observer } from 'mobx-react'
 import { Switch, Text, Touchable } from '@components'
 import { IconTouchable, ItemSetting } from '@_'
 import { _, systemStore, userStore } from '@stores'
-import { useNavigation } from '@utils/hooks'
+import { useNavigation, useStableFn } from '@utils/hooks'
 import { errorHandler } from '@utils/hooks/app-startup/useErrorHandlerAndroid.android'
-import { styles } from './styles'
 
 /** 原生重启模块 (仅 Android 有) */
 const Restart = NativeModules.RestartModule as { testNativeCrash?: () => void } | undefined
@@ -22,23 +21,34 @@ function Base() {
   const navigation = useNavigation()
 
   const { dev, devEvent } = systemStore.state
+  const handleDev = useStableFn((next: boolean) => {
+    if (next !== systemStore.state.dev) systemStore.toggleDev()
+  })
+  const handleTrack = useStableFn((next: boolean) => {
+    if (next !== systemStore.state.devEvent.enabled) systemStore.toggleDevEvent('enabled')
+  })
 
   return (
     <>
       <ItemSetting
+        switchRow
         hd='Dev Mode'
-        ft={<Switch style={styles.switch} checked={dev} onChange={systemStore.toggleDev} />}
+        ft={
+          <Switch testID='dev' accessibilityLabel='Dev Mode' checked={dev} onChange={handleDev} />
+        }
         withoutFeedback
       />
       {userStore.isDeveloper && (
         <ItemSetting
           style={_.mt._sm}
+          switchRow
           hd='Track Points'
           ft={
             <Switch
-              style={styles.switch}
+              testID='devEvent.enabled'
+              accessibilityLabel='Track Points'
               checked={devEvent.enabled}
-              onChange={() => systemStore.toggleDevEvent('enabled')}
+              onChange={handleTrack}
             />
           }
           withoutFeedback

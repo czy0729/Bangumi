@@ -8,9 +8,10 @@
  */
 import { useLayoutEffect } from 'react'
 import { observer } from 'mobx-react'
-import { ActionSheet, Divider, SwitchPro } from '@components'
+import { ActionSheet, Divider, Switch } from '@components'
 import { ItemSetting, ItemSettingBlock } from '@_'
 import { _, useStore } from '@stores'
+import { syncS2T } from '@utils/async'
 import useStableFn from '@utils/hooks/useStableFn'
 import {
   DAY_START_HOUR,
@@ -62,17 +63,41 @@ const Content = observer(function Content({ $ }: Pick<Ctx, '$'>) {
       </ItemSettingBlock>
       <Divider />
       <ItemSetting
+        switchRow
         hd='仅显示收藏'
-        ft={<SwitchPro value={type === 'collect'} onSyncPress={handleType} />}
+        ft={
+          <Switch
+            testID='calendar.type'
+            accessibilityLabel={syncS2T('仅显示收藏')}
+            checked={type === 'collect'}
+            onChange={handleType}
+          />
+        }
       />
       <ItemSetting
+        switchRow
         hd={`显示${TEXT_UNKNOWN_ONAIR}`}
-        ft={<SwitchPro value={expand} onSyncPress={handleExpand} />}
+        ft={
+          <Switch
+            testID='calendar.expand'
+            accessibilityLabel={syncS2T(`显示${TEXT_UNKNOWN_ONAIR}`)}
+            checked={expand}
+            onChange={handleExpand}
+          />
+        }
       />
       <ItemSetting
+        switchRow
         hd={TEXT_LATE_NIGHT}
         information={`凌晨 ${DAY_START_HOUR} 点前算作前一天，01:30 显示为 25:30`}
-        ft={<SwitchPro value={lateNight} onSyncPress={handleLateNight} />}
+        ft={
+          <Switch
+            testID='calendar.lateNight'
+            accessibilityLabel={syncS2T(TEXT_LATE_NIGHT)}
+            checked={lateNight}
+            onChange={handleLateNight}
+          />
+        }
       />
     </>
   )

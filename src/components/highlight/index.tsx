@@ -56,6 +56,7 @@ export const Highlight = observer(
     size,
     lineHeight,
     bold,
+    allowFontScaling,
     t2s = true,
     split = false,
     children,
@@ -64,7 +65,8 @@ export const Highlight = observer(
     const props = {
       size,
       lineHeight,
-      bold
+      bold,
+      allowFontScaling
     }
     const plain = (
       <Text style={style} type={type} {...props} {...other}>

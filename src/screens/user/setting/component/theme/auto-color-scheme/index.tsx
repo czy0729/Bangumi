@@ -4,12 +4,15 @@
  * @Last Modified by:   czy0729
  * @Last Modified time: 2024-04-20 00:42:34
  */
+import { Appearance } from 'react-native'
 import { observer } from 'mobx-react'
-import { Heatmap, SwitchPro } from '@components'
+import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
+import { _ } from '@stores'
+import { syncS2T } from '@utils/async'
 import { t } from '@utils/fetch'
+import useStableFn from '@utils/hooks/useStableFn'
 import { IconSmartphone } from '../../icons'
-import styles from '../../../styles'
 import { TEXTS } from '../ds'
 import { useAsyncSwitchSetting } from '../../../hooks'
 
@@ -19,21 +22,27 @@ import type { WithFilterProps } from '../../../types'
 function AutoColorScheme({ filter }: WithFilterProps) {
   const { value, handleSwitch } = useAsyncSwitchSetting('autoColorScheme')
 
+  const handleChange = useStableFn((next: boolean) => {
+    if (!handleSwitch(next)) return
+
+    if (next) {
+      const mode = Appearance.getColorScheme()
+      if ((mode === 'light' || mode === 'dark') && mode !== _.mode) _.toggleMode(mode)
+    }
+
+    t('设置.切换', { title: '跟随系统', checked: next })
+  })
+
   return (
     <ItemSetting
+      switchRow
       icon={<IconSmartphone />}
       ft={
-        <SwitchPro
-          style={styles.switch}
-          value={value}
-          onSyncPress={() => {
-            handleSwitch()
-
-            t('设置.切换', {
-              title: '跟随系统',
-              checked: !value
-            })
-          }}
+        <Switch
+          checked={value}
+          accessibilityLabel={syncS2T(TEXTS.autoColorScheme.hd)}
+          testID='autoColorScheme'
+          onChange={handleChange}
         />
       }
       filter={filter}

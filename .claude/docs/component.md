@@ -22,6 +22,7 @@ component-name/
 - 样式用 `_.memoStyles()` 缓存（theme-aware）
 - 样式合并用 `stl()` 工具函数
 - 组件包裹 `<Component id='...'>` 调试壳
+- 开关用 `Switch`，传 `checked`、`onChange(next)`、`accessibilityLabel` 和稳定的 `testID`；`busy` 仅表示阻塞校验，校验期间显示已确认值。无处理器按禁用处理。原生由 RN 控制，Web 使用 `button`。旧 `SwitchPro` 的 `value` / `onSyncPress` 由适配层转换；`onAsyncPress` 仅兼容旧完成函数，页面负责回写。
 - 渐变统一使用 `@components` 的 `LinearGradient`，不直接引用 `expo-linear-gradient`：内部自动细分色标，色相差较大时沿色相短路线插值，`hue={false}` 可退回线性插值（实现见 `components/linear-gradient`）；颜色仅支持 hex / rgb / rgba / transparent / black / white，其他写法（如 `hsl()`、其他具名色）原样透传不插值
 
 小圣杯跨页面的主题、排序、文字导航 `GrailSectionNav` / `GrailNavigation`、分页分类 `GrailTabs`、工具栏 `GrailToolBar`、操作标签 `GrailChip`、提交按钮 `GrailSubmit`、宝石滑条 `GrailSlider` 和折叠区 `Details` 放 `@tinygrail/ui`，组件各自一个目录，页面负责当前视图、返回、请求和提交；组合方式见 [小圣杯 UI 规范](tinygrail-ui.md#4-常见组件怎么选)。

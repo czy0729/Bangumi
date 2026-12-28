@@ -2,35 +2,33 @@
  * @Author: czy0729
  * @Date: 2019-12-13 11:22:13
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-09-02 16:55:53
+ * @Last Modified time: 2026-12-28 21:00:00
  */
+import { memo } from 'react'
 import { Switch as RNSwitch } from 'react-native'
-import { observer } from 'mobx-react'
-import { _ } from '@stores'
-import { FROZEN_FN } from '@constants'
+import { useSwitch } from './hooks'
 
-import type { Props as SwitchProps } from './types'
+import type { NativeSwitchProps, Props as SwitchProps } from './types'
 export type { SwitchProps }
 
 /** 开关 */
-export const Switch = observer(
-  ({
-    style,
-    checked = false,
-    disabled = false,
-    color = _.colorBorder,
-    onChange = FROZEN_FN
-  }: SwitchProps) => {
-    return (
-      <RNSwitch
-        style={style}
-        value={checked}
-        disabled={disabled}
-        ios_backgroundColor={color}
-        onValueChange={onChange}
-      />
-    )
-  }
-)
+export const Switch = memo((props: NativeSwitchProps) => {
+  const { checked, disabled, busy, onChange } = useSwitch(props)
+  return (
+    <RNSwitch
+      style={props.style}
+      testID={props.testID}
+      accessibilityLabel={props.accessibilityLabel}
+      accessibilityHint={props.accessibilityHint}
+      accessibilityState={{ checked, disabled, busy }}
+      hitSlop={{ top: 8, bottom: 8, left: 0, right: 0 }}
+      value={checked}
+      disabled={disabled}
+      ios_backgroundColor={props.color}
+      trackColor={props.trackColor}
+      onValueChange={onChange}
+    />
+  )
+})
 
 export default Switch

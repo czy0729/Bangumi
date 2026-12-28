@@ -18,6 +18,15 @@ export type Props = Override<
     hd?: ReactNode | string
     hdSize?: number
     ft?: ReactNode | string
+
+    /** 开关行布局，ft 提供独立命名的开关 */
+    switchRow?: boolean
+
+    /** 开关校验状态 */
+    switchStatus?: string
+
+    /** 开关校验错误 */
+    switchError?: string
     arrow?: boolean
     arrowStyle?: TextStyle
     arrowIcon?: IconfontNames

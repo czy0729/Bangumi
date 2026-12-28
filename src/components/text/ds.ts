@@ -7,7 +7,6 @@
 
 /** RNText 静态属性，避免重复创建 */
 export const TEXT_STATIC_PROPS = {
-  allowFontScaling: false,
   suppressHighlighting: true,
   lineBreakStrategyIOS: 'push-out',
   textBreakStrategy: 'simple',
