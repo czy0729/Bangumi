@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-09-03 11:13:20
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-10-30 00:00:00
+ * @Last Modified time: 2026-12-28 00:00:00
  *
  * 帖子条目标识与常量
  */
@@ -22,9 +22,6 @@ export const LIMIT_HEAVY = _.device(12, 20)
 
 /** 项高度 */
 export const ITEM_HEIGHT = 64
-
-/** 回复数少于的数字, 判断为广告姬 */
-export const AD_REPLIES_COUNT = 4
 
 /** 打开帖子后更新已读记录的延时 */
 export const DELAY_UPDATE_READED = 400

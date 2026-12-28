@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-05-16 19:51:39
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-10 04:05:36
+ * @Last Modified time: 2026-12-28 00:00:00
  *
  * 超展开页派生数据
  */
@@ -18,7 +18,7 @@ import {
   MODEL_RAKUEN_TYPE_SUBJECT
 } from '@constants'
 import { TABS } from '../ds'
-import { filterRakuenList, getDataSourceKey, shouldFilterRakuen } from './utils'
+import { filterRakuenList, getDataSourceKey } from './utils'
 import State from './state'
 import { INIT_WATAAME } from './ds'
 
@@ -71,12 +71,8 @@ export default class Computed extends State {
             this.state.scope,
             type as RakuenType | RakuenTypeMono | RakuenTypeGroup
           )
-      if (!shouldFilterRakuen()) return rakuen
-
-      return {
-        ...rakuen,
-        list: filterRakuenList(rakuen.list)
-      }
+      const list = filterRakuenList(rakuen.list)
+      return list === rakuen.list ? rakuen : { ...rakuen, list }
     }
   )
 

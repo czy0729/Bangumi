@@ -2,29 +2,47 @@
  * @Author: czy0729
  * @Date: 2026-12-04 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-05 01:25:02
+ * @Last Modified time: 2026-12-28 00:00:00
  *
- * 验证超展开列表工具: 筛选门控与两类数据源映射、回复类型解析、分页换算与合并去重
+ * 验证超展开列表工具: 筛选与黑名单过滤、两类数据源映射、回复类型解析、分页换算与合并去重
  */
 jest.mock('@stores', () => ({
   systemStore: { setting: {} },
-  userStore: { isLimit: false }
+  userStore: { isLimit: false },
+  rakuenStore: { setting: {}, blockUserIds: [] }
 }))
 
 jest.mock('@constants', () => ({
-  URL_DEFAULT_AVATAR: jest.requireActual('@constants/host').URL_DEFAULT_AVATAR
+  URL_DEFAULT_AVATAR: jest.requireActual('@constants/host').URL_DEFAULT_AVATAR,
+  IMG_DEFAULT_AVATAR: 'default-avatar'
+}))
+
+jest.mock('@utils/app/subject', () => ({
+  findSubjectCn: (jp: string) => jp
+}))
+
+// 屏蔽命中后的埋点上报走异步任务, 测试里替换为无副作用桩
+jest.mock('@utils/async', () => ({
+  syncRakuenStore: () => ({
+    trackBlocked: jest.fn(),
+    trackBlockedUser: jest.fn()
+  })
 }))
 
 // 分页断言依赖固定页长, 断开 ds 对页面常量的依赖
 jest.mock('../ds', () => ({
-  WATAAME_LIMIT: 20
+  WATAAME_LIMIT: 20,
+  AD_REPLIES_COUNT: 3
 }))
 
-import { systemStore, userStore } from '@stores'
+import { rakuenStore, systemStore, userStore } from '@stores'
 import {
   filterRakuenList,
   getDataSourceKey,
+  getReplyCount,
   getReplySource,
+  getTopicId,
+  getUserId,
   getWataamePagination,
   hasMoreWataame,
   isMyReplyType,
@@ -33,8 +51,7 @@ import {
   isWataameType,
   mapGroupTopics,
   mapReplies,
-  mergeWataame,
-  shouldFilterRakuen
+  mergeWataame
 } from '../utils'
 
 import type { RakuenItem } from '@stores/rakuen/types'
@@ -42,30 +59,51 @@ import type { Wataame } from '../ds'
 
 const store = systemStore as unknown as { setting: Record<string, unknown> }
 const user = userStore as unknown as { isLimit: boolean }
+const rakuen = rakuenStore as unknown as {
+  setting: Record<string, unknown>
+  blockUserIds: string[]
+}
 
 /** 构造超展开列表项 */
 function item(partial: Partial<RakuenItem> = {}): RakuenItem {
-  return { href: '/rakuen/topic/group/1', ...partial } as RakuenItem
+  return {
+    href: '/rakuen/topic/group/1',
+    title: '',
+    group: '',
+    userName: '',
+    userId: '',
+    avatar: '',
+    replies: '',
+    ...partial
+  } as RakuenItem
 }
 
 beforeEach(() => {
   store.setting = {}
   user.isLimit = false
+  rakuen.setting = {}
+  rakuen.blockUserIds = []
 })
 
-describe('shouldFilterRakuen', () => {
-  it('三个开关任一开启都需要筛选', () => {
-    expect(shouldFilterRakuen()).toBe(false)
+describe('条目解析工具', () => {
+  it('从头像地址取出用户 ID', () => {
+    expect(getUserId('https://lain.bgm.tv/pic/user/l/000/00/00/123.jpg?r=1')).toBe('123')
+  })
 
-    store.setting = { filterDefault: true }
-    expect(shouldFilterRakuen()).toBe(true)
+  it('无匹配返回 undefined', () => {
+    expect(getUserId('https://lain.bgm.tv/pic/user/l/noavatar.png')).toBeUndefined()
+  })
 
-    store.setting = { filter18x: true }
-    expect(shouldFilterRakuen()).toBe(true)
+  it('去掉路由前缀得到帖子 ID', () => {
+    expect(getTopicId('/rakuen/topic/group/123')).toBe('group/123')
+    expect(getTopicId()).toBe('')
+  })
 
-    store.setting = {}
-    user.isLimit = true
-    expect(shouldFilterRakuen()).toBe(true)
+  it('取回复数文本中的首段数字, 无数字返回 0', () => {
+    expect(getReplyCount('12 replies')).toBe(12)
+    expect(getReplyCount('(+3)')).toBe(3)
+    expect(getReplyCount('')).toBe(0)
+    expect(getReplyCount('abc')).toBe(0)
   })
 })
 
@@ -125,6 +163,47 @@ describe('filterRakuenList', () => {
       item({ group: '正常', avatar: 'https://a.jpg' })
     ]
     expect(filterRakuenList(list)).toHaveLength(1)
+  })
+
+  it('黑名单关键字命中时剔除, 其余保留', () => {
+    rakuen.setting = { blockKeywords: ['转载'] }
+    const list = [item({ href: '/a', title: '转载帖' }), item({ href: '/b', title: '普通帖' })]
+
+    expect(filterRakuenList(list).map(({ href }) => href)).toEqual(['/b'])
+  })
+
+  it('屏蔽小组与绝交用户命中时剔除', () => {
+    rakuen.setting = { blockGroups: ['钓鱼'] }
+    rakuen.blockUserIds = ['坏用户@123']
+    const list = [
+      item({ href: '/a', group: '钓鱼' }),
+      item({ href: '/b', userName: '坏用户', userId: '123' }),
+      item({ href: '/c', userName: '坏用户', userId: '456' }),
+      item({ href: '/d', userName: '路人', userId: '789' })
+    ]
+
+    expect(filterRakuenList(list).map(({ href }) => href)).toEqual(['/c', '/d'])
+  })
+
+  it('默认头像广告仅在开关开启且回复数低于门槛时剔除', () => {
+    const list = [
+      item({ href: '/a', avatar: 'default-avatar', replies: '0' }),
+      item({ href: '/b', avatar: 'default-avatar', replies: '3' }),
+      item({ href: '/c', avatar: 'https://a.jpg', replies: '0' })
+    ]
+
+    expect(filterRakuenList(list)).toHaveLength(3)
+
+    rakuen.setting = { isBlockDefaultUser: true }
+    expect(filterRakuenList(list).map(({ href }) => href)).toEqual(['/b', '/c'])
+  })
+
+  it('未命中黑名单时保持原数组引用', () => {
+    rakuen.setting = { blockKeywords: ['转载'] }
+    rakuen.blockUserIds = ['坏用户@123']
+    const list = [item({ href: '/a', title: '普通帖', userName: '路人', userId: '789' })]
+
+    expect(filterRakuenList(list)).toBe(list)
   })
 })
 

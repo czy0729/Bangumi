@@ -2,18 +2,21 @@
  * @Author: czy0729
  * @Date: 2026-06-29 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-08 11:00:00
+ * @Last Modified time: 2026-12-28 00:00:00
  *
  * 超展开页列表筛选与数据映射工具
  */
-import { systemStore, userStore } from '@stores'
+import { rakuenStore, systemStore, userStore } from '@stores'
 import { lastDate } from '@utils'
 import { matchBlockedKeyword } from '@utils/app/keyword'
-import { URL_DEFAULT_AVATAR } from '@constants'
-import { WATAAME_LIMIT } from './ds'
+import { findSubjectCn } from '@utils/app/subject'
+import { getIsBlocked, getIsBlockedUser } from '@utils/app/user'
+import { IMG_DEFAULT_AVATAR, URL_DEFAULT_AVATAR } from '@constants'
+import { AD_REPLIES_COUNT, WATAAME_LIMIT } from './ds'
 
 import type { RakuenItem } from '@stores/rakuen/types'
 import type { GroupTopicsItem, SearchReplyItem } from '@utils/kv/type'
+import type { TopicId } from '@types'
 import type { Wataame } from './ds'
 
 /** 各 tab 的「我回复」对应的搜索来源 */
@@ -43,43 +46,123 @@ const HIGHLIGHT_RE = /[\uE000\uE001]/g
 /** 18x 关键字列表 */
 const BLOCKED_KEYWORDS = ['gal', '性', '癖', '里番'] as const
 
-/**
- * 检查是否需要筛选帖子列表
- */
-export function shouldFilterRakuen(): boolean {
-  const { filterDefault, filter18x } = systemStore.setting
-  return filterDefault || filter18x || userStore.isLimit
+/** 预编译正则：匹配数字 */
+const RE_DIGITS = /\d+/g
+
+/** 空规则列表占位, 无规则时避免每次分配 */
+const NO_LIST: string[] = []
+
+/** 匹配 userId, 有 userId 的头像可以跳转到用户空间 */
+export function getUserId(avatar: string) {
+  let userId: string
+  const match = avatar?.match(/\/(\d+).jpg/)
+  if (match) userId = match[1]
+  return userId
+}
+
+/** 帖子 ID */
+export function getTopicId(href: string = '') {
+  return href.replace('/rakuen/topic/', '') as TopicId
+}
+
+/** 回复数 */
+export function getReplyCount(replies: string = '') {
+  const match = String(replies).match(RE_DIGITS)
+  return match ? Number(match[0]) : 0
+}
+
+/** 小组名是否命中 18x 关键字 */
+function is18xGroup(group: string = '') {
+  const text = String(group).toLocaleLowerCase()
+  return BLOCKED_KEYWORDS.some(keyword => matchBlockedKeyword(text, keyword))
+}
+
+/** 单个条目是否命中黑名单 (关键字/小组/用户/默认头像广告), 规则为空时零开销 */
+function isBlockedRakuenItem(
+  item: RakuenItem,
+  index: number,
+  blockKeywords: string[],
+  blockGroups: string[],
+  blockUserIds: string[],
+  isBlockDefaultUser: boolean
+): boolean {
+  if (!blockKeywords.length && !blockGroups.length && !blockUserIds.length && !isBlockDefaultUser) {
+    return false
+  }
+
+  const uuid = `Rakuen|${getTopicId(item.href)}|${index}`
+  if (blockKeywords.length && getIsBlocked(blockKeywords, item.title || '', uuid)) return true
+  if (blockGroups.length && getIsBlocked(blockGroups, findSubjectCn(item.group || ''), uuid)) {
+    return true
+  }
+  if (
+    blockUserIds.length &&
+    getIsBlockedUser(blockUserIds, item.userName, item.userId || getUserId(item.avatar), uuid)
+  ) {
+    return true
+  }
+
+  return (
+    isBlockDefaultUser &&
+    item.avatar === IMG_DEFAULT_AVATAR &&
+    getReplyCount(item.replies) < AD_REPLIES_COUNT
+  )
 }
 
 /**
  * 筛选帖子列表
- *  - 屏蔽默认头像用户相关信息
- *  - 屏蔽 18x 关键字
- *  - 限制用户群体 (iOS 的游客和审核员) 强制屏蔽
+ *  - 屏蔽默认头像用户相关信息与 18x 关键字, 限制用户群体 (iOS 的游客和审核员) 强制屏蔽
+ *  - 按黑名单配置剔除关键字/小组/绝交用户/默认头像广告条目, 保证剩余项下标与列表位置一致
+ *  - 无规则或未命中时返回原数组, 保持引用稳定
  */
 export function filterRakuenList(list: RakuenItem[]): RakuenItem[] {
   const { filterDefault, filter18x } = systemStore.setting
-  const shouldFilterDefault = filterDefault || userStore.isLimit
-  const shouldFilter18x = filter18x || userStore.isLimit
+  const shouldFilterDefault = !!filterDefault || userStore.isLimit
+  const shouldFilter18x = !!filter18x || userStore.isLimit
+  const setting = (rakuenStore.setting || {}) as {
+    blockKeywords?: string[]
+    blockGroups?: string[]
+    isBlockDefaultUser?: boolean
+  }
+  const blockKeywords = setting.blockKeywords || NO_LIST
+  const blockGroups = setting.blockGroups || NO_LIST
+  const blockUserIds = (rakuenStore.blockUserIds || NO_LIST) as string[]
+  const isBlockDefaultUser = !!setting.isBlockDefaultUser
 
-  if (!shouldFilterDefault && !shouldFilter18x) return list
+  if (
+    !shouldFilterDefault &&
+    !shouldFilter18x &&
+    !blockKeywords.length &&
+    !blockGroups.length &&
+    !blockUserIds.length &&
+    !isBlockDefaultUser
+  ) {
+    return list
+  }
 
-  return list.filter(item => {
-    // 屏蔽默认头像用户
-    if (shouldFilterDefault && item?.avatar?.includes(URL_DEFAULT_AVATAR)) {
-      return false
+  // 命中首个需要剔除的项才分配新数组, 无剔除时保持原引用
+  let result: RakuenItem[] | null = null
+  for (let i = 0; i < list.length; i += 1) {
+    const item = list[i]
+    if (
+      (shouldFilterDefault && item?.avatar?.includes(URL_DEFAULT_AVATAR)) ||
+      (shouldFilter18x && is18xGroup(item?.group)) ||
+      isBlockedRakuenItem(
+        item,
+        i,
+        blockKeywords,
+        blockGroups,
+        blockUserIds,
+        isBlockDefaultUser
+      )
+    ) {
+      if (!result) result = list.slice(0, i)
+    } else if (result) {
+      result.push(item)
     }
+  }
 
-    // 屏蔽 18x 关键字
-    if (shouldFilter18x) {
-      const group = String(item.group).toLocaleLowerCase()
-      if (BLOCKED_KEYWORDS.some(keyword => matchBlockedKeyword(group, keyword))) {
-        return false
-      }
-    }
-
-    return true
-  })
+  return result || list
 }
 
 /** 去掉服务端命中词标记 */

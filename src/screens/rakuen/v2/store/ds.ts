@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-09-03 05:05:22
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-10 04:05:43
+ * @Last Modified time: 2026-12-28 00:00:00
  *
  * 超展开页状态与常量
  */
@@ -49,6 +49,9 @@ export const RESET_STATE = {
 
 /** wataame 数据源取数上限 */
 export const WATAAME_LIMIT = 50
+
+/** 回复数少于的数字, 判断为广告姬 */
+export const AD_REPLIES_COUNT = 4
 
 /** wataame 数据源列表缓存 */
 export type Wataame = Rakuen & {

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2019-04-27 20:21:08
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-10-30 00:00:00
+ * @Last Modified time: 2026-12-28 00:00:00
  *
  * 帖子条目容器: 解析数据与屏蔽判断
  */
@@ -13,8 +13,9 @@ import { appNavigate, confirm, findSubjectCn, open } from '@utils'
 import { t } from '@utils/fetch'
 import { useStableFn } from '@utils/hooks'
 import { HOST, LIMIT_TOPIC_PUSH } from '@constants'
+import { getReplyCount, getTopicId, getUserId } from '../../store/utils'
 import Item from './item'
-import { getIsGroup, getReplyCount, getTopicId, getUserId, isTopicBlocked } from './utils'
+import { getIsGroup } from './utils'
 import { DELAY_OPEN_URL, DELAY_UPDATE_READED, LIMIT_HEAVY } from './ds'
 
 import type { Ctx } from '../../types'
@@ -94,9 +95,6 @@ function ItemWrap({
 
   const groupCn = findSubjectCn(group)
   const itemUserId = userId || getUserId(avatar)
-  if (isTopicBlocked(title, groupCn, userName, itemUserId, avatar, replyCount, topicId, index)) {
-    return null
-  }
 
   return (
     <Item
