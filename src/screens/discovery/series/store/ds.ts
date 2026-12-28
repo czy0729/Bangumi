@@ -27,6 +27,9 @@ export const CLEAR_STATE_DELAY = 1600
 export const PROGRESS_INTERVAL = 200
 
 export const RESET_STATE = {
+  /** 关联系列设置面板 */
+  showOptions: false,
+
   /** 可视范围底部 y */
   visibleBottom: _.window.height
 }

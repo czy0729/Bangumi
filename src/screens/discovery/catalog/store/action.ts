@@ -6,14 +6,18 @@
  *
  * 目录操作: 列表类型与筛选切换 / 翻页 / 工具栏锁定
  */
+import { action, observable } from 'mobx'
 import { feedback, info, updateVisibleBottom } from '@utils'
 import { t } from '@utils/fetch'
-import { TEXT_MENU_PAGINATION, TEXT_MENU_TOOLBAR } from '@constants'
+import { createTimerBag } from '@utils/throttle/timer'
 import Fetch from './fetch'
 import { EXCLUDE_STATE } from './ds'
 
 import type { PaginationProps } from '@components'
 import type { FixedStateKey, FilterStateKey, TypeLabel } from '../types'
+import type { STATE } from './ds'
+
+type FixedOptions = Partial<Pick<typeof STATE, FixedStateKey>>
 
 export default class Action extends Fetch {
   /** 显示列表 */
@@ -116,32 +120,79 @@ export default class Action extends Fetch {
     })
   }
 
-  /** 切换锁定 */
-  onToggleFixed = (key: FixedStateKey) => {
-    const value = !this.state[key]
-    this.setState({
-      [key]: value
-    })
-    this.save()
+  readonly pendingKeyword = observable.box<string | null>(null)
+  readonly pendingFixed = observable.box<FixedOptions | null>(null)
+  private optionTimers = createTimerBag()
 
-    if (key === 'fixedFilter') {
-      info(this.toolBar?.[0])
-      feedback(true)
-    } else if (key === 'fixedPagination') {
-      info(this.toolBar?.[1])
-      feedback(true)
+  onOpenOptions = () => {
+    this.setState({ showOptions: true })
+  }
+
+  onCloseOptions = action(() => {
+    this.flushOptions()
+    this.setState({ showOptions: false })
+  })
+
+  setKeyword = action((value: string) => {
+    const { showOptions, type, filterKey } = this.state
+    if (!showOptions || type !== 'advance') return
+    if ((this.pendingKeyword.get() ?? filterKey) === value) return
+    this.pendingKeyword.set(value === filterKey ? null : value)
+    feedback(true)
+  })
+
+  setFixed = action((key: FixedStateKey, value: boolean) => {
+    if (!this.state.showOptions) return
+    const pending = this.pendingFixed.get()
+    if ((pending?.[key] ?? this.state[key]) === value) return
+    const next = { ...pending }
+    if (value === this.state[key]) delete next[key]
+    else next[key] = value
+    this.optionTimers.clear()
+    this.pendingFixed.set(Object.keys(next).length ? next : null)
+    feedback(true)
+  })
+
+  scheduleFixed = (pending: FixedOptions) => {
+    if (pending !== this.pendingFixed.get()) return
+    this.optionTimers.after(
+      40,
+      action(() => {
+        if (pending === this.pendingFixed.get()) this.commitFixed()
+      }),
+      'fixed'
+    )
+  }
+
+  private commitFixed = (save: boolean = true) => {
+    const pending = this.pendingFixed.get()
+    if (!pending) return
+    this.pendingFixed.set(null)
+    this.setState(pending)
+    if (save) this.save()
+    for (const [key, value] of Object.entries(pending)) {
+      t('目录.切换锁定', { value: `${key}|${value}` })
+    }
+  }
+
+  flushOptions = action((refresh: boolean = true) => {
+    this.optionTimers.clear()
+    const keyword = this.pendingKeyword.get()
+    this.pendingKeyword.set(null)
+    if (keyword === null || this.state.type !== 'advance' || keyword === this.state.filterKey) {
+      this.commitFixed()
+      return
     }
 
-    t('目录.切换锁定', {
-      value: `${key}|${value}`
-    })
-  }
-
-  /** 工具栏设置 */
-  onToolBar = (title: string) => {
-    if (title.includes(TEXT_MENU_TOOLBAR)) return this.onToggleFixed('fixedFilter')
-    if (title.includes(TEXT_MENU_PAGINATION)) return this.onToggleFixed('fixedPagination')
-  }
+    this.commitFixed(false)
+    if (refresh) {
+      this.onFilterChange('filterKey', keyword)
+      this.save()
+    } else {
+      this.setState({ filterKey: keyword, page: 1, ipt: '1' })
+      this.save()
+    }
+  })
 
   /** 更新可视范围底部 y */
   onScroll = updateVisibleBottom.bind(this)

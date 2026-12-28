@@ -6,10 +6,10 @@
  *
  * 关联系列交互: 工具栏筛选与分页加载
  */
-import { toJS } from 'mobx'
-import { feedback, info } from '@utils'
+import { action, observable, toJS } from 'mobx'
+import { feedback } from '@utils'
 import { t } from '@utils/fetch'
-import { TEXT_MENU_TOOLBAR } from '@constants'
+import { createTimerBag } from '@utils/throttle/timer'
 import { SORT_DEFAULT } from '../ds'
 import Fetch from './fetch'
 
@@ -31,16 +31,54 @@ export default class Action extends Fetch {
     this.fetchSubjects(subjectIds)
   }
 
-  /** 锁定工具栏 */
-  onToggleFixed = () => {
+  readonly pendingAirtime = observable.box<string | null>(null)
+  readonly pendingFixed = observable.box<boolean | null>(null)
+  private optionTimers = createTimerBag()
+
+  onOpenOptions = () => {
+    this.setState({ showOptions: true })
+  }
+
+  onCloseOptions = action(() => {
+    this.flushOptions()
+    this.setState({ showOptions: false })
+  })
+
+  setFixed = action((fixed: boolean) => {
+    if (!this.state.showOptions || fixed === (this.pendingFixed.get() ?? this.state.fixed)) return
+    this.optionTimers.clear()
+    this.pendingFixed.set(fixed === this.state.fixed ? null : fixed)
+    feedback(true)
+  })
+
+  scheduleFixed = (fixed: boolean) => {
+    if (fixed !== this.pendingFixed.get()) return
+    this.optionTimers.after(
+      40,
+      action(() => {
+        if (fixed !== this.pendingFixed.get()) return
+        this.pendingFixed.set(null)
+        this.setState({ fixed })
+        this.save()
+      }),
+      'fixed'
+    )
+  }
+
+  flushOptions = action(() => {
+    this.optionTimers.clear()
+    const airtime = this.pendingAirtime.get()
+    const fixed = this.pendingFixed.get()
+    if (airtime === null && fixed === null) return
+    this.pendingAirtime.set(null)
+    this.pendingFixed.set(null)
     this.setState({
-      fixed: !this.state.fixed
+      ...(airtime !== null && { airtime }),
+      ...(fixed !== null && { fixed })
     })
     this.save()
-
-    info(this.toolBar?.[0])
-    feedback(true)
-  }
+    if (airtime !== null) t('关联系列.年选择', { title: airtime || '全部' })
+  })
 
   /** 排序选择 */
   onSortSelect = (title: string) => {
@@ -76,16 +114,13 @@ export default class Action extends Fetch {
   }
 
   /** 年选择 */
-  onAirtimeSelect = (title: string) => {
-    this.setState({
-      airtime: title === '全部' ? '' : title
-    })
-    this.save()
-
-    t('关联系列.年选择', {
-      title
-    })
-  }
+  onAirtimeSelect = action((title: string) => {
+    if (!this.state.showOptions) return
+    const airtime = title === '全部' ? '' : title
+    if (airtime === (this.pendingAirtime.get() ?? this.state.airtime)) return
+    this.pendingAirtime.set(airtime === this.state.airtime ? null : airtime)
+    feedback(true)
+  })
 
   /** 状态选择 */
   onStatusSelect = (title: string) => {
@@ -105,10 +140,5 @@ export default class Action extends Fetch {
     this.setState({
       expand: expand.includes(id) ? expand.filter(item => item !== id) : [...expand, id]
     })
-  }
-
-  /** 工具栏设置 */
-  onToolBar = (title: string) => {
-    if (title.includes(TEXT_MENU_TOOLBAR)) return this.onToggleFixed()
   }
 }

@@ -32,6 +32,7 @@ export default class ScreenTag extends Action {
   }
 
   unmount = () => {
+    this.flushOptions(false)
     this.listRef = null
     this.setState(RESET_STATE)
   }

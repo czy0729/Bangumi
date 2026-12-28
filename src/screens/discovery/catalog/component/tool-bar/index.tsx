@@ -2,38 +2,43 @@
  * @Author: czy0729
  * @Date: 2024-07-30 11:48:40
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-10-11 12:00:00
+ * @Last Modified time: 2026-12-28 23:00:00
  *
- * 工具栏: 列表类型与整合筛选
+ * 目录搜索、列表类型与整合筛选
  */
+import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { ToolBar as ToolBarComp } from '@components'
+import { Flex, ToolBar as ToolBarComp } from '@components'
 import { useStore } from '@stores'
 import { TYPE_DS } from '../../ds'
-import FilterKey from './filter-key'
 import FilterType from './filter-type'
 import FilterYear from './filter-year'
+import More from './more'
 import Search from './search'
 import Type from './type'
+import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function ToolBar() {
   const { $ } = useStore<Ctx>()
-
   const type = TYPE_DS.find(item => item.key === $.state.type)?.title
 
   return (
     <ToolBarComp>
-      <Type type={type} />
-      {type === '整合' && (
-        <>
-          <FilterType />
-          <FilterYear />
-          <FilterKey />
-        </>
-      )}
-      <Search />
+      <View style={styles.action}>
+        <Search />
+      </View>
+      <Flex style={styles.filters} justify='center' wrap='wrap'>
+        <Type type={type} />
+        {type === '整合' && (
+          <>
+            <FilterType />
+            <FilterYear />
+          </>
+        )}
+      </Flex>
+      <More />
     </ToolBarComp>
   )
 }

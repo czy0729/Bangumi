@@ -6,14 +6,17 @@
  *
  * 操作: 排序 / 年月 / 公共标签筛选, 布局与工具栏切换
  */
+import { action, observable } from 'mobx'
 import { feedback, info, updateVisibleBottom } from '@utils'
 import { t } from '@utils/fetch'
-import { MODEL_TAG_ORDERBY, TEXT_MENU_FAVOR, TEXT_MENU_LAYOUT, TEXT_MENU_TOOLBAR } from '@constants'
+import { createTimerBag } from '@utils/throttle/timer'
+import { MODEL_TAG_ORDERBY } from '@constants'
 import Fetch from './fetch'
 import { EXCLUDE_STATE } from './ds'
 
 import type { ScrollToOffset } from '@components'
 import type { TagOrderCn } from '@types'
+import type { TagOptions } from '../types'
 
 /** 长列表实例 (只用到滚动方法) */
 type ListRef = { scrollToOffset: ScrollToOffset }
@@ -92,72 +95,70 @@ export default class Action extends Fetch {
     })
   }
 
-  /** 公共标签选择 */
-  onMetaSelect = () => {
-    if (!this.tag.meta) {
+  readonly pendingOptions = observable.box<Partial<TagOptions> | null>(null)
+  private optionTimers = createTimerBag()
+
+  onOpenOptions = () => {
+    this.setState({ showOptions: true })
+  }
+
+  onCloseOptions = action(() => {
+    this.flushOptions()
+    this.setState({ showOptions: false })
+  })
+
+  setOption = action((key: keyof TagOptions, value: boolean) => {
+    if (!this.state.showOptions) return
+    const pending = this.pendingOptions.get()
+    if ((pending?.[key] ?? this.state[key]) === value) return
+    if (key === 'meta' && value && !this.state.meta && !this.tag.meta) {
       info('此标签不是公共标签')
       return
     }
 
+    const next = { ...pending }
+    if (value === this.state[key]) delete next[key]
+    else next[key] = value
+    this.optionTimers.clear()
+    this.pendingOptions.set(Object.keys(next).length ? next : null)
+    feedback(true)
+  })
+
+  /** 浏览设置即时生效, 公共标签收起后查询 */
+  scheduleOptions = (pending: Partial<TagOptions>) => {
+    if (pending !== this.pendingOptions.get()) return
+    const { meta, ...live } = pending
+    if (!Object.keys(live).length) return
+    this.optionTimers.after(
+      40,
+      action(() => {
+        if (pending !== this.pendingOptions.get()) return
+        this.pendingOptions.set(meta === undefined ? null : { meta })
+        this.commitOptions(live)
+      }),
+      'options'
+    )
+  }
+
+  private commitOptions = (options: Partial<TagOptions>) => {
+    this.setState(options)
+    const { list, fixed, collected } = options
+    if (list !== undefined || fixed !== undefined || collected !== undefined) this.save()
+    if (list !== undefined) t('用户标签.切换布局', { list })
+  }
+
+  flushOptions = action((refresh: boolean = true) => {
+    this.optionTimers.clear()
+    const pending = this.pendingOptions.get()
+    if (!pending) return
+    this.pendingOptions.set(null)
+    this.commitOptions(pending)
+    if (!refresh || pending.meta === undefined) return
+
     this.resetScrollView()
-
-    const value = !this.state.meta
-    this.setState({
-      meta: value
-    })
     this.fetchTag(true)
-
-    t('用户标签.公共标签', {
-      meta: value
-    })
-  }
-
-  /** 切换布局 (会改变列数, 列表重建后自然回到顶部) */
-  onToggleList = () => {
-    const value = !this.state.list
-    this.setState({
-      list: value
-    })
-    this.save()
-
-    info(this.toolBar?.[1])
-    feedback(true)
-
-    t('用户标签.切换布局', {
-      list: value
-    })
-  }
-
-  /** 切换固定 */
-  onToggleFixed = () => {
-    const value = !this.state.fixed
-    this.setState({
-      fixed: value
-    })
-    this.save()
-
-    info(this.toolBar?.[0])
-    feedback(true)
-  }
-
-  /** 切换显示收藏 */
-  onToggleCollected = () => {
-    const value = !this.state.collected
-    this.setState({
-      collected: value
-    })
-    this.save()
-
-    info(this.toolBar?.[2])
-    feedback(true)
-  }
-
-  /** 工具栏设置 */
-  onToolBar = (title: string) => {
-    if (title.includes(TEXT_MENU_TOOLBAR)) return this.onToggleFixed()
-    if (title.includes(TEXT_MENU_LAYOUT)) return this.onToggleList()
-    if (title.includes(TEXT_MENU_FAVOR)) return this.onToggleCollected()
-  }
+    t('用户标签.公共标签', { meta: pending.meta })
+  })
 
   /** 更新可视范围底部 y */
   onScroll = updateVisibleBottom.bind(this)

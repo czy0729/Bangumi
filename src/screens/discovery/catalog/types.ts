@@ -8,7 +8,7 @@
  */
 import type { GetRouteParams, Id, RouteCatalog, SubjectType, WithNavigation } from '@types'
 import type Store from './store'
-import type { FILTER_KEY_DS, FILTER_TYPE_DS, FILTER_YEAR_DS, TYPE_DS } from './ds'
+import type { FILTER_TYPE_DS, FILTER_YEAR_DS, TYPE_DS } from './ds'
 
 export type Ctx = WithNavigation<{
   $: InstanceType<typeof Store>
@@ -23,8 +23,6 @@ export type TypeLabel = (typeof TYPE_DS)[number]['title']
 export type FilterType = (typeof FILTER_TYPE_DS)[number]
 
 export type FilterYear = (typeof FILTER_YEAR_DS)[number]
-
-export type FilterKey = (typeof FILTER_KEY_DS)[number][0]
 
 /** 高级筛选状态的 key */
 export type FilterStateKey = 'filterType' | 'filterYear' | 'filterKey'

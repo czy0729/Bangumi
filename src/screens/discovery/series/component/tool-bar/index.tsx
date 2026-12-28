@@ -6,20 +6,25 @@
  *
  * 工具栏: 排序与筛选入口
  */
+import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { ToolBar as ToolBarComp } from '@components'
+import { Flex, ToolBar as ToolBarComp } from '@components'
 import Filter from './filter'
+import More from './more'
 import Sort from './sort'
 import Status from './status'
-import Year from './year'
+import { styles } from './styles'
 
 function ToolBar() {
   return (
     <ToolBarComp>
-      <Sort />
-      <Year />
-      <Filter />
-      <Status />
+      <View style={styles.action} />
+      <Flex style={styles.filters} justify='center' wrap='wrap'>
+        <Sort />
+        <Filter />
+        <Status />
+      </Flex>
+      <More />
     </ToolBarComp>
   )
 }

@@ -35,6 +35,7 @@ export default class ScreenCatalog extends Action {
   }
 
   unmount = () => {
+    this.flushOptions(false)
     this.setState(RESET_STATE)
   }
 }

@@ -8,6 +8,7 @@
  */
 import type { GetRouteParams, RouteWorks, WithNavigation } from '@types'
 import type Store from './store'
+import type { STATE } from './store/ds'
 
 export type Ctx = WithNavigation<{
   $: InstanceType<typeof Store>
@@ -15,8 +16,8 @@ export type Ctx = WithNavigation<{
 
 export type Params = GetRouteParams<RouteWorks>
 
-/** 工具栏可切换项 */
-export type ToolBarKeys = 'list' | 'fixed' | 'collected'
+/** 作品浏览设置 */
+export type WorksOptions = Pick<typeof STATE, 'list' | 'fixed' | 'collected'>
 
 /** 云快照键 (同一人物在不同排序 / 职位下分别缓存) */
 export type SnapshotId = `works_${string}`

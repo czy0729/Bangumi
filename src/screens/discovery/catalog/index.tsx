@@ -10,6 +10,7 @@ import { observer } from 'mobx-react'
 import { Component, Empty, HeaderPlaceholder, Page } from '@components'
 import { StoreContext } from '@stores'
 import List from './component/list'
+import Options from './component/options'
 import Header from './header'
 import { useCatalogPage } from './hooks'
 
@@ -27,6 +28,7 @@ function Catalog(props: NavigationProps) {
           {$.isLimit ? <Empty text='此功能仅对正常注册用户开放' /> : <List />}
         </Page>
         <Header />
+        <Options />
       </StoreContext.Provider>
     </Component>
   )

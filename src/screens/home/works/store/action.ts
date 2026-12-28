@@ -6,20 +6,17 @@
  *
  * 人物作品页面交互: 排序 / 筛选 / 布局
  */
-import { feedback, info, updateVisibleBottom } from '@utils'
+import { action, observable } from 'mobx'
+import { feedback, updateVisibleBottom } from '@utils'
 import { t } from '@utils/fetch'
-import {
-  MODEL_MONO_WORKS_ORDERBY,
-  TEXT_MENU_FAVOR,
-  TEXT_MENU_LAYOUT,
-  TEXT_MENU_TOOLBAR
-} from '@constants'
+import { createTimerBag } from '@utils/throttle/timer'
+import { MODEL_MONO_WORKS_ORDERBY } from '@constants'
 import Fetch from './fetch'
 import { EXCLUDE_STATE } from './ds'
 
 import type { ScrollToOffset } from '@components'
 import type { MonoFiltersItem } from '@stores/subject/types'
-import type { ToolBarKeys } from '../types'
+import type { WorksOptions } from '../types'
 
 type ListRef = { scrollToOffset: ScrollToOffset }
 
@@ -78,39 +75,51 @@ export default class Action extends Fetch {
     })
   }
 
-  /** 切换布局 */
-  onToggleList = () => {
-    const value = !this.state.list
-    this.setState({
-      list: value
-    })
-    this.save()
+  readonly pendingOptions = observable.box<Partial<WorksOptions> | null>(null)
+  private optionTimers = createTimerBag()
 
-    info(this.toolBar?.[1])
+  onOpenOptions = () => {
+    this.setState({ showOptions: true })
+  }
+
+  onCloseOptions = action(() => {
+    this.flushOptions()
+    this.setState({ showOptions: false })
+  })
+
+  setOption = action((key: keyof WorksOptions, value: boolean) => {
+    if (!this.state.showOptions) return
+    const pending = this.pendingOptions.get()
+    if ((pending?.[key] ?? this.state[key]) === value) return
+
+    const next = { ...pending }
+    if (value === this.state[key]) delete next[key]
+    else next[key] = value
+    this.optionTimers.clear()
+    this.pendingOptions.set(Object.keys(next).length ? next : null)
     feedback(true)
+  })
 
-    t('作品.切换布局', {
-      list: value
-    })
+  scheduleOptions = (pending: Partial<WorksOptions>) => {
+    if (pending !== this.pendingOptions.get()) return
+    this.optionTimers.after(
+      40,
+      () => {
+        if (pending === this.pendingOptions.get()) this.flushOptions()
+      },
+      'options'
+    )
   }
 
-  /** 工具栏 */
-  onToggleToolbar = (key: ToolBarKeys) => {
-    this.setState({
-      [key]: !this.state[key]
-    })
+  flushOptions = action(() => {
+    this.optionTimers.clear()
+    const pending = this.pendingOptions.get()
+    if (!pending) return
+    this.pendingOptions.set(null)
+    this.setState(pending)
     this.save()
-
-    info(this.toolBar?.[key === 'fixed' ? 0 : 2])
-    feedback(true)
-  }
-
-  /** 工具栏设置 */
-  onToolBar = (title: string) => {
-    if (title.includes(TEXT_MENU_TOOLBAR)) return this.onToggleToolbar('fixed')
-    if (title.includes(TEXT_MENU_LAYOUT)) return this.onToggleList()
-    if (title.includes(TEXT_MENU_FAVOR)) return this.onToggleToolbar('collected')
-  }
+    if (pending.list !== undefined) t('作品.切换布局', { list: pending.list })
+  })
 
   /** 更新可视范围底部 y */
   onScroll = updateVisibleBottom.bind(this)

@@ -8,6 +8,9 @@
  */
 import type { GetRouteParams, RouteTag, WithNavigation } from '@types'
 import type Store from './store'
+import type { STATE } from './store/ds'
+
+export type TagOptions = Pick<typeof STATE, 'meta' | 'list' | 'fixed' | 'collected'>
 
 export type Ctx = WithNavigation<{
   $: InstanceType<typeof Store>

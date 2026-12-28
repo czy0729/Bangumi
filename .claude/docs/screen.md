@@ -233,7 +233,11 @@ return <Header title='标题' hm={HM} headerRight={handleHeaderRight} />
 
 ## 工具栏设置菜单（三点）
 
-少量文字选项合并到工具栏末尾的三点菜单。需要图示或连续调整多项时，用[滑杆入口与设置面板](./ui-spec.md#工具栏与设置面板)。三点菜单示例：
+少量文字选项合并到工具栏末尾的三点菜单。需要图示或连续调整多项时，用[滑杆入口与设置面板](./ui-spec.md#工具栏与设置面板)。
+
+面板入口放在 `component/tool-bar/more.tsx`，`component/options` 挂在页面 Provider 内、列表外。`showOptions` 放入 `RESET_STATE`，待提交值用独立的 `observable.box`，不参与持久化。关闭和卸载时清理定时器并提交剩余设置，卸载不触发查询或回顶。参照[标签条目](../../src/screens/home/tag/store/action.ts)和[关联系列](../../src/screens/discovery/series/store/action.ts)。
+
+三点菜单示例：
 
 ```tsx
 // component/tool-bar/more.tsx
@@ -258,7 +262,7 @@ function More() {
 - 状态写进文案，不用 `icon` / `checked` 表达：Android 原生菜单不渲染 `icon`，且勾选只适合同类互斥项，混放开关时无法表示「正序/倒序」这类二值状态
 - 分派放 `store/action.ts` 的 `onToolBar(title)`，按 `title.startsWith(TEXT_MENU_xxx)` 分支，不用下标（菜单增删项不影响逻辑）
 - 标签用 `@constants` 的 `TEXT_MENU_*`；其中 `布　局` 的全角空格是给「三字项 + 两字项」混排对齐用的，菜单内各项等长时改用页面 `ds.ts` 中不带空格的自定义文案
-- 参考实现：`screens/user/v2/component/tool-bar/more.tsx`、`screens/home/tag/component/tool-bar/more.tsx`、`screens/discovery/catalog-detail/component/tool-bar/more.tsx`
+- 参考实现：`screens/user/v2/component/tool-bar/more.tsx`、`screens/discovery/catalog-detail/component/tool-bar/more.tsx`
 
 ## 页面区块（component/xxx/）双组件模式
 

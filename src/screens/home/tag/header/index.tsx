@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-10-21 12:00:00
  *
- * 页面头部: 标题 + 分类排行入口 + 工具栏设置菜单
+ * 页面头部: 标题 + 分类排行入口 + 网页菜单
  */
 import { useCallback } from 'react'
 import { observer } from 'mobx-react'
@@ -13,7 +13,8 @@ import { IconTouchable } from '@_'
 import { _, useStore } from '@stores'
 import { open } from '@utils'
 import { t } from '@utils/fetch'
-import { TEXT_MENU_BROWSER, TEXT_MENU_SPLIT } from '@constants'
+import useStableFn from '@utils/hooks/useStableFn'
+import { TEXT_MENU_BROWSER } from '@constants'
 import { DATA } from './ds'
 
 import type { Ctx } from '../types'
@@ -35,21 +36,11 @@ function Header() {
     })
   }, [$, navigation])
 
-  const handleSelect = useCallback(
-    (title: string) => {
-      if (title === TEXT_MENU_BROWSER) {
-        open($.url)
-
-        t('用户标签.右上角菜单', {
-          key: title
-        })
-        return
-      }
-
-      $.onToolBar(title)
-    },
-    [$]
-  )
+  const handleSelect = useStableFn((title?: string) => {
+    if (title !== TEXT_MENU_BROWSER) return
+    open($.url)
+    t('用户标签.右上角菜单', { key: title })
+  })
 
   const handleHeaderRight = useCallback(
     () => (
@@ -60,10 +51,10 @@ function Header() {
           color={_.colorDesc}
           onPress={handleEqualizer}
         />
-        <HeaderV2Popover data={[...DATA, TEXT_MENU_SPLIT, ...$.toolBar]} onSelect={handleSelect} />
+        <HeaderV2Popover data={DATA} onSelect={handleSelect} />
       </>
     ),
-    [$.toolBar, handleEqualizer, handleSelect]
+    [handleEqualizer, handleSelect]
   )
 
   const { tag } = $.params

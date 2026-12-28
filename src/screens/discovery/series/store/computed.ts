@@ -4,13 +4,12 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-07-03 20:37:52
  *
- * 关联系列派生: 分组排序 / 过滤与工具栏菜单
+ * 关联系列派生: 分组排序与过滤
  */
 import { computed } from 'mobx'
 import { userStore } from '@stores'
 import { asc, desc } from '@utils'
 import { computedFn } from '@utils/computed-fn'
-import { TEXT_MENU_FIXED, TEXT_MENU_FLOAT, TEXT_MENU_TOOLBAR, withSplit } from '@constants'
 import { SORT_AIRTIME, SORT_RELATIONS, SORT_SCORE, SUBJECT_ITEM } from '../ds'
 import State from './state'
 
@@ -125,10 +124,5 @@ export default class Computed extends State {
       series: this.data.length,
       total
     }
-  }
-
-  /** 工具栏菜单 */
-  @computed get toolBar() {
-    return [`${TEXT_MENU_TOOLBAR}${withSplit(this.state.fixed ? TEXT_MENU_FIXED : TEXT_MENU_FLOAT)}`]
   }
 }

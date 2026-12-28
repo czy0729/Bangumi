@@ -18,6 +18,9 @@ import type { SnapshotId } from '../types'
 export const NAMESPACE = `Screen${COMPONENT}` as const
 
 export const RESET_STATE = {
+  /** 标签设置面板 */
+  showOptions: false,
+
   /** 可视范围底部 y */
   visibleBottom: _.window.height
 }

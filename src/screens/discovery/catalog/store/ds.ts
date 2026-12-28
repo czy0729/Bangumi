@@ -10,11 +10,14 @@ import { _ } from '@stores'
 import { COMPONENT, FILTER_KEY_DS, FILTER_TYPE_DS, FILTER_YEAR_DS, TYPE_DS } from '../ds'
 
 import type { Loaded } from '@types'
-import type { FilterKey, FilterType, FilterYear, TypeType } from '../types'
+import type { FilterType, FilterYear, TypeType } from '../types'
 
 export const NAMESPACE = `Screen${COMPONENT}` as const
 
 export const RESET_STATE = {
+  /** 目录设置面板 */
+  showOptions: false,
+
   /** 可视范围底部 y */
   visibleBottom: _.window.height
 }
@@ -41,8 +44,8 @@ export const STATE = {
   /** 筛选时间 */
   filterYear: FILTER_YEAR_DS[1] as FilterYear,
 
-  /** 筛选热词 */
-  filterKey: FILTER_KEY_DS[0][0] as FilterKey,
+  /** 预设或搜索页传入的关键字 */
+  filterKey: FILTER_KEY_DS[0][0] as string,
 
   /** 是否锁定筛选 */
   fixedFilter: true,

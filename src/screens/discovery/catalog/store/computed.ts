@@ -4,23 +4,13 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-10-11 12:00:00
  *
- * 目录派生: 整合列表与筛选 / 工具栏菜单
+ * 目录派生: 整合列表与筛选
  */
 import { computed } from 'mobx'
 import { discoveryStore, userStore } from '@stores'
 import { date, getTimestamp, x18s } from '@utils'
 import { get } from '@utils/thirdParty/protobuf'
-import {
-  APP_USERID_IOS_AUTH,
-  APP_USERID_TOURIST,
-  DATA_CATALOG_TYPE_MAP,
-  TEXT_MENU_FIXED,
-  TEXT_MENU_FLOAT,
-  TEXT_MENU_PAGINATION,
-  TEXT_MENU_TOOLBAR,
-  WEB,
-  withSplit
-} from '@constants'
+import { APP_USERID_IOS_AUTH, APP_USERID_TOURIST, DATA_CATALOG_TYPE_MAP, WEB } from '@constants'
 import { formatDateToNumber } from './utils'
 import State from './state'
 
@@ -133,17 +123,5 @@ export default class Computed extends State {
 
     const { id } = userStore.userInfo
     if (!id || id == APP_USERID_TOURIST || id == APP_USERID_IOS_AUTH) return true
-  }
-
-  /** 工具栏菜单 */
-  @computed get toolBar() {
-    return [
-      `${TEXT_MENU_TOOLBAR}${withSplit(
-        this.state.fixedFilter ? TEXT_MENU_FIXED : TEXT_MENU_FLOAT
-      )}`,
-      `${TEXT_MENU_PAGINATION}${withSplit(
-        this.state.fixedPagination ? TEXT_MENU_FIXED : TEXT_MENU_FLOAT
-      )}`
-    ]
   }
 }

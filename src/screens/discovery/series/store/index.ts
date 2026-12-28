@@ -32,6 +32,7 @@ export default class ScreenSeries extends Action {
   }
 
   unmount = () => {
+    this.flushOptions()
     this.clearDelayTasks()
     this.setState(RESET_STATE)
   }

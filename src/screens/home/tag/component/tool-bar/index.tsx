@@ -4,15 +4,17 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-09-28 09:00:00
  *
- * 筛选工具条: 排序 / 年 / 月 / 公共标签
+ * 筛选工具条: 排序 / 年 / 月 / 标签设置
  */
+import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { ToolBar as ToolBarComp } from '@components'
+import { Flex, ToolBar as ToolBarComp } from '@components'
 import { _, useStore } from '@stores'
-import Meta from './meta'
 import Month from './month'
+import More from './more'
 import Sort from './sort'
 import Year from './year'
+import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
@@ -21,10 +23,13 @@ function ToolBar() {
 
   return (
     <ToolBarComp style={!$.state.list && _.mb.sm}>
-      <Sort />
-      <Year />
-      <Month />
-      {($.tag.meta || $.state.meta) && <Meta />}
+      <View style={styles.action} />
+      <Flex style={styles.filters} justify='center' wrap='wrap'>
+        <Sort />
+        <Year />
+        <Month />
+      </Flex>
+      <More />
     </ToolBarComp>
   )
 }

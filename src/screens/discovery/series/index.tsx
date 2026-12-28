@@ -10,6 +10,7 @@ import { observer } from 'mobx-react'
 import { Component, HeaderPlaceholder, Page } from '@components'
 import { StoreContext } from '@stores'
 import List from './component/list'
+import Options from './component/options'
 import Tips from './component/tips'
 import Header from './header'
 import { useSeriesPage } from './hooks'
@@ -29,6 +30,7 @@ function Series(props: NavigationProps) {
           <Tips />
         </Page>
         <Header />
+        <Options />
       </StoreContext.Provider>
     </Component>
   )
