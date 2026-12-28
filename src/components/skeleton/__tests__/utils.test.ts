@@ -2,40 +2,55 @@
  * @Author: czy0729
  * @Date: 2026-08-10 22:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-10 23:50:40
+ * @Last Modified time: 2026-12-28
  */
 import { _colorTinygrailBorder, _colorTinygrailIcon } from '@styles/colors'
-import { getShimmerColorsByMode } from '../utils'
+import { getShimmerColors, getSkeletonColor } from '../utils'
 
-const palette = {
+const mockTheme = {
+  isDark: false,
   colorBg: '#ffffff',
   colorIcon: '#cccccc',
-  darkLevel1: '#222222',
-  darkLevel2: '#333333'
+  _colorDarkModeLevel1: '#222222',
+  _colorDarkModeLevel2: '#333333'
 }
 
-describe('getShimmerColorsByMode', () => {
-  it('浅色模式返回 背景/图标/背景', () => {
-    expect(getShimmerColorsByMode('app', false, palette)).toEqual(['#ffffff', '#cccccc', '#ffffff'])
+jest.mock('@stores', () => ({
+  get _() {
+    return mockTheme
+  }
+}))
+
+describe('getShimmerColors', () => {
+  it('浅色模式两种风格复用背景和图标色', () => {
+    mockTheme.isDark = false
+    const colors = getShimmerColors()
+    expect(colors).toEqual(['#ffffff', '#cccccc', '#ffffff'])
+    expect(getShimmerColors('tinygrail')).toBe(colors)
+    expect(getSkeletonColor('tinygrail')).toBe(colors[0])
   })
 
-  it('浅色模式 tinygrail 同样返回浅色系', () => {
-    expect(getShimmerColorsByMode('tinygrail', false, palette)).toEqual([
-      '#ffffff',
-      '#cccccc',
-      '#ffffff'
-    ])
-  })
-
-  it('深色模式 app 返回深色层级色', () => {
-    expect(getShimmerColorsByMode('app', true, palette)).toEqual(['#222222', '#333333', '#222222'])
-  })
-
-  it('深色模式 tinygrail 返回小圣杯固定色', () => {
-    expect(getShimmerColorsByMode('tinygrail', true, palette)).toEqual([
+  it('深色模式使用深色层级, 小圣杯使用固定色', () => {
+    mockTheme.isDark = true
+    expect(getShimmerColors()).toEqual(['#222222', '#333333', '#222222'])
+    expect(getSkeletonColor()).toBe('#222222')
+    expect(getShimmerColors('tinygrail')).toEqual([
       _colorTinygrailBorder,
       _colorTinygrailIcon,
       _colorTinygrailBorder
     ])
+    expect(getSkeletonColor('tinygrail')).toBe(_colorTinygrailBorder)
+  })
+
+  it('同模式下颜色变化后更新缓存, 不修改已返回的色标', () => {
+    mockTheme.isDark = false
+    const colors = getShimmerColors()
+    try {
+      mockTheme.colorIcon = '#999999'
+      expect(getShimmerColors()[1]).toBe('#999999')
+      expect(colors[1]).toBe('#cccccc')
+    } finally {
+      mockTheme.colorIcon = '#cccccc'
+    }
   })
 })

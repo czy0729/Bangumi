@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-16 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-16 06:32:24
+ * @Last Modified time: 2026-12-28
  *
  * 渐变色解析、色相短路线插值与色标细分
  */
@@ -210,16 +210,7 @@ function resolveStops(
 
   let points = colors.map((_, index) => index / (count - 1))
   if (locations) {
-    const ascending =
-      locations.length === count &&
-      locations.every(
-        (point, index) =>
-          Number.isFinite(point) &&
-          point >= 0 &&
-          point <= 1 &&
-          (index === 0 || point > locations[index - 1])
-      )
-    if (ascending) {
+    if (isValidLocations(locations, count)) {
       points = [...locations]
     } else {
       warnInvalidLocations(colors, locations)
@@ -254,6 +245,23 @@ function resolveStops(
   }
 }
 
+function isValidLocations(
+  locations: readonly number[] | null | undefined,
+  count: number
+): locations is readonly number[] {
+  return (
+    !!locations &&
+    locations.length === count &&
+    locations.every(
+      (point, index) =>
+        Number.isFinite(point) &&
+        point >= 0 &&
+        point <= 1 &&
+        (index === 0 || point > locations[index - 1])
+    )
+  )
+}
+
 function warnInvalidLocations(colors: readonly string[], locations: readonly number[]) {
   if (!__DEV__) return
 
@@ -269,23 +277,28 @@ function warnInvalidLocations(colors: readonly string[], locations: readonly num
 export function getGradientStops(
   colors: readonly string[],
   locations?: readonly number[] | null,
-  hue: boolean = true
+  hue: boolean = true,
+  rawStops: boolean = false
 ): GradientStops {
   const single = colors.length < 2
+  const raw = rawStops && !single
   const key = single
     ? `single|${colors[0] ?? ''}|${locations ? locations.join(',') : ''}`
-    : `${hue ? 1 : 0}|${colors.join('|')}|${locations ? locations.join(',') : ''}`
+    : `${raw ? 'raw' : hue ? 1 : 0}|${colors.join('|')}|${locations ? locations.join(',') : ''}`
   const cached = stopsCache.get(key)
   if (cached) return cached
 
   let stops: GradientStops
-  if (single) {
+  if (raw) {
+    const validLocations = isValidLocations(locations, colors.length)
+    if (locations && !validLocations) warnInvalidLocations(colors, locations)
+    stops = {
+      colors: [...colors] as GradientStops['colors'],
+      locations: validLocations ? ([...locations] as GradientStops['locations']) : null
+    }
+  } else if (single) {
     const color = colors[0] ?? 'transparent'
-    const validLocations =
-      locations &&
-      locations.length === 2 &&
-      locations.every(point => Number.isFinite(point) && point >= 0 && point <= 1) &&
-      locations[0] < locations[1]
+    const validLocations = isValidLocations(locations, 2)
     if (locations && !validLocations) warnInvalidLocations(colors, locations)
     stops = {
       colors: [color, color],

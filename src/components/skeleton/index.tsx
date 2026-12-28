@@ -2,12 +2,13 @@
  * @Author: czy0729
  * @Date: 2023-03-11 17:17:39
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-11 00:50:00
+ * @Last Modified time: 2026-12-28
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
+import { stl } from '@utils'
 import { WEB } from '@constants'
-import { Shimmer } from './shimmer'
+import Shimmer from './shimmer'
 import { getShimmerColors, getSkeletonColor } from './utils'
 import { styles } from './styles'
 
@@ -32,8 +33,11 @@ export const Skeleton = observer(
     const colors = shimmerColors || getShimmerColors(type)
 
     return (
-      <View style={styles.skeleton} pointerEvents='none'>
-        <Shimmer width={width} height={height} colors={colors} duration={duration} />
+      <View
+        style={stl(styles.skeleton, { width, height, backgroundColor: colors[0] })}
+        pointerEvents='none'
+      >
+        <Shimmer width={width} colors={colors} duration={duration} />
       </View>
     )
   }

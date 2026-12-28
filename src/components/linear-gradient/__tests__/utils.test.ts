@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-16 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-16 06:42:30
+ * @Last Modified time: 2026-12-28
  */
 import { getGradientStops, parseColor } from '../utils'
 
@@ -23,6 +23,25 @@ describe('parseColor', () => {
 })
 
 describe('getGradientStops', () => {
+  it('原始色标跳过细分且不影响默认插值缓存', () => {
+    const colors = ['#fff', '#ccc', '#fff']
+    const locations = [0.3, 0.5, 0.7]
+    const normal = getGradientStops(colors, locations)
+    const raw = getGradientStops(colors, locations, true, true)
+    expect(raw).toEqual({ colors, locations })
+    expect(raw).toBe(getGradientStops(colors, locations, false, true))
+    expect(normal.colors.length).toBeGreaterThan(colors.length)
+    expect(getGradientStops(colors, locations)).toBe(normal)
+  })
+
+  it('原始色标非法 locations 校验后回退为空', () => {
+    expect(getGradientStops(['#fff', '#ccc'], [0.5, 0.2], true, true).locations).toBeNull()
+    expect(getGradientStops(['#fff', '#ccc', '#000'], [0.3, 0.5], true, true).locations).toBeNull()
+    expect(getGradientStops(['#fff', '#ccc'], [0.2, 0.8], true, true).locations).toEqual([
+      0.2, 0.8
+    ])
+  })
+
   it('红到绿沿色相短路线经过黄色而不是灰绿', () => {
     const { colors, locations } = getGradientStops(['#ff0000', '#00ff00'])
     expect(colors).toHaveLength(17)

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-16 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-16 06:29:12
+ * @Last Modified time: 2026-12-28
  *
  * 全局线性渐变组件的类型定义
  */
@@ -48,6 +48,9 @@ export type Props = Omit<LinearGradientProps, 'colors' | 'locations'> & {
 
   /** 色相差较大时沿色相短路线插值, 默认 true */
   hue?: boolean
+
+  /** 原样使用色标, 跳过颜色插值与细分 */
+  rawStops?: boolean
 }
 
 /** 渐变计算后的色标 */
