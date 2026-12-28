@@ -2,16 +2,18 @@
  * @Author: czy0729
  * @Date: 2026-09-06 19:16:54
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-12 00:22:22
+ * @Last Modified time: 2026-12-28
  *
- * Image 交互容器子组件
- * 封装 Component 调试壳 + Touchable 触摸包装 + 骨架屏插槽,
- * 由三平台入口共用: index.tsx (iOS) / index.android.tsx / index.web.tsx
+ * 图片、骨架屏与独立触摸层
  */
+import { useState } from 'react'
+import { StyleSheet } from 'react-native'
 import { observer } from 'mobx-react'
 import { systemStore } from '@stores'
+import useStableFn from '@utils/hooks/useStableFn'
 import { Component } from '../../component'
 import { Touchable } from '../../touchable'
+import { ACTIVE_OPACITY } from '../../touchable/ds'
 
 import type { Props } from './types'
 
@@ -26,28 +28,31 @@ function ImageTouchable({
   skeleton,
   children
 }: Props) {
-  // 非交互渲染: 无触摸包装, 保留调试壳与骨架屏
-  if (!systemStore.dev && !onPress && !onLongPress) {
-    return (
-      <Component id='component-image' style={containerStyle}>
-        {children}
-        {skeleton}
-      </Component>
-    )
-  }
+  const [pressed, setPressed] = useState(false)
+  const interactive = systemStore.dev || !!onPress || !!onLongPress
+  const feedback = interactive && !withoutFeedback
+  const handlePressIn = useStableFn(() => setPressed(true))
+  const handlePressOut = useStableFn(() => setPressed(false))
 
   return (
-    <Component id='component-image' style={containerStyle}>
-      <Touchable
-        delay={delay}
-        scale={scale}
-        withoutFeedback={withoutFeedback}
-        onPress={onPress}
-        onLongPress={onLongPress}
-      >
-        {children}
-      </Touchable>
+    <Component
+      id='component-image'
+      style={feedback && pressed ? [containerStyle, { opacity: ACTIVE_OPACITY }] : containerStyle}
+    >
+      {children}
       {skeleton}
+      {interactive && (
+        <Touchable
+          style={StyleSheet.absoluteFill}
+          delay={delay}
+          scale={scale}
+          withoutFeedback
+          onPressIn={feedback ? handlePressIn : undefined}
+          onPressOut={handlePressOut}
+          onPress={onPress}
+          onLongPress={onLongPress}
+        />
+      )}
     </Component>
   )
 }

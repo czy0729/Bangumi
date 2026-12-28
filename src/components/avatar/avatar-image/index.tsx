@@ -2,10 +2,10 @@
  * @Author: czy0729
  * @Date: 2026-08-18 05:59:32
  * @Last Modified by:   czy0729
- * @Last Modified time: 2026-08-18 05:59:32
+ * @Last Modified time: 2026-12-28
  */
 import { memo } from 'react'
-import { Image } from '../../image'
+import { Image } from '../../image-v2/active'
 import { Squircle } from '../../squircle'
 
 import type { Props } from './types'

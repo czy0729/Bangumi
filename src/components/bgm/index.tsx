@@ -2,10 +2,10 @@
  * @Author: czy0729
  * @Date: 2019-06-16 04:41:39
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-09 04:41:35
+ * @Last Modified time: 2026-12-28
  */
 import { memo } from 'react'
-import { Image } from '../image'
+import { Image } from '../image-v2/active'
 import { getBgmAssets } from './assets'
 
 import type { Props as BgmProps } from './types'

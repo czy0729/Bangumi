@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2019-05-23 18:57:26
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-10-08 22:47:36
+ * @Last Modified time: 2026-12-28
  */
 import { useCallback } from 'react'
 import { Modal, View } from 'react-native'
@@ -12,7 +12,7 @@ import { FROZEN_FN } from '@constants'
 import { Component } from '../component'
 import { ActivityIndicator } from '../activity-indicator'
 import { Iconfont } from '../iconfont'
-import { Image } from '../image'
+import { Image } from '../image-v2/active'
 import { Text } from '../text'
 import { Touchable } from '../touchable'
 import { useImageMenus, useImageUrlProxy, useImageVisibleLog } from './hooks'

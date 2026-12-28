@@ -2,13 +2,13 @@
  * @Author: czy0729
  * @Date: 2023-06-20 10:28:32
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-27 06:57:47
+ * @Last Modified time: 2026-12-28
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
 import { Component } from '../../component'
-import { Image } from '../../image'
+import { Image } from '../../image-v2/active'
 import { Squircle } from '../../squircle'
 import { memoStyles } from './styles'
 

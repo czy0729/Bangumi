@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2019-03-14 05:47:43
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-04-17 10:50:30
+ * @Last Modified time: 2026-12-28
  */
 export * from './accordion'
 export * from './action-sheet'
@@ -41,7 +41,7 @@ export * from './hold-menu'
 export * from './horizontal-list'
 export * from './hover'
 export * from './iconfont'
-export * from './image'
+export * from './image-v2/active'
 export * from './image-viewer'
 export * from './in-view'
 export * from './input'

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2019-08-14 10:15:24
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-16 23:16:15
+ * @Last Modified time: 2026-12-28
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { View } from 'react-native'
@@ -14,7 +14,7 @@ import { CircularProgress } from '../../circular-progress'
 import { getProgressPercent } from '../../circular-progress/utils'
 import { Flex, flexStyle } from '../../flex'
 import { Iconfont } from '../../iconfont'
-import { Image } from '../../image'
+import { Image } from '../../image-v2/active'
 import { Text } from '../../text'
 import { Touchable } from '../../touchable'
 import { getSize, stepPercent } from './utils'

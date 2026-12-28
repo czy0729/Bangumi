@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2019-03-14 05:47:43
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-04-17 10:50:40
+ * @Last Modified time: 2026-12-28
  */
 
 /**
@@ -57,7 +57,7 @@ export * from './horizontal-list/index.lazy'
 export * from './hover/index.lazy'
 export * from './iconfont/index.lazy'
 export * from './image-viewer/index.lazy'
-export * from './image/index.lazy'
+export * from './image-v2/index.lazy'
 export * from './input/index.lazy'
 export * from './keyboard-spacer/index.lazy'
 export * from './link/index.lazy'

@@ -27,6 +27,14 @@ component-name/
 
 小圣杯跨页面的主题、排序、文字导航 `GrailSectionNav` / `GrailNavigation`、分页分类 `GrailTabs`、工具栏 `GrailToolBar`、操作标签 `GrailChip`、提交按钮 `GrailSubmit`、宝石滑条 `GrailSlider` 和折叠区 `Details` 放 `@tinygrail/ui`，组件各自一个目录，页面负责当前视图、返回、请求和提交；组合方式见 [小圣杯 UI 规范](tinygrail-ui.md#4-常见组件怎么选)。
 
+## Image 新旧版切换
+
+- `src/components/image-v2/active.ts` 是唯一全局入口，当前直接导出新版 `./index`；确认稳定后删除旧实现。
+- 页面从 `@components` 导入 `Image`。组件内部需要相对路径直引时指向 `image-v2/active`，普通导出和懒加载也走这个入口。直接导入 `image` 或 `image-v2` 会固定版本。
+- 新版 `image-v2/index.tsx` 统一渲染分支，`hooks/` 负责加载、重试和尺寸测量，`engine/` 按平台适配 Expo Image、FastImage 和 Web。两版共用 `image/` 下的类型、样式、骨架屏、交互容器及 CDN 错误记录，切换版本不会清空这些记录。
+- 新版字符串地址按归一化直连地址区分图片，保留查询参数。原生渐显只在首次加载成功时播放，交互层变化不重挂图片。
+- 新版换图后旧请求回调失效。`onLoad` 仅表示成功；`onError` 第二个参数的 `willRetry` 表示是否继续退避重试；`onLoadEnd` 在成功或不再重试时触发，中间回退和等待重试不触发。
+
 ## observer 与 memo 的选择
 
 组件级包裹方式取决于组件是否**直接读取可观察值**（store / 主题）：
@@ -36,7 +44,7 @@ component-name/
 
 判断标准：组件体（含调用的派生计算）是否出现 `systemStore.*`、`_`、`userStore.*` 等可观察值读取。例如：
 
-- `cover/cover-image` 只把 props 转发给 `Image`/`Squircle`（各自是 `observer`），用 `memo`
+- `cover/cover-image` 只把 props 转发给 `Image`/`Squircle`，用 `memo`
 - `cover/disc` 读取 `_.radiusSm`，用 `observer`
 
 要点：

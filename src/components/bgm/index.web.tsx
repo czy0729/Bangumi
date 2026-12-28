@@ -2,11 +2,11 @@
  * @Author: czy0729
  * @Date: 2023-06-08 23:46:08
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-09 04:41:48
+ * @Last Modified time: 2026-12-28
  */
 import { memo } from 'react'
 import { Component } from '../component'
-import { Image } from '../image'
+import { Image } from '../image-v2/active'
 import { getBgmMap } from './utils'
 import './index.scss'
 

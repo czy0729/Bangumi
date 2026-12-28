@@ -4,7 +4,7 @@
  * @Author: czy0729
  * @Date: 2019-03-14 15:38:50
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-09 04:42:21
+ * @Last Modified time: 2026-12-28
  */
 import { StyleSheet, View } from 'react-native'
 import { observer } from 'mobx-react'
@@ -13,7 +13,7 @@ import { _ } from '@stores'
 import { matchCoverUrl, stl } from '@utils'
 import { IOS } from '@constants'
 import { Component } from '../component'
-import { Image } from '../image'
+import { Image } from '../image-v2/active'
 import { BLURVIEW_TINT_DARK, BLURVIEW_TINT_LIGHT } from './ds'
 import { styles } from './styles'
 
