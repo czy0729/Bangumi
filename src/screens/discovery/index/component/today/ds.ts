@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-09-10 08:07:17
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-10-20 15:45:20
+ * @Last Modified time: 2026-12-29 12:00:00
  */
 import { rc } from '@utils/dev'
 import { COMPONENT as PARENT } from '../ds'
@@ -18,5 +18,6 @@ type $ = Ctx['$']
 
 export const DEFAULT_PROPS = {
   styles: {} as ReturnType<typeof memoStyles>,
-  todayBangumi: [] as $['todayBangumi']
+  calendar: [] as $['calendar'],
+  lateNight: false
 }

@@ -2,13 +2,15 @@
  * @Author: czy0729
  * @Date: 2019-03-22 08:49:20
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-28 20:00:00
+ * @Last Modified time: 2026-12-29 12:00:00
  */
+import { runInAction } from 'mobx'
 import { calendarStore } from '@stores'
 import { queue } from '@utils/fetch'
 import { get } from '@utils/thirdParty/protobuf'
 import Action from './action'
 import { EXCLUDE_STATE, NAMESPACE, RESET_STATE } from './ds'
+import { savedLateNight } from './state'
 
 import type { STATE } from './ds'
 
@@ -21,6 +23,7 @@ export default class ScreenCalendar extends Action {
       loadedBangumiData: !!get('bangumi-data')?.length,
       _loaded: true
     })
+    runInAction(() => savedLateNight.set(this.state.lateNight))
 
     try {
       await queue(

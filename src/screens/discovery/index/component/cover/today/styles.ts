@@ -2,29 +2,20 @@
  * @Author: czy0729
  * @Date: 2022-09-10 07:11:16
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-15 20:55:33
+ * @Last Modified time: 2026-12-29 12:00:00
  */
 import { _ } from '@stores'
 
-export const memoStyles = _.memoStyles(() => {
-  const width = Math.max(100, _.windowSm.contentWidth * 0.26)
-  const margin = _.device(_._wind, _.md)
-
-  return {
-    item: {
-      marginRight: margin
-    },
-    cover: {
-      width,
-      height: Math.floor(width * 1.38)
-    },
-    info: {
-      position: 'absolute',
-      zIndex: 4,
-      right: _.sm + 4,
-      bottom: 9,
-      left: _.sm + 4,
-      opacity: 0.92
-    }
+export const styles = _.create({
+  info: {
+    position: 'absolute',
+    zIndex: 4,
+    right: _.sm,
+    bottom: _.sm,
+    left: _.sm,
+    opacity: 0.92
+  },
+  past: {
+    opacity: 0.8
   }
 })

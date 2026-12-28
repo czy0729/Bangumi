@@ -2,10 +2,13 @@
  * @Author: czy0729
  * @Date: 2021-07-15 23:27:02
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-03-21 21:22:43
+ * @Last Modified time: 2026-12-29 12:00:00
  */
+import { useEffect } from 'react'
+import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { systemStore, useStore } from '@stores'
+import { loadSavedLateNight, savedLateNight } from '../../../calendar/store/state'
 import Today from './today'
 import { memoStyles } from './styles'
 
@@ -13,10 +16,19 @@ import type { Ctx } from '../../types'
 
 function TodayWrap() {
   const { $ } = useStore<Ctx>()
+  const enabled = systemStore.setting.discoveryTodayOnair
+  const lateNight = savedLateNight.get()
 
-  if (!systemStore.setting.discoveryTodayOnair) return null
+  useEffect(() => {
+    if (enabled) loadSavedLateNight()
+  }, [enabled])
 
-  return <Today styles={memoStyles()} todayBangumi={$.todayBangumi} />
+  if (!enabled) return null
+
+  const styles = memoStyles()
+  if (lateNight === undefined) return <View style={styles.container} />
+
+  return <Today styles={styles} calendar={$.calendar} lateNight={lateNight} />
 }
 
 export default observer(TodayWrap)
