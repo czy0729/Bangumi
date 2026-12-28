@@ -51,6 +51,12 @@ component-name/
 - `src/components/input/index.tsx` 统一普通导出、直引和懒加载。导出路径 `../input-v2` 为新版，`./legacy` 为旧版。两版共用 `InputProps` 和 `InputInstance.inputRef`。
 - V2 受控输入以 `value` 为准，非受控文本由原生维护。`showClear` 在 iOS 单行走原生，其余场景自绘。多行清空按钮对齐首行。
 
+## Text 新旧版切换
+
+- `src/components/text/index.tsx` 统一普通导出、直引和懒加载。`Text`、默认导出与 `getTextStyle` 同行切换，`../text-v2` 为新版，`./legacy` 为旧版。两版共用类型、字体初始化和 `LineHeightIncreaseContext`。
+- V2 的 `0 < lineHeight ≤ 2` 按调整后字号乘比例，再加额外行高；默认值和大于 2 的数值沿用 `text/utils` 的计算。`getTextStyle` 返回共享样式数组，按只读使用。
+- 开启自动排版时，连续字符串和数字一起处理，不跨行内组件。可点击文字默认允许原生高亮，调用方可覆盖 `suppressHighlighting` 和断行策略。
+
 ## observer 与 memo 的选择
 
 组件级包裹方式取决于组件是否**直接读取可观察值**（store / 主题）：
