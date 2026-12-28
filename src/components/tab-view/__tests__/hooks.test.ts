@@ -113,6 +113,8 @@ describe('useTabViewIndexChange', () => {
   })
 })
 
+jest.mock('@components/list-view-v2/enabled', () => ({ LIST_VIEW_V2: true }))
+
 describe('useTabViewSwipe', () => {
   beforeEach(() => {
     jest.useFakeTimers()
@@ -137,7 +139,7 @@ describe('useTabViewSwipe', () => {
 
     expect(result.current.isSwiping).toBe(true)
     expect(onSwipeStart).toHaveBeenCalledTimes(1)
-    expect(uiStore.setScrolling).toHaveBeenCalledWith(true)
+    expect(uiStore.setScrolling).toHaveBeenCalledWith(true, expect.any(Object))
   })
 
   it('settle 后 150ms 解除点击拦截', () => {
@@ -181,7 +183,7 @@ describe('useTabViewSwipe', () => {
     act(() => {
       jest.runAllTimers()
     })
-    expect(uiStore.setScrolling).toHaveBeenLastCalledWith(false)
+    expect(uiStore.setScrolling).toHaveBeenLastCalledWith(false, expect.any(Object))
   })
 
   it('快速连续滑动时, 上一轮收尾放行计时不应打断新一轮的点击保护', () => {
@@ -206,10 +208,10 @@ describe('useTabViewSwipe', () => {
 
     // 新一轮滑动期间 isSwiping 始终保持 true, 滚动锁不被旧计时误释放
     expect(result.current.isSwiping).toBe(true)
-    expect(uiStore.setScrolling).toHaveBeenLastCalledWith(true)
+    expect(uiStore.setScrolling).toHaveBeenLastCalledWith(true, expect.any(Object))
   })
 
-  it('卸载后清理收尾定时器, 不再触发回调与滚动复位', () => {
+  it('卸载时释放本次滑动锁并取消收尾回调', () => {
     const onSwipeEnd = jest.fn()
     const { result, unmount } = renderHook(() => useTabViewSwipe({ onSwipeEnd }))
 
@@ -223,6 +225,8 @@ describe('useTabViewSwipe', () => {
     })
 
     expect(onSwipeEnd).not.toHaveBeenCalled()
-    expect(uiStore.setScrolling).not.toHaveBeenCalledWith(false)
+    const [start, release] = (uiStore.setScrolling as jest.Mock).mock.calls
+    expect(release).toEqual([false, start[1]])
+    expect(uiStore.setScrolling).toHaveBeenCalledTimes(2)
   })
 })

@@ -9,6 +9,7 @@
 import React from 'react'
 import { observer } from 'mobx-react'
 import { Component, ListView } from '@components'
+import { LIST_VIEW_V2 } from '@components/list-view-v2/enabled'
 import { WEB } from '@constants'
 import { usePagination } from './hooks'
 
@@ -45,6 +46,10 @@ function PaginationListComponent<ItemT = unknown>({
         ref={forwardRef}
         data={list as ListEmpty<ItemT>}
         {...other}
+        {...(LIST_VIEW_V2 && {
+          onEndReachedThreshold: other.onEndReachedThreshold ?? (onFooterRefresh ? 0.5 : 0.8),
+          itemHeightKey: JSON.stringify([resetKey, other.itemHeightKey])
+        })}
         onFooterRefresh={handleFooterRefresh}
       />
     </Component>

@@ -35,7 +35,8 @@
 ## 4. 常见组件
 
 - 页面 / 头部：`Page`、`HeaderV2`、`HeaderV2Popover`、`HeaderPlaceholder`、`Component`。
-- 基础：`Text`、`Flex` / `Flex.Item`、`Touchable`（`delay` 防连点、Android `ripple`）、`Iconfont`；点击热区尽量不小于 44×44 或加 `hitSlop`。
+- 基础：`Text`、`Flex` / `Flex.Item`、`Touchable`（V2 默认防连点，`delay={false}` 允许连续点击，`withoutFeedback` 关闭视觉反馈）、`Iconfont`；点击热区尽量不小于 44×44 或加 `hitSlop`。
+- 输入框：`Input` 的 `style` 设置外框尺寸、边框和间距，`inputStyle` 设置文字。V2 单行默认原生居中，显式行高放在 `inputStyle`；多行按行高 × `numberOfLines` 分配文字区，外框另计内边距与边框，指定总高度时优先使用总高度。
 - 工具栏 / 菜单：`ToolBar`（`Popover` / `Icon` / `Touchable`）、`Popover`、`Modal` / `ModalView`。
 - 移动端居中 `Modal`：`src/config/app.ts` 的 `MODAL_FADE_PRESET` 默认 `classic`，从 1.05 回落至 1（500ms），放大至 1.05 退场（250ms），透明度与缩放同步。`quick` 从 1.035 回落至 1（280ms），缩小至 0.975 退场（180ms），前景淡入 / 淡出 200 / 150ms，遮罩 200 / 180ms。两者均在首次有效布局后入场，键盘避让用 `translateY`，iOS 毛玻璃独立调强度。
 - 动作面板：`ActionSheet` 默认固定高度，原生端短内容可传 `autoHeight`，`height` 为上限。顶部把手可拖动，内置列表回顶后继续下拉才移动面板；业务自带列表传 `scrollEnabled={false}`，仅把手接管拖动。保留底部「收起」入口。

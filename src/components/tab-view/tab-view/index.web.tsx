@@ -4,11 +4,13 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-11-24 14:00:00
  */
-import { Fragment, useCallback, useState } from 'react'
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import Animated from 'react-native-reanimated'
+import { LIST_VIEW_V2 } from '@components/list-view-v2/enabled'
 import { uiStore } from '@stores'
+import useTimerBag from '@utils/hooks/useTimerBag'
 import { stl } from '@utils/utils'
 import { IOS } from '@constants/env'
 import Pager from '../pager'
@@ -145,17 +147,42 @@ export default function TabView<T extends Route>({
     [navigationState.index, onIndexChange]
   )
 
+  const swipe = useRef(false)
+  const ending = useRef(false)
+  const timers = useTimerBag()
+  useEffect(
+    () => () => {
+      if (swipe.current) uiStore.setScrolling(false, LIST_VIEW_V2 ? swipe : undefined)
+    },
+    []
+  )
+
   const handleSwipeStart = useCallback(() => {
-    uiStore.setScrolling(true)
+    if (ending.current) {
+      timers.cancel('swipe')
+      ending.current = false
+      swipe.current = false
+      uiStore.setScrolling(false, LIST_VIEW_V2 ? swipe : undefined)
+      onSwipeEnd?.()
+    }
+    swipe.current = true
+    uiStore.setScrolling(true, LIST_VIEW_V2 ? swipe : undefined)
     onSwipeStart?.()
-  }, [onSwipeStart])
+  }, [onSwipeEnd, onSwipeStart, timers])
 
   const handleSwipeEnd = useCallback(() => {
-    setTimeout(() => {
-      uiStore.setScrolling(false)
-      onSwipeEnd?.()
-    }, 300)
-  }, [onSwipeEnd])
+    ending.current = true
+    timers.after(
+      300,
+      () => {
+        ending.current = false
+        swipe.current = false
+        uiStore.setScrolling(false, LIST_VIEW_V2 ? swipe : undefined)
+        onSwipeEnd?.()
+      },
+      'swipe'
+    )
+  }, [onSwipeEnd, timers])
 
   return (
     <GestureHandlerWrapper style={stl(styles.pager, style)} onLayout={handleLayout}>

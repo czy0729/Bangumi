@@ -27,6 +27,12 @@ component-name/
 
 小圣杯跨页面的主题、排序、文字导航 `GrailSectionNav` / `GrailNavigation`、分页分类 `GrailTabs`、工具栏 `GrailToolBar`、操作标签 `GrailChip`、提交按钮 `GrailSubmit`、宝石滑条 `GrailSlider` 和折叠区 `Details` 放 `@tinygrail/ui`，组件各自一个目录，页面负责当前视图、返回、请求和提交；组合方式见 [小圣杯 UI 规范](tinygrail-ui.md#4-常见组件怎么选)。
 
+## InView 新旧版切换
+
+- `src/components/in-view-v2/active.ts` 统一导出，`./index` 为新版，`../in-view` 为旧版。普通导出、直引和懒加载共用该入口。
+- 两版共用 `in-view/context` 和 `InView.y`。新版按页面 `state` 共享 `visibleBottom` 订阅，同坐标分组，越线后单次激活。
+- 普通模式的占位尺寸由外层样式提供；`keepMounted` 保留子树，只延迟消费 Context 的图片。未传 `y` 时测量的是父容器内的坐标。
+
 ## Image 新旧版切换
 
 - `src/components/image-v2/active.ts` 是唯一全局入口，当前直接导出新版 `./index`；确认稳定后删除旧实现。
@@ -34,6 +40,16 @@ component-name/
 - 新版 `image-v2/index.tsx` 统一渲染分支，`hooks/` 负责加载、重试和尺寸测量，`engine/` 按平台适配 Expo Image、FastImage 和 Web。两版共用 `image/` 下的类型、样式、骨架屏、交互容器及 CDN 错误记录，切换版本不会清空这些记录。
 - 新版字符串地址按归一化直连地址区分图片，保留查询参数。原生渐显只在首次加载成功时播放，交互层变化不重挂图片。
 - 新版换图后旧请求回调失效。`onLoad` 仅表示成功；`onError` 第二个参数的 `willRetry` 表示是否继续退避重试；`onLoadEnd` 在成功或不再重试时触发，中间回退和等待重试不触发。
+
+## Touchable 新旧版切换
+
+- `src/components/touchable/index.tsx` 统一普通导出、直引和懒加载。导出路径 `../touchable-v2` 为新版，`./legacy` 为旧版。
+- 两版共用类型、热区、无反馈组件和 iOS / Web 透明度反馈。新版 Android 按下时按比例降低透明度，松手恢复最新样式值，`useRN` 切换为原生 `TouchableOpacity`。
+
+## Input 新旧版切换
+
+- `src/components/input/index.tsx` 统一普通导出、直引和懒加载。导出路径 `../input-v2` 为新版，`./legacy` 为旧版。两版共用 `InputProps` 和 `InputInstance.inputRef`。
+- V2 受控输入以 `value` 为准，非受控文本由原生维护。`showClear` 在 iOS 单行走原生，其余场景自绘。多行清空按钮对齐首行。
 
 ## observer 与 memo 的选择
 
@@ -147,6 +163,12 @@ hold-menu/
   /** 水平渐隐遮罩参数 */
   export type UseHorizontalMaskOptions = Pick<Props, 'horizontal' | 'showMask'>
   ```
+
+## ListView 版本入口
+
+- `src/components/list-view-v2/enabled.ts` 的 `LIST_VIEW_V2` 统一切换普通导出、懒加载、本地分页参数和滚动锁，业务层从 `@components` 导入。旧版目录保留，V2 复用其公共类型、展示组件与滚动方法。
+- V2 的 `estimatedItemHeight` 是行高，多列按行计算。普通纵向列表自动计入数字顶部留白和实测 Header；横向、倒序、分组及自定义测量沿用底层实现。数据源切换或整批重排时更新 `itemHeightKey`，本地分页同时接受 `resetKey`。追加分页保持标识不变。
+- V2 中 `ListView`、`ScrollView` 与 `TabView` 按实例持有点击锁，释放时传入相同持有者。点击和导航仍读取 `uiStore.isScrolling`。
 
 ## hooks 规范
 

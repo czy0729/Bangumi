@@ -2,6 +2,10 @@
 
 页面请求冷却、第三方配额、延迟定时器统一走 `@utils/throttle`，页面只保留策略配置与请求时机判断。
 
+## Touchable V2 防连点
+
+同一实例从接受点击起按 `performance.now()` 计算 250ms 间隔，不启动解锁定时器。`delay={false}` 只关闭防连点，滚动保护仍生效。
+
 ## 引擎能力
 
 - `createCooldown(name, { ttl, persist })`
@@ -74,6 +78,11 @@
   - 主动 resolve `waitUntilScrolled` 等等待 Promise 时，后续 `queue` 任务必须全部由 `withFocus` 包裹，并在 `await` 后检查 `this.state.focused`，确保卸载后不再继续请求
 - **环境一致**
   - 不为 `DEV` 单独放宽冷却或配额；开发与 release 使用同一套策略，避免漏测
+
+## ListView V2 刷新与分页
+
+- 下拉与分页互斥，回调立即执行，异步回调需返回请求 Promise。下拉 4 秒仅隐藏指示器，分页超过 160ms 才显示加载提示。分页抛错、拒绝或显式返回 `false` 时由默认 Footer 提供重试；自定义 Footer 自行处理反馈。
+- 触底默认提前 0.5 屏，纯本地分页提前 0.8 屏，显式阈值优先。相同页码和条数无进展时不连续自动触发。
 
 ## 存储键与测试
 

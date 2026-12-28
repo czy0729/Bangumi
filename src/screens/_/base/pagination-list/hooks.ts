@@ -107,7 +107,7 @@ export function usePagination<ItemT>({
       }
     }
 
-    await onFooterRefreshRef.current?.()
+    return onFooterRefreshRef.current?.()
   })
 
   return {

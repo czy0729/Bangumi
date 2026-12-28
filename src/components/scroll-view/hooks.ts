@@ -5,6 +5,7 @@
  * @Last Modified time: 2026-08-18 10:00:00
  */
 import { useCallback, useEffect, useRef } from 'react'
+import { LIST_VIEW_V2 } from '@components/list-view-v2/enabled'
 import { systemStore, uiStore } from '@stores'
 import { useMask } from './mask'
 import { getShowMaskValue, shouldLockScrolling } from './utils'
@@ -137,7 +138,7 @@ export function useScrollLock({
   /** 释放滚动锁 */
   const releaseScroll = useCallback(() => {
     scrollLocked.current = false
-    uiStore.setScrolling(false)
+    uiStore.setScrolling(false, LIST_VIEW_V2 ? scrollLocked : undefined)
   }, [])
 
   const handleScroll = useCallback(
@@ -146,7 +147,7 @@ export function useScrollLock({
       if (scrollIdleTimer.current) clearTimeout(scrollIdleTimer.current)
       scrollIdleTimer.current = setTimeout(() => {
         scrollLocked.current = false
-        uiStore.setScrolling(false)
+        uiStore.setScrolling(false, LIST_VIEW_V2 ? scrollLocked : undefined)
       }, SCROLL_IDLE_MS)
 
       // 滑动距离超过阈值才锁定
@@ -155,7 +156,7 @@ export function useScrollLock({
         shouldLockScrolling(evt.nativeEvent.contentOffset.y, scrollStartY.current)
       ) {
         scrollLocked.current = true
-        uiStore.setScrolling(true)
+        uiStore.setScrolling(true, LIST_VIEW_V2 ? scrollLocked : undefined)
       }
 
       onScroll?.(evt)
@@ -198,7 +199,7 @@ export function useScrollLock({
     return () => {
       clearTimers()
       // 卸载时强制释放全局滚动锁, 防止收起中的滚动容器(如 ActionSheet 下拉)卡死全局点击
-      uiStore.setScrolling(false)
+      uiStore.setScrolling(false, LIST_VIEW_V2 ? scrollLocked : undefined)
     }
   }, [clearTimers])
 

@@ -31,12 +31,13 @@ export default class Action extends Computed {
   /** 全局滚动状态, 用于防止滑动过程中误触 Touchable */
   isScrolling = false
 
-  /** 设置全局滚动状态 */
-  setScrolling = (value: boolean) => {
-    if (value !== this.isScrolling) {
-      this.isScrolling = value
-      // this.log('setScrolling', this.isScrolling)
-    }
+  private readonly scrollOwners = new Set<object>()
+
+  /** 未指定持有者的调用共用旧版滚动锁 */
+  setScrolling = (value: boolean, owner: object = this) => {
+    if (value) this.scrollOwners.add(owner)
+    else this.scrollOwners.delete(owner)
+    this.isScrolling = this.scrollOwners.size > 0
   }
 
   /** ==================== tapXY ==================== */

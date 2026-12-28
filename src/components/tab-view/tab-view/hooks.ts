@@ -5,6 +5,7 @@
  * @Last Modified time: 2026-11-21 02:44:30
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { LIST_VIEW_V2 } from '@components/list-view-v2/enabled'
 import { uiStore } from '@stores'
 import { JUMP_SETTLE_DURATION } from './ds'
 
@@ -53,7 +54,13 @@ export function useTabViewSwipe({ onSwipeStart, onSwipeEnd }: UseTabViewSwipeOpt
   }, [])
 
   // 卸载后不再触发回调与状态复位, 避免定时器泄漏
-  useEffect(() => clearTimers, [clearTimers])
+  useEffect(
+    () => () => {
+      clearTimers()
+      if (LIST_VIEW_V2) uiStore.setScrolling(false, unlockTimerRef)
+    },
+    [clearTimers]
+  )
 
   const handleSwipeStart = useCallback(() => {
     // 上一轮手势的收尾定时器尚未执行时, 先同步放行其结束回调,
@@ -64,7 +71,7 @@ export function useTabViewSwipe({ onSwipeStart, onSwipeEnd }: UseTabViewSwipeOpt
 
       setIsSwiping(false)
       onSwipeEnd?.()
-      uiStore.setScrolling(false)
+      uiStore.setScrolling(false, LIST_VIEW_V2 ? unlockTimerRef : undefined)
     }
     // end 已触发而滚动放行计时仍在挂起时, 清掉以保持锁定, 由新一轮手势接管
     clearTimeout(settleTimerRef.current)
@@ -72,7 +79,7 @@ export function useTabViewSwipe({ onSwipeStart, onSwipeEnd }: UseTabViewSwipeOpt
     clearTimeout(unlockTimerRef.current)
     unlockTimerRef.current = undefined
 
-    uiStore.setScrolling(true)
+    uiStore.setScrolling(true, LIST_VIEW_V2 ? unlockTimerRef : undefined)
     setIsSwiping(true)
     onSwipeStart?.()
   }, [onSwipeStart, onSwipeEnd])
@@ -98,7 +105,7 @@ export function useTabViewSwipe({ onSwipeStart, onSwipeEnd }: UseTabViewSwipeOpt
 
       unlockTimerRef.current = setTimeout(() => {
         unlockTimerRef.current = undefined
-        uiStore.setScrolling(false)
+        uiStore.setScrolling(false, LIST_VIEW_V2 ? unlockTimerRef : undefined)
       }, 0)
     }, 300)
   }, [onSwipeEnd])
