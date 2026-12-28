@@ -2,112 +2,69 @@
  * @Author: czy0729
  * @Date: 2022-03-16 16:30:53
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-05-14 21:43:39
+ * @Last Modified time: 2026-12-28 10:00:00
+ *
+ * iOS 时光机滚动容器
  */
-import { useCallback, useRef, useState } from 'react'
-import { Animated } from 'react-native'
+import { useCallback } from 'react'
+import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Flex } from '@components'
-import { _, uiStore, useStore } from '@stores'
-import { useInsets, useStableFn } from '@utils/hooks'
-import { H_HEADER } from '../ds'
-import ParallaxImage from './parallax-image'
-import Tab from './tab'
-import { FIXED_OFFSET } from './ds'
+import { TabView } from '@components'
+import { _, systemStore } from '@stores'
+import CollectionList from '../component/collection-list'
+import Menu from '../component/menu'
+import { TABS } from '../ds'
+import Header from './header'
+import Scene from './scene'
+import SceneLoading from './scene/loading'
+import { ScrollContext, useScrollLayout } from './hooks'
 
-import type { ScrollEvent } from '@types'
-import type { Ctx } from '../types'
+import type { RenderTabBarProps, TabBarRoute } from './tab/types'
 
-/** iOS 和 WEB 用 */
+const loading = <SceneLoading />
+
+function renderLoading() {
+  return loading
+}
+
+function renderScene({ route }: { route: TabBarRoute }) {
+  const page = TABS.findIndex(tab => tab.key === route.key)
+  return <CollectionList page={page} adapter={Scene} loading={renderLoading()} />
+}
+
 function Scroll() {
-  const { $ } = useStore<Ctx>()
-
-  const { headerHeight } = useInsets()
-  const topHeaderHeight = Math.max(H_HEADER, headerHeight)
-
-  const { page } = $.state
-  const fixedHeight = _.parallaxImageHeight - topHeaderHeight
-
-  const scrollY = useRef(new Animated.Value(0))
-  const y = useRef(0)
-
-  const fixedRef = useRef(false)
-  const [fixed, setFixed] = useState(false)
-
-  const handleScrollCallback = useStableFn((e: ScrollEvent) => {
-    $.onScroll(e)
-    y.current = e.nativeEvent.contentOffset.y
-
-    if (fixedRef.current && y.current < fixedHeight - FIXED_OFFSET) {
-      fixedRef.current = false
-      setFixed(false)
-      return
-    }
-
-    if (!fixedRef.current && y.current >= fixedHeight - FIXED_OFFSET) {
-      fixedRef.current = true
-      setFixed(true)
-    }
-  })
-
-  const handleUpdatePageOffset = useCallback(
-    (offsets: number | number[]) => {
-      if (!offsets) return
-
-      try {
-        const config = {
-          offset: fixed ? fixedHeight : Math.min(y.current, fixedHeight),
-          animated: false
-        } as const
-
-        if (Array.isArray(offsets)) {
-          offsets.forEach(item => {
-            if (typeof $.scrollToOffset[page + item] === 'function') {
-              $.scrollToOffset[page + item](config)
-            }
-          })
-        }
-
-        if (typeof offsets === 'number' && typeof $.scrollToOffset[offsets] === 'function') {
-          $.scrollToOffset[offsets](config)
-        }
-      } catch {}
-    },
-    [fixed, fixedHeight, $, page]
+  const { layout, navigationState, onLayout, onSwipeStart, onIndexChange, prepareTab } =
+    useScrollLayout()
+  const renderTabBar = useCallback(
+    (props: RenderTabBarProps) => (
+      <Header
+        {...props}
+        jumpTo={key => {
+          prepareTab(key)
+          props.jumpTo(key)
+        }}
+      />
+    ),
+    [prepareTab]
   )
 
-  const handleSwipeStart = useStableFn(() => {
-    handleUpdatePageOffset([-1, 1])
-
-    uiStore.closeAll()
-  })
-
-  const handleIndexChange = useStableFn((index: number) => {
-    $.onChange(index)
-
-    requestAnimationFrame(() => {
-      handleUpdatePageOffset([0])
-    })
-  })
-
-  const handleRefreshOffset = useStableFn((offsets: number | number[] = [0]) => {
-    requestAnimationFrame(() => {
-      handleUpdatePageOffset(offsets)
-    })
-  })
-
   return (
-    <Flex.Item>
-      <Tab
-        page={page}
-        scrollY={scrollY.current}
-        onScroll={handleScrollCallback}
-        onSwipeStart={handleSwipeStart}
-        onIndexChange={handleIndexChange}
-        onRefreshOffset={handleRefreshOffset}
-      />
-      <ParallaxImage scrollY={scrollY.current} fixed={fixed} />
-    </Flex.Item>
+    <ScrollContext.Provider value={layout}>
+      <View style={_.container.flex} onLayout={onLayout}>
+        <TabView
+          lazy
+          initialLayout={{ width: _.window.width }}
+          keepDistance={systemStore.keepDistance}
+          navigationState={navigationState}
+          renderTabBar={renderTabBar}
+          renderLazyPlaceholder={renderLoading}
+          renderScene={renderScene}
+          onSwipeStart={onSwipeStart}
+          onIndexChange={onIndexChange}
+        />
+        <Menu />
+      </View>
+    </ScrollContext.Provider>
   )
 }
 

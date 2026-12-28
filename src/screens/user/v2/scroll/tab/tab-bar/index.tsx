@@ -9,6 +9,7 @@
 import { observer } from 'mobx-react'
 import { Heatmap, TabBar as TabViewTabBar } from '@components'
 import { _ } from '@stores'
+import { WEB } from '@constants'
 import FixedToolBar from '../../../component/fixed-tool-bar'
 import { renderLabel } from './utils'
 import { memoStyles } from './styles'
@@ -34,7 +35,7 @@ function TabBar({ navigationState, ...other }: RenderTabBarProps) {
         scrollEnabled
         renderLabel={renderLabel}
       />
-      <FixedToolBar fixed />
+      {WEB && <FixedToolBar fixed />}
       <Heatmap right={_.wind + 62} id='我的.标签页切换' transparent />
       <Heatmap right={_.wind} id='我的.标签页点击' transparent />
     </>

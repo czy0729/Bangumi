@@ -31,6 +31,9 @@ export default class Action extends Fetch {
   /** ScrollView.scrollToOffset */
   scrollToOffset: Record<string | number, ScrollToOffset> = {}
 
+  /** 页面滚动容器提供的吸顶距离 */
+  collapseRange?: number
+
   /** 收集 ListView.scrollToIndex 引用 */
   forwardRef = (
     ref: {
@@ -187,7 +190,7 @@ export default class Action extends Fetch {
       setTimeout(() => {
         const { page } = this.state
         this.scrollToOffset[page]?.({
-          offset: this.fixedHeight,
+          offset: this.collapseRange ?? this.fixedHeight,
           animated: true
         })
       }, 0)
@@ -278,7 +281,7 @@ export default class Action extends Fetch {
 
     try {
       this.scrollToOffset[page]({
-        offset: _.parallaxImageHeight - 100,
+        offset: this.collapseRange ?? _.parallaxImageHeight - 100,
         animated: true
       })
     } catch {}

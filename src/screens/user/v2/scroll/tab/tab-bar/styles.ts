@@ -5,10 +5,11 @@
  * @Last Modified time: 2026-07-15 05:37:02
  */
 import { _ } from '@stores'
+import { H_TABBAR, TABS } from '../../../ds'
 
 export const memoStyles = _.memoStyles(() => {
   const W_TAB_BAR_LEFT = _.r(72)
-  const W_TAB = (_.window.width - W_TAB_BAR_LEFT) / 5
+  const W_TAB = (_.window.width - W_TAB_BAR_LEFT) / TABS.length
   const W_INDICATOR = _.r(16)
 
   return {
@@ -22,7 +23,7 @@ export const memoStyles = _.memoStyles(() => {
     },
     tab: {
       width: W_TAB,
-      height: _.r(48)
+      height: H_TABBAR
     },
     label: {
       padding: 0

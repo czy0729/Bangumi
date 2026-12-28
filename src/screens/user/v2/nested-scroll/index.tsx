@@ -13,9 +13,9 @@ import HeaderComponent from '../component/header-component'
 import Menu from '../component/menu'
 import Sensor from '../component/sensor'
 import TabBarLeft from '../component/tab-bar-left'
+import TopNavbarComponent from '../component/top-navbar'
 import { TABS } from '../ds'
-import List from './list'
-import TopNavbarComponent from './top-navbar-component'
+import NestedList from './list'
 import { renderLabel } from './utils'
 import { styles } from './styles'
 
@@ -62,8 +62,8 @@ function NestedScroll() {
         renderLabel={renderLabel}
         onIndexChange={handleIndexChange}
       >
-        {TABS.map(({ title }) => (
-          <List key={title} title={title} />
+        {TABS.map(({ key }, page) => (
+          <NestedList key={key} page={page} />
         ))}
       </NestedScrollParallaxHeader>
       <Menu />

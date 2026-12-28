@@ -11,5 +11,8 @@ export type Props = RenderItem<
   UserCollectionsItem,
   {
     page: number
+
+    /** 网格实际列数 */
+    numColumns?: number
   }
 >

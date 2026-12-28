@@ -12,7 +12,7 @@ import { systemStore, useStore } from '@stores'
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
-function BackgroundImage({ fixed }: Props) {
+function BackgroundImage({ fixed, style }: Props) {
   const { $ } = useStore<Ctx>()
 
   const elImage = (
@@ -26,7 +26,9 @@ function BackgroundImage({ fixed }: Props) {
   return (
     <Component id='screen-user-parallax-image-bg'>
       {systemStore.setting.userSensor ? (
-        <SensorParallaxCard enabled={!fixed}>{elImage}</SensorParallaxCard>
+        <SensorParallaxCard style={style} enabled={!fixed}>
+          {elImage}
+        </SensorParallaxCard>
       ) : (
         elImage
       )}

@@ -2,59 +2,38 @@
  * @Author: czy0729
  * @Date: 2019-05-25 22:57:29
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-06 18:20:00
+ * @Last Modified time: 2026-12-28 10:00:00
  *
- * 安卓收藏列表外层: 读 store 守卫与数据, 组装内容组件 props
+ * 安卓嵌套滚动列表
  */
-import { useCallback } from 'react'
 import { observer } from 'mobx-react'
 import { Loading } from '@components'
-import { _, systemStore, useStore } from '@stores'
-import { getKeyString } from '@utils'
-import { MODEL_COLLECTION_STATUS } from '@constants'
-import { TABS } from '../../ds'
-import List from './list'
+import { useStore } from '@stores'
+import CollectionList from '../../component/collection-list'
+import List from '../../component/collection-list/list'
 import { memoStyles } from './styles'
 
-import type { CollectionStatus } from '@types'
+import type { ListProps } from '../../component/collection-list/types'
 import type { Ctx } from '../../types'
-import type { Props } from './types'
 
-function ListWrap({ title }: Props) {
+const NestedList = observer((props: ListProps) => {
   const { $ } = useStore<Ctx>()
-
-  const handleHeaderRefresh = useCallback(async () => {
-    await $.fetchIsNeedToEnd(true)
-  }, [$])
-
   const styles = memoStyles()
-  const elLoading = <Loading style={styles.loading} />
-  if (!$.state._loaded) return elLoading
-
-  const { userGridNum, userPagination } = systemStore.setting
-  const { subjectType, list } = $.state
-  const page = TABS.findIndex(item => item.title === title)
-  const data = $.userCollections(
-    subjectType,
-    MODEL_COLLECTION_STATUS.getValue<CollectionStatus>(title)
-  )
-  if (!$.loadedPage(page) || !data?._loaded) return elLoading
-
   return (
     <List
-      key={getKeyString(_.orientation, subjectType, userGridNum, list)}
-      styles={styles}
-      forwardRef={$.forwardRef}
-      list={list}
-      page={page}
-      data={data}
-      numColumns={$.numColumns}
-      userPagination={userPagination}
+      {...props}
+      nestedScrollEnabled
+      contentContainerStyle={props.numColumns ? styles.grid : styles.list}
       onScroll={$.onScroll}
-      onHeaderRefresh={handleHeaderRefresh}
-      onFooterRefresh={$.fetchUserCollections}
     />
+  )
+})
+
+function Scene({ page }: Pick<ListProps, 'page'>) {
+  const styles = memoStyles()
+  return (
+    <CollectionList page={page} adapter={NestedList} loading={<Loading style={styles.loading} />} />
   )
 }
 
-export default observer(ListWrap)
+export default observer(Scene)

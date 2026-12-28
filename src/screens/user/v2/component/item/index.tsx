@@ -12,12 +12,12 @@ import ItemList from './item-list'
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
-function Item({ item, index, page }: Props) {
+function Item({ item, index, page, numColumns }: Props) {
   const { $ } = useStore<Ctx>()
 
   if ($.state.list) return <ItemList item={item} index={index} page={page} />
 
-  return <ItemGrid item={item} index={index} numColumns={$.numColumns} />
+  return <ItemGrid item={item} index={index} numColumns={numColumns ?? $.numColumns} />
 }
 
 export default observer(Item)

@@ -10,10 +10,8 @@ import { Page } from '@components/page'
 import { BlurViewBottomTab, BlurViewRoot } from '@_/base/blur-view-layout'
 import { Login } from '@_/base/login'
 import { _, StoreContext, userStore } from '@stores'
-import { ANDROID } from '@constants'
 import Extra from './component/extra'
 import { useUserPage } from './hooks'
-import NestedScroll from './nested-scroll'
 import Scroll from './scroll'
 
 import type { NavigationProps, ReactNode } from '@types'
@@ -28,7 +26,7 @@ function User(props: NavigationProps) {
   if (!$.usersInfo.id && !userStore.isLogin) {
     el = <Login style={_.container.plain} />
   } else {
-    const elScroll: ReactNode = !!$.state._loaded && (ANDROID ? <NestedScroll /> : <Scroll />)
+    const elScroll: ReactNode = !!$.state._loaded && <Scroll />
 
     // 来自于别人的空间
     if ($.params.userId) {
