@@ -6,7 +6,7 @@
  */
 import { observer } from 'mobx-react'
 import { Expand, Text } from '@components'
-import { getVisualLength, sliceByVisualLength } from '@utils'
+import { getVisualLength, sliceByVisualLength, stl } from '@utils'
 import { useComments } from './hooks'
 
 import type { Props as CommentsProps } from './types'
@@ -15,9 +15,8 @@ export const Comments = observer(
   ({ style, numberOfLines, size: fixedSize, selectable, value, maxLength = 0 }: CommentsProps) => {
     const {
       lines,
+      isReady,
       processedValue,
-      maxLengthExpanded,
-      setMaxLengthExpanded,
       handlePress,
       handleTextLayout,
       handleLongPress,
@@ -27,8 +26,14 @@ export const Comments = observer(
 
     // maxLength 模式：超过视觉长度时用 Expand 包裹
     if (maxLength > 0 && getVisualLength(processedValue) > maxLength) {
-      if (maxLengthExpanded) {
-        return (
+      return (
+        <Expand
+          collapsedChildren={
+            <Text style={textStyle} size={size} lineHeight={16} selectable={selectable}>
+              {sliceByVisualLength(processedValue, maxLength)}
+            </Text>
+          }
+        >
           <Text
             style={textStyle}
             size={size}
@@ -38,21 +43,13 @@ export const Comments = observer(
           >
             {processedValue}
           </Text>
-        )
-      }
-
-      return (
-        <Expand ratio={1} onExpand={() => setMaxLengthExpanded(true)}>
-          <Text style={textStyle} size={size} lineHeight={16} selectable={selectable}>
-            {sliceByVisualLength(processedValue, maxLength)}
-          </Text>
         </Expand>
       )
     }
 
     return (
       <Text
-        style={textStyle}
+        style={stl(textStyle, !isReady && { opacity: 0 })}
         size={size}
         lineHeight={16}
         numberOfLines={lines}

@@ -2,11 +2,15 @@
  * @Author: czy0729
  * @Date: 2022-05-31 08:31:39
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-03-18 04:51:08
+ * @Last Modified time: 2026-12-28 12:00:00
  */
 import type React from 'react'
 import type { ColorValue, ViewStyle, WithViewStyles } from '@types'
 import type { PropsWithChildren } from 'react'
+
+export type ExpandPhase = 'initial' | 'collapsed' | 'opening' | 'expanded'
+
+export type UseExpandOptions = Pick<Props, 'checkLayout' | 'onExpand' | 'onPress'>
 
 export type Props = PropsWithChildren<
   WithViewStyles<{

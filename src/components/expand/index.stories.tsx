@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2023-04-06 12:14:02
  * @Last Modified by: czy0729
- * @Last Modified time: 2023-04-06 13:43:58
+ * @Last Modified time: 2026-12-28 12:00:00
  */
 import { StorybookList, StorybookPage } from '@components/storybook'
 import { Text } from '@components/text'
@@ -27,6 +27,21 @@ export const Expand = (args: Props) => (
           “天国”究竟在哪里？ 当你到达那里时会发生什么......？ 真流和斩子寻找天国的旅程现在开始了——！
         </Text>
       </Component>
+    </StorybookList>
+    <StorybookList wind space>
+      <Component>
+        <Text>短内容直接显示，不显示展开入口。</Text>
+      </Component>
+    </StorybookList>
+    <StorybookList wind space>
+      <Component
+        ratio={0.4}
+        checkLayout={false}
+        collapsedChildren={<Text lineHeight={20}>{'预览内容\n'.repeat(6)}</Text>}
+      >
+        <Text lineHeight={20}>{'预览内容\n'.repeat(6) + '展开后的完整内容\n'.repeat(36)}</Text>
+      </Component>
+      <Text>下一段内容</Text>
     </StorybookList>
   </StorybookPage>
 )

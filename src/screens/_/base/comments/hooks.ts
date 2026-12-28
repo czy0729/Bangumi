@@ -25,7 +25,6 @@ export function useComments(
   const [isReady, setIsReady] = useState(false)
   const [isExpanded, setIsExpanded] = useState(false)
   const [useSplit, setUseSplit] = useState(false)
-  const [maxLengthExpanded, setMaxLengthExpanded] = useState(false)
 
   // 处理文本：HTML 解码、换行逻辑
   const processedValue = useMemo(() => {
@@ -88,17 +87,12 @@ export function useComments(
       [80, 13],
       [0, 14]
     ])
-  const textStyle = useMemo(
-    () => stl(styles.comments, style, !isReady && { opacity: 0 }),
-    [styles.comments, style, isReady]
-  )
+  const textStyle = stl(styles.comments, style)
 
   return {
     lines,
     isReady,
     processedValue,
-    maxLengthExpanded,
-    setMaxLengthExpanded,
     handlePress,
     handleTextLayout,
     handleLongPress,
