@@ -4,11 +4,8 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-27 20:39:52
  */
-import type {
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  ScrollViewProps
-} from 'react-native'
+import type { ReactElement } from 'react'
+import type { NativeScrollEvent, NativeSyntheticEvent, ScrollViewProps } from 'react-native'
 import type { Expand, ViewStyle, ScrollViewInstance } from '@types'
 
 /** 滚动到指定坐标 */
@@ -31,6 +28,9 @@ export type Props = Expand<
 
     /** @deprecated 连接 ref.scrollTo (scrollTo 为 null 表示实例已卸载) */
     connectRef?: (scrollTo: ScrollTo | null, scrollViewRef?: ScrollViewInstance | null) => void
+
+    /** 包裹遮罩内的原生横向滚动节点 */
+    wrapHorizontalScroll?: (scroll: ReactElement) => ReactElement
 
     /** 是否显示左右溢出遮罩（仅水平模式有效） */
     showMask?: boolean

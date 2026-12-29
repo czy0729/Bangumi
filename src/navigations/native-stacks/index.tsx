@@ -9,6 +9,7 @@
 import { useCallback, useMemo } from 'react'
 import { observer } from 'mobx-react'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
+import { _, systemStore } from '@stores'
 import { urlStringify } from '@utils'
 import { DEV } from '@constants'
 import * as Screens from '@screens'
@@ -74,7 +75,17 @@ function NativeStacks({ isLoadingComplete }: { isLoadingComplete: boolean }) {
         screenOptions={getScreenOptions(isFullScreen, statusBarStyle)}
         initialRouteName={initialRouteName}
       >
-        {!skipHomeTab && <Stack.Screen name={ROUTE_HOME_TAB} getComponent={handleGetComponent} />}
+        {!skipHomeTab && (
+          <Stack.Screen
+            name={ROUTE_HOME_TAB}
+            getComponent={handleGetComponent}
+            options={
+              systemStore.navigationRedesign && !isFullScreen
+                ? { navigationBarColor: _.colorPlain }
+                : undefined
+            }
+          />
+        )}
         {elScreens}
       </Stack.Navigator>
     </NavigationContainer>

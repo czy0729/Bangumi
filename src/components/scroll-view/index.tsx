@@ -25,6 +25,7 @@ export const ScrollView = observer(
     style,
     contentContainerStyle,
     horizontal,
+    wrapHorizontalScroll,
     scrollToTop,
     forwardRef,
     connectRef,
@@ -124,7 +125,7 @@ export const ScrollView = observer(
         maskColors={resolvedMaskColors}
         onLayout={handleLayout}
       >
-        {elScrollView}
+        {wrapHorizontalScroll ? wrapHorizontalScroll(elScrollView) : elScrollView}
       </Mask>
     ) : (
       elScrollView

@@ -6,6 +6,7 @@
  */
 import { observer } from 'mobx-react'
 import { HardwareTextureRootBlurView } from '@components'
+import { useMainNavigation } from '@components/main-navigation/context'
 import { _, systemStore } from '@stores'
 
 import type { Props } from './types'
@@ -17,9 +18,10 @@ import type { Props } from './types'
  * 始终渲染 BlurRootView 以保持 blur node 引用有效, 避免切换设置时毛玻璃失效
  */
 export const BlurViewRoot = observer(({ children }: Props) => {
+  const redesigned = useMainNavigation()
   if (systemStore.blurTopTabs || systemStore.blurBottomTabs) {
     return (
-      <HardwareTextureRootBlurView style={_.container.plain}>
+      <HardwareTextureRootBlurView name={redesigned ? '' : undefined} style={_.container.plain}>
         {children}
       </HardwareTextureRootBlurView>
     )

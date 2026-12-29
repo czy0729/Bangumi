@@ -7,6 +7,9 @@
 import type { WithNavigation } from '@types'
 
 export type Props = WithNavigation<{
+  /** 主导航中区可用宽度 */
+  toolbarWidth?: number
+
   /** 传递 react 强制刷新方法 */
   forceUpdate?: () => void
 

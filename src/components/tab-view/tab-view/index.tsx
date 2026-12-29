@@ -6,6 +6,7 @@
  */
 import { useCallback, useContext } from 'react'
 import { StyleSheet, View } from 'react-native'
+import { CategoryContext, useMainNavigation } from '@components/main-navigation/context'
 import { SceneActiveContext } from '@utils/context'
 import { stl } from '@utils/utils'
 import { IOS } from '@constants/env'
@@ -53,6 +54,7 @@ export default function TabView<T extends Route>({
     keepDistance
   })
   const parentSceneActive = useContext(SceneActiveContext)
+  const category = useMainNavigation() && !!renderBackground
 
   // 子场景渲染函数，仅在依赖变化时重建
   const renderPagerChildren = useCallback(
@@ -67,11 +69,11 @@ export default function TabView<T extends Route>({
 
       return (
         <>
-          {tabBarPosition === 'top' &&
-            renderTabBar({
-              ...sceneRendererProps,
-              navigationState
-            })}
+          {tabBarPosition === 'top' && (
+            <CategoryContext.Provider value={category}>
+              {renderTabBar({ ...sceneRendererProps, navigationState })}
+            </CategoryContext.Provider>
+          )}
           {renderContentHeaderComponent}
           {!IOS && renderBackground}
           {render(
@@ -127,6 +129,7 @@ export default function TabView<T extends Route>({
       sceneContainerStyle,
       renderContentHeaderComponent,
       renderBackground,
+      category,
       keepFrom,
       keepTo,
       jumpTo,

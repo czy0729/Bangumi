@@ -48,6 +48,9 @@ export type Props = PropsWithChildren<{
    * */
   backgroundColor?: string
 
+  /** 收起按钮底色与文字色 */
+  closeColors?: { backgroundColor: string; color: string }
+
   /** 标题点击回调 */
   onTitlePress?: () => void
 

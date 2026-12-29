@@ -12,33 +12,17 @@ import { Touchable } from '@components/touchable'
 import { _ } from '@stores'
 import { useStableFn } from '@utils/hooks'
 import { WSA } from '@constants'
+import { pressTab } from '../press'
 import { styles } from './styles'
 
 import type { Props } from './types'
 
-export const EVENT_APP_TAB_PRESS = 'appTabPress'
+export { EVENT_APP_TAB_PRESS } from '../press'
 
 function TabBarItem({ navigation, route, config, isFocused }: Props) {
   const isHorizontal = WSA || _.isPad || _.isLandscape
 
-  const handlePress = useStableFn(() => {
-    const event = navigation.emit({
-      type: 'tabPress',
-      target: route.key,
-      canPreventDefault: true
-    })
-
-    if (!isFocused && !event.defaultPrevented) {
-      navigation.navigate(route.name)
-    } else if (isFocused && !event.defaultPrevented) {
-      // 通知点击了底栏
-      navigation.emit({
-        type: `${EVENT_APP_TAB_PRESS}|${route.name}`,
-        target: route.key,
-        canPreventDefault: true
-      })
-    }
-  })
+  const handlePress = useStableFn(() => pressTab(navigation, route, isFocused))
 
   return (
     <Touchable style={styles.item} animate scale={0.9} onPress={handlePress}>

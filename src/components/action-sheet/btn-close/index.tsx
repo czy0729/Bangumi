@@ -16,12 +16,12 @@ import { memoStyles } from './styles'
 
 import type { Props } from '../types'
 
-function BtnClose({ onClose }: Pick<Props, 'onClose'>) {
+function BtnClose({ onClose, closeColors }: Pick<Props, 'onClose' | 'closeColors'>) {
   const styles = memoStyles()
 
   return (
     <Touchable
-      style={styles.close}
+      style={closeColors ? { backgroundColor: closeColors.backgroundColor } : styles.close}
       accessibilityRole='button'
       accessibilityLabel='收起'
       onPress={onClose}
@@ -31,7 +31,7 @@ function BtnClose({ onClose }: Pick<Props, 'onClose'>) {
         type={IOS ? 'height' : 'paddingBottom'}
       >
         <Flex style={styles.btn} justify='center'>
-          <Text size={15} bold type='sub'>
+          <Text size={15} bold type='sub' style={closeColors && { color: closeColors.color }}>
             收起
           </Text>
         </Flex>

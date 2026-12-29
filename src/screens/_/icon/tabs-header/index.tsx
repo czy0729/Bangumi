@@ -4,8 +4,11 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-20 04:37:09
  */
+import { useContext } from 'react'
 import { observer } from 'mobx-react'
 import { Component, Iconfont, Image, Text, Touchable } from '@components'
+import { ToolbarContext } from '@components/main-navigation/context'
+import { ToolbarButton } from '@components/main-navigation/toolbar'
 import { _ } from '@stores'
 import { stl } from '@utils'
 import { IOS } from '@constants'
@@ -26,6 +29,20 @@ export const IconTabsHeader = observer(
     children,
     onPress
   }: IconTabsHeaderProps) => {
+    const toolbar = useContext(ToolbarContext)
+    if (toolbar && name && onPress && !text) {
+      return (
+        <ToolbarButton
+          label={name === 'md-add' ? '新吐槽' : '我的小组'}
+          name={name}
+          size={size}
+          onPress={onPress}
+        >
+          {children}
+        </ToolbarButton>
+      )
+    }
+
     const top = text ? (
       text === '词' ? (
         <Image

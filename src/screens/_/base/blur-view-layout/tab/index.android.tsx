@@ -7,6 +7,8 @@
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { HardwareTextureBlurView } from '@components'
+import { useMainNavigation } from '@components/main-navigation/context'
+import { HeaderBackground } from '@components/main-navigation/header'
 import { _, systemStore } from '@stores'
 import { stl } from '@utils'
 import { useInsets } from '@utils/hooks'
@@ -19,6 +21,9 @@ import { memoStyles } from './styles'
 export const BlurViewTab = observer(({ length = 0 }) => {
   const { headerHeight } = useInsets()
 
+  if (useMainNavigation()) {
+    return <HeaderBackground height={headerHeight + (length <= 1 ? _.sm : H_TABBAR)} />
+  }
   const styles = memoStyles()
 
   // 未开启毛玻璃时渲染纯色背景

@@ -6,6 +6,7 @@
  */
 import { observer } from 'mobx-react'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
+import { MainNavigation } from '@components/main-navigation'
 import { systemStore } from '@stores'
 import { getInitialRouteName, getTabConfig, renderTabBar } from './utils'
 import { DEFAULT_SCREEN_OPTIONS } from './ds'
@@ -21,32 +22,34 @@ function BottomTabNavigator() {
   const tabConfigs = getTabConfig(!!isTinygrailEnabled)
 
   return (
-    <Tab.Navigator
-      initialRouteName={getInitialRouteName()}
-      screenOptions={
-        bottomTabLazy
-          ? DEFAULT_SCREEN_OPTIONS
-          : {
-              ...DEFAULT_SCREEN_OPTIONS,
-              lazy: false
-            }
-      }
-      sceneContainerStyle={styles.sceneContainerStyle}
-      tabBar={renderTabBar}
-    >
-      {tabConfigs.map(config => {
-        if (!config.showCondition(homeRenderTabs)) return null
+    <MainNavigation enabled={systemStore.navigationRedesign}>
+      <Tab.Navigator
+        initialRouteName={getInitialRouteName()}
+        screenOptions={
+          bottomTabLazy
+            ? DEFAULT_SCREEN_OPTIONS
+            : {
+                ...DEFAULT_SCREEN_OPTIONS,
+                lazy: false
+              }
+        }
+        sceneContainerStyle={styles.sceneContainerStyle}
+        tabBar={renderTabBar}
+      >
+        {tabConfigs.map(config => {
+          if (!config.showCondition(homeRenderTabs)) return null
 
-        return (
-          <Tab.Screen
-            key={config.name}
-            name={config.name}
-            component={config.component}
-            initialParams={config.initialParams}
-          />
-        )
-      })}
-    </Tab.Navigator>
+          return (
+            <Tab.Screen
+              key={config.name}
+              name={config.name}
+              component={config.component}
+              initialParams={config.initialParams}
+            />
+          )
+        })}
+      </Tab.Navigator>
+    </MainNavigation>
   )
 }
 

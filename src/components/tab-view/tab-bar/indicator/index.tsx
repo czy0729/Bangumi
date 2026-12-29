@@ -4,8 +4,10 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-11-21 03:00:00
  */
-import * as React from 'react'
+import { useContext, useEffect, useRef } from 'react'
 import { Animated, Easing, I18nManager, Platform } from 'react-native'
+import { CategoryContext } from '@components/main-navigation/context'
+import { categoryStyle } from '@components/main-navigation/header'
 import { useAnimatedValue } from '../../use-animated-value'
 import { styles } from './styles'
 
@@ -54,7 +56,8 @@ export default function TabBarIndicator<T extends Route>({
   gap,
   style
 }: Props<T>) {
-  const isIndicatorShown = React.useRef(false)
+  const category = useContext(CategoryContext)
+  const isIndicatorShown = useRef(false)
   const isWidthDynamic = width === 'auto'
 
   const opacity = useAnimatedValue(isWidthDynamic ? 0 : 1)
@@ -64,7 +67,7 @@ export default function TabBarIndicator<T extends Route>({
       navigationState.routes.slice(0, navigationState.index).every((_, r) => getTabWidth(r))
     : true
 
-  React.useEffect(() => {
+  useEffect(() => {
     const fadeInIndicator = () => {
       if (
         !isIndicatorShown.current &&
@@ -121,6 +124,8 @@ export default function TabBarIndicator<T extends Route>({
       { translateX: 0.5 }
     )
   }
+
+  if (category && !isWidthDynamic) style = categoryStyle(style)
 
   return (
     <Animated.View

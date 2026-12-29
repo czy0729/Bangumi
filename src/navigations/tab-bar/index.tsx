@@ -6,6 +6,8 @@
  */
 import { observer } from 'mobx-react'
 import { Flex } from '@components/flex'
+import { FloatingBar } from '@components/main-navigation/bar'
+import { useMainNavigation } from '@components/main-navigation/context'
 import { SafeAreaBottom } from '@components/safe-area-bottom'
 import { BlurView } from '@_/base/blur-view'
 import { _ } from '@stores'
@@ -20,8 +22,12 @@ export { EVENT_APP_TAB_PRESS }
 import type { Props } from './types'
 
 function TabBar({ state, descriptors, navigation }: Props) {
+  const enabled = useMainNavigation()
   const focusedOptions = descriptors[state.routes[state.index].key].options
   if (focusedOptions.tabBarVisible === false) return null
+  if (enabled) {
+    return <FloatingBar state={state} navigation={navigation} config={TAB_CONFIG_BY_NAME} />
+  }
 
   return (
     <SafeAreaBottom style={stl(IOS && styles.tabBar)} type={_.ios('height', 'bottom')}>

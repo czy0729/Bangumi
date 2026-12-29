@@ -44,6 +44,7 @@ export const ActionSheet = observer(
     scrollEnabled = true,
     usePortal = true,
     backgroundColor,
+    closeColors,
     onTitlePress,
     onClose,
     onScroll,
@@ -135,7 +136,7 @@ export const ActionSheet = observer(
             {elContent}
           </Scroll>
 
-          <BtnClose onClose={handleClose} />
+          <BtnClose closeColors={closeColors} onClose={handleClose} />
         </Animated.View>
       </Component>
     )
