@@ -5,7 +5,7 @@
  * @Last Modified time: 2026-07-24 21:51:01
  */
 import { observer } from 'mobx-react'
-import { Heatmap, SwitchPro } from '@components'
+import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import { IconRows } from '../../icons'
@@ -25,10 +25,12 @@ function UserCommentsFull({ filter }: WithFilterProps) {
     <ItemSetting
       icon={<IconRows />}
       ft={
-        <SwitchPro
+        <Switch
           style={styles.switch}
-          value={value}
-          onSyncPress={() => {
+          accessibilityLabel={hd}
+          testID='userCommentsFull'
+          checked={value}
+          onChange={() => {
             handleSwitch()
 
             t('设置.切换', {

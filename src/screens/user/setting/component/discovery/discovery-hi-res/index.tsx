@@ -5,7 +5,7 @@
  * @Last Modified time: 2026-12-19
  */
 import { observer } from 'mobx-react'
-import { Heatmap, SwitchPro } from '@components'
+import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import { IconImage } from '../../icons'
@@ -23,10 +23,12 @@ function DiscoveryHiRes({ filter }: WithFilterProps) {
     <ItemSetting
       icon={<IconImage />}
       ft={
-        <SwitchPro
+        <Switch
           style={styles.switch}
-          value={value}
-          onSyncPress={() => {
+          accessibilityLabel={TEXTS.discoveryHiRes.hd}
+          testID='discoveryHiRes'
+          checked={value}
+          onChange={() => {
             handleSwitch()
 
             t('设置.切换', {

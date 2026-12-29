@@ -6,7 +6,7 @@
  */
 import { useMemo } from 'react'
 import { observer } from 'mobx-react'
-import { SegmentedControl, SwitchPro } from '@components'
+import { SegmentedControl, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { _ } from '@stores'
 import { t } from '@utils/fetch'
@@ -38,10 +38,12 @@ function Slider() {
         hd='跳转滚动动画'
         information='频繁跳动可能会产生视觉疲劳，若您经常使用跳转功能，建议关闭'
         ft={
-          <SwitchPro
+          <Switch
             style={styles.switch}
-            value={sliderAnimated}
-            onSyncPress={() => {
+            accessibilityLabel='跳转滚动动画'
+            testID='sliderAnimated'
+            checked={sliderAnimated}
+            onChange={() => {
               handleSwitchSliderAnimated()
 
               t('超展开设置.切换', {
@@ -65,10 +67,12 @@ function Slider() {
         hd='交换跳转按钮'
         information='为了方便左手持机用户，启用后左侧按钮为下一楼，右侧按钮为上一楼'
         ft={
-          <SwitchPro
+          <Switch
             style={styles.switch}
-            value={switchSlider}
-            onSyncPress={() => {
+            accessibilityLabel='交换跳转按钮'
+            testID='switchSlider'
+            checked={switchSlider}
+            onChange={() => {
               handleSwitchSwitchSlider()
 
               t('超展开设置.切换', {

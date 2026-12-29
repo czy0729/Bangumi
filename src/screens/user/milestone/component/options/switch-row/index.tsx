@@ -7,20 +7,28 @@
  * 开关设置行
  */
 import { observer } from 'mobx-react'
-import { SwitchPro } from '@components'
+import { Switch } from '@components'
 import { ItemSetting } from '@_'
 import { styles } from './styles'
 
 import type { Props } from './types'
 
 /** 开关设置行 */
-function SwitchRow({ hd, information, value, onSyncPress, style }: Props) {
+function SwitchRow({ hd, information, checked, onChange, testID, style }: Props) {
   return (
     <ItemSetting
       style={style}
       hd={hd}
       information={information}
-      ft={<SwitchPro style={styles.switch} value={value} onSyncPress={onSyncPress} />}
+      ft={
+        <Switch
+          style={styles.switch}
+          accessibilityLabel={hd}
+          testID={testID}
+          checked={checked}
+          onChange={onChange}
+        />
+      }
     />
   )
 }

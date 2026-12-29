@@ -21,39 +21,55 @@ function RowsCover() {
   return (
     <>
       <SwitchRow
+        testID='bg'
         hd='渐变背景'
         information='建议在进行长截屏前关闭'
-        value={bg}
-        onSyncPress={() => $.setOptions('bg')}
+        checked={bg}
+        onChange={() => $.setOptions('bg')}
       />
-      <SwitchRow hd='封面圆角' value={radius} onSyncPress={() => $.setOptions('radius')} />
       <SwitchRow
+        testID='radius'
+        hd='封面圆角'
+        checked={radius}
+        onChange={() => $.setOptions('radius')}
+      />
+      <SwitchRow
+        testID='autoHeight'
         hd='封面可变高度'
         information='仅建议在游戏、音乐中开启'
-        value={autoHeight}
-        onSyncPress={() => $.setOptions('autoHeight')}
+        checked={autoHeight}
+        onChange={() => $.setOptions('autoHeight')}
       />
-      <SwitchRow hd='标题中文优先' value={cnFirst} onSyncPress={() => $.setOptions('cnFirst')} />
       <SwitchRow
+        testID='cnFirst'
+        hd='标题中文优先'
+        checked={cnFirst}
+        onChange={() => $.setOptions('cnFirst')}
+      />
+      <SwitchRow
+        testID='lastTime'
         hd='时间换算'
         information='开启后收藏时间会换成 x 天前格式'
-        value={lastTime}
-        onSyncPress={() => $.setOptions('lastTime')}
+        checked={lastTime}
+        onChange={() => $.setOptions('lastTime')}
       />
       <SwitchRow
+        testID='starsFull'
         hd='完整评分星星'
-        value={starsFull}
-        onSyncPress={() => $.setOptions('starsFull')}
+        checked={starsFull}
+        onChange={() => $.setOptions('starsFull')}
       />
       <SwitchRow
+        testID='starsColor'
         hd='评分星星颜色'
-        value={starsColor}
-        onSyncPress={() => $.setOptions('starsColor')}
+        checked={starsColor}
+        onChange={() => $.setOptions('starsColor')}
       />
       <SwitchRow
+        testID='nsfw'
         hd='显示 NSFW'
-        value={nsfw}
-        onSyncPress={() => {
+        checked={nsfw}
+        onChange={() => {
           $.setOptions('nsfw')
 
           setTimeout(() => {

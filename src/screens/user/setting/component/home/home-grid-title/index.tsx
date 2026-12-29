@@ -5,7 +5,7 @@
  * @Last Modified time: 2024-04-24 08:42:15
  */
 import { observer } from 'mobx-react'
-import { Heatmap, SwitchPro } from '@components'
+import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import { IconCaption } from '../../icons'
@@ -24,10 +24,12 @@ function HomeGridTitle({ filter }: WithFilterProps) {
     <ItemSetting
       icon={<IconCaption />}
       ft={
-        <SwitchPro
+        <Switch
           style={styles.switch}
-          value={value}
-          onSyncPress={() => {
+          accessibilityLabel={TEXTS.homeGridTitle.hd}
+          testID='homeGridTitle'
+          checked={value}
+          onChange={() => {
             handleSwitch()
 
             t('设置.切换', {

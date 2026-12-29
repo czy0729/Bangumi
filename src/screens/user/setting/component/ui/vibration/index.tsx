@@ -5,7 +5,7 @@
  * @Last Modified time: 2026-06-07 19:56:03
  */
 import { observer } from 'mobx-react'
-import { Heatmap, SwitchPro } from '@components'
+import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import { IconVibrate } from '../../icons'
@@ -23,10 +23,12 @@ function Vibration({ filter }: WithFilterProps) {
     <ItemSetting
       icon={<IconVibrate />}
       ft={
-        <SwitchPro
+        <Switch
           style={commonStyles.switch}
-          value={value}
-          onSyncPress={() => {
+          accessibilityLabel={TEXTS.vibration.hd}
+          testID='vibration'
+          checked={value}
+          onChange={() => {
             handleSwitch()
 
             t('设置.切换', {

@@ -5,7 +5,7 @@
  * @Last Modified time: 2024-04-24 13:02:10
  */
 import { observer } from 'mobx-react'
-import { Heatmap, SwitchPro } from '@components'
+import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import { IconGamepad } from '../../icons'
@@ -24,10 +24,12 @@ function HomeShowGame({ filter }: WithFilterProps) {
     <ItemSetting
       icon={<IconGamepad />}
       ft={
-        <SwitchPro
+        <Switch
           style={styles.switch}
-          value={value}
-          onSyncPress={() => {
+          accessibilityLabel={TEXTS.showGame.hd}
+          testID='showGame'
+          checked={value}
+          onChange={() => {
             handleSwitch()
 
             t('设置.切换', {

@@ -5,7 +5,7 @@
  * @Last Modified time: 2024-04-19 21:09:46
  */
 import { observer } from 'mobx-react'
-import { Heatmap, SwitchPro } from '@components'
+import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import { IconStar } from '../../icons'
@@ -24,10 +24,12 @@ function HideScore({ filter }: WithFilterProps) {
     <ItemSetting
       icon={<IconStar />}
       ft={
-        <SwitchPro
+        <Switch
           style={commonStyles.switch}
-          value={value}
-          onSyncPress={() => {
+          accessibilityLabel={TEXTS.hideScore.hd}
+          testID='hideScore'
+          checked={value}
+          onChange={() => {
             handleSwitch()
 
             t('设置.切换', {

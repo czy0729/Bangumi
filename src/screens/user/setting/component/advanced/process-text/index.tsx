@@ -5,7 +5,7 @@
  * @Last Modified time: 2026-11-21 10:00:00
  */
 import { observer } from 'mobx-react'
-import { Heatmap, SwitchPro } from '@components'
+import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import { syncProcessTextEnabled } from '@utils/text-share'
@@ -24,10 +24,12 @@ function ProcessText({ filter }: WithFilterProps) {
     <ItemSetting
       icon={<IconTextSearch />}
       ft={
-        <SwitchPro
+        <Switch
           style={commonStyles.switch}
-          value={value}
-          onSyncPress={() => {
+          accessibilityLabel={TEXTS.processText.hd}
+          testID='processText'
+          checked={value}
+          onChange={() => {
             handleSwitch()
             // store 的更新有 40ms 延迟, 显式传目标值保证立即生效
             syncProcessTextEnabled(!value)

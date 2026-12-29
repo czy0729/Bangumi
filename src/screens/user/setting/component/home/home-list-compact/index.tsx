@@ -5,7 +5,7 @@
  * @Last Modified time: 2024-04-24 03:32:49
  */
 import { observer } from 'mobx-react'
-import { Heatmap, SwitchPro } from '@components'
+import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import { IconList } from '../../icons'
@@ -24,10 +24,12 @@ function HomeListCompact({ filter }: WithFilterProps) {
     <ItemSetting
       icon={<IconList />}
       ft={
-        <SwitchPro
+        <Switch
           style={styles.switch}
-          value={value}
-          onSyncPress={() => {
+          accessibilityLabel={TEXTS.homeListCompact.hd}
+          testID='homeListCompact'
+          checked={value}
+          onChange={() => {
             handleSwitch()
 
             t('设置.切换', {

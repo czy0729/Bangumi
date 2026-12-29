@@ -5,7 +5,7 @@
  * @Last Modified time: 2024-04-24 11:03:58
  */
 import { observer } from 'mobx-react'
-import { Heatmap, SwitchPro } from '@components'
+import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import { IconCalendarPlus } from '../../icons'
@@ -24,10 +24,12 @@ function HomeICS({ filter }: WithFilterProps) {
     <ItemSetting
       icon={<IconCalendarPlus />}
       ft={
-        <SwitchPro
+        <Switch
           style={styles.switch}
-          value={value}
-          onSyncPress={() => {
+          accessibilityLabel={TEXTS.homeICS.hd}
+          testID='exportICS'
+          checked={value}
+          onChange={() => {
             handleSwitch()
 
             t('设置.切换', {

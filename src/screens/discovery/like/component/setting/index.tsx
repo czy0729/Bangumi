@@ -8,7 +8,7 @@
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { ActionSheet, Divider, Flex, SwitchPro, Text } from '@components'
+import { ActionSheet, Divider, Flex, Switch, Text } from '@components'
 import { IconTouchable, Notice } from '@_'
 import { _, systemStore } from '@stores'
 import { useBoolean, useNavigation } from '@utils/hooks'
@@ -86,10 +86,12 @@ function Setting({ length }: { length: number }) {
                   是否显示该计算用户已收藏的条目，若为浏览自己的数据，建议关闭；若为浏览基于他人的数据，建议打开
                 </Text>
               </Flex.Item>
-              <SwitchPro
+              <Switch
                 style={styles.switch}
-                value={likeCollected}
-                onSyncPress={() => {
+                accessibilityLabel='显示已收藏条目'
+                testID='likeCollected'
+                checked={likeCollected}
+                onChange={() => {
                   systemStore.switchSetting('likeCollected')
                 }}
               />
@@ -114,10 +116,12 @@ function Setting({ length }: { length: number }) {
                     {REASONS_INFO[index]}
                   </Text>
                 </Flex.Item>
-                <SwitchPro
+                <Switch
                   style={styles.switch}
-                  value={likeRec[index] === 1}
-                  onSyncPress={() => {
+                  accessibilityLabel={item}
+                  testID={`likeRec-${index}`}
+                  checked={likeRec[index] === 1}
+                  onChange={() => {
                     const value = [...likeRec]
                     value[index] = value[index] ? 0 : 1
                     systemStore.setSetting('likeRec', value)

@@ -42,12 +42,15 @@ export const memoStyles = _.memoStyles(() => ({
     marginTop: _.md,
     marginHorizontal: _._wind
   },
-  switch: {
-    marginRight: -4,
-    transform: [
-      {
-        scale: 0.8
-      }
-    ]
-  }
+  switch: _.web(
+    {
+      marginRight: -4,
+      transform: [
+        {
+          scale: 0.8
+        }
+      ]
+    },
+    {}
+  )
 }))

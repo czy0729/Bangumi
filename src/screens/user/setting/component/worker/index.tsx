@@ -6,7 +6,7 @@
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { ActionSheet, Divider, Flex, SwitchPro, Text } from '@components'
+import { ActionSheet, Divider, Flex, Switch, Text } from '@components'
 import { IconTouchable, ItemSetting, ItemSettingBlock, Notice } from '@_'
 import { _, systemStore } from '@stores'
 import { info } from '@utils'
@@ -304,10 +304,12 @@ function Worker({ filter, open }: Props) {
               style={_.mt.sm}
               icon={<IconLock />}
               ft={
-                <SwitchPro
+                <Switch
                   style={commonStyles.switch}
-                  value={supporterOn}
-                  onSyncPress={toggleSupporter}
+                  accessibilityLabel={TEXTS.supporterNode.hd}
+                  testID='supporterNode'
+                  checked={supporterOn}
+                  onChange={toggleSupporter}
                 />
               }
               filter={filter}
@@ -389,10 +391,12 @@ function Worker({ filter, open }: Props) {
                     style={_.mt.sm}
                     icon={<IconTerminal />}
                     ft={
-                      <SwitchPro
+                      <Switch
                         style={commonStyles.switch}
-                        value={!workerProxyDirect}
-                        onSyncPress={setWorkerProxyDirect}
+                        accessibilityLabel={TEXTS.workerProxyDirect.hd}
+                        testID='workerProxyDirect'
+                        checked={!workerProxyDirect}
+                        onChange={setWorkerProxyDirect}
                       />
                     }
                     filter={filter}

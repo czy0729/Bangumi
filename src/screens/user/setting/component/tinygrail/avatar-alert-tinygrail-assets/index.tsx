@@ -5,7 +5,7 @@
  * @Last Modified time: 2025-05-16 15:12:23
  */
 import { observer } from 'mobx-react'
-import { Heatmap, SwitchPro } from '@components'
+import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import { IconCoins } from '../../icons'
@@ -23,10 +23,12 @@ function AvatarAlertTinygrailAssets({ filter }: WithFilterProps) {
     <ItemSetting
       icon={<IconCoins />}
       ft={
-        <SwitchPro
+        <Switch
           style={styles.switch}
-          value={value}
-          onSyncPress={() => {
+          accessibilityLabel={TEXTS.avatarAlertTinygrailAssets.hd}
+          testID='avatarAlertTinygrailAssets'
+          checked={value}
+          onChange={() => {
             handleSwitch()
 
             t('设置.切换', {

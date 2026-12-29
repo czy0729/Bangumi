@@ -5,7 +5,7 @@
  * @Last Modified time: 2024-04-24 09:20:39
  */
 import { observer } from 'mobx-react'
-import { Heatmap, SwitchPro } from '@components'
+import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import { IconAutoSize } from '../../icons'
@@ -24,10 +24,12 @@ function HomeGridEpAutoAdjust({ filter }: WithFilterProps) {
     <ItemSetting
       icon={<IconAutoSize />}
       ft={
-        <SwitchPro
+        <Switch
           style={styles.switch}
-          value={value}
-          onSyncPress={() => {
+          accessibilityLabel={TEXTS.homeGridEpAutoAdjust.hd}
+          testID='homeGridEpAutoAdjust'
+          checked={value}
+          onChange={() => {
             handleSwitch()
 
             t('设置.切换', {

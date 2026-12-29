@@ -6,7 +6,7 @@
  */
 import { useMemo } from 'react'
 import { observer } from 'mobx-react'
-import { SegmentedControl, SwitchPro } from '@components'
+import { SegmentedControl, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { _ } from '@stores'
 import { t } from '@utils/fetch'
@@ -54,10 +54,12 @@ function Topic() {
         hd='展开引用'
         information='展开子回复中上一级的回复内容'
         ft={
-          <SwitchPro
+          <Switch
             style={styles.switch}
-            value={quote}
-            onSyncPress={() => {
+            accessibilityLabel='展开引用'
+            testID='quote'
+            checked={quote}
+            onChange={() => {
               handleSwitchQuote()
 
               t('超展开设置.切换', {
@@ -84,10 +86,12 @@ function Topic() {
         icon={<IconUser />}
         hd='显示引用头像'
         ft={
-          <SwitchPro
+          <Switch
             style={styles.switch}
-            value={quoteAvatar}
-            onSyncPress={() => {
+            accessibilityLabel='显示引用头像'
+            testID='quoteAvatar'
+            checked={quoteAvatar}
+            onChange={() => {
               handleSwitchQuoteAvatar()
 
               t('超展开设置.切换', {
@@ -116,10 +120,12 @@ function Topic() {
         hd='长楼层收起按钮'
         information='当楼层展开后子楼层很多，整体处于屏幕中的时候，在底部显示收起楼层按钮'
         ft={
-          <SwitchPro
+          <Switch
             style={styles.switch}
-            value={showFixedToggleFloorBtn}
-            onSyncPress={() => {
+            accessibilityLabel='长楼层收起按钮'
+            testID='showFixedToggleFloorBtn'
+            checked={showFixedToggleFloorBtn}
+            onChange={() => {
               handleShowFixedToggleFloorBtn()
 
               t('超展开设置.切换', {
@@ -142,10 +148,12 @@ function Topic() {
         icon={<IconExpandWidth />}
         hd='楼层加宽展示'
         ft={
-          <SwitchPro
+          <Switch
             style={styles.switch}
-            value={wide}
-            onSyncPress={() => {
+            accessibilityLabel='楼层加宽展示'
+            testID='wide'
+            checked={wide}
+            onChange={() => {
               handleSwitchWide()
 
               t('超展开设置.切换', {

@@ -5,7 +5,7 @@
  * @Last Modified time: 2024-11-18 07:23:20
  */
 import { observer } from 'mobx-react'
-import { Flex, SwitchPro, Text } from '@components'
+import { Flex, Switch, Text } from '@components'
 import { IconTouchable } from '@_'
 import { _, useStore } from '@stores'
 import { alert } from '@utils'
@@ -39,7 +39,13 @@ function SwitchItem() {
         />
       </Flex>
       <Flex.Item>
-        <SwitchPro style={styles.switch} value={autoJA} onSyncPress={$.onSwitchAutoJA} />
+        <Switch
+          style={styles.switch}
+          accessibilityLabel='刮削'
+          testID='autoJA'
+          checked={autoJA}
+          onChange={$.onSwitchAutoJA}
+        />
       </Flex.Item>
     </Flex>
   )

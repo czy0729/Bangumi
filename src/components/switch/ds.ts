@@ -5,8 +5,8 @@
  * @Last Modified time: 2026-12-28 21:00:00
  */
 
-/** 进度 / 圆圈动画时长 (ms) */
+/** 滑块动画时长 (ms) */
 export const ANIMATION_DURATION = 160
 
-/** 按住时圆圈放大的倍率 */
-export const HANDLER_SCALE = 6 / 5
+/** 按压时滑块宽度倍率 */
+export const HANDLER_SCALE = 1.15

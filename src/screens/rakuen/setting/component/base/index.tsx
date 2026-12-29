@@ -6,7 +6,7 @@
  */
 import { useMemo } from 'react'
 import { observer } from 'mobx-react'
-import { SwitchPro } from '@components'
+import { Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import Block from '@screens/user/setting/component/block'
@@ -30,10 +30,12 @@ function Base() {
         icon={<IconFilter />}
         hd='过滤用户删除的楼层'
         ft={
-          <SwitchPro
+          <Switch
             style={styles.switch}
-            value={filterDelete}
-            onSyncPress={() => {
+            accessibilityLabel='过滤用户删除的楼层'
+            testID='filterDelete'
+            checked={filterDelete}
+            onChange={() => {
               handleSwitchFilterDelete()
 
               t('超展开设置.切换', {
@@ -57,10 +59,12 @@ function Base() {
         hd='屏蔽疑似广告姬'
         information='屏蔽默认头像发布且回复数小于 4 的帖子'
         ft={
-          <SwitchPro
+          <Switch
             style={styles.switch}
-            value={isBlockDefaultUser}
-            onSyncPress={() => {
+            accessibilityLabel='屏蔽疑似广告姬'
+            testID='isBlockDefaultUser'
+            checked={isBlockDefaultUser}
+            onChange={() => {
               handleSwitchIsBlockDefaultUser()
 
               t('超展开设置.切换', {
@@ -84,10 +88,12 @@ function Base() {
         hd='标记坟贴'
         information='标记发布时间大于 1 年的帖子'
         ft={
-          <SwitchPro
+          <Switch
             style={styles.switch}
-            value={isMarkOldTopic}
-            onSyncPress={() => {
+            accessibilityLabel='标记坟贴'
+            testID='isMarkOldTopic'
+            checked={isMarkOldTopic}
+            onChange={() => {
               handleSwitchIsMarkOldTopic()
 
               t('超展开设置.切换', {

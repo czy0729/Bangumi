@@ -5,7 +5,7 @@
  * @Last Modified time: 2024-04-24 11:10:15
  */
 import { observer } from 'mobx-react'
-import { Heatmap, SwitchPro } from '@components'
+import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import { IconRewind } from '../../icons'
@@ -23,10 +23,12 @@ function HomeEpStartAtLast({ filter }: WithFilterProps) {
     <ItemSetting
       icon={<IconRewind />}
       ft={
-        <SwitchPro
+        <Switch
           style={styles.switch}
-          value={value}
-          onSyncPress={() => {
+          accessibilityLabel={TEXTS.homeEpStartAtLastWathed.hd}
+          testID='homeEpStartAtLastWathed'
+          checked={value}
+          onChange={() => {
             handleSwitch()
 
             t('设置.切换', {

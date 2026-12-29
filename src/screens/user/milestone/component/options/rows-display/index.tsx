@@ -27,10 +27,11 @@ function RowsDisplay() {
 
   const elReverse = (
     <SwitchRow
+      testID='reverse'
       hd='倒序'
       information='开启后列表从最后一页开始加载'
-      value={reverse}
-      onSyncPress={() => {
+      checked={reverse}
+      onChange={() => {
         $.setOptions('reverse')
 
         setTimeout(() => {
@@ -85,10 +86,11 @@ function RowsDisplay() {
   )
   const elTitleAutoSize = (
     <SwitchRow
+      testID='titleAutoSize'
       hd='标题自适应大小'
       information='字数越多使用越小号的字体，以显示更多文字'
-      value={titleAutoSize}
-      onSyncPress={() => $.setOptions('titleAutoSize')}
+      checked={titleAutoSize}
+      onChange={() => $.setOptions('titleAutoSize')}
     />
   )
   const elSubTitle = (

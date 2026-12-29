@@ -8,15 +8,7 @@
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import {
-  ActionSheet,
-  Divider,
-  Flex,
-  Iconfont,
-  SwitchPro,
-  Text,
-  Touchable
-} from '@components'
+import { ActionSheet, Divider, Flex, Iconfont, Switch, Text, Touchable } from '@components'
 import { IconTouchable, ItemSetting, Notice } from '@_'
 import { _, systemStore, useStore } from '@stores'
 import { info, stl } from '@utils'
@@ -144,10 +136,12 @@ function Options() {
         hd='显示封面图'
         information='关闭则不显示背景图片'
         ft={
-          <SwitchPro
+          <Switch
             style={styles.switch}
-            value={systemStore.setting.subjectLinkCover}
-            onSyncPress={() => systemStore.switchSetting('subjectLinkCover')}
+            accessibilityLabel='显示封面图'
+            testID='subjectLinkCover'
+            checked={systemStore.setting.subjectLinkCover}
+            onChange={() => systemStore.switchSetting('subjectLinkCover')}
           />
         }
       />
@@ -155,10 +149,12 @@ function Options() {
         hd='显示评分'
         information='关闭则不显示全站评分；若和封面图同时关闭，则不会在进入页面后，遍历请求每一条目的具体信息'
         ft={
-          <SwitchPro
+          <Switch
             style={styles.switch}
-            value={systemStore.setting.subjectLinkRating}
-            onSyncPress={() => systemStore.switchSetting('subjectLinkRating')}
+            accessibilityLabel='显示评分'
+            testID='subjectLinkRating'
+            checked={systemStore.setting.subjectLinkRating}
+            onChange={() => systemStore.switchSetting('subjectLinkRating')}
           />
         }
       />
@@ -166,20 +162,24 @@ function Options() {
         hd='显示收藏状态'
         information='关闭则不会在进入页面后，遍历请求每一条目的具体收藏状态；因部分关联数据高达几百项，若不需要请慎重开启'
         ft={
-          <SwitchPro
+          <Switch
             style={styles.switch}
-            value={systemStore.setting.subjectLinkCollected}
-            onSyncPress={() => systemStore.switchSetting('subjectLinkCollected')}
+            accessibilityLabel='显示收藏状态'
+            testID='subjectLinkCollected'
+            checked={systemStore.setting.subjectLinkCollected}
+            onChange={() => systemStore.switchSetting('subjectLinkCollected')}
           />
         }
       />
       <ItemSetting
         hd='使用手机默认字体渲染页面'
         ft={
-          <SwitchPro
+          <Switch
             style={styles.switch}
-            value={systemStore.setting.subjectLinkCustomFontFamily}
-            onSyncPress={() => systemStore.switchSetting('subjectLinkCustomFontFamily')}
+            accessibilityLabel='使用手机默认字体渲染页面'
+            testID='subjectLinkCustomFontFamily'
+            checked={systemStore.setting.subjectLinkCustomFontFamily}
+            onChange={() => systemStore.switchSetting('subjectLinkCustomFontFamily')}
           />
         }
       />

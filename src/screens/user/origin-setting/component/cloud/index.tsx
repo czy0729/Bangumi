@@ -9,7 +9,7 @@
 import { useCallback } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { SwitchPro } from '@components'
+import { Switch } from '@components'
 import { ItemSetting, ItemSettingBlock } from '@_'
 import { _, systemStore } from '@stores'
 import { t } from '@utils/fetch'
@@ -63,10 +63,12 @@ function Cloud({ isLogin, active, onToggle, onDownloaded }: Props) {
         contentStyle={styles.content}
         hd='突出显示源头按钮'
         ft={
-          <SwitchPro
+          <Switch
             style={styles.switch}
-            value={focusOrigin}
-            onSyncPress={() => handleSwitch('focusOrigin', '突出源头按钮')}
+            accessibilityLabel='突出显示源头按钮'
+            testID='focusOrigin'
+            checked={focusOrigin}
+            onChange={() => handleSwitch('focusOrigin', '突出源头按钮')}
           />
         }
         thumb={THUMBS}
@@ -79,10 +81,12 @@ function Cloud({ isLogin, active, onToggle, onDownloaded }: Props) {
         hd='显示正版播放源'
         information='若有正版播放数据，会在源头选项底部插入 acfun、bilibili、qq、iqiyi、netflix 等播放源头（数据来源自 bangumi-data）'
         ft={
-          <SwitchPro
+          <Switch
             style={styles.switch}
-            value={showLegalSource}
-            onSyncPress={() => handleSwitch('showLegalSource', '显示正版播放源')}
+            accessibilityLabel='显示正版播放源'
+            testID='showLegalSource'
+            checked={showLegalSource}
+            onChange={() => handleSwitch('showLegalSource', '显示正版播放源')}
           />
         }
       />
@@ -93,11 +97,12 @@ function Cloud({ isLogin, active, onToggle, onDownloaded }: Props) {
         contentStyle={styles.content}
         hd='显示所有项'
         ft={
-          <SwitchPro
-            key={String(active)}
+          <Switch
             style={styles.switch}
-            value={active}
-            onSyncPress={onToggle}
+            accessibilityLabel='显示所有项'
+            testID='active'
+            checked={active}
+            onChange={onToggle}
           />
         }
       />

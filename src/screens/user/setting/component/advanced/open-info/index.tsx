@@ -5,7 +5,7 @@
  * @Last Modified time: 2026-09-13 21:50:00
  */
 import { observer } from 'mobx-react'
-import { Heatmap, SwitchPro } from '@components'
+import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import commonStyles from '../../../styles'
@@ -23,10 +23,12 @@ function OpenInfo({ filter }: WithFilterProps) {
     <ItemSetting
       icon={<IconCopy />}
       ft={
-        <SwitchPro
+        <Switch
           style={commonStyles.switch}
-          value={value}
-          onSyncPress={() => {
+          accessibilityLabel={TEXTS.openInfo.hd}
+          testID='openInfo'
+          checked={value}
+          onChange={() => {
             handleSwitch()
 
             t('设置.切换', {

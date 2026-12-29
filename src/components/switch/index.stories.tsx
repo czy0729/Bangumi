@@ -8,19 +8,18 @@ import { useState } from 'react'
 import { View } from 'react-native'
 import { StorybookPage } from '@components/storybook'
 import { ItemSetting } from '@_'
-import { Switch } from '../switch'
-import { SwitchPro as Component } from './index'
+import { Switch } from './index'
 
 export default {
-  title: 'components/SwitchPro',
-  component: Component
+  title: 'components/Switch',
+  component: Switch
 }
 
-export function SwitchPro() {
-  const [value, setValue] = useState(true)
+export function Default() {
+  const [checked, setChecked] = useState(true)
   return (
     <StorybookPage>
-      <Component accessibilityLabel='旧接口' value={value} onSyncPress={setValue} />
+      <Switch accessibilityLabel='开关' testID='switch' checked={checked} onChange={setChecked} />
     </StorybookPage>
   )
 }
@@ -44,7 +43,7 @@ export function Settings() {
           switchRow
           hd='头像加速'
           switchStatus='正在检查权限…'
-          ft={<Switch accessibilityLabel='头像加速' busy />}
+          ft={<Switch accessibilityLabel='头像加速' checked busy />}
         />
         <ItemSetting
           switchRow

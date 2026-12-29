@@ -7,7 +7,7 @@
  * 小圣杯角色头像圆形
  */
 import { observer } from 'mobx-react'
-import { Heatmap, SwitchPro } from '@components'
+import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import { IconCircle } from '../../icons'
@@ -24,10 +24,12 @@ function TinygrailAvatarRound({ filter }: WithFilterProps) {
     <ItemSetting
       icon={<IconCircle />}
       ft={
-        <SwitchPro
+        <Switch
           style={styles.switch}
-          value={value}
-          onSyncPress={() => {
+          accessibilityLabel={TEXTS.tinygrailAvatarRound.hd}
+          testID='tinygrailAvatarRound'
+          checked={value}
+          onChange={() => {
             handleSwitch()
 
             t('设置.切换', {

@@ -5,7 +5,7 @@
  * @Last Modified time: 2024-04-24 10:42:25
  */
 import { observer } from 'mobx-react'
-import { Heatmap, SwitchPro } from '@components'
+import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import { IconSortDown } from '../../icons'
@@ -24,10 +24,12 @@ function HomeSortSink({ filter }: WithFilterProps) {
     <ItemSetting
       icon={<IconSortDown />}
       ft={
-        <SwitchPro
+        <Switch
           style={styles.switch}
-          value={value}
-          onSyncPress={() => {
+          accessibilityLabel={TEXTS.homeSortSink.hd}
+          testID='homeSortSink'
+          checked={value}
+          onChange={() => {
             handleSwitch()
 
             t('设置.切换', {

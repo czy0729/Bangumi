@@ -17,7 +17,7 @@ import {
   Input,
   Page,
   ScrollView,
-  SwitchPro,
+  Switch,
   Text
 } from '@components'
 import { _, systemStore } from '@stores'
@@ -53,7 +53,13 @@ function Webhook() {
               </Text>
             </Text>
           </Flex.Item>
-          <SwitchPro style={styles.switch} value={webhook} onSyncPress={handleSwitch} />
+          <Switch
+            style={styles.switch}
+            accessibilityLabel='启用 Webhook'
+            testID='webhook'
+            checked={webhook}
+            onChange={handleSwitch}
+          />
         </Flex>
         <View style={_.mt.md}>
           <Text size={15} bold>

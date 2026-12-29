@@ -5,7 +5,6 @@
  * @Last Modified time: 2026-12-28 21:00:00
  */
 import { render } from '@testing-library/react-native'
-import SwitchPro, { SwitchPro as NamedPro } from '../../switch-pro/index.web'
 import Switch, { Switch as NamedSwitch } from '../index.web'
 
 import type { ReactElement } from 'react'
@@ -111,10 +110,12 @@ describe('Switch Web', () => {
 
   it('热区边缘轻点后指针移出按钮仍提交目标值', () => {
     const onChange = jest.fn()
-    const { down, send, node } = mount(
-      <Switch {...common} onChange={onChange} />,
-      { left: 0, right: 44, top: 0, bottom: 44 }
-    )
+    const { down, send, node } = mount(<Switch {...common} onChange={onChange} />, {
+      left: 0,
+      right: 44,
+      top: 0,
+      bottom: 44
+    })
     down()
     send('pointermove', -5)
     send('pointerup', -5)
@@ -188,32 +189,39 @@ describe('Switch Web', () => {
     expect(onChange).not.toHaveBeenCalled()
   })
 
-  it('旧异步回调拿到完成函数，尺寸变化时取消旧手势', () => {
-    const onAsyncPress = jest.fn()
-    const accept = jest.fn()
-    const props = { ...common, value: false, onAsyncPress }
-    const { down, send, click, rerender, button } = mount(<SwitchPro {...props} />)
+  it('尺寸变化时取消旧手势，保留键盘激活', () => {
+    const onChange = jest.fn()
+    const props = { ...common, checked: false, onChange }
+    const { down, send, click, rerender, button } = mount(<Switch {...props} />)
     down()
     send('pointermove', 20)
-    rerender(<SwitchPro {...props} width={60} />)
+    rerender(<Switch {...props} width={60} />)
     send('pointerup', 20)
     click()
-    expect(onAsyncPress).not.toHaveBeenCalled()
+    expect(onChange).not.toHaveBeenCalled()
     click(0)
-    const [complete] = onAsyncPress.mock.calls[0]
-    complete(true, accept)
-    complete(true, accept)
-    expect(accept.mock.calls).toEqual([[true]])
+    expect(onChange.mock.calls).toEqual([[true]])
     expect(button()['aria-checked']).toBe(false)
   })
 
-  it('旧入口保留尺寸、颜色与滑块样式，RTL 按逻辑方向请求明确目标', () => {
-    expect(NamedPro).toBe(SwitchPro)
-    const onSyncPress = jest.fn()
+  it('testID 变化不打断进行中的拖动', () => {
+    const onChange = jest.fn()
+    const props = { ...common, checked: false, onChange }
+    const { down, send, click, rerender } = mount(<Switch {...props} />)
+    down()
+    send('pointermove', 20)
+    rerender(<Switch {...props} testID='renamed' />)
+    send('pointerup', 20)
+    click()
+    expect(onChange.mock.calls).toEqual([[true]])
+  })
+
+  it('自定义尺寸、颜色与滑块样式，RTL 按逻辑方向请求明确目标', () => {
+    const onChange = jest.fn()
     const { button, rtl, down, send, click, node } = mount(
-      <SwitchPro
+      <Switch
         {...common}
-        value
+        checked
         width={64}
         height={24}
         backgroundActive='red'
@@ -221,7 +229,7 @@ describe('Switch Web', () => {
         circleColorActive='white'
         circleColorInactive='blue'
         circleStyle={{ opacity: 0.9 }}
-        onSyncPress={onSyncPress}
+        onChange={onChange}
       />
     )
     expect(button()['aria-checked']).toBe(true)
@@ -239,6 +247,6 @@ describe('Switch Web', () => {
     expect(node.style.setProperty).toHaveBeenCalledWith('--switch-position', '0.25')
     send('pointerup', 30)
     click()
-    expect(onSyncPress.mock.calls).toEqual([[false]])
+    expect(onChange.mock.calls).toEqual([[false]])
   })
 })

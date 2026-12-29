@@ -35,13 +35,12 @@ type Button = EventTarget &
 
 export function usePointer(
   { checked, disabled, onChange }: ReturnType<typeof useSwitch>,
-  { width, height, travel }: ReturnType<typeof geometry>,
-  testID?: string
+  { width, height, travel }: ReturnType<typeof geometry>
 ) {
   const cancel = useRef<() => void>(null)
   const suppressClick = useRef(false)
   const reset = useStableFn(() => cancel.current?.())
-  useLayoutEffect(() => reset, [checked, disabled, width, height, testID, reset])
+  useLayoutEffect(() => reset, [checked, disabled, width, height, reset])
 
   const onPointerDown = useStableFn((event: PointerEvent<Button>) => {
     if (disabled || event.button !== 0 || !event.isPrimary) return

@@ -4,24 +4,24 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-28 21:00:00
  *
- * iOS 兼容开关按压和拖动预览
+ * 开关按压和拖动预览
  */
 import { useLayoutEffect, useRef, useState } from 'react'
 import { I18nManager, PanResponder } from 'react-native'
-import { Easing, useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
+import { Easing, interpolateColor, useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
 import { timing } from '@utils'
 import useActive from '@utils/hooks/useActive'
 import useStableFn from '@utils/hooks/useStableFn'
-import { useSwitch } from '../../switch/hooks'
-import { dragProgress, dragTarget, geometry, gestureAxis } from '../../switch/utils'
-import { ANIMATION_DURATION, HANDLER_SCALE } from '../ds'
+import { useSwitch } from './hooks'
+import { dragProgress, dragTarget, geometry, gestureAxis } from './utils'
+import { ANIMATION_DURATION, HANDLER_SCALE } from './ds'
 
 import type { PanResponderGestureState } from 'react-native'
 import type { Props } from './types'
 
 export function useTrack(props: Props) {
   const { checked, busy, disabled, onChange } = useSwitch(props)
-  const { width, height, thumb, travel } = geometry(props.width, props.height)
+  const { width, height, thumbWidth, thumbHeight, travel } = geometry(props.width, props.height)
   const {
     backgroundActive,
     backgroundInactive,
@@ -44,7 +44,7 @@ export function useTrack(props: Props) {
   })
   useLayoutEffect(() => {
     reset(ANIMATION_DURATION)
-  }, [checked, disabled, active, width, height, rtl, props.testID, reset])
+  }, [checked, disabled, active, width, height, rtl, reset])
 
   const available = useStableFn(() => active && !disabled)
   const grant = useStableFn(() => {
@@ -79,6 +79,7 @@ export function useTrack(props: Props) {
   const [responder] = useState(() =>
     PanResponder.create({
       onStartShouldSetPanResponder: event => available() && event.nativeEvent.touches.length === 1,
+      onShouldBlockNativeResponder: () => false,
       onPanResponderGrant: grant,
       onPanResponderStart: event => {
         if (event.nativeEvent.touches.length > 1) reset()
@@ -91,14 +92,20 @@ export function useTrack(props: Props) {
   )
 
   const trackStyle = useAnimatedStyle(() => ({
-    backgroundColor: progress.value > 0.5 ? backgroundActive : backgroundInactive
+    backgroundColor:
+      typeof backgroundActive === 'string' && typeof backgroundInactive === 'string'
+        ? interpolateColor(progress.value, [0, 1], [backgroundInactive, backgroundActive])
+        : progress.value > 0.5
+        ? backgroundActive
+        : backgroundInactive
   }))
   const thumbStyle = useAnimatedStyle(() => {
-    const extra = Math.min(travel, thumb * (HANDLER_SCALE - 1)) * stretch.value
+    const extra = Math.min(travel, thumbWidth * (HANDLER_SCALE - 1)) * stretch.value
+    const size = thumbHeight + 2 * stretch.value
     return {
-      width: thumb + extra,
-      height: thumb,
-      borderRadius: thumb / 2,
+      width: thumbWidth + extra,
+      height: size,
+      borderRadius: size / 2,
       backgroundColor: progress.value > 0.5 ? circleColorActive : circleColorInactive,
       transform: [{ translateX: (rtl ? -1 : 1) * progress.value * (travel - extra) }]
     }

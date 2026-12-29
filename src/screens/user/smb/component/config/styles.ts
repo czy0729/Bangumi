@@ -19,14 +19,17 @@ export const memoStyles = _.memoStyles(() => ({
     paddingHorizontal: 6,
     marginTop: _.web(0, _.md)
   },
-  switch: {
-    marginRight: -4,
-    transform: [
-      {
-        scale: 0.72
-      }
-    ]
-  },
+  switch: _.web(
+    {
+      marginRight: -4,
+      transform: [
+        {
+          scale: 0.72
+        }
+      ]
+    },
+    {}
+  ),
   segmentedControl: {
     width: 160,
     height: 28

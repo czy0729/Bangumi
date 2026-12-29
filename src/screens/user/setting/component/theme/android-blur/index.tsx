@@ -5,7 +5,7 @@
  * @Last Modified time: 2024-04-20 15:50:16
  */
 import { observer } from 'mobx-react'
-import { Heatmap, SwitchPro } from '@components'
+import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import { IconDroplet } from '../../icons'
@@ -23,10 +23,12 @@ function AndroidBlur({ filter }: WithFilterProps) {
     <ItemSetting
       icon={<IconDroplet />}
       ft={
-        <SwitchPro
+        <Switch
           style={styles.switch}
-          value={value}
-          onSyncPress={() => {
+          accessibilityLabel={TEXTS.androidBlur.hd}
+          testID='androidBlur'
+          checked={value}
+          onChange={() => {
             handleSwitch()
 
             t('设置.切换', {

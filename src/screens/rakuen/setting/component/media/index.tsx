@@ -6,7 +6,7 @@
  */
 import { useMemo } from 'react'
 import { observer } from 'mobx-react'
-import { Flex, SwitchPro, Text, Touchable } from '@components'
+import { Flex, Switch, Text, Touchable } from '@components'
 import { ItemSetting } from '@_'
 import { uiStore } from '@stores'
 import { feedback } from '@utils'
@@ -35,10 +35,12 @@ function Media() {
         hd='楼层链接显示成信息块'
         information='若楼层出现特定页面链接，使用不同的 UI 代替'
         ft={
-          <SwitchPro
+          <Switch
             style={styles.switch}
-            value={matchLink}
-            onSyncPress={() => {
+            accessibilityLabel='楼层链接显示成信息块'
+            testID='matchLink'
+            checked={matchLink}
+            onChange={() => {
               handleSwitchMatchLink()
 
               t('超展开设置.切换', {
@@ -66,10 +68,12 @@ function Media() {
         hd='楼层内容猜测条目'
         information='使用条目词库对楼层文字进行猜测匹配，若匹配成功文字下方显示下划线，点击直接去到条目页面'
         ft={
-          <SwitchPro
+          <Switch
             style={styles.switch}
-            value={acSearchV2}
-            onSyncPress={() => {
+            accessibilityLabel='楼层内容猜测条目'
+            testID='acSearchV2'
+            checked={acSearchV2}
+            onChange={() => {
               handleSwitchAcSearch()
 
               t('超展开设置.切换', {
@@ -97,10 +101,12 @@ function Media() {
         hd='猜测条目先显示缩略信息'
         information='若猜测命中关键字，为了不打断阅读，会在图层上方先显示缩略信息，再次点击才会进入条目页面'
         ft={
-          <SwitchPro
+          <Switch
             style={styles.switch}
-            value={acSearchPopable}
-            onSyncPress={() => {
+            accessibilityLabel='猜测条目先显示缩略信息'
+            testID='acSearchPopable'
+            checked={acSearchPopable}
+            onChange={() => {
               handleSwitchAcSearchPopable()
 
               t('超展开设置.切换', {

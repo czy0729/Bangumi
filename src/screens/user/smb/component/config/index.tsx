@@ -6,7 +6,7 @@
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Modal, SegmentedControl, SwitchPro, Text } from '@components'
+import { Modal, SegmentedControl, Switch, Text } from '@components'
 import { ItemSetting } from '@_'
 import { _, useStore } from '@stores'
 import { open } from '@utils'
@@ -88,10 +88,12 @@ function Config() {
           hdSize={14}
           information={URL_TEMPLATES[ACTION_DDPLAY]}
           ft={
-            <SwitchPro
+            <Switch
               style={styles.switch}
-              value={configs.showDDPlay}
-              onSyncPress={() => $.onSwitchConfig('showDDPlay')}
+              accessibilityLabel={ACTION_DDPLAY}
+              testID='showDDPlay'
+              checked={configs.showDDPlay}
+              onChange={() => $.onSwitchConfig('showDDPlay')}
             />
           }
         />
@@ -102,10 +104,12 @@ function Config() {
           hdSize={14}
           information={URL_TEMPLATES[ACTION_POTPLAYER]}
           ft={
-            <SwitchPro
+            <Switch
               style={styles.switch}
-              value={configs.showPotPlayer}
-              onSyncPress={() => $.onSwitchConfig('showPotPlayer')}
+              accessibilityLabel={ACTION_POTPLAYER}
+              testID='showPotPlayer'
+              checked={configs.showPotPlayer}
+              onChange={() => $.onSwitchConfig('showPotPlayer')}
             />
           }
         />
@@ -116,10 +120,12 @@ function Config() {
           hdSize={14}
           information={URL_TEMPLATES[ACTION_VLC]}
           ft={
-            <SwitchPro
+            <Switch
               style={styles.switch}
-              value={configs.showVLC}
-              onSyncPress={() => $.onSwitchConfig('showVLC')}
+              accessibilityLabel={ACTION_VLC}
+              testID='showVLC'
+              checked={configs.showVLC}
+              onChange={() => $.onSwitchConfig('showVLC')}
             />
           }
         />
@@ -130,10 +136,12 @@ function Config() {
           hdSize={14}
           information={URL_TEMPLATES[ACTION_MPV]}
           ft={
-            <SwitchPro
+            <Switch
               style={styles.switch}
-              value={configs.showMPV}
-              onSyncPress={() => $.onSwitchConfig('showMPV')}
+              accessibilityLabel={ACTION_MPV}
+              testID='showMPV'
+              checked={configs.showMPV}
+              onChange={() => $.onSwitchConfig('showMPV')}
             />
           }
         />
@@ -148,10 +156,12 @@ function Config() {
               hdSize={14}
               information='出于安全原因，浏览器不允许访问本地资源。若浏览器安装了此插件，即可通过外部调用方式使用本地资源管理器，直接打开文件夹。点击上方提示按钮进一步了解。'
               ft={
-                <SwitchPro
+                <Switch
                   style={styles.switch}
-                  value={configs.showOpenLocalFolder}
-                  onSyncPress={() => $.onSwitchConfig('showOpenLocalFolder')}
+                  accessibilityLabel='Local Explorer'
+                  testID='showOpenLocalFolder'
+                  checked={configs.showOpenLocalFolder}
+                  onChange={() => $.onSwitchConfig('showOpenLocalFolder')}
                 />
               }
               onInfoPress={() => {

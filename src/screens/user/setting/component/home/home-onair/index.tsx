@@ -5,7 +5,7 @@
  * @Last Modified time: 2024-04-24 12:59:51
  */
 import { observer } from 'mobx-react'
-import { Heatmap, SwitchPro } from '@components'
+import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import { IconClock } from '../../icons'
@@ -24,10 +24,12 @@ function HomeOnair({ filter }: WithFilterProps) {
     <ItemSetting
       icon={<IconClock />}
       ft={
-        <SwitchPro
+        <Switch
           style={styles.switch}
-          value={value}
-          onSyncPress={() => {
+          accessibilityLabel={TEXTS.homeOnAir.hd}
+          testID='homeOnAir'
+          checked={value}
+          onChange={() => {
             handleSwitch()
 
             t('设置.切换', {

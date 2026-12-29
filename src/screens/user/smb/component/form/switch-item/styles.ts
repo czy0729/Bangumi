@@ -10,12 +10,15 @@ export const styles = _.create({
   label: {
     width: 60
   },
-  switch: {
-    marginLeft: -8,
-    transform: [
-      {
-        scale: 0.72
-      }
-    ]
-  }
+  switch: _.web(
+    {
+      marginLeft: -8,
+      transform: [
+        {
+          scale: 0.72
+        }
+      ]
+    },
+    {}
+  )
 })

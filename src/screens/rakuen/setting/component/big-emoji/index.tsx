@@ -6,13 +6,7 @@
  */
 import { useMemo } from 'react'
 import { observer } from 'mobx-react'
-import {
-  BGM_MAP_CATFISH_BLAKE,
-  BGM_MAP_CATFISH_MUSUME,
-  BgmText,
-  Flex,
-  SwitchPro
-} from '@components'
+import { BGM_MAP_CATFISH_BLAKE, BGM_MAP_CATFISH_MUSUME, BgmText, Flex, Switch } from '@components'
 import { ItemSetting, ItemSettingBlock } from '@_'
 import { _ } from '@stores'
 import { t } from '@utils/fetch'
@@ -41,10 +35,12 @@ function Topic() {
         hd='动画'
         information='若关闭动画，会自动选择中间一帧显示。'
         ft={
-          <SwitchPro
+          <Switch
             style={commonStyles.switch}
-            value={bigEmojiAnimated}
-            onSyncPress={() => {
+            accessibilityLabel='动画'
+            testID='bigEmojiAnimated'
+            checked={bigEmojiAnimated}
+            onChange={() => {
               handleSwitch()
 
               t('超展开设置.切换', {

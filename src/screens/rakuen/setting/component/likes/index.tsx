@@ -5,7 +5,7 @@
  * @Last Modified time: 2026-10-29 00:00:00
  */
 import { observer } from 'mobx-react'
-import { SwitchPro } from '@components'
+import { Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import Block from '@screens/user/setting/component/block'
@@ -25,10 +25,12 @@ function Likes() {
         hd='贴贴模块'
         information='帖子回复上面贴表情的功能，长按数字按钮展开贴过的用户列表。因在网页版随处可见，不建议关闭。'
         ft={
-          <SwitchPro
+          <Switch
             style={styles.switch}
-            value={value}
-            onSyncPress={() => {
+            accessibilityLabel='贴贴模块'
+            testID='likes'
+            checked={value}
+            onChange={() => {
               handleSwitch()
 
               t('超展开设置.切换', {

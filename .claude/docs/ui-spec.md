@@ -34,6 +34,7 @@
 
 ## 4. 常见组件
 
+- 开关：`Switch` 在 iOS 和 Android 共用 56×25 轨道和白色胶囊滑块，点击热区高度 44，按压时轻微放大，支持横拖，纵向让给滚动。Web 保留圆形滑块。
 - 页面 / 头部：`Page`、`HeaderV2`、`HeaderV2Popover`、`HeaderPlaceholder`、`Component`。
 - 基础：`Text`、`Flex` / `Flex.Item`、`Touchable`（V2 默认防连点，`delay={false}` 允许连续点击，`withoutFeedback` 关闭视觉反馈）、`Iconfont`；点击热区尽量不小于 44×44 或加 `hitSlop`。
 - 输入框：`Input` 的 `style` 设置外框尺寸、边框和间距，`inputStyle` 设置文字。V2 单行默认原生居中，显式行高放在 `inputStyle`；多行按行高 × `numberOfLines` 分配文字区，外框另计内边距与边框，指定总高度时优先使用总高度。

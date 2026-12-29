@@ -9,7 +9,7 @@
 import { useCallback } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Divider, Flex, SwitchPro, Text } from '@components'
+import { Divider, Flex, Switch, Text } from '@components'
 import { _, systemStore, useStore } from '@stores'
 import { t } from '@utils/fetch'
 import Item from '../item'
@@ -42,10 +42,12 @@ function List() {
             突出显示源头按钮
           </Text>
         </Flex.Item>
-        <SwitchPro
+        <Switch
           style={styles.switch}
-          value={focusOrigin}
-          onSyncPress={() => handleSwitch('focusOrigin', ' 突出源头按钮', focusOrigin)}
+          accessibilityLabel='突出显示源头按钮'
+          testID='focusOrigin'
+          checked={focusOrigin}
+          onChange={() => handleSwitch('focusOrigin', ' 突出源头按钮', focusOrigin)}
         />
       </Flex>
       <Flex style={styles.setting}>
@@ -57,10 +59,12 @@ function List() {
             需要开启上面的设置才会生效
           </Text>
         </Flex.Item>
-        <SwitchPro
+        <Switch
           style={styles.switch}
-          value={focusAction}
-          onSyncPress={() => handleSwitch('focusAction', '隐藏通用源头按钮', focusAction)}
+          accessibilityLabel='若有自定义跳转隐藏通用源头按钮'
+          testID='focusAction'
+          checked={focusAction}
+          onChange={() => handleSwitch('focusAction', '隐藏通用源头按钮', focusAction)}
         />
       </Flex>
       <Divider />

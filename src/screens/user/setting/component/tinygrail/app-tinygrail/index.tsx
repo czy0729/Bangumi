@@ -5,7 +5,7 @@
  * @Last Modified time: 2024-04-25 16:50:32
  */
 import { observer } from 'mobx-react'
-import { Heatmap, SwitchPro } from '@components'
+import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import { IconTrophy } from '../../icons'
@@ -24,10 +24,12 @@ function AppTinygrail({ filter }: WithFilterProps) {
     <ItemSetting
       icon={<IconTrophy />}
       ft={
-        <SwitchPro
+        <Switch
           style={styles.switch}
-          value={value}
-          onSyncPress={() => {
+          accessibilityLabel={TEXTS.tinygrail.hd}
+          testID='tinygrail'
+          checked={value}
+          onChange={() => {
             handleSwitch()
 
             t('设置.切换', {

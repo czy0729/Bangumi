@@ -5,7 +5,7 @@
  * @Last Modified time: 2026-07-24 17:28:25
  */
 import { observer } from 'mobx-react'
-import { Heatmap, SwitchPro } from '@components'
+import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import { TEXTS } from '../ds'
@@ -23,10 +23,12 @@ function Live2D({ filter }: WithFilterProps) {
     <ItemSetting
       icon={<IconSmile />}
       ft={
-        <SwitchPro
+        <Switch
           style={styles.switch}
-          value={value}
-          onSyncPress={() => {
+          accessibilityLabel={TEXTS.live2DV2.hd}
+          testID='live2DV2'
+          checked={value}
+          onChange={() => {
             handleSwitch()
 
             t('设置.切换', {

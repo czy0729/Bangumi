@@ -5,7 +5,7 @@
  * @Last Modified time: 2025-08-26 02:17:27
  */
 import { observer } from 'mobx-react'
-import { Heatmap, SwitchPro } from '@components'
+import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import { IconEye } from '../../icons'
@@ -25,10 +25,12 @@ function UserShowManage({ filter }: WithFilterProps) {
     <ItemSetting
       icon={<IconEye />}
       ft={
-        <SwitchPro
+        <Switch
           style={styles.switch}
-          value={value}
-          onSyncPress={() => {
+          accessibilityLabel={hd}
+          testID='userShowManage'
+          checked={value}
+          onChange={() => {
             handleSwitch()
 
             t('设置.切换', {

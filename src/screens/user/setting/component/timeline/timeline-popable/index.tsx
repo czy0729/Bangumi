@@ -5,7 +5,7 @@
  * @Last Modified time: 2025-01-08 09:21:57
  */
 import { observer } from 'mobx-react'
-import { Heatmap, SwitchPro, Touchable } from '@components'
+import { Heatmap, Switch, Touchable } from '@components'
 import { ItemSetting } from '@_'
 import { uiStore } from '@stores'
 import { t } from '@utils/fetch'
@@ -25,10 +25,12 @@ function TimelinePopable({ filter }: WithFilterProps) {
       <ItemSetting
         icon={<IconPopover />}
         ft={
-          <SwitchPro
+          <Switch
             style={commonStyles.switch}
-            value={value}
-            onSyncPress={() => {
+            accessibilityLabel={TEXTS.timelinePopable.hd}
+            testID='timelinePopable'
+            checked={value}
+            onChange={() => {
               handleSwitch()
 
               t('设置.切换', {

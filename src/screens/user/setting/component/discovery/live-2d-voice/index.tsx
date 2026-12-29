@@ -5,7 +5,7 @@
  * @Last Modified time: 2026-07-24 17:30:55
  */
 import { observer } from 'mobx-react'
-import { Heatmap, SwitchPro } from '@components'
+import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import { IconBell } from '../../icons'
@@ -23,10 +23,12 @@ function Live2DVoice({ filter }: WithFilterProps) {
     <ItemSetting
       icon={<IconBell />}
       ft={
-        <SwitchPro
+        <Switch
           style={styles.switch}
-          value={value}
-          onSyncPress={() => {
+          accessibilityLabel={TEXTS.live2DVoice.hd}
+          testID='live2DVoice'
+          checked={value}
+          onChange={() => {
             handleSwitch()
 
             t('设置.切换', {

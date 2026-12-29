@@ -5,7 +5,7 @@
  * @Last Modified time: 2026-06-07 19:57:21
  */
 import { observer } from 'mobx-react'
-import { Heatmap, SwitchPro } from '@components'
+import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import { IconMask } from '../../icons'
@@ -24,10 +24,12 @@ function HorizontalShowMask({ filter }: WithFilterProps) {
     <ItemSetting
       icon={<IconMask />}
       ft={
-        <SwitchPro
+        <Switch
           style={commonStyles.switch}
-          value={value}
-          onSyncPress={() => {
+          accessibilityLabel={TEXTS.horizontalShowMask.hd}
+          testID='horizontalShowMask'
+          checked={value}
+          onChange={() => {
             handleSwitch()
 
             t('设置.切换', {

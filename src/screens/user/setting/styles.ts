@@ -8,14 +8,17 @@ import { _ } from '@stores'
 import { WEB } from '@constants'
 
 export default _.create({
-  switch: {
-    marginRight: -4,
-    transform: [
-      {
-        scale: _.device(0.75, 1)
-      }
-    ]
-  },
+  switch: _.web(
+    {
+      marginRight: -4,
+      transform: [
+        {
+          scale: _.device(0.75, 1)
+        }
+      ]
+    },
+    {}
+  ),
   segmentedControl: {
     height: _.r(32),
     width: _.r(172)

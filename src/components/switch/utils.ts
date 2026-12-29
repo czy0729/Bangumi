@@ -6,13 +6,26 @@
  */
 import { logger } from '@utils/dev'
 
-export function geometry(width: number = 52, height: number = 32) {
+export function geometry(width?: number, height?: number, shape: 'capsule' | 'circle' = 'capsule') {
+  const capsule = shape === 'capsule'
+  const defaultWidth = capsule ? 56 : 52
+  const defaultHeight = capsule ? 25 : 32
+  width ??= defaultWidth
+  height ??= defaultHeight
   if (!Number.isFinite(width) || !Number.isFinite(height) || height <= 4 || width <= height) {
     if (__DEV__) logger.warn('Switch', '尺寸无效，使用默认尺寸')
-    width = 52
-    height = 32
+    width = defaultWidth
+    height = defaultHeight
   }
-  return { width, height, thumb: height - 4, travel: width - height }
+  const thumbHeight = height - 4
+  const extra = capsule ? Math.min(thumbHeight * (13 / 24), (width - height) / 2) : 0
+  return {
+    width,
+    height,
+    thumbHeight,
+    thumbWidth: thumbHeight + extra,
+    travel: width - height - extra
+  }
 }
 
 export function gestureAxis(dx: number, dy: number) {

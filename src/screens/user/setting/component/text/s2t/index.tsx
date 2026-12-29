@@ -5,7 +5,7 @@
  * @Last Modified time: 2025-01-25 14:44:06
  */
 import { observer } from 'mobx-react'
-import { Heatmap, SwitchPro, Text } from '@components'
+import { Heatmap, Switch, Text } from '@components'
 import { ItemSetting, ItemSettingBlock } from '@_'
 import { _ } from '@stores'
 import { t } from '@utils/fetch'
@@ -26,10 +26,12 @@ function S2T({ filter }: WithFilterProps) {
     <>
       <ItemSetting
         ft={
-          <SwitchPro
+          <Switch
             style={commonStyles.switch}
-            value={value}
-            onSyncPress={() => {
+            accessibilityLabel={TEXTS.s2t.hd}
+            testID='s2t'
+            checked={value}
+            onChange={() => {
               handleSwitch()
 
               t('设置.切换', {

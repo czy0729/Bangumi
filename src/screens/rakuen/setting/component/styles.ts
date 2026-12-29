@@ -7,14 +7,17 @@
 import { _ } from '@stores'
 
 export const styles = _.create({
-  switch: {
-    marginRight: -4,
-    transform: [
-      {
-        scale: _.device(0.8, 1)
-      }
-    ]
-  },
+  switch: _.web(
+    {
+      marginRight: -4,
+      transform: [
+        {
+          scale: _.device(0.8, 1)
+        }
+      ]
+    },
+    {}
+  ),
   segmentedControl: {
     height: _.r(32),
     width: _.r(196)

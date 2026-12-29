@@ -15,15 +15,15 @@ import { usePointer } from './usePointer.web'
 import { geometry } from './utils'
 import './styles.web.scss'
 
-import type { ComponentType, CSSProperties } from 'react'
-import type { Props as SwitchProps, WebSwitchProps } from './types'
+import type { CSSProperties } from 'react'
+import type { Props as SwitchProps } from './types'
 export type { SwitchProps }
 
-export const WebSwitch = observer((props: WebSwitchProps) => {
+export const Switch = observer((props: SwitchProps) => {
   const control = useSwitch(props)
   const { checked, busy, disabled } = control
-  const size = geometry(props.width, props.height)
-  const handlers = usePointer(control, size, props.testID)
+  const size = geometry(props.width, props.height, 'circle')
+  const handlers = usePointer(control, size)
   const { backgroundActive, backgroundInactive, circleColorActive, circleColorInactive } = props
   const style = {
     color: _.colorDesc,
@@ -41,7 +41,7 @@ export const WebSwitch = observer((props: WebSwitchProps) => {
   }
 
   return (
-    <Component id='component-switch-pro'>
+    <Component id='component-switch'>
       <View style={props.style}>
         <button
           {...handlers}
@@ -59,8 +59,8 @@ export const WebSwitch = observer((props: WebSwitchProps) => {
           <span aria-hidden='true' style={{ width: size.width, height: size.height }}>
             <span
               style={{
-                width: size.thumb,
-                height: size.thumb,
+                width: size.thumbWidth,
+                height: size.thumbHeight,
                 ...(StyleSheet.flatten(props.circleStyle) as CSSProperties)
               }}
             />
@@ -71,5 +71,4 @@ export const WebSwitch = observer((props: WebSwitchProps) => {
   )
 })
 
-export const Switch: ComponentType<SwitchProps> = WebSwitch
 export default Switch

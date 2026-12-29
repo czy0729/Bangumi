@@ -5,7 +5,7 @@
  * @Last Modified time: 2026-07-24 21:11:14
  */
 import { observer } from 'mobx-react'
-import { Heatmap, SwitchPro } from '@components'
+import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import { IconSun } from '../../icons'
@@ -25,10 +25,12 @@ function LogoToggleTheme({ filter }: WithFilterProps) {
     <ItemSetting
       icon={<IconSun />}
       ft={
-        <SwitchPro
+        <Switch
           style={styles.switch}
-          value={value}
-          onSyncPress={() => {
+          accessibilityLabel={title}
+          testID='logoToggleTheme'
+          checked={value}
+          onChange={() => {
             handleSwitch()
 
             t('设置.切换', {

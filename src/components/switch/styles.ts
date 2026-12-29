@@ -11,8 +11,16 @@ import { _ } from '@stores'
 export const styles = _.create({
   container: {
     justifyContent: 'center',
-    padding: 2,
-    overflow: 'hidden'
+    alignItems: 'flex-start',
+    flexShrink: 0,
+    padding: 2
+  },
+  thumb: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.16,
+    shadowRadius: 2,
+    elevation: 2
   },
   disabled: {
     opacity: 0.5

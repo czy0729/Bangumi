@@ -5,7 +5,7 @@
  * @Last Modified time: 2026-07-24 05:40:25
  */
 import { observer } from 'mobx-react'
-import { Heatmap, SwitchPro } from '@components'
+import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import { IconAnimation } from '../../icons'
@@ -21,10 +21,12 @@ function ImageFadeIn() {
     <ItemSetting
       icon={<IconAnimation />}
       ft={
-        <SwitchPro
+        <Switch
           style={commonStyles.switch}
-          value={value}
-          onSyncPress={() => {
+          accessibilityLabel={TEXTS.imageFadeIn.hd}
+          testID='imageFadeIn'
+          checked={value}
+          onChange={() => {
             handleSwitch()
 
             t('设置.切换', {

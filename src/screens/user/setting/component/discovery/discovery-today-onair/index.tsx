@@ -5,7 +5,7 @@
  * @Last Modified time: 2026-07-24 17:28:06
  */
 import { observer } from 'mobx-react'
-import { Heatmap, SwitchPro } from '@components'
+import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import { IconCalendar } from '../../icons'
@@ -23,10 +23,12 @@ function DiscoveryTodayOnair({ filter }: WithFilterProps) {
     <ItemSetting
       icon={<IconCalendar />}
       ft={
-        <SwitchPro
+        <Switch
           style={styles.switch}
-          value={value}
-          onSyncPress={() => {
+          accessibilityLabel={TEXTS.discoveryTodayOnair.hd}
+          testID='discoveryTodayOnair'
+          checked={value}
+          onChange={() => {
             handleSwitch()
 
             t('设置.切换', {

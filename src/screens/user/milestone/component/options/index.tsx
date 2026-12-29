@@ -29,13 +29,19 @@ function Options() {
   const elUserInfo = (
     <SwitchRow
       style={_.mt.md}
+      testID='userInfo'
       hd='用户信息'
-      value={userInfo}
-      onSyncPress={() => $.setOptions('userInfo')}
+      checked={userInfo}
+      onChange={() => $.setOptions('userInfo')}
     />
   )
   const elFixedHeader = (
-    <SwitchRow hd='锁住头部' value={fixedHeader} onSyncPress={() => $.setOptions('fixedHeader')} />
+    <SwitchRow
+      testID='fixedHeader'
+      hd='锁住头部'
+      checked={fixedHeader}
+      onChange={() => $.setOptions('fixedHeader')}
+    />
   )
 
   if (!_loaded) return null

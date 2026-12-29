@@ -7,12 +7,15 @@
 import { _ } from '@stores'
 
 export const styles = _.create({
-  switch: {
-    marginRight: -4,
-    transform: [
-      {
-        scale: 0.8
-      }
-    ]
-  }
+  switch: _.web(
+    {
+      marginRight: -4,
+      transform: [
+        {
+          scale: 0.8
+        }
+      ]
+    },
+    {}
+  )
 })

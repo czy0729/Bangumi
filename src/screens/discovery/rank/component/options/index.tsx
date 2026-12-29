@@ -8,7 +8,7 @@
  */
 import { useLayoutEffect } from 'react'
 import { observer } from 'mobx-react'
-import { ActionSheet, Divider, SwitchPro } from '@components'
+import { ActionSheet, Divider, Switch } from '@components'
 import { ItemSetting, ItemSettingBlock } from '@_'
 import { _, useStore } from '@stores'
 import useStableFn from '@utils/hooks/useStableFn'
@@ -66,16 +66,40 @@ const Content = observer(function Content({ $ }: Pick<Ctx, '$'>) {
         <Choice kind='grid' title={TEXT_MENU_GRID} active={!list} onSelect={handleSelect} />
       </ItemSettingBlock>
       <Divider />
-      <ItemSetting hd='固定工具栏' ft={<SwitchPro value={fixed} onSyncPress={handleFixed} />} />
+      <ItemSetting
+        hd='固定工具栏'
+        ft={
+          <Switch
+            accessibilityLabel='固定工具栏'
+            testID='fixed'
+            checked={fixed}
+            onChange={handleFixed}
+          />
+        }
+      />
       {pagination && (
         <ItemSetting
           hd='固定分页器'
-          ft={<SwitchPro value={fixedPagination} onSyncPress={handlePagination} />}
+          ft={
+            <Switch
+              accessibilityLabel='固定分页器'
+              testID='fixedPagination'
+              checked={fixedPagination}
+              onChange={handlePagination}
+            />
+          }
         />
       )}
       <ItemSetting
         hd='显示已收藏条目'
-        ft={<SwitchPro value={collected} onSyncPress={handleCollected} />}
+        ft={
+          <Switch
+            accessibilityLabel='显示已收藏条目'
+            testID='collected'
+            checked={collected}
+            onChange={handleCollected}
+          />
+        }
       />
     </>
   )

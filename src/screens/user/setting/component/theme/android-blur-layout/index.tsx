@@ -5,7 +5,7 @@
  * @Last Modified time: 2026-07-24 21:07:38
  */
 import { observer } from 'mobx-react'
-import { Heatmap, SwitchPro } from '@components'
+import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { systemStore } from '@stores'
 import { t } from '@utils/fetch'
@@ -37,10 +37,12 @@ function AndroidBlurLayout({ shows, filter }: Props) {
             key={item}
             show={shows[item]}
             ft={
-              <SwitchPro
+              <Switch
                 style={styles.switch}
-                value={value}
-                onSyncPress={() => {
+                accessibilityLabel={title}
+                testID={item}
+                checked={value}
+                onChange={() => {
                   systemStore.switchSetting(item)
 
                   t('设置.切换', {
