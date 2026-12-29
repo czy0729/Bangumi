@@ -122,7 +122,7 @@ export const ActionSheet = observer(
               : { height: calcHeight + (WEB ? 0 : OVERDRAG) },
             contentStyle
           )}
-          onLayout={fitContent ? handleLayout : undefined}
+          onLayout={handleLayout}
         >
           <Scroll
             forwardRef={forwardRef}

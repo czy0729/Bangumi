@@ -8,6 +8,7 @@
  */
 export const CLOSE_RATIO = 0.25
 export const OVERDRAG = 16
+export const LAYOUT_GUARD = 500
 export const SPRING = { mass: 1, stiffness: 320, damping: 34, overshootClamping: true }
 
 /** 菜单项高度 */

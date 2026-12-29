@@ -12,8 +12,9 @@ import { NavigationContext } from '@react-navigation/native'
 import { _ } from '@stores'
 import { isAnimationDisabled, timing } from '@utils'
 import { useBackHandler, useStableFn } from '@utils/hooks'
-import { IOS, WEB } from '@constants'
-import { OVERDRAG, SPRING } from './ds'
+import useTimerBag from '@utils/hooks/useTimerBag'
+import { ANDROID, IOS, WEB } from '@constants'
+import { LAYOUT_GUARD, OVERDRAG, SPRING } from './ds'
 import { getCloseDuration } from './utils'
 
 import type { LayoutChangeEvent } from 'react-native'
@@ -33,6 +34,7 @@ export function useActionSheet({
   const [measured, setMeasured] = useState(0)
   const sequence = useRef(0)
   const current = useRef(0)
+  const timers = useTimerBag()
   const session = useSharedValue(0)
   const position = useSharedValue(disabled || (WEB && show) ? 0 : 1)
   const calcHeight = Math.min(
@@ -43,13 +45,23 @@ export function useActionSheet({
   const contentBg = backgroundColor || _.select(_.colorPlain, _._colorDarkModeLevel1)
   const maskOpacity = WEB ? 1 : IOS ? 0.5 : 0.5625
 
+  // Android 的 Portal 内容可能晚于展开请求挂载，首次布局后再启动动画。
+  const laidOut = useRef(false)
   const handleLayout = useStableFn((event: LayoutChangeEvent) => {
-    setMeasured(Math.max(1, event.nativeEvent.layout.height - OVERDRAG))
+    const { height } = event.nativeEvent.layout
+    if (current.current <= 0 || height <= 0) return
+    if (autoHeight) setMeasured(Math.max(1, height - OVERDRAG))
+    if (!ANDROID || laidOut.current) return
+    timers.cancel('layout')
+    laidOut.current = true
+    if (!disabled) position.value = withSpring(0, SPRING)
   })
 
   const finishClose = useStableFn((id: number) => {
     if (current.current !== -id) return
+    timers.cancel('layout')
     current.current = 0
+    laidOut.current = false
     setClosing(false)
     setShow(false)
     setMeasured(0)
@@ -62,8 +74,8 @@ export function useActionSheet({
     session.value = -id
     // freezeOnBlur 可能推迟卸载，关闭起点即放行触摸。
     setClosing(true)
-    if (disabled) {
-      position.value = 0
+    if (disabled || (ANDROID && !laidOut.current)) {
+      position.value = disabled ? 0 : 1
       finishClose(id)
       return
     }
@@ -96,8 +108,24 @@ export function useActionSheet({
     session.value = id
     setClosing(false)
     setShow(true)
-    position.value = disabled ? 0 : WEB ? timing(0, { duration: 240 }) : withSpring(0, SPRING)
-  }, [show, disabled, handleClose, position, session])
+    if (disabled) {
+      timers.cancel('layout')
+      position.value = 0
+    } else if (ANDROID && !laidOut.current) {
+      position.value = 1
+      timers.after(
+        LAYOUT_GUARD,
+        () => {
+          if (current.current !== id || laidOut.current || disabled) return
+          laidOut.current = true
+          position.value = withSpring(0, SPRING)
+        },
+        'layout'
+      )
+    } else {
+      position.value = WEB ? timing(0, { duration: 240 }) : withSpring(0, SPRING)
+    }
+  }, [disabled, handleClose, position, session, show, timers])
 
   useLayoutEffect(() => {
     return () => {
@@ -131,6 +159,6 @@ export function useActionSheet({
     contentStyle,
     maskStyle,
     handleClose,
-    handleLayout
+    handleLayout: ANDROID || autoHeight ? handleLayout : undefined
   }
 }
