@@ -6,6 +6,7 @@
  */
 import React, { forwardRef, memo, useCallback } from 'react'
 import { ScrollView } from '../../scroll-view'
+import PullMore from './pull-more'
 
 import type { ScrollViewInstance } from '@types'
 import type { ScrollTo } from '../../scroll-view'
@@ -26,6 +27,7 @@ function ScrollViewHorizontal(
     contentContainerStyle,
     forwardRef: userForwardRef,
     stickyHeaderIndices,
+    onMore,
     ...other
   }: Props,
   ref: React.Ref<ScrollViewInstance>
@@ -42,21 +44,21 @@ function ScrollViewHorizontal(
     [ref, userForwardRef]
   )
 
-  return (
-    <ScrollView
-      contentContainerStyle={contentContainerStyle}
-      scrollEventThrottle={16}
-      animated
-      horizontal
-      {...other}
-      stickyHeaderIndices={
-        stickyHeaderIndices?.length ? stickyHeaderIndices : EMPTY_STICKY_HEADER_INDICES
-      }
-      forwardRef={connectRef}
-    >
-      {children}
-    </ScrollView>
-  )
+  const props = {
+    contentContainerStyle,
+    scrollEventThrottle: 16,
+    animated: true,
+    horizontal: true,
+    ...other,
+    stickyHeaderIndices: stickyHeaderIndices?.length
+      ? stickyHeaderIndices
+      : EMPTY_STICKY_HEADER_INDICES,
+    forwardRef: connectRef,
+    children
+  }
+
+  if (onMore) return <PullMore {...props} onMore={onMore} />
+  return <ScrollView {...props} />
 }
 
 export default memo(forwardRef(ScrollViewHorizontal))

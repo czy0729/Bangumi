@@ -4,7 +4,23 @@
  * @Last Modified by:   czy0729
  * @Last Modified time: 2026-08-19 07:59:57
  */
+import { getPullDistance, shouldOpenMore } from '../scroll-view-horizontal/utils'
 import { getListData } from '../utils'
+
+describe('横向列表末端左拉', () => {
+  it('列表未到底时不累计，交接帧扣除正常滚动距离', () => {
+    expect(getPullDistance(0, 90, 100, 10)).toBe(0)
+    expect(getPullDistance(0, 30, 10, 0)).toBe(20)
+  })
+
+  it('只有主动拉到阈值且正常松手才跳转', () => {
+    const distance = getPullDistance(20, 40, 0, 0)
+    expect(shouldOpenMore(distance, true)).toBe(true)
+    expect(shouldOpenMore(distance, false)).toBe(false)
+    expect(shouldOpenMore(getPullDistance(distance, -1, 0, 0), true)).toBe(false)
+    expect(getPullDistance(distance, -80, 0, 0)).toBe(0)
+  })
+})
 
 describe('horizontal-list/utils', () => {
   const items = [{ id: 1, image: 'a' }, { id: 2 }, { id: 3, image: 'b' }]

@@ -18,7 +18,7 @@ import type { Props } from './types'
 
 const cls = 'scroll-view-horizontal'
 
-function ScrollViewHorizontal({ children, ...other }: Props) {
+function ScrollViewHorizontal({ children, onMore: _onMore, ...other }: Props) {
   const ref = useDom(cls)
   const [isDown, setIsDown] = useState(false)
   const [startX, setStartX] = useState(0)

@@ -10,7 +10,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { t } from '@utils/fetch'
 import { useActive, useStableFn, useTimerBag } from '@utils/hooks'
 import { getBroadcastDays, getBroadcastNow } from '../../../calendar/utils'
-import { getNowIndex, getNowOffset, getTimeline, INSET, STEP } from './utils'
+import { getNowIndex, getNowOffset, getTimeline, getTodayOffset, INSET, STEP } from './utils'
 
 import type {
   FlatList,
@@ -58,7 +58,9 @@ export function useTimeline({
   )
   const nowIndex = getNowIndex(items, time)
   const anchor = INSET + nowIndex * STEP
-  const offset = getNowOffset(nowIndex, items.length, width)
+  const offset = getTodayOffset(items)
+  const nowOffset = getNowOffset(nowIndex, items.length, width)
+  const followNow = useRef(false)
   const updateSide = useStableFn((x: number) => {
     setSide(anchor < x ? 'left' : anchor > x + width ? 'right' : '')
   })
@@ -69,18 +71,24 @@ export function useTimeline({
   })
 
   useLayoutEffect(() => {
+    followNow.current = false
     resetDrag()
   }, [lateNight, weekday, resetDrag])
 
   useLayoutEffect(() => {
-    if (!items.length) resetDrag()
+    if (!items.length || !width) {
+      resetDrag()
+      setSide('')
+      return
+    }
     if (dragged.current && position.current !== null) {
       updateSide(position.current)
       return
     }
-    setSide('')
-    if (width && items.length) list.current?.scrollToOffset({ offset, animated: false })
-  }, [anchor, offset, width, items.length, updateSide, lateNight, weekday, resetDrag])
+    const target = followNow.current ? nowOffset : offset
+    updateSide(target)
+    list.current?.scrollToOffset({ offset: target, animated: false })
+  }, [anchor, offset, nowOffset, width, items.length, updateSide, lateNight, weekday, resetDrag])
 
   const onLayout = useStableFn((event: LayoutChangeEvent) => {
     const next = event.nativeEvent.layout.width
@@ -104,8 +112,9 @@ export function useTimeline({
     }
   })
   const onReturn = useStableFn(() => {
+    followNow.current = true
     resetDrag()
-    list.current?.scrollToOffset({ offset, animated: true })
+    list.current?.scrollToOffset({ offset: nowOffset, animated: true })
   })
 
   return {

@@ -57,6 +57,7 @@ export const HorizontalList = observer(
     renderItem,
     renderNums,
     onEndReachedOnce,
+    onMore,
     onPress = FROZEN_FN as HorizontalListProps<T>['onPress'],
     onSubPress
   }: HorizontalListProps<T>) => {
@@ -99,6 +100,7 @@ export const HorizontalList = observer(
           scrollEventThrottle={16}
           showMask={showMask}
           maskWidth={maskWidth}
+          onMore={memoData.length ? onMore : undefined}
           stickyHeaderIndices={
             props.stickyHeaderIndices?.length
               ? props.stickyHeaderIndices
@@ -106,7 +108,7 @@ export const HorizontalList = observer(
           }
         />
       ),
-      [maskWidth, showMask]
+      [maskWidth, memoData.length, onMore, showMask]
     )
 
     const renderFlatItem = useCallback(

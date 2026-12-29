@@ -6,19 +6,27 @@
  */
 import { computedLineHeight } from '@components/text/utils'
 import { _ } from '@stores'
-import { COVER_HEIGHT } from '../cover/today/ds'
+import { colorSub } from '@styles'
+import { COVER_HEIGHT, COVER_WIDTH } from '../cover/today/ds'
 import { INSET, STEP } from './utils'
 
 export const TIME_SIZE = 11
-const TRACK_HEIGHT = 12
+const LINE_HEIGHT = 3
+const LINE_GAP = 6
 const BUTTON_HEIGHT = 44
 
 export const memoStyles = _.memoStyles(() => {
   const paddingTop = _.md + 4
+  const fontSize = TIME_SIZE + _.fontSizeAdjust + _.device(0, _.padIncrease)
+  const lineHeight = computedLineHeight(TIME_SIZE)
+  const leading = Math.max(0, lineHeight - fontSize)
+  const marginTop = Math.max(0, LINE_GAP - leading / 2)
+  const trackHeight = marginTop + LINE_HEIGHT + LINE_GAP
+  const trackColor = _.select('#e4e4ec', _.deep('#292929', '#474747'))
 
   return {
     container: {
-      minHeight: COVER_HEIGHT + TRACK_HEIGHT + computedLineHeight(TIME_SIZE) + paddingTop + _.xs,
+      minHeight: COVER_HEIGHT + trackHeight + lineHeight + paddingTop + _.xs,
       paddingTop,
       paddingBottom: _.xs
     },
@@ -29,37 +37,39 @@ export const memoStyles = _.memoStyles(() => {
       width: STEP,
       alignItems: 'center'
     },
-    track: {
-      alignSelf: 'stretch',
-      height: TRACK_HEIGHT,
-      justifyContent: 'center',
-      alignItems: 'center'
+    time: {
+      color: colorSub
     },
     line: {
-      position: 'absolute',
-      left: 0,
-      right: 0,
-      height: 1,
-      backgroundColor: _.select(_.colorBorder, _._colorBorder)
-    },
-    dot: {
-      width: 4,
-      height: 4,
-      borderRadius: 2,
-      backgroundColor: _.colorIcon
+      alignSelf: 'stretch',
+      height: LINE_HEIGHT,
+      marginTop,
+      marginBottom: LINE_GAP,
+      backgroundColor: trackColor
     },
     now: {
       position: 'absolute',
+      top: lineHeight + marginTop + LINE_HEIGHT / 2 - 4,
       width: 8,
       height: 8,
       borderRadius: 4,
-      backgroundColor: _.colorMain
+      backgroundColor: trackColor
     },
     before: {
       left: -4
     },
     after: {
       right: -4
+    },
+    lineStart: {
+      marginLeft: (STEP - COVER_WIDTH) / 2,
+      borderTopLeftRadius: 2,
+      borderBottomLeftRadius: 2
+    },
+    lineEnd: {
+      marginRight: (STEP - COVER_WIDTH) / 2,
+      borderTopRightRadius: 2,
+      borderBottomRightRadius: 2
     },
     floating: {
       position: 'absolute',

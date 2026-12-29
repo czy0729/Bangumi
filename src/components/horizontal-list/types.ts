@@ -77,6 +77,9 @@ export type Props<T extends WithId = ItemData> = WithViewStyles<{
   /** 水平滑动到右侧回调 */
   onEndReachedOnce?: () => void
 
+  /** 列表末端左拉松手查看全部 */
+  onMore?: () => void
+
   /** item 点击回调 */
   onPress?: (payload: T, typeCn?: TypeCn) => void
 

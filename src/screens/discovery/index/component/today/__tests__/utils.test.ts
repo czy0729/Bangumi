@@ -11,7 +11,7 @@ jest.mock('@stores/calendar/onair', () => ({ ON_AIR: { 9: { timeCN: '0130' } } }
 
 import { INIT_CALENDAR } from '@stores/calendar/init'
 import { getBroadcastDays, getBroadcastNow } from '../../../../calendar/utils'
-import { getNowIndex, getNowOffset, getTimeline, INSET, STEP } from '../utils'
+import { getNowIndex, getNowOffset, getTimeline, getTodayOffset, INSET, STEP } from '../utils'
 
 import type { CalendarItem } from '@stores/calendar/types'
 
@@ -40,6 +40,7 @@ describe('getTimeline', () => {
       '22:00 · 今天',
       '23:58 · 明天'
     ])
+    expect(getTodayOffset(items)).toBe(4 * STEP)
     expect(getNowIndex(items, '2200')).toBe(5)
   })
 
@@ -58,6 +59,7 @@ describe('getTimeline', () => {
       '05:00 · 明天',
       '26:00 · 明天'
     ])
+    expect(getTodayOffset(items)).toBe(STEP)
     expect(getNowIndex(items, now.time)).toBe(3)
     const after = getBroadcastNow(true, new Date(2026, 11, 28, 5))
     expect(getTimeline(days, after.weekday).map(item => item.label)).toEqual([
@@ -78,6 +80,18 @@ describe('getTimeline', () => {
     expect(getNowIndex(items, '1200')).toBe(2)
     expect(getNowIndex(items, '1300')).toBe(3)
     expect(getNowIndex([], '1200')).toBe(0)
+  })
+})
+
+describe('getTodayOffset', () => {
+  it('今天没有放送时从明天开始，只有昨天或列表为空时回到起点', () => {
+    const list = week()
+    list[6].items = [show(1, '2100')]
+    list[1].items = [show(2, '1200')]
+    const items = getTimeline(getBroadcastDays(list, false), 1)
+    expect(getTodayOffset(items)).toBe(STEP)
+    expect(getTodayOffset(items.slice(0, 1))).toBe(0)
+    expect(getTodayOffset([])).toBe(0)
   })
 })
 

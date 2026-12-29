@@ -19,5 +19,6 @@ type $ = Ctx['$']
 export const DEFAULT_PROPS = {
   styles: {} as ReturnType<typeof memoStyles>,
   calendar: [] as $['calendar'],
-  lateNight: false
+  lateNight: false,
+  onMore: () => {}
 }

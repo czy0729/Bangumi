@@ -34,40 +34,37 @@ function keyExtractor(item: TimelineItem) {
   return String(item.data.id)
 }
 
-function renderScrollComponent(props: ScrollViewProps) {
-  return <ScrollViewHorizontal {...props} />
-}
-
 function TimelineList({
   timeline,
-  styles
-}: {
+  styles,
+  onMore
+}: Pick<typeof DEFAULT_PROPS, 'styles' | 'onMore'> & {
   timeline: ReturnType<typeof useTimeline>
-  styles: typeof DEFAULT_PROPS.styles
 }) {
   const { items, nowIndex, list, width, offset, onScroll, onScrollBeginDrag } = timeline
   const [contentOffset] = useState<ScrollViewProps['contentOffset']>(() => ({ x: offset, y: 0 }))
+  const renderScrollComponent = useCallback(
+    (props: ScrollViewProps) => <ScrollViewHorizontal {...props} onMore={onMore} />,
+    [onMore]
+  )
 
   const renderItem = useCallback(
     ({ item, index }: ListRenderItemInfo<TimelineItem>) => {
       const past = index < nowIndex
-      const next = index === nowIndex
-      const end = index === items.length - 1 && nowIndex === items.length
+      const prev = items[index - 1]
+      const start = prev?.label !== item.label
+      const end = items[index + 1]?.label !== item.label
+      const time = prev?.day !== item.day ? item.label : start ? formatTime(item.time) : ' '
       return (
         <View style={styles.item}>
-          <Text
-            type={next ? 'main' : past ? 'sub' : 'desc'}
-            size={TIME_SIZE}
-            bold={next}
-            numberOfLines={1}
-          >
-            {items[index - 1]?.day !== item.day ? item.label : formatTime(item.time)}
+          <Text style={styles.time} size={TIME_SIZE} numberOfLines={1}>
+            {time}
           </Text>
-          <View style={styles.track}>
-            <View style={styles.line} />
-            <View style={styles.dot} />
-            {(next || end) && <View style={stl(styles.now, next ? styles.before : styles.after)} />}
-          </View>
+          <View style={stl(styles.line, start && styles.lineStart, end && styles.lineEnd)} />
+          {index === nowIndex && <View style={stl(styles.now, styles.before)} />}
+          {index === items.length - 1 && nowIndex === items.length && (
+            <View style={stl(styles.now, styles.after)} />
+          )}
           <CoverToday data={item.data} label={item.label} past={past} />
         </View>
       )
@@ -78,7 +75,7 @@ function TimelineList({
   return (
     <FlatList
       ref={list}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={stl(styles.content, offset > 0 && { minWidth: offset + width })}
       horizontal
       data={items}
       renderItem={renderItem}
@@ -140,12 +137,14 @@ function ReturnButton({
 
 const Today = memo(
   props => {
-    const { styles } = props
+    const { styles, onMore } = props
     const timeline = useTimeline(props)
     const { items, width, side, onLayout, onReturn } = timeline
+    if (!items.length) return null
+
     return (
       <View style={styles.container} onLayout={onLayout}>
-        {!!width && !!items.length && <TimelineList timeline={timeline} styles={styles} />}
+        {!!width && <TimelineList timeline={timeline} styles={styles} onMore={onMore} />}
         <ReturnButton styles={styles} side='left' visible={side === 'left'} onReturn={onReturn} />
         <ReturnButton styles={styles} side='right' visible={side === 'right'} onReturn={onReturn} />
       </View>

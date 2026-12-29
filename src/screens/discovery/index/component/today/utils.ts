@@ -42,6 +42,11 @@ export function getNowIndex(items: TimelineItem[], time: string) {
   return next === -1 ? items.length : next
 }
 
+export function getTodayOffset(items: TimelineItem[]) {
+  const index = items.findIndex(item => item.day >= 0)
+  return Math.max(0, index) * STEP
+}
+
 export function getNowOffset(nowIndex: number, count: number, width: number) {
   const max = INSET * 2 + count * STEP - width
   return Math.max(0, Math.min(max, Math.round(INSET + nowIndex * STEP - width * 0.35)))
