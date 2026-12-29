@@ -11,15 +11,18 @@ import { Popover } from '@_'
 import { _, systemStore } from '@stores'
 import { alert, feedback, info } from '@utils'
 import { t } from '@utils/fetch'
-import { useNavigation } from '@utils/hooks'
+import { useBoolean, useNavigation } from '@utils/hooks'
 import { APP_ID_SAY_TINYGRAIL, WEB } from '@constants'
 import { ROUTE_HOME_TAB } from '@src/config'
-import { styles } from './styles'
+import Options from '../options'
+import { memoStyles } from './styles'
 
 import type { Paths } from '@types'
 
 function Footer() {
   const navigation = useNavigation()
+  const { state, setTrue, setFalse } = useBoolean(false)
+  const styles = memoStyles()
 
   const memoMenu = useMemo(() => {
     const jump = (to: Paths, params: Record<string, unknown> = {}, title: string) => {
@@ -36,8 +39,7 @@ function Footer() {
         title: '意见反馈',
         action: () => jump('Say', { sayId: APP_ID_SAY_TINYGRAIL }, '意见反馈')
       },
-      { title: 'QQ群', action: () => alert('1038257138') },
-      { title: '设置', action: () => jump('Setting', { open: 'Tinygrail' }, '设置') }
+      { title: 'QQ群', action: () => alert('1038257138') }
     ]
   }, [navigation])
 
@@ -54,21 +56,19 @@ function Footer() {
   )
 
   return (
-    <Flex style={_.mv.sm} justify='center'>
+    <Flex style={_.mb.sm} justify='center' wrap='wrap'>
       <Touchable
         style={styles.touch}
         onPress={() => {
           navigation.push('TinygrailLotteryRank')
-          t('小圣杯.跳转', { to: 'TinygrailLotteryRank', title: '刮刮乐榜单' })
+          t('小圣杯.跳转', { to: 'TinygrailLotteryRank', title: '对战日榜' })
         }}
       >
-        <Text type='tinygrailText' size={12}>
-          刮刮乐日榜
+        <Text style={styles.text} size={12}>
+          对战日榜
         </Text>
       </Touchable>
-      <Text style={styles.split} type='tinygrailText'>
-        ·
-      </Text>
+      <Text style={styles.split}>·</Text>
 
       <Touchable
         style={styles.touch}
@@ -77,13 +77,11 @@ function Footer() {
           t('小圣杯.跳转', { to: 'TinygrailWiki', title: '游戏指南' })
         }}
       >
-        <Text type='tinygrailText' size={12}>
+        <Text style={styles.text} size={12}>
           游戏指南
         </Text>
       </Touchable>
-      <Text style={styles.split} type='tinygrailText'>
-        ·
-      </Text>
+      <Text style={styles.split}>·</Text>
 
       {!WEB && (
         <>
@@ -106,21 +104,32 @@ function Footer() {
               }, 0)
             }}
           >
-            <Text type='tinygrailText' size={12}>
+            <Text style={styles.text} size={12}>
               {systemStore.setting.homeRenderTabs.includes('Tinygrail') ? '已' : '启用'}常驻
             </Text>
           </Touchable>
-          <Text style={styles.split} type='tinygrailText'>
-            ·
-          </Text>
+          <Text style={styles.split}>·</Text>
         </>
       )}
 
       <Popover style={styles.touch} data={memoData} onSelect={handleSelect}>
-        <Text type='tinygrailText' size={12}>
+        <Text style={styles.text} size={12}>
           更多功能
         </Text>
       </Popover>
+      <Text style={styles.split}>·</Text>
+      <Touchable
+        style={styles.touch}
+        hitSlop={_.xs}
+        accessibilityRole='button'
+        accessibilityLabel='小圣杯设置'
+        onPress={setTrue}
+      >
+        <Text style={styles.text} size={12}>
+          设置
+        </Text>
+      </Touchable>
+      <Options show={state} onClose={setFalse} />
     </Flex>
   )
 }

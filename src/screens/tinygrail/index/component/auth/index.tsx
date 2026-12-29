@@ -2,21 +2,32 @@
  * @Author: czy0729
  * @Date: 2019-09-04 21:58:42
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-23 06:57:18
+ * @Last Modified time: 2026-12-30 03:45:14
+ *
+ * 小圣杯首页头像、光环与用户信息
  */
 import { View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import Svg, { Circle, G, Path } from 'react-native-svg'
 import { observer } from 'mobx-react'
-import { Avatar, Flex, Text, Touchable } from '@components'
+import MaskedViewBase from '@react-native-masked-view/masked-view'
+import { Avatar, Flex, LinearGradient, Text, Touchable } from '@components'
 import { IconBack, IconTouchable } from '@_'
 import { _, systemStore, useStore } from '@stores'
 import { HTMLDecode, stl, tinygrailOSS } from '@utils'
 import Btns, { Authorize } from '../btns'
+import { heroAccent } from '../scroll/styles'
+import Gem from './gem'
 import { memoStyles } from './styles'
 
+import type { ComponentType, PropsWithChildren, ReactElement } from 'react'
+import type { ViewProps } from 'react-native'
 import type { Ctx } from '../../types'
 import type { Props } from './types'
+
+const MaskedView = MaskedViewBase as unknown as ComponentType<
+  PropsWithChildren<ViewProps & { maskElement: ReactElement }>
+>
 
 const ORBIT = { width: 216, height: 216, viewBox: '-108 -108 216 216' }
 const SPARK = 'M0 -6L1.4 -1.4 5 0 1.4 1.4 0 6 -1.4 1.4 -5 0 -1.4 -1.4Z'
@@ -24,37 +35,11 @@ const RAYS = Array.from({ length: 8 }, (_, i) => i * 45)
 
 const Seal = observer(function Seal({ ring }: Props) {
   const styles = memoStyles()
-  const gold = styles.gold.color
-  const stroke = { fill: 'none', stroke: gold, strokeWidth: 0.8 }
-
-  if (!ring) {
-    return (
-      <View style={styles.seal} pointerEvents='none' accessible={false}>
-        <Svg width={280} height={280} viewBox='-140 -140 280 280'>
-          <G {...stroke}>
-            <G opacity={0.16}>
-              <Path d='M-88 48A100 100 0 1 1 88 48' />
-              <Path d='M-84 40A93 93 0 1 1 84 40' strokeDasharray='2 6' />
-              <Path d='M-55 35A65 65 0 1 1 55 35' />
-              <Path d='M-70 36L-106 0 0 -106 106 0 70 36V-70H-70Z' />
-              <Path d='M-140 0H140 M0 -100V0 M-70 -70L40 40 M70 -70L-40 40' />
-            </G>
-            <G opacity={0.6}>
-              <Circle r={34} />
-              <Circle r={38} strokeDasharray='1 4' />
-              <Path
-                fill={gold}
-                stroke='none'
-                d='M-65 -7L-63 -2 -56 0 -63 2 -65 7 -67 2 -74 0 -67 -2Z M65 -7L67 -2 74 0 67 2 65 7 63 2 56 0 63 -2Z'
-              />
-            </G>
-          </G>
-        </Svg>
-      </View>
-    )
-  }
+  const color = heroAccent()
+  const stroke = { fill: 'none', stroke: color, strokeWidth: _.select(1, 0.8) }
 
   const { outer, inner, orbit, light, glow } = ring
+
   return (
     <View style={styles.seal} pointerEvents='none' accessible={false}>
       <Svg width={280} height={280} viewBox='-140 -140 280 280'>
@@ -66,14 +51,26 @@ const Seal = observer(function Seal({ ring }: Props) {
       </Svg>
       <Animated.View style={stl(styles.ring, glow)}>
         <Svg width={200} height={8} viewBox='-100 -4 200 8'>
-          <G fill={gold}>
+          <G fill={color}>
             <Path d='M-94 -0.9L-76 0 -94 0.9Z M94 -0.9L76 0 94 0.9Z' />
             <Circle cx={-94} r={1.5} />
             <Circle cx={94} r={1.5} />
           </G>
         </Svg>
       </Animated.View>
-      <View style={styles.geometry}>
+      <MaskedView
+        style={styles.geometry}
+        maskElement={
+          <LinearGradient
+            style={styles.mask}
+            colors={['#000000', '#000000', '#00000000']}
+            locations={[0, 0.58, 1]}
+            start={{ x: 0.5, y: 0 }}
+            end={{ x: 0.5, y: 1 }}
+            hue={false}
+          />
+        }
+      >
         <Animated.View style={stl(styles.ring, outer)}>
           <Svg {...ORBIT}>
             <G {...stroke}>
@@ -92,7 +89,7 @@ const Seal = observer(function Seal({ ring }: Props) {
               {RAYS.map(angle => (
                 <G key={angle} rotation={angle}>
                   <Path d='M-33.23 -33.23L0 -74 33.23 -33.23' opacity={0.32} />
-                  <Path d='M0 -68L2 -57 0 -53 -2 -57Z' fill={gold} stroke='none' opacity={0.5} />
+                  <Path d='M0 -68L2 -57 0 -53 -2 -57Z' fill={color} stroke='none' opacity={0.5} />
                 </G>
               ))}
             </G>
@@ -105,7 +102,7 @@ const Seal = observer(function Seal({ ring }: Props) {
               <G key={angle} rotation={angle}>
                 <G y={-82}>
                   <Circle {...stroke} r={6} opacity={0.48} />
-                  <Path d={SPARK} fill={gold} opacity={0.72} />
+                  <Path d={SPARK} fill={color} opacity={0.72} />
                 </G>
               </G>
             ))}
@@ -113,7 +110,7 @@ const Seal = observer(function Seal({ ring }: Props) {
           <Animated.View style={stl(styles.ring, light)}>
             <Svg {...ORBIT}>
               {[0, 180].map(angle => (
-                <G key={angle} rotation={angle} fill={gold}>
+                <G key={angle} rotation={angle} fill={color}>
                   <G {...stroke} strokeLinecap='round'>
                     <Path d='M-41 -71.01A82 82 0 0 1 0 -82' opacity={0.35} />
                     <Path d='M-22.6 -78.82A82 82 0 0 1 0 -82' strokeWidth={1.5} opacity={0.55} />
@@ -130,12 +127,12 @@ const Seal = observer(function Seal({ ring }: Props) {
             </Svg>
           </Animated.View>
         </Animated.View>
-      </View>
+      </MaskedView>
     </View>
   )
 })
 
-function Auth({ ring }: Props) {
+function Auth({ ring, gemClock }: Props) {
   const { $, navigation } = useStore<Ctx>()
   const styles = memoStyles()
   const { nickname, avatar } = $.userInfo
@@ -146,8 +143,8 @@ function Auth({ ring }: Props) {
 
   return (
     <View style={styles.profile}>
-      <View style={styles.portrait}>
-        <Seal ring={ring} />
+      <View style={stl(styles.portrait, gemClock && styles.gemPortrait)}>
+        {gemClock ? <Gem gemClock={gemClock} /> : <Seal ring={ring} />}
         <Avatar
           key={src}
           src={src}
@@ -183,7 +180,11 @@ function Auth({ ring }: Props) {
             {systemStore.advance ? '高级会员' : '普通会员'}
           </Text>
         </Touchable>
-        {!!status && <Text style={styles.silver} size={12}>·　{status}</Text>}
+        {!!status && (
+          <Text style={styles.silver} size={12}>
+            ·　{status}
+          </Text>
+        )}
         <Authorize />
       </Flex>
     </View>

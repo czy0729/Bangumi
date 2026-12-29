@@ -6,14 +6,23 @@
  */
 import { flexStyle } from '@components'
 import { _ } from '@stores'
-import { CONTROL, SPACE, heroStyles } from '@tinygrail/ui'
+import { COLOR_HERO_ACCENT, CONTROL, SPACE, heroStyles } from '@tinygrail/ui'
 
 export const memoStyles = _.memoStyles(() => ({
   ...heroStyles(),
-  placeholder: { opacity: 0 },
+  total: { color: _.select(...COLOR_HERO_ACCENT), fontVariant: ['tabular-nums'] },
+  change: {
+    position: 'absolute',
+    top: '100%',
+    left: 0,
+    right: 0,
+    marginTop: -SPACE.inline
+  },
   actions: {
     ...flexStyle({ justify: 'center' }),
-    paddingHorizontal: SPACE.row
+    paddingHorizontal: SPACE.row,
+    marginTop: -SPACE.inline,
+    gap: SPACE.wide
   },
   action: { ...flexStyle(), gap: SPACE.inline, minHeight: CONTROL.regular }
 }))

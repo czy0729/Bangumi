@@ -14,14 +14,19 @@ import { OUTLINES } from './ds'
 
 import type { Props } from './types'
 
-function GrailGlyph({ name, size = HEADER_ICON.size, color = _.colorTinygrailPlain }: Props) {
+function GrailGlyph({
+  name,
+  size = HEADER_ICON.size,
+  color = _.colorTinygrailPlain,
+  strokeWidth = 1.9
+}: Props) {
   return (
     <Svg width={size} height={size} viewBox='0 0 24 24' pointerEvents='none'>
       <Path
         d={OUTLINES[name]}
         fill='none'
         stroke={color}
-        strokeWidth={1.9}
+        strokeWidth={strokeWidth}
         strokeLinejoin='round'
         strokeLinecap='round'
       />

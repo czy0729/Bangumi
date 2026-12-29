@@ -2,7 +2,9 @@
  * @Author: czy0729
  * @Date: 2019-07-13 14:00:59
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-19 08:50:18
+ * @Last Modified time: 2026-12-30 03:16:00
+ *
+ * 系统设置初始值
  */
 import {
   IOS,
@@ -210,6 +212,30 @@ export const INIT_SETTING = {
 
   /** 小圣杯首页圆环动画 */
   tinygrailRingAnimation: false,
+
+  /** 小圣杯首页白天场景 */
+  tinygrailDayScene: 'white' as
+    | 'white'
+    | 'snow'
+    | 'lake'
+    | 'wheat'
+    | 'sakura'
+    | 'windmill'
+    | 'meadow'
+    | 'hanaikada'
+    | 'sunflower'
+    | 'afterSchool',
+
+  /** 小圣杯首页夜间场景 */
+  tinygrailNightScene: 'ink' as
+    | 'ink'
+    | 'gold'
+    | 'summer'
+    | 'rain'
+    | 'aurora'
+    | 'prayer'
+    | 'tsukuyomi'
+    | 'cosmonaut',
 
   /** 小圣杯自动播放精炼烟花 */
   tinygrailFireworks: true,
@@ -445,6 +471,9 @@ export const INIT_SETTING = {
 
   /** 猜你喜欢显示已收藏条目 */
   likeCollected: true,
+
+  /** 主 Tab 分组工具栏与悬浮导航 (Android) */
+  navigationRedesign: false,
 
   /** 启用毛玻璃布局 (android) */
   androidBlur: WEB,

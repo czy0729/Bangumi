@@ -2,11 +2,13 @@
  * @Author: czy0729
  * @Date: 2022-11-07 14:24:31
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-23 11:35:00
+ * @Last Modified time: 2026-12-30 03:45:14
+ *
+ * 小圣杯首页菜单项样式
  */
 import { flexStyle } from '@components'
 import { _ } from '@stores'
-import { CONTROL, SPACE, cardStyle } from '@tinygrail/ui'
+import { COLOR_MENU_CARD, COLOR_MENU_SHADOW, CONTROL, SPACE, cardStyle } from '@tinygrail/ui'
 
 export const memoStyles = _.memoStyles(() => {
   const cell = {
@@ -24,15 +26,21 @@ export const memoStyles = _.memoStyles(() => {
       minWidth: 0,
       minHeight: _.window.height < 720 ? CONTROL.touch : CONTROL.hero,
       justifyContent: 'center',
-      paddingHorizontal: SPACE.block
+      paddingHorizontal: SPACE.block,
+      backgroundColor: _.select(...COLOR_MENU_CARD),
+      shadowColor: _.select(...COLOR_MENU_SHADOW),
+      shadowOpacity: _.select(0.08, 0),
+      shadowRadius: 10,
+      shadowOffset: { width: 0, height: 4 },
+      elevation: _.select(1, 0)
     },
     watermark: {
+      justifyContent: 'center',
       position: 'absolute',
       top: 0,
+      right: -SPACE.inline,
       bottom: 0,
-      right: SPACE.inline,
-      justifyContent: 'center',
-      opacity: _.select(0.13, 0.18)
+      opacity: _.select(0.08, 0.1)
     }
   }
 })

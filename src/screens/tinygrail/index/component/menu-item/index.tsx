@@ -50,7 +50,12 @@ function MenuItem(props: Props) {
       accessibilityLabel={title}
     >
       <View style={styles.watermark} pointerEvents='none' accessible={false}>
-        <GrailGlyph name={props.icon} size={40} color={_.colorTinygrailPrimary} />
+        <GrailGlyph
+          name={props.icon}
+          size={38}
+          color={_.colorTinygrailPrimary}
+          strokeWidth={1.75}
+        />
       </View>
       <Text
         type='tinygrailPlain'

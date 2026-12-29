@@ -19,7 +19,7 @@ const wait = (timeout: number) => {
   })
 }
 
-function ScrollView({ onRefresh, children, ...scrollProps }: Props) {
+function ScrollView({ onRefresh, onRefreshEnd, children, ...scrollProps }: Props) {
   const [refreshing, setRefreshing] = useState(false)
 
   const handleRefreshCallback = useCallback(async () => {
@@ -32,9 +32,10 @@ function ScrollView({ onRefresh, children, ...scrollProps }: Props) {
       wait(2000).then(() => {
         setRefreshing(false)
         feedback(true)
+        onRefreshEnd?.()
       })
     }
-  }, [onRefresh])
+  }, [onRefresh, onRefreshEnd])
 
   return (
     <ScrollViewComp

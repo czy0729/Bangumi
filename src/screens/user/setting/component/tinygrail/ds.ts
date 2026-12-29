@@ -29,8 +29,9 @@ export const TEXTS = {
     information: '小圣杯页面中的角色头像显示为圆形，关闭后使用圆角方形'
   },
   tinygrailRingAnimation: {
-    hd: '首页圆环动画',
-    information: '星轨缓慢转动，偶有流星划过顶部背景。系统开启「减少动态效果」时保持静止'
+    hd: '首页动画',
+    information: '控制首页场景和圆环动画。系统开启「减少动态效果」时保持静止',
+    search: '首页圆环动画'
   },
   tinygrailFireworksMode: {
     hd: '烟花效果',

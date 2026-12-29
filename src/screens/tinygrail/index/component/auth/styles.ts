@@ -8,7 +8,7 @@ import { _ } from '@stores'
 import { SPACE, heroStyles } from '@tinygrail/ui'
 
 const PORTRAIT_SIZE = 76
-const SEAL_TOP = 106
+const SEAL_TOP = 136
 
 export const memoStyles = _.memoStyles(() => ({
   ...heroStyles(),
@@ -20,6 +20,8 @@ export const memoStyles = _.memoStyles(() => ({
     justifyContent: 'center',
     alignItems: 'center'
   },
+  gemPortrait: { height: SEAL_TOP + PORTRAIT_SIZE / 2, marginTop: 0 },
+  gem: { position: 'absolute', top: 0, left: (PORTRAIT_SIZE - 120) / 2 },
   seal: {
     position: 'absolute',
     top: -102,
@@ -28,17 +30,21 @@ export const memoStyles = _.memoStyles(() => ({
     justifyContent: 'center'
   },
   ring: { position: 'absolute' },
-  // 旋转图层止于圆心下方 36，留出昵称区域。
+  // 旋转图层底部渐隐，止于圆心下方 36，留出昵称区域。
   geometry: {
     position: 'absolute',
     top: 32,
     left: 32,
     width: 216,
-    height: 144,
-    overflow: 'hidden'
+    height: 144
   },
+  mask: { width: 216, height: 144 },
   controls: { position: 'absolute', top: 0, left: -SPACE.row, right: -SPACE.row },
   back: { marginRight: SPACE.inline },
-  name: { color: _.isDark ? '#ffffff' : _.colorTinygrailPlain, maxWidth: '100%', marginTop: SPACE.inline },
+  name: {
+    color: _.isDark ? '#ffffff' : _.colorTinygrailPlain,
+    maxWidth: '100%',
+    marginTop: SPACE.inline
+  },
   meta: { gap: SPACE.row, minHeight: SPACE.wide }
 }))

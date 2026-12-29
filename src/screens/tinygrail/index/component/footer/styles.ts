@@ -6,16 +6,22 @@
  */
 import { _ } from '@stores'
 
-export const styles = _.create({
-  touch: {
-    paddingTop: _.xs,
-    paddingHorizontal: _.xs,
-    paddingBottom: _.md,
-    borderRadius: _.radiusXs,
-    overflow: 'hidden'
-  },
-  split: {
-    paddingTop: _.xs,
-    paddingBottom: _.md
+export const memoStyles = _.memoStyles(() => {
+  const color = _.colorTinygrailIcon
+  return {
+    touch: {
+      paddingTop: _.xs,
+      paddingHorizontal: _.xs,
+      paddingBottom: _.md,
+      borderRadius: _.radiusXs,
+      overflow: 'hidden'
+    },
+    text: { color, opacity: 0.72 },
+    split: {
+      color,
+      opacity: 0.72,
+      paddingTop: _.xs,
+      paddingBottom: _.md
+    }
   }
 })

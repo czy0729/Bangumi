@@ -10,9 +10,19 @@ import type { ViewStyle, WithViewStyles } from '@types'
 
 export type Props = PropsWithChildren<
   WithViewStyles<
-    Pick<ScrollViewProps, 'forwardRef' | 'onScroll' | 'onScrollBeginDrag' | 'onMomentumScrollEnd'> & {
+    Pick<
+      ScrollViewProps,
+      | 'forwardRef'
+      | 'alwaysBounceVertical'
+      | 'onScroll'
+      | 'onScrollBeginDrag'
+      | 'onScrollEndDrag'
+      | 'onMomentumScrollEnd'
+    > & {
       contentContainerStyle?: ViewStyle
       onRefresh?: () => void
+      /** 刷新指示器收起时的回调 */
+      onRefreshEnd?: () => void
     }
   >
 >

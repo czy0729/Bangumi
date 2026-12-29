@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-20 21:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-26 17:00:00
+ * @Last Modified time: 2026-12-30 03:45:14
  *
  * 小圣杯 UI 设计常量
  */
@@ -99,6 +99,12 @@ export const COLOR_ACCENT = ['#915200', '#ffce80'] as const
 /** 首页主卡金色 (浅色, 深色) */
 export const COLOR_HERO_GOLD = ['#915200', '#ffd6ae'] as const
 
+/** 首页总资产、光环与播放控件 */
+export const COLOR_HERO_ACCENT = ['#46566a', COLOR_HERO_GOLD[1]] as const
+
+/** 金沙颗粒色 (浅色, 深色) */
+export const COLOR_HERO_SAND = ['#a26a22', '#ffd6ae'] as const
+
 /** 分割线色 (浅色, 深色) */
 export const COLOR_LINE = ['#dfe4eb', '#2a3a53'] as const
 
@@ -128,6 +134,12 @@ export const COVER_SHADE_TEXT = '#ffffff'
 
 /** 卡片底色 (浅色, 深色) */
 export const COLOR_CARD = ['#ffffff', '#162234'] as const
+
+/** 首页菜单卡片底色 (浅色, 深色) */
+export const COLOR_MENU_CARD = ['rgba(255, 255, 255, 0.86)', 'rgba(22, 34, 52, 0.9)'] as const
+
+/** 首页菜单卡片阴影色 (浅色, 深色) */
+export const COLOR_MENU_SHADOW = ['#1f3b6d', '#000000'] as const
 
 /** 批量选择行底色 (浅色, 深色) */
 export const COLOR_SELECTED = ['#fff4f7', '#2b263d'] as const
@@ -161,7 +173,7 @@ export const HEADER_ICON = {
     sacrifice: 22,
     kline: 22,
     deal: 22,
-    starLogs: 22,
+    starLogs: 18,
     'md-grid-view': 18,
     'md-menu': 21,
     'md-menu-open': 21,

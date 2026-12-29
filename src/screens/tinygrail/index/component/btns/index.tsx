@@ -6,11 +6,10 @@
  */
 import { useCallback, useMemo, useRef } from 'react'
 import { observer } from 'mobx-react'
-import { Button, Flex, Iconfont, Touchable } from '@components'
+import { Button, Flex, Iconfont } from '@components'
 import { Popover } from '@_'
 import { _, tinygrailStore, useStore } from '@stores'
 import { confirm } from '@utils'
-import { t } from '@utils/fetch'
 import { GrailHeaderIcon } from '@tinygrail/ui'
 import { memoStyles } from './styles'
 
@@ -56,18 +55,6 @@ function Btns() {
 
   return (
     <>
-      <Touchable
-        accessibilityRole='button'
-        accessibilityLabel='人物搜索'
-        onPress={() => {
-          navigation.push('TinygrailSearch')
-          t('小圣杯.跳转', { to: 'TinygrailSearch', title: '人物搜索' })
-        }}
-      >
-        <Flex style={styles.btn} justify='center'>
-          <Iconfont name='md-search' color={_.colorTinygrailPlain} size={20} />
-        </Flex>
-      </Touchable>
       <Popover data={menuData} onSelect={handleSelect}>
         <Flex style={styles.btn} justify='center'>
           <Iconfont name='md-menu' color={_.colorTinygrailPlain} size={20} />

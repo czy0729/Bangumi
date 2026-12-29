@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AccessibilityInfo } from 'react-native'
 import {
+  useAnimatedProps,
   useAnimatedStyle,
   useDerivedValue,
   useFrameCallback,
@@ -68,12 +69,25 @@ function reveal(time: number, start: number, end: number) {
   return 1 - (1 - t) ** 3
 }
 
+export function useGemSheen(clock: ReturnType<typeof useRingAnimation>['clock']) {
+  const progress = useDerivedValue(() => {
+    const elapsed = (clock.value % 12500) - 4600
+    return elapsed > 0 && elapsed < 1450 ? elapsed / 1450 : 0
+  })
+  return useAnimatedProps(() => {
+    const t = progress.value
+    return { strokeDashoffset: 420 - 360 * t, opacity: Math.sin(Math.PI * t) * 0.36 }
+  })
+}
+
 export function useRingAnimation(enabled: boolean) {
   const active = useActive()
   const initialReduceMotion = useReducedMotion()
   const [reduceMotion, setReduceMotion] = useState(initialReduceMotion)
   const allowed = enabled && !reduceMotion
   const visited = useRef(false)
+  const wasAllowed = useRef(allowed)
+  const replay = useRef(false)
   const entry = useSharedValue(allowed && !entered ? 0 : 1)
   const clock = useSharedValue(0)
   const phase = useDerivedValue(() => ((clock.value % CYCLE) / CYCLE) * TAU)
@@ -113,17 +127,30 @@ export function useRingAnimation(enabled: boolean) {
   const frame = useFrameCallback(tick, false)
 
   useEffect(() => {
-    if (active && !visited.current) {
+    if (allowed && !wasAllowed.current) replay.current = true
+    wasAllowed.current = allowed
+    if (!allowed) {
+      replay.current = false
+      clock.value = 0
+      entry.value = 1
+      return
+    }
+    if (!active) return
+    if (!visited.current) {
       visited.current = true
       if (entered) entry.value = 1
       entered = true
     }
-    if (!allowed) entry.value = 1
-    if (!active || !allowed) return
+    if (replay.current) {
+      replay.current = false
+      clock.value = 0
+      entry.value = 0
+      shower.value = firstShower
+    }
 
     frame.setActive(true)
     return () => frame.setActive(false)
-  }, [active, allowed, entry, frame])
+  }, [active, allowed, clock, entry, firstShower, frame, shower])
 
   const inner = useAnimatedStyle(() => {
     const open = reveal(entry.value, 0, 0.62)
@@ -177,7 +204,9 @@ export function useRingAnimation(enabled: boolean) {
     cover.value = { width, height }
   })
   const elapsed = useDerivedValue(() => Math.max(0, clock.value - shower.value.start))
-  const meteor = useAnimatedStyle(() => meteorStyle(elapsed.value, shower.value, cover.value, false))
+  const meteor = useAnimatedStyle(() =>
+    meteorStyle(elapsed.value, shower.value, cover.value, false)
+  )
   const companion = useAnimatedStyle(() =>
     meteorStyle(elapsed.value, shower.value, cover.value, true)
   )
@@ -189,5 +218,18 @@ export function useRingAnimation(enabled: boolean) {
     () => ({ outer, inner, orbit, light, glow }),
     [outer, inner, orbit, light, glow]
   )
-  return { ring: allowed ? ring : null, allowed, breath, meteors: [meteor, companion], onCoverLayout }
+  return {
+    /** 头像光环动画 */
+    ring,
+    /** 是否允许播放动画 */
+    allowed,
+    /** 首页共享时钟 */
+    clock,
+    /** 背景呼吸动画 */
+    breath,
+    /** 流星动画 */
+    meteors: [meteor, companion],
+    /** 封面布局回调 */
+    onCoverLayout
+  }
 }

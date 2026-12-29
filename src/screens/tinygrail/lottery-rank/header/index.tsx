@@ -37,7 +37,7 @@ function Header() {
     [$.updateUserStatus, status, userInfo?.username]
   )
 
-  return <TinygrailHeader title='刮刮乐日榜' hm={HM} headerRight={handleHeaderRight} />
+  return <TinygrailHeader title='对战日榜' hm={HM} headerRight={handleHeaderRight} />
 }
 
 export default observer(Header)

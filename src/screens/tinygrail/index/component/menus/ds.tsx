@@ -4,13 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-23 03:35:00
  */
-import type { Tool, TradeType } from './types'
-
-export const TRADES: { title: string; type: TradeType }[] = [
-  { title: '买单', type: 'bid' },
-  { title: '卖单', type: 'asks' },
-  { title: '拍卖', type: 'auction' }
-]
+import type { Tool } from './types'
 
 export const DISCOVER: Tool[] = [
   { title: '热门榜单', pathname: 'TinygrailOverview', icon: 'flame' },

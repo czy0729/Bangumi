@@ -12,4 +12,5 @@ export type Props = {
   name: GlyphName
   size?: number
   color?: string
+  strokeWidth?: number
 }

@@ -64,6 +64,14 @@
 - **交易方向**：夜间薄荷绿 `#7fccb7`（底 `#1d373d`）、玫瑰红 `#ce6175`（底 `#272539`）；**红绿不写死买卖**，由 [主题计算属性](../../src/stores/theme/computed.ts)随偏好成对切换前景与深度底，网页配色独立映射。交易按钮用 `bid` / `ask` 或 `_.colorBid` / `_.colorAsk`，实心按钮文字用 `_.colorTinygrailTradeInk`；涨跌幅复用 [quoteStyles()](../../src/screens/tinygrail/ui/quote.ts)，保留正负号。首页买卖单仅计数徽标用方向色，零单显示 `0`，拍卖只统计进行中；圣殿进度条按日夜成对取色（正常薄荷绿、预警柔金、危险珊瑚红、超额浅蓝），切涨跌色不反转资产健康 / 风险提示。
 - **布局基线**：内容列居中最大宽 `600`，屏宽 < `360` 时 `inset = 10`，否则 `12`；外层负责屏幕到卡片距离，标题 / 正文各自内缩一次，网格 / 表单 / 列表不再叠 `_.wind` 或 `ui.column`。卡片圆角 `18`；屏高 < `720` 时卡间距 `6`、操作标题最小高 `46`，否则 `9` / `50`。字号：角色名 `20/25`，经营标题 `16/22`，字段 `13/18`，摘要 `12/18`，辅助 `11–12`；每区块只放大一组关键数字，金额数量用 `tabular-nums` 同列右对齐。输入框高 `46`、圆角 `12`、字号 `16`，标签单位在框外；窄屏优先收起重复说明、换行次要字段，不截断金额、负号、单位或确认文案。所有页面滚动内容底部安全区统一 `paddingBottom: _.bottom`，不写固定 `SPACE.huge` 等常量。
 
+### 首页设置面板
+
+- **入口与边界**：[首页页脚](../../src/screens/tinygrail/index/component/footer/index.tsx)在「更多功能」右侧常驻「设置」，就地展开 [ActionSheet](../../src/screens/tinygrail/index/component/options/index.tsx)。封面只保留播放 / 暂停快捷操作。小圣杯总开关仅在客户端全局设置中提供，首页面板不展示、不修改该开关。
+- **场景画廊**：白天、夜间独立选择和保存。每个场景配一幅 [2:1 静态缩略图](../../src/screens/tinygrail/index/component/options/scenery.tsx)，使用对应场景的配色和标志性景物，不挂载场景动画。每组最多三列，随容器宽度和字号减列，名称放在画面下方，不用文字按钮代替预览。
+- **预览卡与单选**：能直观展示差异的偏好用等宽双列 [预览卡](../../src/screens/tinygrail/index/component/options/gallery.tsx)，上图下文，参考[每日放送](../../src/screens/discovery/calendar/component/options/choice.tsx)。卡内用[静态骨架图](../../src/screens/tinygrail/index/component/options/preview.tsx)：灰块和短线模拟列表，头像只变轮廓，烟花只变线束与圆点，涨跌色仅在方向标记上使用交易配色。无视觉差异的选项用普通单选，不做行内小卡片。
+- **选中态**：场景和偏好卡沿用传统设置的 `1px` 绿色细框（`_.colorSuccess`），选中文字加粗，不叠加彩底、角标或文字变色。整张卡按 `radio` 响应，点选即生效，不关闭面板。
+- **常规设置**：`COLOR_CARD` 面板底，独立开关和快捷入口沿用左标题、右操作的设置行。受控 `Switch` 的作用范围放在标题下。进度页快捷入口直接复用 [CustomBtn](../../src/screens/user/setting/component/home/custom-btn/index.tsx) 的三项布局、圆角外框和选择面板。
+
 ## 4. 常见组件
 
 `Grail*`、`Temple*` 从 `@tinygrail/ui` 引入，各目录独立维护 `index.tsx` / `styles.ts` / `types.ts`；`Progress`、`ItemTemple` 仍在 `_/`，旧入口仅转发。**可拖动数量用 `GrailSlider`，只读圣殿资产用 `Progress`**；两者均纯色轨道，仅滑条带把手和刻度。细节以源码为准。
