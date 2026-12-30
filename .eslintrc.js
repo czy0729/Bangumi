@@ -51,6 +51,44 @@ module.exports = {
   },
   overrides: [
     {
+      files: [
+        'src/screens/{user,rakuen}/setting/component/**/*.tsx',
+        'src/screens/{home,discovery,user}/*/component/options/**/*.tsx',
+        'src/screens/user/{smb/component/config,origin-setting/component/cloud}/**/*.tsx'
+      ],
+      excludedFiles: [
+        '**/__tests__/**',
+        '**/*.stories.tsx',
+        '**/setting/component/track/**',
+        '**/setting/component/worker/{input-item,log-console,ping-button}/**',
+        '**/setting/component/{history,media,lasttime}/**',
+        '**/setting/component/home/custom-btn/**',
+        '**/setting/component/subject/split-styles/**',
+        '**/options/bfs/**'
+      ],
+      rules: {
+        'no-restricted-syntax': [
+          'error',
+          {
+            selector: 'JSXOpeningElement[name.name=/^(Text|Highlight)$/]:not(JSXElement[openingElement.name.object.name="ItemSettingBlock"][openingElement.name.property.name="Item"] JSXOpeningElement)',
+            message: '设置文字使用 SettingText 的语义层级，只有效果预览保留自绘文字。'
+          },
+          {
+            selector: 'JSXOpeningElement[name.name="SegmentedControl"]',
+            message: '设置行使用 ItemSettingSegmented。'
+          },
+          {
+            selector: 'JSXOpeningElement[name.name="Switch"] > JSXAttribute[name.name="style"]',
+            message: '设置开关使用 ItemSetting switchRow 的统一布局。'
+          },
+          {
+            selector: 'JSXOpeningElement[name.name=/^(ItemSetting|ItemSettingBlock|SettingText|ItemSettingSegmented)$/] > JSXAttribute[name.name=/^(hdSize|size|titleSize|informationSize|bold|lineHeight|fontStyle)$/]',
+            message: '由设置组件按层级决定排版，不传自定义字号、字重或行高。'
+          }
+        ]
+      }
+    },
+    {
       files: ['**/__tests__/**', '**/*.test.ts', '**/*.test.tsx', '**/*.spec.ts', '**/*.spec.tsx'],
       env: {
         jest: true,

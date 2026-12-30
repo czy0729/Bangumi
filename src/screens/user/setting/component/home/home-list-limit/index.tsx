@@ -2,13 +2,11 @@
  * @Author: czy0729
  * @Date: 2024-04-24 09:25:22
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-18 23:32:13
+ * @Last Modified time: 2026-12-30 07:31:27
  */
 import { observer } from 'mobx-react'
-import { Text } from '@components'
 import { ItemSetting } from '@_'
-import { _, systemStore } from '@stores'
-import { stl } from '@utils'
+import { systemStore } from '@stores'
 import { TEXTS } from '../ds'
 import { IconListCount } from '../../icons'
 
@@ -18,13 +16,8 @@ import type { WithFilterProps } from '../../../types'
 function HomeListLimit({ filter }: WithFilterProps) {
   return (
     <ItemSetting
-      style={stl(_.mt.sm, _.mb.md)}
       icon={<IconListCount />}
-      ft={
-        <Text style={_.mt.md} size={13} bold>
-          {systemStore.advance ? '当前 300 项' : '当前 100 项'}
-        </Text>
-      }
+      ft={systemStore.advance ? '当前 300 项' : '当前 100 项'}
       information={systemStore.advance ? '普通用户 100，网页版 25' : '高级用户 300，网页版 25'}
       filter={filter}
       {...TEXTS.homeListLimit}

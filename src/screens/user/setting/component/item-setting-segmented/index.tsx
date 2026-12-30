@@ -2,14 +2,13 @@
  * @Author: czy0729
  * @Date: 2025-04-11 16:32:54
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-04-12 19:09:31
+ * @Last Modified time: 2026-12-30 07:33:44
  */
 import React, { useCallback, useMemo } from 'react'
 import { observer } from 'mobx-react'
-import { Heatmap, SegmentedControl } from '@components'
-import { ItemSetting } from '@_'
+import { Heatmap } from '@components'
+import { ItemSetting, ItemSettingSegmented as Segmented } from '@_'
 import { t } from '@utils/fetch'
-import commonStyles from '../../styles'
 import { useAsyncSetSetting } from '../../hooks'
 import { getYuqueThumbs } from '../../utils'
 
@@ -45,10 +44,8 @@ function ItemSettingSegmented<T extends SetSettingKeys>({
 
   const elFt = useMemo(
     () => (
-      <SegmentedControl
-        style={commonStyles.segmentedControl}
+      <Segmented
         values={memoValues}
-        size={12}
         selectedIndex={values.findIndex(item => item.value === value)}
         onValueChange={handleSyncPress}
       />

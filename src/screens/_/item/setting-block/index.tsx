@@ -2,14 +2,17 @@
  * @Author: czy0729
  * @Date: 2022-01-19 06:36:33
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-05-31 09:14:36
+ * @Last Modified time: 2026-12-30 19:00:00
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Component, Flex, Highlight, Iconfont, Touchable } from '@components'
+import { Component, Flex, Iconfont, Touchable } from '@components'
 import { _ } from '@stores'
 import { navigationReference, open, showImageViewer, stl } from '@utils'
 import { WEB } from '@constants'
+import SettingText from '../setting/text'
+import Chip from './chip'
+import Filters, { Section } from './filters'
 import Item from './item'
 import { memoStyles } from './styles'
 
@@ -23,14 +26,14 @@ const ItemSettingBlock: IItemSettingBlock = observer(
     icon,
     title,
     information,
-    informationType = 'sub',
-    size = WEB ? 13 : 14,
     filter,
     sub,
     subStyle,
     thumb,
     url,
     align,
+    compact,
+    vertical,
     children
   }) => {
     if (!show) return null
@@ -46,9 +49,9 @@ const ItemSettingBlock: IItemSettingBlock = observer(
         {!!title && (
           <Flex>
             {!!icon && <View style={_.mr.sm}>{icon}</View>}
-            <Highlight type='title' size={size} bold value={filter}>
+            <SettingText role={sub ? 'subheading' : 'heading'} filter={filter}>
               {title}
-            </Highlight>
+            </SettingText>
             {!!thumb && (
               <Touchable
                 style={styles.icon}
@@ -84,18 +87,17 @@ const ItemSettingBlock: IItemSettingBlock = observer(
           </Flex>
         )}
         {!!information && (
-          <Highlight
-            style={_.mt.xs}
-            type={informationType}
-            size={12}
-            lineHeight={14}
-            value={filter}
-            selectable
-          >
-            {information}
-          </Highlight>
+          <View style={_.mt.xs}>
+            <SettingText role='description' filter={filter} selectable>
+              {information}
+            </SettingText>
+          </View>
         )}
-        <Flex style={_.mt.md} align={align}>
+        <Flex
+          direction={vertical ? 'column' : 'row'}
+          style={stl(_.mt.md, compact ? styles.compact : styles.choices)}
+          align={align ?? 'stretch'}
+        >
           {children}
         </Flex>
       </Component>
@@ -104,6 +106,9 @@ const ItemSettingBlock: IItemSettingBlock = observer(
 )
 
 ItemSettingBlock.Item = Item
+ItemSettingBlock.Chip = Chip
+ItemSettingBlock.Filters = Filters
+ItemSettingBlock.Section = Section
 
 export { ItemSettingBlock }
 export default ItemSettingBlock

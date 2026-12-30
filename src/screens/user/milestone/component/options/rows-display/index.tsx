@@ -7,13 +7,11 @@
  * 列表展示设置行
  */
 import { observer } from 'mobx-react'
-import { SegmentedControl, Touchable } from '@components'
-import { ItemSetting } from '@_'
+import { Touchable } from '@components'
+import { ItemSetting, ItemSettingSegmented } from '@_'
 import { systemStore, useStore } from '@stores'
 import { info } from '@utils'
 import { LIMIT, NUM_COLUMNS, NUMBER_OF_LINES, SUB_TITLE } from '../../../ds'
-import { SEGMENTED_WIDTH } from '../ds'
-import { styles } from '../styles'
 import SwitchRow from '../switch-row'
 
 import type { Ctx } from '../../../types'
@@ -48,14 +46,7 @@ function RowsDisplay() {
     <ItemSetting
       hd='列数'
       ft={
-        <SegmentedControl
-          style={[
-            styles.segmentedControl,
-            {
-              width: SEGMENTED_WIDTH * NUM_COLUMNS.length
-            }
-          ]}
-          size={12}
+        <ItemSettingSegmented
           values={NUM_COLUMNS}
           selectedIndex={NUM_COLUMNS.findIndex(item => numColumns === Number(item))}
           onValueChange={label => $.setOptions('numColumns', Number(label))}
@@ -67,14 +58,7 @@ function RowsDisplay() {
     <ItemSetting
       hd='标题行数'
       ft={
-        <SegmentedControl
-          style={[
-            styles.segmentedControl,
-            {
-              width: SEGMENTED_WIDTH * NUMBER_OF_LINES.length
-            }
-          ]}
-          size={12}
+        <ItemSettingSegmented
           values={NUMBER_OF_LINES}
           selectedIndex={NUMBER_OF_LINES.findIndex(
             item => numberOfLines === (item === '无' ? 0 : Number(item))
@@ -98,14 +82,7 @@ function RowsDisplay() {
       hd='第二行'
       information='时间为收藏条目的时间，评分为您的打分，描述可能为作者或艺术家'
       ft={
-        <SegmentedControl
-          style={[
-            styles.segmentedControl,
-            {
-              width: SEGMENTED_WIDTH * SUB_TITLE.length
-            }
-          ]}
-          size={12}
+        <ItemSettingSegmented
           values={SUB_TITLE}
           selectedIndex={SUB_TITLE.findIndex(item => subTitle === item)}
           onValueChange={label => $.setOptions('subTitle', label)}
@@ -115,14 +92,7 @@ function RowsDisplay() {
   )
 
   const elExtraComponent = (
-    <SegmentedControl
-      style={[
-        styles.segmentedControl,
-        {
-          width: SEGMENTED_WIDTH * SUB_TITLE.length
-        }
-      ]}
-      size={12}
+    <ItemSettingSegmented
       values={SUB_TITLE}
       selectedIndex={SUB_TITLE.findIndex(item => extraTitle === item)}
       enabled={advance}
@@ -156,14 +126,7 @@ function RowsDisplay() {
     <ItemSetting
       hd='显示条目数'
       ft={
-        <SegmentedControl
-          style={[
-            styles.segmentedControl,
-            {
-              width: SEGMENTED_WIDTH * LIMIT.length
-            }
-          ]}
-          size={12}
+        <ItemSettingSegmented
           values={LIMIT}
           selectedIndex={LIMIT.findIndex(item => limit === (item === '不限' ? 0 : Number(item)))}
           onValueChange={label => $.setOptions('limit', label === '不限' ? 0 : Number(label))}

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-28 23:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-28 23:00:00
+ * @Last Modified time: 2026-12-30 19:00:00
  *
  * 关联系列年份与工具栏设置
  */
@@ -28,7 +28,14 @@ const Content = observer(function Content({ $ }: Pick<Ctx, '$'>) {
       <ItemSetting
         switchRow
         hd='固定工具栏'
-        ft={<Switch checked={pending ?? $.state.fixed} onChange={$.setFixed} />}
+        ft={
+          <Switch
+            accessibilityLabel='固定工具栏'
+            testID='series.fixed'
+            checked={pending ?? $.state.fixed}
+            onChange={$.setFixed}
+          />
+        }
       />
     </>
   )

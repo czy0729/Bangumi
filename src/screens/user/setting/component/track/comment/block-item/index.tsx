@@ -2,13 +2,13 @@
  * @Author: czy0729
  * @Date: 2026-05-05 04:55:01
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-12 03:25:30
+ * @Last Modified time: 2026-12-30 07:33:44
  */
 import { useCallback, useState } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, flexStyle, Iconfont, Input, Text, Touchable } from '@components'
-import { UserStatusAvatar } from '@_'
+import { SettingText, UserStatusAvatar } from '@_'
 import { _, subjectStore, systemStore, usersStore, userStore } from '@stores'
 import { confirm, info, stl, titleCase } from '@utils'
 import { useNavigation } from '@utils/hooks'
@@ -54,9 +54,7 @@ function BlockItem({ item, setFalse }: Props) {
   return (
     <View style={styles.container}>
       <Block style={styles.block}>
-        <Text type='sub' size={13} bold>
-          {item.title}
-        </Text>
+        <SettingText role='subheading'>{item.title}</SettingText>
 
         <View style={_.mt.xs}>
           {value.length ? (

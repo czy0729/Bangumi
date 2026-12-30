@@ -20,10 +20,9 @@ import {
   TEXT_SINGLE_DAY,
   TEXT_UNKNOWN_ONAIR
 } from '../../ds'
-import Choice from './choice'
+import DatePreview from './date-preview'
 
 import type { Ctx } from '../../types'
-import type { Props } from './types'
 
 const Content = observer(function Content({ $ }: Pick<Ctx, '$'>) {
   const pending = $.pendingOptions.get()
@@ -36,10 +35,11 @@ const Content = observer(function Content({ $ }: Pick<Ctx, '$'>) {
   useLayoutEffect(() => {
     if (pending) $.scheduleOptions(pending)
   }, [$, pending])
-  const handleSelect = useStableFn((kind: Props['kind']) => {
-    if (kind === 'week' || kind === 'day') $.setOption('singleDay', kind === 'day')
-    else $.setOption('layout', kind)
-  })
+
+  const handleWeek = useStableFn(() => $.setOption('singleDay', false))
+  const handleDay = useStableFn(() => $.setOption('singleDay', true))
+  const handleList = useStableFn(() => $.setOption('layout', 'list'))
+  const handleGrid = useStableFn(() => $.setOption('layout', 'grid'))
   const handleType = useStableFn((value: boolean) => $.setOption('type', value ? 'collect' : 'all'))
   const handleExpand = useStableFn((value: boolean) => $.setOption('expand', value))
   const handleLateNight = useStableFn((value: boolean) => $.setOption('lateNight', value))
@@ -47,17 +47,27 @@ const Content = observer(function Content({ $ }: Pick<Ctx, '$'>) {
   return (
     <>
       <ItemSettingBlock title='浏览方式'>
-        <Choice kind='week' title='整周平铺' active={!singleDay} onSelect={handleSelect} />
-        <Choice kind='day' title={TEXT_SINGLE_DAY} active={singleDay} onSelect={handleSelect} />
+        <ItemSettingBlock.Item
+          preview={<DatePreview singleDay={false} />}
+          title='整周平铺'
+          active={!singleDay}
+          onPress={handleWeek}
+        />
+        <ItemSettingBlock.Item
+          preview={<DatePreview singleDay />}
+          title={TEXT_SINGLE_DAY}
+          active={singleDay}
+          onPress={handleDay}
+        />
       </ItemSettingBlock>
       <ItemSettingBlock title='条目布局'>
         {LAYOUT_DS.map(({ key, title }) => (
-          <Choice
+          <ItemSettingBlock.Item
             key={key}
-            kind={key}
+            preview={key}
             title={title}
             active={layout === key}
-            onSelect={handleSelect}
+            onPress={key === 'list' ? handleList : handleGrid}
           />
         ))}
       </ItemSettingBlock>

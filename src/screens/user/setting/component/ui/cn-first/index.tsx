@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-04-19 04:31:05
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-24 06:26:48
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { observer } from 'mobx-react'
 import { Heatmap, Text } from '@components'
@@ -54,7 +54,6 @@ function CnFirst({ filter, sub = false }: Props) {
         </Text>
       </ItemSettingBlock.Item>
       <ItemSettingBlock.Item
-        style={_.ml.md}
         title='关闭'
         active={!value}
         filter={filter}

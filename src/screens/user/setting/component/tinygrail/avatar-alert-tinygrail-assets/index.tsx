@@ -2,14 +2,13 @@
  * @Author: czy0729
  * @Date: 2025-05-16 15:07:55
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-05-16 15:12:23
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { observer } from 'mobx-react'
 import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import { IconCoins } from '../../icons'
-import styles from '../../../styles'
 import { TEXTS } from '../ds'
 import { useAsyncSwitchSetting } from '../../../hooks'
 
@@ -21,10 +20,10 @@ function AvatarAlertTinygrailAssets({ filter }: WithFilterProps) {
 
   return (
     <ItemSetting
+      switchRow
       icon={<IconCoins />}
       ft={
         <Switch
-          style={styles.switch}
           accessibilityLabel={TEXTS.avatarAlertTinygrailAssets.hd}
           testID='avatarAlertTinygrailAssets'
           checked={value}

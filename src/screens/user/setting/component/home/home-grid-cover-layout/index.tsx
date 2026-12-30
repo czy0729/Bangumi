@@ -2,15 +2,14 @@
  * @Author: czy0729
  * @Date: 2024-04-24 08:18:25
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-04-24 08:42:41
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { observer } from 'mobx-react'
-import { Heatmap, SegmentedControl } from '@components'
-import { ItemSetting } from '@_'
+import { Heatmap } from '@components'
+import { ItemSetting, ItemSettingSegmented } from '@_'
 import { t } from '@utils/fetch'
 import { MODEL_SETTING_HOME_GRID_COVER_LAYOUT, SETTING_HOME_GRID_COVER_LAYOUT } from '@constants'
 import { IconShape } from '../../icons'
-import styles from '../../../styles'
 import { TEXTS } from '../ds'
 import { useAsyncSetSetting } from '../../../hooks'
 import { getYuqueThumbs } from '../../../utils'
@@ -25,9 +24,7 @@ function HomeGridCoverLayout({ filter }: WithFilterProps) {
     <ItemSetting
       icon={<IconShape />}
       ft={
-        <SegmentedControl
-          style={styles.segmentedControl}
-          size={12}
+        <ItemSettingSegmented
           values={SETTING_HOME_GRID_COVER_LAYOUT.map(({ label }) => label)}
           selectedIndex={SETTING_HOME_GRID_COVER_LAYOUT.findIndex(item => item.value === value)}
           onValueChange={label => {

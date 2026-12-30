@@ -2,17 +2,16 @@
  * @Author: czy0729
  * @Date: 2026-03-10 00:53:31
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-03-10 01:21:05
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { observer } from 'mobx-react'
-import { Heatmap, SegmentedControl } from '@components'
-import { ItemSetting } from '@_'
+import { Heatmap } from '@components'
+import { ItemSetting, ItemSettingSegmented } from '@_'
 import { t } from '@utils/fetch'
 import { TEXTS } from '../ds'
 import { useAsyncSetSetting } from '../../../hooks'
 import { IconResize } from '../../icons'
 import { DATA } from './ds'
-import { styles } from './styles'
 
 import type { WithFilterProps } from '../../../types'
 
@@ -24,9 +23,7 @@ function Live2DScale({ filter }: WithFilterProps) {
     <ItemSetting
       icon={<IconResize />}
       ft={
-        <SegmentedControl
-          style={styles.segmentedControl}
-          size={12}
+        <ItemSettingSegmented
           values={DATA}
           selectedIndex={DATA.findIndex(item => item === value)}
           onValueChange={label => {

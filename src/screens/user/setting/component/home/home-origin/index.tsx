@@ -2,14 +2,13 @@
  * @Author: czy0729
  * @Date: 2024-04-24 10:47:33
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-04-24 10:52:43
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { observer } from 'mobx-react'
-import { Heatmap, SegmentedControl } from '@components'
-import { ItemSetting } from '@_'
+import { Heatmap } from '@components'
+import { ItemSetting, ItemSettingSegmented } from '@_'
 import { t } from '@utils/fetch'
 import { IconMore } from '../../icons'
-import styles from '../../../styles'
 import { TEXTS, VALUES } from '../ds'
 import { useAsyncSetSetting } from '../../../hooks'
 import { getYuqueThumbs } from '../../../utils'
@@ -24,9 +23,7 @@ function HomeOrigin({ filter }: WithFilterProps) {
     <ItemSetting
       icon={<IconMore />}
       ft={
-        <SegmentedControl
-          style={styles.segmentedControl}
-          size={12}
+        <ItemSettingSegmented
           values={VALUES}
           selectedIndex={value === -1 ? 2 : value ? 0 : 1}
           onValueChange={label => {

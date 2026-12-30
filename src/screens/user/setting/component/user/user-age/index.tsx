@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2025-01-25 14:45:08
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-28 01:51:23
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { observer } from 'mobx-react'
 import { Flex, Heatmap, Text } from '@components'
@@ -57,7 +57,6 @@ function UserAge({ filter }: WithFilterProps) {
         </Text>
       </ItemSettingBlock.Item>
       <ItemSettingBlock.Item
-        style={_.ml.md}
         title='显示 A'
         active={userAge && userAgeType === 'year'}
         filter={filter}
@@ -83,7 +82,6 @@ function UserAge({ filter }: WithFilterProps) {
         </Flex>
       </ItemSettingBlock.Item>
       <ItemSettingBlock.Item
-        style={_.ml.md}
         title='显示 B'
         active={userAge && userAgeType === 'month'}
         filter={filter}

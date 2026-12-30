@@ -2,13 +2,12 @@
  * @Author: czy0729
  * @Date: 2024-04-24 13:42:06
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-24 18:25:43
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { observer } from 'mobx-react'
 import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
-import commonStyles from '../../../styles'
 import { TEXTS } from '../ds'
 import { useAsyncSwitchSetting } from '../../../hooks'
 import { IconTabLazy } from '../../icons'
@@ -21,10 +20,10 @@ function BottomTabLazy({ filter }: WithFilterProps) {
 
   return (
     <ItemSetting
+      switchRow
       icon={<IconTabLazy />}
       ft={
         <Switch
-          style={commonStyles.switch}
           accessibilityLabel={TEXTS.bottomTabLazy.hd}
           testID='bottomTabLazy'
           checked={value}

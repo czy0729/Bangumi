@@ -2,13 +2,12 @@
  * @Author: czy0729
  * @Date: 2024-04-20 20:24:10
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-24 21:50:17
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, Heatmap } from '@components'
 import { ItemSettingBlock } from '@_'
-import { _ } from '@stores'
 import { stl } from '@utils'
 import { t } from '@utils/fetch'
 import { useAsyncSetSetting } from '@utils/hooks'
@@ -55,14 +54,14 @@ function Transition({ filter }: WithFilterProps) {
         </Flex>
       </ItemSettingBlock.Item>
 
-      <ItemSettingBlock.Item style={_.ml.md} {...genItemProps('vertical')}>
+      <ItemSettingBlock.Item {...genItemProps('vertical')}>
         <Flex style={styles.container} direction='column' justify='center'>
           <View style={stl(styles.page, styles.pageVertical)} />
           <View style={stl(styles.page, styles.pageVertical, styles.pageCurrent)} />
         </Flex>
       </ItemSettingBlock.Item>
 
-      <ItemSettingBlock.Item style={_.ml.md} {...genItemProps('scale')}>
+      <ItemSettingBlock.Item {...genItemProps('scale')}>
         <Flex style={styles.container} justify='center'>
           <View style={styles.page} />
           <View style={stl(styles.page, styles.pageSlideFade)} />

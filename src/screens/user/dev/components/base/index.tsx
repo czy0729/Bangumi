@@ -8,9 +8,9 @@
  */
 import { NativeModules } from 'react-native'
 import { observer } from 'mobx-react'
-import { Switch, Text, Touchable } from '@components'
-import { IconTouchable, ItemSetting } from '@_'
-import { _, systemStore, userStore } from '@stores'
+import { Switch, Touchable } from '@components'
+import { IconTouchable, ItemSetting, SettingText } from '@_'
+import { systemStore, userStore } from '@stores'
 import { useNavigation, useStableFn } from '@utils/hooks'
 import { errorHandler } from '@utils/hooks/app-startup/useErrorHandlerAndroid.android'
 
@@ -40,7 +40,6 @@ function Base() {
       />
       {userStore.isDeveloper && (
         <ItemSetting
-          style={_.mt._sm}
           switchRow
           hd='Track Points'
           ft={
@@ -56,7 +55,6 @@ function Base() {
       )}
       {userStore.isDeveloper && (
         <ItemSetting
-          style={_.mt._sm}
           hd='Playground'
           ft={
             <IconTouchable
@@ -71,7 +69,6 @@ function Base() {
       )}
       {userStore.isDeveloper && (
         <ItemSetting
-          style={_.mt._sm}
           hd='错误上报分析'
           ft={
             <IconTouchable
@@ -85,7 +82,6 @@ function Base() {
         />
       )}
       <ItemSetting
-        style={_.mt._sm}
         hd='JS Exception Test'
         ft={
           <Touchable
@@ -93,14 +89,13 @@ function Base() {
               errorHandler(new Error('JS Exception Test'), true)
             }}
           >
-            <Text>一键猫叫</Text>
+            <SettingText role='action'>一键猫叫</SettingText>
           </Touchable>
         }
         withoutFeedback
       />
       {!!Restart?.testNativeCrash && (
         <ItemSetting
-          style={_.mt._sm}
           hd='Native Crash Test'
           ft={
             <Touchable
@@ -108,7 +103,7 @@ function Base() {
                 Restart.testNativeCrash?.()
               }}
             >
-              <Text>一键猫叫（原生）</Text>
+              <SettingText role='action'>一键猫叫（原生）</SettingText>
             </Touchable>
           }
           withoutFeedback

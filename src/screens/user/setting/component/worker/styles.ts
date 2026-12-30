@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-06-02 01:30:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-26 06:38:49
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { _ } from '@stores'
 
@@ -27,9 +27,5 @@ export const memoStyles = _.memoStyles(() => ({
     top: _.device(6, 10),
     right: _._wind,
     padding: 9
-  },
-  information: {
-    maxWidth: '100%',
-    marginTop: _.sm
   }
 }))

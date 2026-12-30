@@ -2,18 +2,17 @@
  * @Author: czy0729
  * @Date: 2024-04-25 03:51:53
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-28 03:18:44
+ * @Last Modified time: 2026-12-30 07:33:44
  */
 import { useCallback, useState } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Flex, Heatmap, Highlight, SegmentedControl, Text, Touchable } from '@components'
-import { ItemSetting } from '@_'
+import { Flex, Heatmap, Touchable } from '@components'
+import { ItemSetting, ItemSettingSegmented, SettingText } from '@_'
 import { subjectStore, systemStore } from '@stores'
 import { confirm, feedback } from '@utils'
 import { t } from '@utils/fetch'
 import { useMount } from '@utils/hooks'
-import commonStyles from '../../../styles'
 import { DATA, TEXTS, THUMBS, VALUES } from '../ds'
 import { getYuqueThumbs } from '../../../utils'
 import { IconLayout } from '../../icons'
@@ -41,9 +40,9 @@ function SubjectLayout({ filter }: WithFilterProps) {
     <>
       <Flex style={styles.layout}>
         <Flex.Item>
-          <Highlight type='sub' size={12} lineHeight={13} value={filter}>
+          <SettingText role='description' filter={filter}>
             {TEXTS.layout.text}
-          </Highlight>
+          </SettingText>
         </Flex.Item>
         <Touchable
           style={styles.touch}
@@ -60,9 +59,9 @@ function SubjectLayout({ filter }: WithFilterProps) {
             )
           }}
         >
-          <Text size={13} bold underline>
+          <SettingText role='action' underline>
             重置所有条目
-          </Text>
+          </SettingText>
         </Touchable>
       </Flex>
 
@@ -86,20 +85,9 @@ function SubjectLayout({ filter }: WithFilterProps) {
               information={customized ? `${customized} 个条目已单独设置` : undefined}
               ft={
                 item === 'showEp' || item === 'showComic' ? (
-                  <Text
-                    style={commonStyles.segmentedControl}
-                    type='sub'
-                    size={13}
-                    lineHeight={20}
-                    bold
-                    align='center'
-                  >
-                    此版块不支持隐藏
-                  </Text>
+                  '此版块不支持隐藏'
                 ) : (
-                  <SegmentedControl
-                    style={commonStyles.segmentedControl}
-                    size={12}
+                  <ItemSettingSegmented
                     values={VALUES}
                     selectedIndex={selectedIndex}
                     onValueChange={label => {

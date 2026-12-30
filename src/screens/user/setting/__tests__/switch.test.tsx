@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-28
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-28
+ * @Last Modified time: 2026-12-30 07:28:59
  *
  * 设置开关的目标值、权限校验与请求失效
  */
@@ -85,12 +85,13 @@ jest.mock('@components', () => ({
   ActionSheet: 'ActionSheet',
   Flex: 'Flex',
   Heatmap: 'Heatmap',
-  SegmentedControl: 'SegmentedControl',
   Touchable: 'Touchable',
   Text: 'Text'
 }))
 jest.mock('@_', () => ({
   BreathingLight: 'BreathingLight',
+  ItemSettingSegmented: 'ItemSettingSegmented',
+  SettingText: 'Text',
   ItemSetting: ({ ft, ...props }: { ft: ReactNode }) =>
     jest.requireActual<typeof import('react')>('react').createElement('View', props, ft)
 }))

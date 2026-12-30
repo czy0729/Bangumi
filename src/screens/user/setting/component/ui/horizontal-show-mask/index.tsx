@@ -2,14 +2,13 @@
  * @Author: czy0729
  * @Date: 2026-06-07 19:49:31
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-06-07 19:57:21
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { observer } from 'mobx-react'
 import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import { IconMask } from '../../icons'
-import commonStyles from '../../../styles'
 import { TEXTS } from '../ds'
 import { useAsyncSwitchSetting } from '../../../hooks'
 import { getYuqueThumbs } from '../../../utils'
@@ -22,10 +21,10 @@ function HorizontalShowMask({ filter }: WithFilterProps) {
 
   return (
     <ItemSetting
+      switchRow
       icon={<IconMask />}
       ft={
         <Switch
-          style={commonStyles.switch}
           accessibilityLabel={TEXTS.horizontalShowMask.hd}
           testID='horizontalShowMask'
           checked={value}

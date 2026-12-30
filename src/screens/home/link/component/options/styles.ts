@@ -6,26 +6,7 @@
  */
 import { _ } from '@stores'
 
-export const memoStyles = _.memoStyles(() => ({
-  container: {
-    paddingTop: _.md,
-    paddingHorizontal: _._wind
-  },
-  item: {
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-    marginTop: 10,
-    marginRight: 10,
-    backgroundColor: _.colorMainLight,
-    borderLeftWidth: 3,
-    borderColor: _.colorMainBorder,
-    borderRadius: 4
-  },
-  disabled: {
-    backgroundColor: _.colorBg,
-    borderColor: _.colorBorder,
-    opacity: 0.8
-  },
+export const styles = _.create({
   theme: {
     position: 'absolute',
     zIndex: 1,
@@ -41,16 +22,5 @@ export const memoStyles = _.memoStyles(() => ({
   notice: {
     marginTop: _.md,
     marginHorizontal: _._wind
-  },
-  switch: _.web(
-    {
-      marginRight: -4,
-      transform: [
-        {
-          scale: 0.8
-        }
-      ]
-    },
-    {}
-  )
-}))
+  }
+})

@@ -40,7 +40,7 @@ function Cloud({ isLogin, active, onToggle, onDownloaded }: Props) {
   return (
     <View style={_.mb.md}>
       {/* 同步设置 */}
-      <ItemSettingBlock style={styles.container} title='同步设置' size={20}>
+      <ItemSettingBlock style={styles.container} title='同步设置'>
         <ItemSettingBlock.Item
           icon='md-ios-share'
           iconStyle={styles.iconStyle}
@@ -49,7 +49,6 @@ function Cloud({ isLogin, active, onToggle, onDownloaded }: Props) {
           onPress={handleDownload}
         />
         <ItemSettingBlock.Item
-          style={_.ml.md}
           icon='md-ios-share'
           title='上传'
           information={isLogin ? undefined : `需${i18n.login()}`}
@@ -61,10 +60,10 @@ function Cloud({ isLogin, active, onToggle, onDownloaded }: Props) {
       <ItemSetting
         style={styles.item}
         contentStyle={styles.content}
+        switchRow
         hd='突出显示源头按钮'
         ft={
           <Switch
-            style={styles.switch}
             accessibilityLabel='突出显示源头按钮'
             testID='focusOrigin'
             checked={focusOrigin}
@@ -78,11 +77,11 @@ function Cloud({ isLogin, active, onToggle, onDownloaded }: Props) {
       <ItemSetting
         style={styles.item}
         contentStyle={styles.content}
+        switchRow
         hd='显示正版播放源'
         information='若有正版播放数据，会在源头选项底部插入 acfun、bilibili、qq、iqiyi、netflix 等播放源头（数据来源自 bangumi-data）'
         ft={
           <Switch
-            style={styles.switch}
             accessibilityLabel='显示正版播放源'
             testID='showLegalSource'
             checked={showLegalSource}
@@ -95,10 +94,10 @@ function Cloud({ isLogin, active, onToggle, onDownloaded }: Props) {
       <ItemSetting
         style={styles.item}
         contentStyle={styles.content}
+        switchRow
         hd='显示所有项'
         ft={
           <Switch
-            style={styles.switch}
             accessibilityLabel='显示所有项'
             testID='active'
             checked={active}

@@ -2,14 +2,13 @@
  * @Author: czy0729
  * @Date: 2024-04-20 20:26:31
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-06-07 19:56:03
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { observer } from 'mobx-react'
 import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import { IconVibrate } from '../../icons'
-import commonStyles from '../../../styles'
 import { TEXTS } from '../ds'
 import { useAsyncSwitchSetting } from '../../../hooks'
 
@@ -21,10 +20,10 @@ function Vibration({ filter }: WithFilterProps) {
 
   return (
     <ItemSetting
+      switchRow
       icon={<IconVibrate />}
       ft={
         <Switch
-          style={commonStyles.switch}
           accessibilityLabel={TEXTS.vibration.hd}
           testID='vibration'
           checked={value}

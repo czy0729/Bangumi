@@ -2,16 +2,15 @@
  * @Author: czy0729
  * @Date: 2026-07-19 05:54:10
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-20 00:08:20
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { useMemo } from 'react'
 import { observer } from 'mobx-react'
-import { Heatmap, SegmentedControl } from '@components'
-import { ItemSetting } from '@_'
+import { Heatmap } from '@components'
+import { ItemSetting, ItemSettingSegmented } from '@_'
 import { t } from '@utils/fetch'
 import { SETTING_HOME_ANIME_INFO_INLINE } from '@constants'
 import { IconInfo } from '../../icons'
-import styles from '../../../styles'
 import { HOME_ANIME_INFO_INLINE_VALUES, TEXTS } from '../ds'
 import { useAsyncSetSetting } from '../../../hooks'
 import { getYuqueThumbs } from '../../../utils'
@@ -24,9 +23,7 @@ function HomeAnimeInfoInline({ filter }: WithFilterProps) {
 
   const elFt = useMemo(
     () => (
-      <SegmentedControl
-        style={styles.segmentedControl}
-        size={12}
+      <ItemSettingSegmented
         values={HOME_ANIME_INFO_INLINE_VALUES}
         selectedIndex={Number(value)}
         onValueChange={label => {

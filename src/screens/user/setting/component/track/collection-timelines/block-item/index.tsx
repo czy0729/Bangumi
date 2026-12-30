@@ -2,13 +2,13 @@
  * @Author: czy0729
  * @Date: 2026-05-06 05:15:53
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-12 03:25:21
+ * @Last Modified time: 2026-12-30 07:33:44
  */
 import { useCallback, useState } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, flexStyle, Iconfont, Input, Text, Touchable } from '@components'
-import { UserStatusAvatar } from '@_'
+import { SettingText, UserStatusAvatar } from '@_'
 import { _, systemStore, timelineStore, usersStore, userStore } from '@stores'
 import { confirm, info, stl } from '@utils'
 import { useNavigation } from '@utils/hooks'
@@ -138,10 +138,11 @@ function BlockItem({ setFalse }: Props) {
           </Touchable>
         </Flex>
 
-        <Text style={_.mb.sm} type='icon' size={11} bold>
-          {' '}
-          PS：此追踪请按需使用，会增加每次冷启动的请求量
-        </Text>
+        <View style={_.mb.sm}>
+          <SettingText role='description'>
+            PS：此追踪请按需使用，会增加每次冷启动的请求量
+          </SettingText>
+        </View>
       </Block>
     </View>
   )

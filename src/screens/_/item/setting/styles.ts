@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2022-06-17 12:52:18
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-13 22:52:39
+ * @Last Modified time: 2026-12-30 18:00:00
  */
 import { _ } from '@stores'
 
@@ -14,8 +14,18 @@ export const memoStyles = _.memoStyles(() => ({
     paddingVertical: 12,
     paddingRight: _._wind
   },
+  segmented: {
+    height: _.r(32),
+    width: _.r(196)
+  },
   itemWithExtra: {
     paddingRight: 7
+  },
+  title: {
+    flexShrink: 1
+  },
+  status: {
+    marginTop: 4
   },
   information: {
     maxWidth: '84%',

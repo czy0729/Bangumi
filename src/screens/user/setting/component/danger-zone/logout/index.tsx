@@ -2,11 +2,11 @@
  * @Author: czy0729
  * @Date: 2026-05-05 22:47:42
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-14 12:00:00
+ * @Last Modified time: 2026-12-30 07:31:27
  */
 import { observer } from 'mobx-react'
-import { Heatmap, Text } from '@components'
-import { ItemSetting } from '@_'
+import { Heatmap } from '@components'
+import { ItemSetting, SettingText } from '@_'
 import Stores, { _, userStore } from '@stores'
 import { useNavigation } from '@utils/hooks'
 import { t } from '@utils/fetch'
@@ -24,7 +24,6 @@ function Logout({ filter, setFalse }: Props) {
 
   return (
     <ItemSetting
-      style={_.mt.xs}
       icon={<IconLogOut color={_.colorDanger} />}
       arrow
       highlight
@@ -40,9 +39,9 @@ function Logout({ filter, setFalse }: Props) {
       }}
       {...TEXTS.logout}
       hd={
-        <Text type='danger' size={14} bold>
+        <SettingText role='heading' tone='danger' filter={filter}>
           {TEXTS.logout.hd}
-        </Text>
+        </SettingText>
       }
     >
       <Heatmap id='设置.退出登陆' />

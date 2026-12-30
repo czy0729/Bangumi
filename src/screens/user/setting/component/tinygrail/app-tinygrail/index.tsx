@@ -2,14 +2,13 @@
  * @Author: czy0729
  * @Date: 2024-04-25 14:58:38
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-04-25 16:50:32
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { observer } from 'mobx-react'
 import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import { IconTrophy } from '../../icons'
-import styles from '../../../styles'
 import { TEXTS } from '../ds'
 import { useAsyncSwitchSetting } from '../../../hooks'
 import { getYuqueThumbs } from '../../../utils'
@@ -22,10 +21,10 @@ function AppTinygrail({ filter }: WithFilterProps) {
 
   return (
     <ItemSetting
+      switchRow
       icon={<IconTrophy />}
       ft={
         <Switch
-          style={styles.switch}
           accessibilityLabel={TEXTS.tinygrail.hd}
           testID='tinygrail'
           checked={value}

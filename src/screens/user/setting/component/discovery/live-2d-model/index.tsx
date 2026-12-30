@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-03-09 22:04:59
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-23 12:00:00
+ * @Last Modified time: 2026-12-30 07:33:44
  */
 import { useCallback, useRef } from 'react'
 import { observer } from 'mobx-react'
@@ -45,20 +45,19 @@ function Live2DModel({ filter }: WithFilterProps) {
 
   return (
     <ItemSettingBlock
-      style={styles.block}
+      style={commonStyles.previewBlock}
       icon={<IconLayers />}
       filter={filter}
       sub
-      subStyle={commonStyles.sub}
       {...TEXTS.live2DModel.setting}
     >
       <ScrollView
         forwardRef={handleForwardRef}
-        contentContainerStyle={styles.scroll}
+        contentContainerStyle={commonStyles.previewScroll}
         horizontal
         maskColors={_.select(_.colorPlainRaw, _._colorDarkModeLevel1Raw)}
       >
-        {SETTING_LIVE2D_MODEL.map((item, index) => {
+        {SETTING_LIVE2D_MODEL.map(item => {
           const { title, information, src } = TEXTS.live2DModel[item.value]
 
           // 主站静态图需走代理, isHtml=true 让 worker 的 x-upstream 指向 bgm.tv
@@ -67,10 +66,9 @@ function Live2DModel({ filter }: WithFilterProps) {
           return (
             <ItemSettingBlock.Item
               key={item.value}
-              style={index ? _.ml.md : undefined}
+              style={commonStyles.previewItem}
               itemStyle={styles.item}
               title={title}
-              titleSize={12}
               information={information}
               active={item.value === value}
               filter={filter}

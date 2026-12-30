@@ -2,14 +2,13 @@
  * @Author: czy0729
  * @Date: 2024-04-20 22:45:11
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-24 05:40:25
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { observer } from 'mobx-react'
 import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import { IconAnimation } from '../../icons'
-import commonStyles from '../../../styles'
 import { TEXTS } from '../ds'
 import { useAsyncSwitchSetting } from '../../../hooks'
 
@@ -19,10 +18,10 @@ function ImageFadeIn() {
 
   return (
     <ItemSetting
+      switchRow
       icon={<IconAnimation />}
       ft={
         <Switch
-          style={commonStyles.switch}
           accessibilityLabel={TEXTS.imageFadeIn.hd}
           testID='imageFadeIn'
           checked={value}

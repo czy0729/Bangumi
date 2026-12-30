@@ -7,10 +7,6 @@
 import { _ } from '@stores'
 
 export const styles = _.create({
-  segmentedControl: {
-    height: 32,
-    marginVertical: _.xs
-  },
   theme: {
     position: 'absolute',
     zIndex: 1,

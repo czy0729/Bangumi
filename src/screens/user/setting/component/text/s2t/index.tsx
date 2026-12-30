@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-04-19 04:11:27
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-01-25 14:44:06
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { observer } from 'mobx-react'
 import { Heatmap, Switch, Text } from '@components'
@@ -10,7 +10,6 @@ import { ItemSetting, ItemSettingBlock } from '@_'
 import { _ } from '@stores'
 import { t } from '@utils/fetch'
 import { IconSwapText } from '../../icons'
-import commonStyles from '../../../styles'
 import { TEXTS } from '../ds'
 import { useAsyncSetSetting, useAsyncSwitchSetting } from '../../../hooks'
 import { getYuqueThumbs } from '../../../utils'
@@ -25,9 +24,9 @@ function S2T({ filter }: WithFilterProps) {
   return (
     <>
       <ItemSetting
+        switchRow
         ft={
           <Switch
-            style={commonStyles.switch}
             accessibilityLabel={TEXTS.s2t.hd}
             testID='s2t'
             checked={value}
@@ -75,7 +74,6 @@ function S2T({ filter }: WithFilterProps) {
             </Text>
           </ItemSettingBlock.Item>
           <ItemSettingBlock.Item
-            style={_.ml.md}
             title='Taiwan'
             active={s2tLocal === 'tw'}
             onPress={() => {

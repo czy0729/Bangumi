@@ -2,12 +2,11 @@
  * @Author: czy0729
  * @Date: 2024-04-20 20:04:23
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-01-15 13:00:01
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { observer } from 'mobx-react'
 import { Heatmap } from '@components'
 import { ItemSettingBlock } from '@_'
-import { _ } from '@stores'
 import { t } from '@utils/fetch'
 import { TEXTS } from '../ds'
 import { useAsyncSwitchSetting } from '../../../hooks'
@@ -49,7 +48,6 @@ function Squircle({ filter }: WithFilterProps) {
       />
 
       <ItemSettingBlock.Item
-        style={_.ml.md}
         title='开启'
         active={value}
         filter={filter}

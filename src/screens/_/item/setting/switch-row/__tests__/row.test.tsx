@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-28 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-28 00:00:00
+ * @Last Modified time: 2026-12-30 19:00:00
  *
  * 设置行、帮助与文字缩放链路
  */
@@ -33,9 +33,13 @@ jest.mock('@stores', () => ({
     fontSizeAdjust: 0,
     letterSpacing: 0,
     lineHeightRatio: 1.2,
-    fontSize17: { fontSize: 17 },
+    r: (size: number) => size,
+    fontSize14: { fontSize: 14 },
+    fontSize13: { fontSize: 13 },
+    fontSize12: { fontSize: 12 },
     colorDanger: 'danger',
     colorMain: 'main',
+    create: (styles: unknown) => styles,
     memoStyles: (factory: () => unknown) => factory,
     web: (_web: unknown, native: unknown) => native,
     device: (mobile: number) => mobile,
@@ -113,7 +117,10 @@ describe('ItemSetting', () => {
     expect(texts.length).toBeGreaterThan(2)
     expect(texts.every(node => node.props.allowFontScaling)).toBe(true)
     const hit = texts.find(node => node.props.children === '加速')
-    expect(hit.props.style).toContainEqual({ fontSize: 17 })
+    expect(hit.props.style).toContainEqual({ fontSize: 14 })
+    expect(texts.find(node => node.props.children === '说明').props.style).toContainEqual({
+      fontSize: 12
+    })
     expect(hit.props.style).toContainEqual({ color: 'main' })
     const normal = render({ switchRow: false, filter: '加速' })
     expect(normal.findAllByType('Text').every(node => node.props.allowFontScaling === false)).toBe(

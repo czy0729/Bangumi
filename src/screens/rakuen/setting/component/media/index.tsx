@@ -31,12 +31,12 @@ function Media() {
   const elMatchLink = useMemo(
     () => (
       <ItemSetting
+        switchRow
         icon={<IconLink />}
         hd='楼层链接显示成信息块'
         information='若楼层出现特定页面链接，使用不同的 UI 代替'
         ft={
           <Switch
-            style={styles.switch}
             accessibilityLabel='楼层链接显示成信息块'
             testID='matchLink'
             checked={matchLink}
@@ -64,12 +64,12 @@ function Media() {
   const elAcSearchV2 = useMemo(
     () => (
       <ItemSetting
+        switchRow
         icon={<IconTextSearch />}
         hd='楼层内容猜测条目'
         information='使用条目词库对楼层文字进行猜测匹配，若匹配成功文字下方显示下划线，点击直接去到条目页面'
         ft={
           <Switch
-            style={styles.switch}
             accessibilityLabel='楼层内容猜测条目'
             testID='acSearchV2'
             checked={acSearchV2}
@@ -97,12 +97,12 @@ function Media() {
   const elAcSearchPopable = useMemo(
     () => (
       <ItemSetting
+        switchRow
         icon={<IconPopover />}
         hd='猜测条目先显示缩略信息'
         information='若猜测命中关键字，为了不打断阅读，会在图层上方先显示缩略信息，再次点击才会进入条目页面'
         ft={
           <Switch
-            style={styles.switch}
             accessibilityLabel='猜测条目先显示缩略信息'
             testID='acSearchPopable'
             checked={acSearchPopable}

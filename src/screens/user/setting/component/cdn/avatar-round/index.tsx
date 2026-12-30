@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-04-20 19:24:35
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-04-20 20:31:14
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { observer } from 'mobx-react'
 import { View } from 'react-native'
@@ -55,7 +55,6 @@ function AvatarRound({ filter }: WithFilterProps) {
       </ItemSettingBlock.Item>
 
       <ItemSettingBlock.Item
-        style={_.ml.md}
         active={!value}
         filter={filter}
         onPress={() => {

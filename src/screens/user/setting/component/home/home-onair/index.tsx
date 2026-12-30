@@ -2,14 +2,13 @@
  * @Author: czy0729
  * @Date: 2024-04-24 11:12:48
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-04-24 12:59:51
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { observer } from 'mobx-react'
 import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import { IconClock } from '../../icons'
-import styles from '../../../styles'
 import { TEXTS } from '../ds'
 import { useAsyncSwitchSetting } from '../../../hooks'
 import { getYuqueThumbs } from '../../../utils'
@@ -22,10 +21,10 @@ function HomeOnair({ filter }: WithFilterProps) {
 
   return (
     <ItemSetting
+      switchRow
       icon={<IconClock />}
       ft={
         <Switch
-          style={styles.switch}
           accessibilityLabel={TEXTS.homeOnAir.hd}
           testID='homeOnAir'
           checked={value}

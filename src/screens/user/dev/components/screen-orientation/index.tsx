@@ -8,8 +8,8 @@
  */
 import { observer } from 'mobx-react'
 import * as orientation from 'expo-screen-orientation'
-import { Text, Touchable } from '@components'
-import { ItemSetting } from '@_'
+import { Touchable } from '@components'
+import { ItemSetting, SettingText } from '@_'
 
 function ScreenOrientation() {
   return (
@@ -21,7 +21,7 @@ function ScreenOrientation() {
             orientation.unlockAsync()
           }}
         >
-          <Text>解锁旋转</Text>
+          <SettingText role='action'>解锁旋转</SettingText>
         </Touchable>
       }
       withoutFeedback

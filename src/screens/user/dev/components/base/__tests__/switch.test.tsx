@@ -26,6 +26,7 @@ jest.mock('@utils/hooks/app-startup/useErrorHandlerAndroid.android', () => ({}))
 jest.mock('@components', () => ({ Switch: 'Switch', Text: 'Text', Touchable: 'View' }))
 jest.mock('@_', () => ({
   IconTouchable: 'View',
+  SettingText: 'Text',
   ItemSetting: ({ ft, withoutFeedback }) =>
     require('react').createElement('View', { withoutFeedback }, ft)
 }))

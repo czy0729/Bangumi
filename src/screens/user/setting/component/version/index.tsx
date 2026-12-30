@@ -2,11 +2,10 @@
  * @Author: czy0729
  * @Date: 2022-01-22 16:25:33
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-13 22:51:44
+ * @Last Modified time: 2026-12-30 07:33:44
  */
 import { observer } from 'mobx-react'
-import { Text } from '@components'
-import { IconTouchable, ItemSetting } from '@_'
+import { IconTouchable, ItemSetting, SettingText } from '@_'
 import { _, systemStore } from '@stores'
 import { open, stl } from '@utils'
 import { t } from '@utils/fetch'
@@ -41,17 +40,12 @@ function Version({ filter }: WithFilterProps) {
       highlight
       ft={
         hasNewVersion ? (
-          <Text type='success' bold>
+          <SettingText role='description' tone='success'>
             {`${TEXTS.version.ft}${name}`}
-            <Text type='sub' bold>
-              {' '}
-              / {VERSION_GITHUB_RELEASE}
-            </Text>
-          </Text>
+            <SettingText role='description'> / {VERSION_GITHUB_RELEASE}</SettingText>
+          </SettingText>
         ) : (
-          <Text type='sub' bold>
-            {VERSION_GITHUB_RELEASE}
-          </Text>
+          VERSION_GITHUB_RELEASE
         )
       }
       filter={filter}

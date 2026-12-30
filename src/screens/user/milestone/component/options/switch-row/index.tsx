@@ -9,7 +9,6 @@
 import { observer } from 'mobx-react'
 import { Switch } from '@components'
 import { ItemSetting } from '@_'
-import { styles } from './styles'
 
 import type { Props } from './types'
 
@@ -18,17 +17,10 @@ function SwitchRow({ hd, information, checked, onChange, testID, style }: Props)
   return (
     <ItemSetting
       style={style}
+      switchRow
       hd={hd}
       information={information}
-      ft={
-        <Switch
-          style={styles.switch}
-          accessibilityLabel={hd}
-          testID={testID}
-          checked={checked}
-          onChange={onChange}
-        />
-      }
+      ft={<Switch accessibilityLabel={hd} testID={testID} checked={checked} onChange={onChange} />}
     />
   )
 }

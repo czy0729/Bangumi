@@ -6,7 +6,8 @@
  */
 import { useCallback, useState } from 'react'
 import { observer } from 'mobx-react'
-import { Flex, flexStyle, Iconfont, Input, Text, Touchable } from '@components'
+import { Flex, flexStyle, Iconfont, Input, Touchable } from '@components'
+import { SettingText } from '@_'
 import { _, rakuenStore, userStore } from '@stores'
 import { stl } from '@utils'
 import i18n from '@constants/i18n'
@@ -63,7 +64,7 @@ function BlockedUsers({ onNavigate }: Props) {
         </>
       ) : (
         <Flex style={styles.section}>
-          <Text>需要{i18n.login()}</Text>
+          <SettingText role='description'>需要{i18n.login()}</SettingText>
         </Flex>
       )}
     </Block>

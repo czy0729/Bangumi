@@ -2,10 +2,10 @@
  * @Author: czy0729
  * @Date: 2022-01-19 15:14:57
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-24 21:12:53
+ * @Last Modified time: 2026-12-30 07:31:27
  */
 import { observer } from 'mobx-react'
-import { ActionSheet, Text } from '@components'
+import { ActionSheet } from '@components'
 import { ItemSetting } from '@_'
 import { systemStore } from '@stores'
 import { useBoolean } from '@utils/hooks'
@@ -35,13 +35,7 @@ function Tinygrail({ filter, open = false }: Props) {
       <ItemSetting
         icon={<IconTrophy />}
         hd='小圣杯'
-        ft={
-          systemStore.setting.tinygrail && (
-            <Text type='sub' bold>
-              已开启
-            </Text>
-          )
-        }
+        ft={systemStore.setting.tinygrail && '已开启'}
         arrow
         highlight
         filter={filter}

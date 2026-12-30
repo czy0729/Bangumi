@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2025-08-26 01:07:02
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-24 21:50:44
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { observer } from 'mobx-react'
 import { Heatmap, Switch } from '@components'
@@ -12,7 +12,6 @@ import { IconPagination } from '../../icons'
 import { TEXTS } from '../ds'
 import { useAsyncSwitchSetting } from '../../../hooks'
 import { getYuqueThumbs } from '../../../utils'
-import { styles } from './styles'
 
 import type { WithFilterProps } from '../../../types'
 
@@ -23,10 +22,10 @@ function UserPagination({ filter }: WithFilterProps) {
 
   return (
     <ItemSetting
+      switchRow
       icon={<IconPagination />}
       ft={
         <Switch
-          style={styles.switch}
           accessibilityLabel={hd}
           testID='userPagination'
           checked={value}

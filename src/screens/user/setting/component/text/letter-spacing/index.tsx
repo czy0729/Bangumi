@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-01-15 11:19:27
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-24 21:49:55
+ * @Last Modified time: 2026-12-30 07:33:44
  */
 import { useCallback, useRef } from 'react'
 import { observer } from 'mobx-react'
@@ -14,7 +14,7 @@ import { useMount } from '@utils/hooks'
 import { SETTING_LETTER_SPACING } from '@constants'
 import { IconSpacing } from '../../icons'
 import { TEXTS } from '../ds'
-import { styles } from './styles'
+import commonStyles from '../../../styles'
 
 import type { ScrollTo } from '@components'
 import type { WithFilterProps } from '../../../types'
@@ -41,21 +41,21 @@ function LetterSpacing({ filter }: WithFilterProps) {
 
   return (
     <ItemSettingBlock
-      style={styles.block}
+      style={commonStyles.previewBlock}
       icon={<IconSpacing />}
       filter={filter}
       {...TEXTS.letterSpacing}
     >
       <ScrollView
         forwardRef={handleForwardRef}
-        contentContainerStyle={styles.scroll}
+        contentContainerStyle={commonStyles.previewScroll}
         horizontal
         maskColors={_.select(_.colorPlainRaw, _._colorDarkModeLevel1Raw)}
       >
-        {SETTING_LETTER_SPACING.map((item, index) => (
+        {SETTING_LETTER_SPACING.map(item => (
           <ItemSettingBlock.Item
             key={item.label}
-            style={!!index && styles.margin}
+            style={commonStyles.previewItem}
             title={item.label}
             active={_.letterSpacing == Number(item.value)}
             filter={filter}

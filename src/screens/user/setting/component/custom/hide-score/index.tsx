@@ -2,14 +2,13 @@
  * @Author: czy0729
  * @Date: 2024-04-19 21:00:18
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-04-19 21:09:46
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { observer } from 'mobx-react'
 import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import { IconStar } from '../../icons'
-import commonStyles from '../../../styles'
 import { TEXTS } from '../ds'
 import { useAsyncSwitchSetting } from '../../../hooks'
 import { getYuqueThumbs } from '../../../utils'
@@ -22,10 +21,10 @@ function HideScore({ filter }: WithFilterProps) {
 
   return (
     <ItemSetting
+      switchRow
       icon={<IconStar />}
       ft={
         <Switch
-          style={commonStyles.switch}
           accessibilityLabel={TEXTS.hideScore.hd}
           testID='hideScore'
           checked={value}

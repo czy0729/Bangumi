@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-04-19 18:50:03
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-13 23:30:00
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
@@ -72,7 +72,6 @@ function HomeHeatMap({ filter }: WithFilterProps) {
         </Flex>
       </ItemSettingBlock.Item>
       <ItemSettingBlock.Item
-        style={_.ml.md}
         title='关闭'
         active={!value}
         filter={filter}

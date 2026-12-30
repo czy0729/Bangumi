@@ -2,14 +2,13 @@
  * @Author: czy0729
  * @Date: 2024-04-19 21:16:42
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-24 06:34:25
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { observer } from 'mobx-react'
 import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import { IconEyeOff } from '../../icons'
-import commonStyles from '../../../styles'
 import { TEXTS } from '../ds'
 import { useAsyncSwitchSetting } from '../../../hooks'
 import { getYuqueThumbs } from '../../../utils'
@@ -22,10 +21,10 @@ function FilterDefault({ filter }: WithFilterProps) {
 
   return (
     <ItemSetting
+      switchRow
       icon={<IconEyeOff />}
       ft={
         <Switch
-          style={commonStyles.switch}
           accessibilityLabel={TEXTS.filterDefault.hd}
           testID='filterDefault'
           checked={value}

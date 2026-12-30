@@ -8,19 +8,17 @@
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { ActionSheet, Divider, Flex, Iconfont, Switch, Text, Touchable } from '@components'
-import { IconTouchable, ItemSetting, Notice } from '@_'
+import { ActionSheet, Divider, Flex, Iconfont, Switch, Touchable } from '@components'
+import { IconTouchable, ItemSetting, ItemSettingBlock, Notice, SettingText } from '@_'
 import { _, systemStore, useStore } from '@stores'
-import { info, stl } from '@utils'
+import { info } from '@utils'
 import { MODEL_SUBJECT_TYPE, WEB } from '@constants'
-import { memoStyles } from './styles'
+import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 
 function Options() {
   const { $ } = useStore<Ctx>()
-
-  const styles = memoStyles()
 
   const { hideTypes, hidePlatforms, hideRelates, trend } = $.state
 
@@ -32,32 +30,14 @@ function Options() {
     type: 'hideTypes' | 'hidePlatforms' | 'hideRelates',
     getLabelText?: (label: string | number) => string
   ) => (
-    <View style={styles.container}>
-      <Text size={16} bold>
-        {title}
-      </Text>
-      <Text style={_.mt.xxs} type={_.select('sub', 'icon')} size={12} lineHeight={14}>
-        {tip}
-      </Text>
-      <Flex style={_.mt.sm} wrap='wrap'>
-        {items.map(item => (
-          <Touchable
-            key={item.label}
-            style={stl(styles.item, hiddenItems.includes(item.label) && styles.disabled)}
-            onPress={() => $.toggleHide(type, item.label)}
-          >
-            <Flex>
-              <Text size={getLabelText ? 12 : 13} bold>
-                {getLabelText?.(item.label) || item.label || 'N/A'}{' '}
-                <Text type={_.select('sub', 'icon')} size={12} lineHeight={13} bold>
-                  {item.count}
-                </Text>
-              </Text>
-            </Flex>
-          </Touchable>
-        ))}
-      </Flex>
-    </View>
+    <ItemSettingBlock.Filters
+      title={title}
+      information={tip}
+      labels={items.map(item => String(getLabelText?.(item.label) || item.label || 'N/A'))}
+      counts={items.map(item => item.count)}
+      selected={items.flatMap((item, index) => (hiddenItems.includes(item.label) ? [] : [index]))}
+      onSelect={index => $.toggleHide(type, items[index].label)}
+    />
   )
 
   return (
@@ -91,9 +71,9 @@ function Options() {
         >
           <Flex>
             <Iconfont name='md-whatshot' size={17} color={_.colorIcon} />
-            <Text style={_.ml.xs} type={_.select('sub', 'icon')} bold>
-              {trend}
-            </Text>
+            <View style={_.ml.xs}>
+              <SettingText role='chip'>{trend}</SettingText>
+            </View>
           </Flex>
         </Touchable>
       )}
@@ -133,11 +113,11 @@ function Options() {
 
       <Divider />
       <ItemSetting
+        switchRow
         hd='显示封面图'
         information='关闭则不显示背景图片'
         ft={
           <Switch
-            style={styles.switch}
             accessibilityLabel='显示封面图'
             testID='subjectLinkCover'
             checked={systemStore.setting.subjectLinkCover}
@@ -146,11 +126,11 @@ function Options() {
         }
       />
       <ItemSetting
+        switchRow
         hd='显示评分'
         information='关闭则不显示全站评分；若和封面图同时关闭，则不会在进入页面后，遍历请求每一条目的具体信息'
         ft={
           <Switch
-            style={styles.switch}
             accessibilityLabel='显示评分'
             testID='subjectLinkRating'
             checked={systemStore.setting.subjectLinkRating}
@@ -159,11 +139,11 @@ function Options() {
         }
       />
       <ItemSetting
+        switchRow
         hd='显示收藏状态'
         information='关闭则不会在进入页面后，遍历请求每一条目的具体收藏状态；因部分关联数据高达几百项，若不需要请慎重开启'
         ft={
           <Switch
-            style={styles.switch}
             accessibilityLabel='显示收藏状态'
             testID='subjectLinkCollected'
             checked={systemStore.setting.subjectLinkCollected}
@@ -172,10 +152,10 @@ function Options() {
         }
       />
       <ItemSetting
+        switchRow
         hd='使用手机默认字体渲染页面'
         ft={
           <Switch
-            style={styles.switch}
             accessibilityLabel='使用手机默认字体渲染页面'
             testID='subjectLinkCustomFontFamily'
             checked={systemStore.setting.subjectLinkCustomFontFamily}

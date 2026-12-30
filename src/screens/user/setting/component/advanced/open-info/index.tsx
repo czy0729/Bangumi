@@ -2,13 +2,12 @@
  * @Author: czy0729
  * @Date: 2024-04-19 20:00:21
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-13 21:50:00
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { observer } from 'mobx-react'
 import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
-import commonStyles from '../../../styles'
 import { TEXTS } from '../ds'
 import { useAsyncSwitchSetting } from '../../../hooks'
 import { IconCopy } from '../../icons'
@@ -21,10 +20,10 @@ function OpenInfo({ filter }: WithFilterProps) {
 
   return (
     <ItemSetting
+      switchRow
       icon={<IconCopy />}
       ft={
         <Switch
-          style={commonStyles.switch}
           accessibilityLabel={TEXTS.openInfo.hd}
           testID='openInfo'
           checked={value}

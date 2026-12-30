@@ -2,11 +2,11 @@
  * @Author: czy0729
  * @Date: 2022-06-07 07:48:11
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-03 23:25:15
+ * @Last Modified time: 2026-12-30 07:31:27
  */
 import { useCallback, useState } from 'react'
 import { observer } from 'mobx-react'
-import { ActionSheet, Heatmap, Text } from '@components'
+import { ActionSheet, Heatmap } from '@components'
 import { clearCache } from '@components/image/image'
 import { ItemSetting } from '@_'
 import Stores from '@stores'
@@ -114,11 +114,7 @@ function Storage({ filter }: WithFilterProps) {
         <ItemSetting
           icon={<IconTrash />}
           show={shows.clearStorage}
-          ft={
-            <Text type='sub' size={15}>
-              {storageSize}
-            </Text>
-          }
+          ft={storageSize}
           arrow
           highlight
           filter={filter}

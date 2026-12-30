@@ -6,8 +6,8 @@
  */
 import { useCallback, useState } from 'react'
 import { observer } from 'mobx-react'
-import { ScrollView, Text, Touchable } from '@components'
-import { ItemFriends, ItemSetting } from '@_'
+import { ScrollView, Touchable } from '@components'
+import { ItemFriends, ItemSetting, SettingText } from '@_'
 import { usersStore } from '@stores'
 import { info } from '@utils'
 import { queue } from '@utils/fetch'
@@ -47,7 +47,7 @@ function UsersAdvance() {
         hd='Users Advance'
         ft={
           <Touchable onPress={handleSubmit}>
-            <Text>查看</Text>
+            <SettingText role='action'>查看</SettingText>
           </Touchable>
         }
         withoutFeedback

@@ -2,12 +2,11 @@
  * @Author: czy0729
  * @Date: 2024-04-24 09:34:41
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-24 18:09:37
+ * @Last Modified time: 2026-12-30 07:31:27
  */
 import { observer } from 'mobx-react'
 import { Heatmap } from '@components'
 import { ItemSettingBlock } from '@_'
-import { _ } from '@stores'
 import { t } from '@utils/fetch'
 import { SETTING_HOME_COUNT_VIEW } from '@constants'
 import { HOME_COUNT_VIEW, TEXTS } from '../ds'
@@ -21,10 +20,10 @@ function HomeCountView({ filter }: WithFilterProps) {
   const { value, handleSet } = useAsyncSetSetting('homeCountView')
 
   return (
-    <ItemSettingBlock icon={<IconHash />} filter={filter} {...TEXTS.homeCountView}>
-      {SETTING_HOME_COUNT_VIEW.map((item, index) => (
+    <ItemSettingBlock compact icon={<IconHash />} filter={filter} {...TEXTS.homeCountView}>
+      {SETTING_HOME_COUNT_VIEW.map(item => (
         <ItemSettingBlock.Item
-          style={!!index && _.ml.md}
+          key={item.value}
           title={item.label}
           information={HOME_COUNT_VIEW[item.label]}
           active={value === item.value}

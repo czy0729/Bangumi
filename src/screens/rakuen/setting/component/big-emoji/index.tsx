@@ -8,13 +8,11 @@ import { useMemo } from 'react'
 import { observer } from 'mobx-react'
 import { BGM_MAP_CATFISH_BLAKE, BGM_MAP_CATFISH_MUSUME, BgmText, Flex, Switch } from '@components'
 import { ItemSetting, ItemSettingBlock } from '@_'
-import { _ } from '@stores'
 import { t } from '@utils/fetch'
 import { useStableRandomItem } from '@utils/hooks'
 import { BIG_EMOJI_SIZE } from '@constants'
 import Block from '@screens/user/setting/component/block'
 import { IconAnimation, IconResize } from '@screens/user/setting/component/icons'
-import { styles as commonStyles } from '../styles'
 import { useAsyncSetSetting, useAsyncSwitchSetting } from '../../hooks'
 import { styles } from './styles'
 
@@ -31,12 +29,12 @@ function Topic() {
   const elBigEmojiAnimated = useMemo(
     () => (
       <ItemSetting
+        switchRow
         icon={<IconAnimation />}
         hd='动画'
         information='若关闭动画，会自动选择中间一帧显示。'
         ft={
           <Switch
-            style={commonStyles.switch}
             accessibilityLabel='动画'
             testID='bigEmojiAnimated'
             checked={bigEmojiAnimated}
@@ -59,11 +57,14 @@ function Topic() {
   const elBigEmojiSize = useMemo(
     () => (
       <ItemSettingBlock icon={<IconResize />} title='尺寸'>
-        {BIG_EMOJI_SIZE.map((item, index) => (
+        {BIG_EMOJI_SIZE.map(item => (
           <ItemSettingBlock.Item
             key={item.label}
-            style={!!index && _.ml.md}
-            itemStyle={styles.item}
+            preview={
+              <Flex style={styles.emoji} justify='center'>
+                <BgmText index={bgmIndex} size={Number(item.value)} animated={bigEmojiAnimated} />
+              </Flex>
+            }
             title={item.label}
             active={item.value === bigEmojiSize}
             onPress={() => {
@@ -76,11 +77,7 @@ function Topic() {
                 value: item.label
               })
             }}
-          >
-            <Flex style={styles.emoji} justify='center'>
-              <BgmText index={bgmIndex} size={Number(item.value)} animated={bigEmojiAnimated} />
-            </Flex>
-          </ItemSettingBlock.Item>
+          />
         ))}
       </ItemSettingBlock>
     ),

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-11-11 00:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-11 00:00:00
+ * @Last Modified time: 2026-12-30 07:28:59
  *
  * 章节标记参与过的讨论
  */
@@ -57,7 +57,6 @@ function HomeEpRepliedDot({ filter }: WithFilterProps) {
         <Flex style={_.mt.sm}>{renderPreview(true)}</Flex>
       </ItemSettingBlock.Item>
       <ItemSettingBlock.Item
-        style={_.ml.md}
         title='关闭'
         active={!value}
         filter={filter}

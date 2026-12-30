@@ -12,7 +12,6 @@ import { styles as popoverStyles } from '@components/header-v2/popover/styles'
 import { confirm, feedback, info } from '@utils'
 import { t } from '@utils/fetch'
 import Calendar from '../index'
-import { memoStyles } from '../component/options/styles'
 import Action from '../store/action'
 
 import type { NavigationProps } from '@types'
@@ -56,9 +55,12 @@ jest.mock('@stores', () => ({
   _: {
     create: Object,
     memoStyles: fn => fn,
+    r: value => value,
+    select: light => light,
     window: {},
     mt: {},
-    ml: {},
+    mb: {},
+    mr: {},
     xs: 4,
     sm: 8,
     md: 16,
@@ -93,6 +95,7 @@ jest.mock('@components', () => {
     Component: 'View',
     Page: 'View',
     Flex: Object.assign(({ children }) => children, { Item: 'View' }),
+    Highlight: 'Text',
     Text: 'Text',
     Touchable: 'View',
     Switch: ({ checked, onChange, accessibilityLabel }) =>
@@ -107,7 +110,7 @@ jest.mock('@components', () => {
   }
 })
 jest.mock('@_', () => ({
-  ItemSettingBlock: 'View',
+  ItemSettingBlock: jest.requireActual('@_/item/setting-block').ItemSettingBlock,
   ItemSetting: ({ ft }) => ft
 }))
 
@@ -137,17 +140,21 @@ function setup() {
   return { screen, press, checked }
 }
 
-it('设置入口与头部三点中心对齐，卡片扣除文字行距后留白相等', () => {
+it('设置入口与头部三点中心对齐', () => {
   const { screen } = setup()
   const trigger = screen.getByLabelText('放送设置')
   const center = headerStyles.header.paddingHorizontal + popoverStyles.icon.width / 2
   expect(trigger.props.style.width / 2).toBe(center)
-  const { card, preview, poster, caption } = memoStyles()
-  expect(poster.height + caption.marginTop + caption.height).toBe(preview.height)
+})
+
+it('浏览方式和条目布局使用相同字号，各有一个默认选中的单选项', () => {
+  const { screen, checked } = setup()
+  const { size } = screen.getByText('整周平铺').props
+  expect(size).toBeGreaterThan(0)
   for (const title of ['整周平铺', '单日横滑', '列表', '网格']) {
-    const { style, size } = screen.getByText(title).props
-    const leading = Math.floor(size * 1.32) - size
-    expect(style.marginVertical + leading / 2).toBe(card.paddingTop)
+    expect(screen.getByText(title).props.size).toBe(size)
+    expect(screen.getByLabelText(title).props.accessibilityRole).toBe('radio')
+    expect(checked(title)).toBe(title === '整周平铺' || title === '列表')
   }
 })
 

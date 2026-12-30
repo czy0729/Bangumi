@@ -9,8 +9,8 @@
 import { useCallback, useState } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { devLog, Flex, Iconfont, Input, Text, Touchable } from '@components'
-import { ItemSetting } from '@_'
+import { devLog, Flex, Iconfont, Input, Touchable } from '@components'
+import { ItemSetting, SettingText } from '@_'
 import { _ } from '@stores'
 import { info } from '@utils'
 import { update } from '@utils/kv'
@@ -47,7 +47,7 @@ function UpdateKey() {
         hd='Update Key'
         ft={
           <Touchable onPress={() => setShow(!show)}>
-            <Text>使用</Text>
+            <SettingText role='action'>使用</SettingText>
           </Touchable>
         }
         withoutFeedback

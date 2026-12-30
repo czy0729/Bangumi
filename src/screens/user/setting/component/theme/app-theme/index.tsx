@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-04-20 00:38:06
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-24 21:10:44
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { observer } from 'mobx-react'
 import { Heatmap } from '@components'
@@ -31,7 +31,6 @@ function AppTheme({ filter }: WithFilterProps) {
     >
       {!WEB && (
         <ItemSettingBlock.Item
-          style={_.mr.md}
           icon='sunny'
           iconColor={_.colorYellow}
           active={!_.isDark}
@@ -43,7 +42,6 @@ function AppTheme({ filter }: WithFilterProps) {
         </ItemSettingBlock.Item>
       )}
       <ItemSettingBlock.Item
-        style={_.mr.md}
         icon='moon'
         iconColor={_.colorYellow}
         active={_.isDark && systemStore.setting.deepDark}

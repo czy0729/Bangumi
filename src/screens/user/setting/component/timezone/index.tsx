@@ -2,21 +2,19 @@
  * @Author: czy0729
  * @Date: 2023-03-14 20:29:39
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-14 12:00:00
+ * @Last Modified time: 2026-12-30 07:31:27
  */
 import { useCallback, useEffect, useState } from 'react'
-import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Heatmap, Text, Touchable } from '@components'
-import { ItemSetting } from '@_'
-import { _, userStore } from '@stores'
-import { confirm, desc, feedback, stl, TZ } from '@utils'
+import { Heatmap } from '@components'
+import { ItemSetting, ItemSettingBlock, SettingText } from '@_'
+import { userStore } from '@stores'
+import { confirm, desc, feedback, TZ } from '@utils'
 import { t } from '@utils/fetch'
 import { TIMEZONE } from '@constants'
 import { IconGlobe } from '../icons'
 import { getShows } from '../../utils'
 import { TEXTS } from './ds'
-import { memoStyles } from './styles'
 
 import type { WithFilterProps } from '../../types'
 
@@ -69,8 +67,6 @@ function Timezone({ filter }: WithFilterProps) {
 
   if (!shows || !userStore.isLogin) return null
 
-  const styles = memoStyles()
-
   const tz = TIMEZONE.find(item => item.value == setting.timeoffsetnew)?.label
   const TZ_AREA = TZ.split('/')?.[1] || ''
 
@@ -80,13 +76,13 @@ function Timezone({ filter }: WithFilterProps) {
       <ItemSetting icon={<IconGlobe />} show={shows.timezone} filter={filter} {...TEXTS.timezone}>
         <Heatmap id='设置.切换' title='设置时区' />
       </ItemSetting>
-      <View style={styles.container}>
-        <Text style={_.mt.sm} size={13} bold>
+      <ItemSettingBlock compact vertical>
+        <SettingText role='subheading'>
           当前账户设置的时区为：
-          <Text type='warning' size={13} bold>
+          <SettingText role='subheading' tone='warning'>
             {tz}
-          </Text>
-        </Text>
+          </SettingText>
+        </SettingText>
         {TIMEZONE.slice()
           .sort((a, b) =>
             desc(
@@ -97,10 +93,11 @@ function Timezone({ filter }: WithFilterProps) {
           .map(item => {
             const isActive = item.value == setting.timeoffsetnew
             return (
-              <Touchable
+              <ItemSettingBlock.Item
                 key={item.value}
-                style={stl(styles.item, isActive && styles.itemActive)}
-                animate
+                compact
+                title={item.label}
+                active={isActive}
                 onPress={() => {
                   if (isActive) return
 
@@ -116,12 +113,10 @@ function Timezone({ filter }: WithFilterProps) {
                     }
                   )
                 }}
-              >
-                <Text>{item.label}</Text>
-              </Touchable>
+              />
             )
           })}
-      </View>
+      </ItemSettingBlock>
     </>
   )
 }

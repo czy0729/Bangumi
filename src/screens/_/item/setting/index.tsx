@@ -2,30 +2,25 @@
  * @Author: czy0729
  * @Date: 2019-05-24 02:02:43
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-13 22:34:56
+ * @Last Modified time: 2026-12-30 19:00:00
  */
 import React, { useContext } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import {
-  Component,
-  Flex,
-  Hairline,
-  HairlineContext,
-  Highlight,
-  Iconfont,
-  Text,
-  Touchable
-} from '@components'
+import { Component, Flex, Hairline, HairlineContext, Iconfont, Touchable } from '@components'
 import { _ } from '@stores'
 import { navigationReference, showImageViewer, stl } from '@utils'
 import useStableFn from '@utils/hooks/useStableFn'
-import { IOS, WEB } from '@constants'
+import { WEB } from '@constants'
+import { SETTING_TEXT } from './ds'
+import SettingText from './text'
 import { memoStyles } from './styles'
 import SwitchRow from './switch-row'
 
 import type { Props as ItemSettingProps } from './types'
 export type { ItemSettingProps }
+export { SettingText }
+export { default as ItemSettingSegmented } from './segmented'
 
 export const ItemSetting = observer(
   ({
@@ -37,15 +32,14 @@ export const ItemSetting = observer(
     switchRow,
     switchStatus,
     switchError,
-    hdSize = switchRow && IOS ? 17 : WEB ? 13 : 14,
     ft,
     arrow,
-    arrowStyle,
     arrowIcon = 'md-navigate-next',
-    arrowSize = 22,
+    arrowStyle = arrowIcon === 'md-open-in-new' ? _.mr.xxs : undefined,
+    arrowSize = arrowIcon === 'md-open-in-new' ? 18 : 22,
     information,
     informationStyle,
-    informationType = switchRow ? 'desc' : 'sub',
+    informationType,
     thumb,
     filter,
     sub,
@@ -77,60 +71,80 @@ export const ItemSetting = observer(
     if (!show) return null
 
     const styles = memoStyles()
-
-    const content = switchRow ? (
-      <SwitchRow
-        contentStyle={contentStyle}
-        icon={icon}
-        hd={hd}
-        hdSize={hdSize}
-        ft={ft}
-        information={information}
-        informationStyle={informationStyle}
-        informationType={informationType}
-        filter={filter}
-        sub={sub}
-        switchStatus={switchStatus}
-        switchError={switchError}
-        onInfoPress={thumb ? handlePreview : onInfoPress}
-      >
-        {children}
-      </SwitchRow>
-    ) : (
+    const role = sub ? 'subheading' : 'heading'
+    const heading = (
+      <Flex>
+        {!!icon && <View style={_.mr.sm}>{icon}</View>}
+        <SettingText role={role} filter={filter} allowFontScaling={switchRow}>
+          {hd}
+        </SettingText>
+        {!switchRow && !!thumb && (
+          <Touchable style={styles.touch} onPress={handlePreview}>
+            <Iconfont name='md-info-outline' size={14} />
+          </Touchable>
+        )}
+        {!switchRow && !!onInfoPress && (
+          <Touchable style={_.ml.xs} onPress={onInfoPress}>
+            <Iconfont name='md-info-outline' size={16} />
+          </Touchable>
+        )}
+      </Flex>
+    )
+    const content = (
       <View
         style={stl(styles.item, contentStyle, sub && styles.sub, !!extra && styles.itemWithExtra)}
       >
-        <Flex>
-          <Flex.Item>
-            <Flex>
-              {!!icon && <View style={_.mr.sm}>{icon}</View>}
-              <Highlight type='title' size={hdSize} lineHeight={hdSize + 1} bold value={filter}>
-                {hd}
-              </Highlight>
-              {!!thumb && (
-                <Touchable style={styles.touch} onPress={handlePreview}>
-                  <Iconfont name='md-info-outline' size={14} />
-                </Touchable>
-              )}
-              {!!onInfoPress && (
-                <Touchable style={_.ml.xs} onPress={onInfoPress}>
-                  <Iconfont name='md-info-outline' size={16} />
-                </Touchable>
-              )}
-            </Flex>
-          </Flex.Item>
-          {typeof ft === 'string' ? <Text type='sub'>{ft}</Text> : ft}
-          {arrow && <Iconfont style={stl(_.ml.xs, arrowStyle)} name={arrowIcon} size={arrowSize} />}
-        </Flex>
-        <Flex>
-          {!!information && (
+        {switchRow ? (
+          <SwitchRow
+            icon={icon}
+            hd={hd}
+            hdSize={SETTING_TEXT[role].size}
+            ft={ft}
+            switchError={switchError}
+            onInfoPress={thumb ? handlePreview : onInfoPress}
+          >
+            {heading}
+          </SwitchRow>
+        ) : (
+          <Flex>
+            <Flex.Item>{heading}</Flex.Item>
+            {typeof ft === 'string' ? <SettingText role='description'>{ft}</SettingText> : ft}
+            {arrow && (
+              <Iconfont style={stl(_.ml.xs, arrowStyle)} name={arrowIcon} size={arrowSize} />
+            )}
+          </Flex>
+        )}
+        {!!information && (
+          <Flex>
             <View style={stl(styles.information, informationStyle)}>
-              <Highlight type={informationType} size={12} lineHeight={13} value={filter}>
+              <SettingText
+                role={informationType === 'success' ? 'success' : 'description'}
+                filter={filter}
+                allowFontScaling={switchRow}
+              >
                 {information}
-              </Highlight>
+              </SettingText>
             </View>
-          )}
-        </Flex>
+          </Flex>
+        )}
+        {switchRow && (
+          <View accessibilityLiveRegion='polite'>
+            {!!switchStatus && (
+              <View style={styles.status}>
+                <SettingText role='status' allowFontScaling>
+                  {switchStatus}
+                </SettingText>
+              </View>
+            )}
+            {!!switchError && (
+              <View style={styles.status}>
+                <SettingText role='error' allowFontScaling>
+                  {switchError}
+                </SettingText>
+              </View>
+            )}
+          </View>
+        )}
         {children}
       </View>
     )
@@ -163,7 +177,7 @@ export const ItemSetting = observer(
       }
     } else {
       el = (
-        <Component id='item-setting' style={stl(!switchRow && styles.touchable, style)} {...other}>
+        <Component id='item-setting' style={stl(styles.touchable, style)} {...other}>
           {content}
         </Component>
       )

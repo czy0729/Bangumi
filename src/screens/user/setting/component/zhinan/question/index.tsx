@@ -2,12 +2,11 @@
  * @Author: czy0729
  * @Date: 2024-04-26 05:12:50
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-24 21:53:20
+ * @Last Modified time: 2026-12-30 07:33:44
  */
 import { observer } from 'mobx-react'
 import { Heatmap } from '@components'
 import { ItemSetting } from '@_'
-import { _ } from '@stores'
 import { open } from '@utils'
 import { t } from '@utils/fetch'
 import { URL_WENJUAN } from '@constants'
@@ -20,12 +19,9 @@ import type { WithFilterProps } from '../../../types'
 function Question({ filter }: WithFilterProps) {
   return (
     <ItemSetting
-      style={_.mt.xs}
       icon={<IconQuestion />}
       arrow
-      arrowStyle={_.mr.xxs}
       arrowIcon='md-open-in-new'
-      arrowSize={18}
       highlight
       filter={filter}
       onPress={() => {

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-04-20 20:17:23
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-24 21:49:44
+ * @Last Modified time: 2026-12-30 07:33:44
  */
 import { useCallback, useRef } from 'react'
 import { observer } from 'mobx-react'
@@ -15,7 +15,7 @@ import { SETTING_FONTSIZE_ADJUST } from '@constants'
 import { IconTextSize } from '../../icons'
 import { TEXTS } from '../ds'
 import { getYuqueThumbs } from '../../../utils'
-import { styles } from './styles'
+import commonStyles from '../../../styles'
 
 import type { ScrollTo } from '@components'
 import type { WithFilterProps } from '../../../types'
@@ -42,7 +42,7 @@ function FontSize({ filter }: WithFilterProps) {
 
   return (
     <ItemSettingBlock
-      style={styles.block}
+      style={commonStyles.previewBlock}
       icon={<IconTextSize />}
       filter={filter}
       thumb={getYuqueThumbs([
@@ -56,14 +56,14 @@ function FontSize({ filter }: WithFilterProps) {
     >
       <ScrollView
         forwardRef={handleForwardRef}
-        contentContainerStyle={styles.scroll}
+        contentContainerStyle={commonStyles.previewScroll}
         horizontal
         maskColors={_.select(_.colorPlainRaw, _._colorDarkModeLevel1Raw)}
       >
-        {SETTING_FONTSIZE_ADJUST.map((item, index) => (
+        {SETTING_FONTSIZE_ADJUST.map(item => (
           <ItemSettingBlock.Item
             key={item.label}
-            style={!!index && styles.margin}
+            style={commonStyles.previewItem}
             title={item.label}
             active={_.fontSizeAdjust == Number(item.value)}
             filter={filter}

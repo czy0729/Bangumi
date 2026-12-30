@@ -2,12 +2,13 @@
  * @Author: czy0729
  * @Date: 2022-11-22 04:40:31
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-28 02:23:59
+ * @Last Modified time: 2026-12-30 07:31:27
  */
 import { useCallback, useState } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { ActionSheet, Flex, Text } from '@components'
+import { ActionSheet, Flex } from '@components'
+import { SettingText } from '@_'
 import { _, systemStore } from '@stores'
 import { stl } from '@utils'
 import { t } from '@utils/fetch'
@@ -78,9 +79,11 @@ function CustomBtn() {
       </Flex>
 
       <ActionSheet show={state} height={552} onClose={handleCloseActionSheet}>
-        <Text style={stl(_.mt.sm, _.mb.xs)} bold align='center'>
-          选择一个功能作为入口
-        </Text>
+        <View style={stl(_.mt.sm, _.mb.xs)}>
+          <SettingText role='heading' align='center'>
+            选择一个功能作为入口
+          </SettingText>
+        </View>
         <Flex style={_.mt.md} wrap='wrap' justify='center'>
           <Btn
             item={CUSTOM_BTN_DEFAULT}

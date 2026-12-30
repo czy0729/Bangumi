@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-04-23 05:24:33
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-16 07:54:34
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
@@ -45,7 +45,6 @@ function AppKatakana({ filter }: WithFilterProps) {
         </Text>
       </ItemSettingBlock.Item>
       <ItemSettingBlock.Item
-        style={_.ml.md}
         title='开启'
         active={value}
         filter={filter}

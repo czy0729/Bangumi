@@ -11,8 +11,9 @@ import { observer } from 'mobx-react'
 import { ActionSheet, Divider, Switch } from '@components'
 import { ItemSetting, ItemSettingBlock } from '@_'
 import { _, useStore } from '@stores'
+import { syncS2T } from '@utils/async'
 import useStableFn from '@utils/hooks/useStableFn'
-import Choice from './choice'
+import { TEXT_MENU_GRID, TEXT_MENU_LIST } from '@constants'
 
 import type { Ctx } from '../../types'
 
@@ -26,25 +27,51 @@ const Content = observer(function Content({ $ }: Pick<Ctx, '$'>) {
     if (pending) $.scheduleOptions(pending)
   }, [$, pending])
 
+  const handleList = useStableFn(() => $.setOption('list', true))
+  const handleGrid = useStableFn(() => $.setOption('list', false))
   const handleFixed = useStableFn((value: boolean) => $.setOption('fixed', value))
   const handleCollected = useStableFn((value: boolean) => $.setOption('collected', value))
 
   return (
     <>
       <ItemSettingBlock title='条目布局'>
-        <Choice $={$} list active={list} />
-        <Choice $={$} list={false} active={!list} />
+        <ItemSettingBlock.Item
+          preview='list'
+          title={TEXT_MENU_LIST}
+          active={list}
+          onPress={handleList}
+        />
+        <ItemSettingBlock.Item
+          preview='grid'
+          title={TEXT_MENU_GRID}
+          active={!list}
+          onPress={handleGrid}
+        />
       </ItemSettingBlock>
       <Divider />
       <ItemSetting
         switchRow
         hd='固定工具栏'
-        ft={<Switch checked={fixed} onChange={handleFixed} />}
+        ft={
+          <Switch
+            testID='works.fixed'
+            accessibilityLabel={syncS2T('固定工具栏')}
+            checked={fixed}
+            onChange={handleFixed}
+          />
+        }
       />
       <ItemSetting
         switchRow
         hd='显示已收藏条目'
-        ft={<Switch checked={collected} onChange={handleCollected} />}
+        ft={
+          <Switch
+            testID='works.collected'
+            accessibilityLabel={syncS2T('显示已收藏条目')}
+            checked={collected}
+            onChange={handleCollected}
+          />
+        }
       />
     </>
   )

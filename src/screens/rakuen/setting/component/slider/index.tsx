@@ -6,9 +6,8 @@
  */
 import { useMemo } from 'react'
 import { observer } from 'mobx-react'
-import { SegmentedControl, Switch } from '@components'
-import { ItemSetting } from '@_'
-import { _ } from '@stores'
+import { Switch } from '@components'
+import { ItemSetting, ItemSettingSegmented } from '@_'
 import { t } from '@utils/fetch'
 import { MODEL_RAKUEN_SCROLL_DIRECTION, RAKUEN_SCROLL_DIRECTION } from '@constants'
 import Block from '@screens/user/setting/component/block'
@@ -17,7 +16,6 @@ import {
   IconSlider,
   IconSwapHorizontal
 } from '@screens/user/setting/component/icons'
-import { styles } from '../styles'
 import { useAsyncSetSetting, useAsyncSwitchSetting } from '../../hooks'
 import { getYuqueThumbs } from '../utils'
 
@@ -34,12 +32,12 @@ function Slider() {
   const elSliderAnimated = useMemo(
     () => (
       <ItemSetting
+        switchRow
         icon={<IconAnimation />}
         hd='跳转滚动动画'
         information='频繁跳动可能会产生视觉疲劳，若您经常使用跳转功能，建议关闭'
         ft={
           <Switch
-            style={styles.switch}
             accessibilityLabel='跳转滚动动画'
             testID='sliderAnimated'
             checked={sliderAnimated}
@@ -63,12 +61,12 @@ function Slider() {
   const elSwitchSlider = useMemo(
     () => (
       <ItemSetting
+        switchRow
         icon={<IconSwapHorizontal />}
         hd='交换跳转按钮'
         information='为了方便左手持机用户，启用后左侧按钮为下一楼，右侧按钮为上一楼'
         ft={
           <Switch
-            style={styles.switch}
             accessibilityLabel='交换跳转按钮'
             testID='switchSlider'
             checked={switchSlider}
@@ -99,10 +97,7 @@ function Slider() {
         icon={<IconSlider />}
         hd='楼层直达条'
         ft={
-          <SegmentedControl
-            style={styles.segmentedControl}
-            backgroundColor={_.select(_.colorBg, _.colorPlain)}
-            size={12}
+          <ItemSettingSegmented
             values={RAKUEN_SCROLL_DIRECTION.map(item => item.label)}
             selectedIndex={RAKUEN_SCROLL_DIRECTION.findIndex(
               item => item.value === scrollDirection

@@ -2,12 +2,11 @@
  * @Author: czy0729
  * @Date: 2024-04-24 09:45:19
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-20 01:02:19
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { observer } from 'mobx-react'
 import { Heatmap } from '@components'
 import { ItemSettingBlock } from '@_'
-import { _ } from '@stores'
 import { t } from '@utils/fetch'
 import { MODEL_SETTING_HOME_SORTING, SETTING_HOME_SORTING } from '@constants'
 import { IconSortAsc } from '../../icons'
@@ -23,6 +22,7 @@ function HomeSorting({ filter }: WithFilterProps) {
 
   return (
     <ItemSettingBlock
+      compact
       icon={<IconSortAsc />}
       filter={filter}
       thumb={getYuqueThumbs([
@@ -32,9 +32,9 @@ function HomeSorting({ filter }: WithFilterProps) {
       ])}
       {...TEXTS.homeSorting}
     >
-      {SETTING_HOME_SORTING.map((item, index) => (
+      {SETTING_HOME_SORTING.map(item => (
         <ItemSettingBlock.Item
-          style={!!index && _.ml.sm}
+          key={item.value}
           title={item.label}
           information={HOME_SORTING_INFORMATION[item.label]}
           active={value === item.value}

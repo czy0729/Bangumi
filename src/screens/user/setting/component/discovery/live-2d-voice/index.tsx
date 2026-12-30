@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-04-23 22:33:38
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-24 17:30:55
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { observer } from 'mobx-react'
 import { Heatmap, Switch } from '@components'
@@ -11,7 +11,6 @@ import { t } from '@utils/fetch'
 import { IconBell } from '../../icons'
 import { TEXTS } from '../ds'
 import { useAsyncSwitchSetting } from '../../../hooks'
-import { styles } from './styles'
 
 import type { WithFilterProps } from '../../../types'
 
@@ -21,10 +20,10 @@ function Live2DVoice({ filter }: WithFilterProps) {
 
   return (
     <ItemSetting
+      switchRow
       icon={<IconBell />}
       ft={
         <Switch
-          style={styles.switch}
           accessibilityLabel={TEXTS.live2DVoice.hd}
           testID='live2DVoice'
           checked={value}

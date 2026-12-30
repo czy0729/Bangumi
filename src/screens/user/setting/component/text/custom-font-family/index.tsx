@@ -2,12 +2,11 @@
  * @Author: czy0729
  * @Date: 2024-04-20 18:56:59
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-05-29 20:36:22
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { observer } from 'mobx-react'
 import { Heatmap, setComponentsDefaultProps, Text } from '@components'
 import { ItemSettingBlock } from '@_'
-import { _ } from '@stores'
 import { t } from '@utils/fetch'
 import { loadAppFonts } from '@utils/hooks/app-startup/useCachedResources'
 import { IconFont } from '../../icons'
@@ -58,7 +57,6 @@ function CustomFontFamily({ filter }: WithFilterProps) {
       </ItemSettingBlock.Item>
 
       <ItemSettingBlock.Item
-        style={_.ml.md}
         title='关闭'
         active={value}
         filter={filter}

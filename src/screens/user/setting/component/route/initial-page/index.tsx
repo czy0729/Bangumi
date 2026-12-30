@@ -2,13 +2,13 @@
  * @Author: czy0729
  * @Date: 2024-04-23 03:26:06
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-20 00:24:00
+ * @Last Modified time: 2026-12-30 07:31:27
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Flex, Heatmap, Highlight } from '@components'
-import { _, systemStore } from '@stores'
-import { WEB } from '@constants'
+import { Flex, Heatmap } from '@components'
+import { ItemSettingBlock } from '@_'
+import { systemStore } from '@stores'
 import { IconRocket } from '../../icons'
 import { ITEMS, TEXTS } from '../ds'
 import { useAsyncSetSetting } from '../../../hooks'
@@ -28,15 +28,7 @@ function InitialPage({ filter }: WithFilterProps) {
   const styles = memoStyles()
 
   return (
-    <View style={styles.blocks}>
-      <Flex>
-        <View style={_.mr.sm}>
-          <IconRocket />
-        </View>
-        <Highlight type='title' size={WEB ? 13 : 14} bold value={filter}>
-          {TEXTS.initialPage.setting}
-        </Highlight>
-      </Flex>
+    <ItemSettingBlock icon={<IconRocket />} title={TEXTS.initialPage.setting} filter={filter}>
       <Flex style={styles.tabs}>
         {(['discovery', 'timeline', 'home', 'rakuen', 'user'] as const).map(item => (
           <Item key={item} {...passProps} {...ITEMS[item]} active={value === ITEMS[item].label} />
@@ -49,7 +41,7 @@ function InitialPage({ filter }: WithFilterProps) {
         )}
       </Flex>
       <Heatmap id='设置.切换' title='启动页' />
-    </View>
+    </ItemSettingBlock>
   )
 }
 

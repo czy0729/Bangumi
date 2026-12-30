@@ -11,7 +11,6 @@ import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import Block from '@screens/user/setting/component/block'
 import { IconBan, IconClock, IconFilter } from '@screens/user/setting/component/icons'
-import { styles } from '../styles'
 import { useAsyncSwitchSetting } from '../../hooks'
 
 /** 基本设置 */
@@ -27,11 +26,11 @@ function Base() {
   const elFilterDelete = useMemo(
     () => (
       <ItemSetting
+        switchRow
         icon={<IconFilter />}
         hd='过滤用户删除的楼层'
         ft={
           <Switch
-            style={styles.switch}
             accessibilityLabel='过滤用户删除的楼层'
             testID='filterDelete'
             checked={filterDelete}
@@ -55,12 +54,12 @@ function Base() {
   const elIsBlockDefaultUser = useMemo(
     () => (
       <ItemSetting
+        switchRow
         icon={<IconBan />}
         hd='屏蔽疑似广告姬'
         information='屏蔽默认头像发布且回复数小于 4 的帖子'
         ft={
           <Switch
-            style={styles.switch}
             accessibilityLabel='屏蔽疑似广告姬'
             testID='isBlockDefaultUser'
             checked={isBlockDefaultUser}
@@ -84,12 +83,12 @@ function Base() {
   const elIsMarkOldTopic = useMemo(
     () => (
       <ItemSetting
+        switchRow
         icon={<IconClock />}
         hd='标记坟贴'
         information='标记发布时间大于 1 年的帖子'
         ft={
           <Switch
-            style={styles.switch}
             accessibilityLabel='标记坟贴'
             testID='isMarkOldTopic'
             checked={isMarkOldTopic}

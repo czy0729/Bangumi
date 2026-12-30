@@ -2,14 +2,13 @@
  * @Author: czy0729
  * @Date: 2024-09-29 20:00:51
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-24 21:11:14
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { observer } from 'mobx-react'
 import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import { IconSun } from '../../icons'
-import styles from '../../../styles'
 import { TEXTS } from '../ds'
 import { useAsyncSwitchSetting } from '../../../hooks'
 
@@ -23,10 +22,10 @@ function LogoToggleTheme({ filter }: WithFilterProps) {
 
   return (
     <ItemSetting
+      switchRow
       icon={<IconSun />}
       ft={
         <Switch
-          style={styles.switch}
           accessibilityLabel={title}
           testID='logoToggleTheme'
           checked={value}

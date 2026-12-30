@@ -7,7 +7,7 @@
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Expand, Flex, Iconfont, Text, Touchable } from '@components'
-import { Avatar } from '@_'
+import { Avatar, SettingText } from '@_'
 import { _, rakuenStore, systemStore } from '@stores'
 import { stl } from '@utils'
 import { useNavigation } from '@utils/hooks'
@@ -31,9 +31,7 @@ function History<T extends HistoryItem = HistoryItem>({
   /** 分组标题的补充说明, 渲染在列表上方 */
   const elInformation = !!information && (
     <View style={styles.information}>
-      <Text type='sub' size={12} lineHeight={13}>
-        {information}
-      </Text>
+      <SettingText role='description'>{information}</SettingText>
     </View>
   )
 

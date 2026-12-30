@@ -2,17 +2,16 @@
  * @Author: czy0729
  * @Date: 2024-04-23 20:52:32
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-24 06:17:57
+ * @Last Modified time: 2026-12-30 07:31:27
  */
 import { observer } from 'mobx-react'
-import { Heatmap, Text } from '@components'
+import { Heatmap } from '@components'
 import { ItemSetting } from '@_'
 import { systemStore, userStore } from '@stores'
 import { t } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
 import { TEXT_UPDATE_QIAFAN } from '@constants'
 import { IconGift } from '../../icons'
-import { styles } from './styles'
 
 import type { WithFilterProps } from '../../../types'
 
@@ -35,10 +34,9 @@ function Qiafan({ filter }: WithFilterProps) {
         systemStore.advance &&
         `已收到巨款${amount ? ` (¥${amount})` : ''}，已成为高级用户，感谢支持`
       }
-      informationStyle={styles.information}
       informationType='success'
       filter={filter}
-      ft={<Text type='sub'>{TEXT_UPDATE_QIAFAN}</Text>}
+      ft={TEXT_UPDATE_QIAFAN}
       onPress={() => {
         navigation.push('Qiafan')
 

@@ -2,10 +2,11 @@
  * @Author: czy0729
  * @Date: 2022-01-22 16:17:33
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-24 21:15:07
+ * @Last Modified time: 2026-12-30 07:31:27
  */
 import { observer } from 'mobx-react'
-import { Flex, Text } from '@components'
+import { Flex } from '@components'
+import { SettingText } from '@_'
 import { memoStyles } from './styles'
 
 import type { PropsWithChildren } from 'react'
@@ -16,9 +17,7 @@ function Tip({ children }: PropsWithChildren<{}>) {
   return (
     <Flex style={styles.tip}>
       <Flex.Item>
-        <Text type='sub' bold>
-          {children}
-        </Text>
+        <SettingText role='subheading'>{children}</SettingText>
       </Flex.Item>
     </Flex>
   )

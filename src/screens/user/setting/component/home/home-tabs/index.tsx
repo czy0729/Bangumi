@@ -2,14 +2,13 @@
  * @Author: czy0729
  * @Date: 2024-07-10 10:54:54
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-28 02:49:56
+ * @Last Modified time: 2026-12-30 07:31:27
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Flex, Highlight, Text } from '@components'
-import { _ } from '@stores'
+import { Flex } from '@components'
+import { ItemSettingBlock } from '@_'
 import { t } from '@utils/fetch'
-import { WEB } from '@constants'
 import { IconPanelTop } from '../../icons'
 import { useAsyncSetSetting, useAsyncSwitchSetting } from '../../../hooks'
 import Item from './item'
@@ -27,18 +26,12 @@ function HomeTabs({ filter }: WithFilterProps) {
   const styles = memoStyles()
 
   return (
-    <View style={styles.blocks}>
-      <Flex>
-        <View style={_.mr.sm}>
-          <IconPanelTop />
-        </View>
-        <Highlight type='title' size={WEB ? 13 : 14} bold value={filter}>
-          {TEXTS.blocks.setting}
-        </Highlight>
-      </Flex>
-      <Text style={_.mt.sm} type='sub' size={12}>
-        点击切换是否显示，切换后需要重新启动才能生效
-      </Text>
+    <ItemSettingBlock
+      icon={<IconPanelTop />}
+      title={TEXTS.blocks.setting}
+      information='点击切换是否显示，切换后需要重新启动才能生效'
+      filter={filter}
+    >
       <Flex style={styles.tabs}>
         {ITEMS.map(item => (
           <Item
@@ -91,7 +84,7 @@ function HomeTabs({ filter }: WithFilterProps) {
           }}
         />
       </Flex>
-    </View>
+    </ItemSettingBlock>
   )
 }
 

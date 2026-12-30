@@ -10,7 +10,7 @@ import { useCallback, useState } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, Iconfont, Input, SegmentedControl, Text, Touchable } from '@components'
-import { ItemSetting } from '@_'
+import { ItemSetting, SettingText } from '@_'
 import { _ } from '@stores'
 import { getData } from '@stores/system/utils'
 import { info } from '@utils'
@@ -62,7 +62,7 @@ function UpdateAdvance({ onScrollTo }: Props) {
         hd='Update Advance'
         ft={
           <Touchable onPress={() => setShow(!show)}>
-            <Text>使用</Text>
+            <SettingText role='action'>使用</SettingText>
           </Touchable>
         }
         withoutFeedback

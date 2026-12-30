@@ -2,16 +2,15 @@
  * @Author: czy0729
  * @Date: 2024-04-23 22:07:55
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-04-16 21:42:18
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { observer } from 'mobx-react'
-import { Heatmap, SegmentedControl } from '@components'
-import { ItemSetting } from '@_'
+import { Heatmap } from '@components'
+import { ItemSetting, ItemSettingSegmented } from '@_'
 import { t } from '@utils/fetch'
 import { IconGrid } from '../../icons'
 import { TEXTS } from '../ds'
 import { useAsyncSetSetting } from '../../../hooks'
-import { styles } from './styles'
 
 import type { WithFilterProps } from '../../../types'
 
@@ -23,9 +22,7 @@ function DiscoveryMenuNum({ filter }: WithFilterProps) {
     <ItemSetting
       icon={<IconGrid />}
       ft={
-        <SegmentedControl
-          style={styles.segmentedControl}
-          size={12}
+        <ItemSettingSegmented
           values={['4', '5']}
           selectedIndex={value == 4 ? 0 : 1}
           onValueChange={label => {

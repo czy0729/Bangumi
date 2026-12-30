@@ -2,18 +2,14 @@
  * @Author: czy0729
  * @Date: 2022-07-18 09:43:27
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-04-23 03:23:35
+ * @Last Modified time: 2026-12-30 07:31:27
  */
 import { _ } from '@stores'
 
 export const memoStyles = _.memoStyles(() => ({
-  blocks: {
-    paddingHorizontal: _._wind,
-    paddingVertical: _.md - 2
-  },
   tabs: {
     paddingHorizontal: _.xs,
-    marginTop: _.md,
+    flex: 1,
     backgroundColor: _.select(_.colorBg, _._colorDarkModeLevel2),
     borderRadius: _.radiusSm,
     overflow: 'hidden'

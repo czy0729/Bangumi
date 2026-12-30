@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-23 10:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-23 10:00:00
+ * @Last Modified time: 2026-12-30 07:28:59
  *
  * 小圣杯角色头像圆形
  */
@@ -11,7 +11,6 @@ import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
 import { IconCircle } from '../../icons'
-import styles from '../../../styles'
 import { TEXTS } from '../ds'
 import { useAsyncSwitchSetting } from '../../../hooks'
 
@@ -22,10 +21,10 @@ function TinygrailAvatarRound({ filter }: WithFilterProps) {
 
   return (
     <ItemSetting
+      switchRow
       icon={<IconCircle />}
       ft={
         <Switch
-          style={styles.switch}
           accessibilityLabel={TEXTS.tinygrailAvatarRound.hd}
           testID='tinygrailAvatarRound'
           checked={value}

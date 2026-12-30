@@ -6,8 +6,8 @@
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Modal, SegmentedControl, Switch, Text } from '@components'
-import { ItemSetting } from '@_'
+import { Modal, ScrollView, Switch } from '@components'
+import { ItemSetting, ItemSettingSegmented, SettingText } from '@_'
 import { _, useStore } from '@stores'
 import { open } from '@utils'
 import { HTML_SINGLE_DOC, WEB } from '@constants'
@@ -31,19 +31,16 @@ function Config() {
 
   return (
     <Modal style={styles.modal} visible={configVisible} title='通用配置' onClose={$.onCloseConfig}>
-      <View style={styles.body}>
-        <Text style={_.mt.sm} type='sub' size={12} bold>
-          UI
-        </Text>
+      <ScrollView style={styles.body} contentContainerStyle={styles.bodyContent}>
+        <View style={_.mt.sm}>
+          <SettingText role='heading'>UI</SettingText>
+        </View>
 
         <ItemSetting
           hd='布局'
-          hdSize={14}
           ft={
             !!_loaded && (
-              <SegmentedControl
-                style={styles.segmentedControl}
-                size={12}
+              <ItemSettingSegmented
                 values={['列表', '网格']}
                 selectedIndex={configs.layoutList ? 0 : 1}
                 onValueChange={label => {
@@ -62,12 +59,9 @@ function Config() {
         <ItemSetting
           show={!configs.layoutList}
           hd='列数'
-          hdSize={14}
           ft={
             !!_loaded && (
-              <SegmentedControl
-                style={styles.segmentedControl}
-                size={12}
+              <ItemSettingSegmented
                 values={['2', '3', '4']}
                 selectedIndex={Number(configs.layoutGridNums - 2)}
                 onValueChange={$.onSwitchLayoutGridNums}
@@ -76,20 +70,17 @@ function Config() {
           }
         />
 
-        <Text style={_.mt.md} type='sub' size={12} bold>
-          视频菜单
-          <Text type='sub' size={12}>
-            {' '}
-            (目前貌似只有弹弹Play是可用的)
-          </Text>
-        </Text>
+        <View style={_.mt.md}>
+          <SettingText role='heading'>
+            视频菜单 <SettingText role='description'>(目前貌似只有弹弹Play是可用的)</SettingText>
+          </SettingText>
+        </View>
         <ItemSetting
+          switchRow
           hd={ACTION_DDPLAY}
-          hdSize={14}
           information={URL_TEMPLATES[ACTION_DDPLAY]}
           ft={
             <Switch
-              style={styles.switch}
               accessibilityLabel={ACTION_DDPLAY}
               testID='showDDPlay'
               checked={configs.showDDPlay}
@@ -99,13 +90,11 @@ function Config() {
         />
 
         <ItemSetting
-          style={_.mt._sm}
+          switchRow
           hd={ACTION_POTPLAYER}
-          hdSize={14}
           information={URL_TEMPLATES[ACTION_POTPLAYER]}
           ft={
             <Switch
-              style={styles.switch}
               accessibilityLabel={ACTION_POTPLAYER}
               testID='showPotPlayer'
               checked={configs.showPotPlayer}
@@ -115,13 +104,11 @@ function Config() {
         />
 
         <ItemSetting
-          style={_.mt._sm}
+          switchRow
           hd={ACTION_VLC}
-          hdSize={14}
           information={URL_TEMPLATES[ACTION_VLC]}
           ft={
             <Switch
-              style={styles.switch}
               accessibilityLabel={ACTION_VLC}
               testID='showVLC'
               checked={configs.showVLC}
@@ -131,13 +118,11 @@ function Config() {
         />
 
         <ItemSetting
-          style={_.mt._sm}
+          switchRow
           hd={ACTION_MPV}
-          hdSize={14}
           information={URL_TEMPLATES[ACTION_MPV]}
           ft={
             <Switch
-              style={styles.switch}
               accessibilityLabel={ACTION_MPV}
               testID='showMPV'
               checked={configs.showMPV}
@@ -148,16 +133,15 @@ function Config() {
 
         {WEB && (
           <>
-            <Text style={_.mt.md} type='sub' size={12} bold>
-              浏览器插件
-            </Text>
+            <View style={_.mt.md}>
+              <SettingText role='heading'>浏览器插件</SettingText>
+            </View>
             <ItemSetting
+              switchRow
               hd='Local Explorer'
-              hdSize={14}
               information='出于安全原因，浏览器不允许访问本地资源。若浏览器安装了此插件，即可通过外部调用方式使用本地资源管理器，直接打开文件夹。点击上方提示按钮进一步了解。'
               ft={
                 <Switch
-                  style={styles.switch}
                   accessibilityLabel='Local Explorer'
                   testID='showOpenLocalFolder'
                   checked={configs.showOpenLocalFolder}
@@ -170,7 +154,7 @@ function Config() {
             />
           </>
         )}
-      </View>
+      </ScrollView>
     </Modal>
   )
 }

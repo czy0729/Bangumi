@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-04-20 19:17:32
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-24 22:16:26
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
@@ -89,7 +89,6 @@ function CoverThings({ filter }: WithFilterProps) {
       </ItemSettingBlock.Item>
 
       <ItemSettingBlock.Item
-        style={_.ml.md}
         itemStyle={styles.item}
         title='关闭'
         active={!value}

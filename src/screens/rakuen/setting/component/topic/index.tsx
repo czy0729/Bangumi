@@ -6,9 +6,8 @@
  */
 import { useMemo } from 'react'
 import { observer } from 'mobx-react'
-import { SegmentedControl, Switch } from '@components'
-import { ItemSetting } from '@_'
-import { _ } from '@stores'
+import { Switch } from '@components'
+import { ItemSetting, ItemSettingSegmented } from '@_'
 import { t } from '@utils/fetch'
 import {
   MODEL_RAKUEN_AUTO_LOAD_IMAGE,
@@ -28,7 +27,6 @@ import {
   IconQuote,
   IconUser
 } from '@screens/user/setting/component/icons'
-import { styles } from '../styles'
 import { useAsyncSetSetting, useAsyncSwitchSetting } from '../../hooks'
 import { getYuqueThumbs } from '../utils'
 
@@ -50,12 +48,12 @@ function Topic() {
   const elQuote = useMemo(
     () => (
       <ItemSetting
+        switchRow
         icon={<IconQuote />}
         hd='展开引用'
         information='展开子回复中上一级的回复内容'
         ft={
           <Switch
-            style={styles.switch}
             accessibilityLabel='展开引用'
             testID='quote'
             checked={quote}
@@ -83,11 +81,11 @@ function Topic() {
   const elQuoteAvatar = useMemo(
     () => (
       <ItemSetting
+        switchRow
         icon={<IconUser />}
         hd='显示引用头像'
         ft={
           <Switch
-            style={styles.switch}
             accessibilityLabel='显示引用头像'
             testID='quoteAvatar'
             checked={quoteAvatar}
@@ -116,12 +114,12 @@ function Topic() {
   const elShowFixedToggleFloorBtn = useMemo(
     () => (
       <ItemSetting
+        switchRow
         icon={<IconCollapse />}
         hd='长楼层收起按钮'
         information='当楼层展开后子楼层很多，整体处于屏幕中的时候，在底部显示收起楼层按钮'
         ft={
           <Switch
-            style={styles.switch}
             accessibilityLabel='长楼层收起按钮'
             testID='showFixedToggleFloorBtn'
             checked={showFixedToggleFloorBtn}
@@ -145,11 +143,11 @@ function Topic() {
   const elWide = useMemo(
     () => (
       <ItemSetting
+        switchRow
         icon={<IconExpandWidth />}
         hd='楼层加宽展示'
         ft={
           <Switch
-            style={styles.switch}
             accessibilityLabel='楼层加宽展示'
             testID='wide'
             checked={wide}
@@ -181,10 +179,7 @@ function Topic() {
         hd='图片自动加载'
         information='开启自动加载会强制加载所有图片，但因图床为用户自己选择，可能出现不稳定且图片体积大，导致加载失败或卡顿，建议谨慎开启自动加载。'
         ft={
-          <SegmentedControl
-            style={styles.segmentedControl}
-            backgroundColor={_.select(_.colorBg, _.colorPlain)}
-            size={12}
+          <ItemSettingSegmented
             values={RAKUEN_AUTO_LOAD_IMAGE.map(item => item.label)}
             selectedIndex={RAKUEN_AUTO_LOAD_IMAGE.findIndex(item => item.value === autoLoadImageV2)}
             onValueChange={title => {
@@ -209,10 +204,7 @@ function Topic() {
         icon={<IconLayout />}
         hd='新楼层样式'
         ft={
-          <SegmentedControl
-            style={styles.segmentedControl}
-            backgroundColor={_.select(_.colorBg, _.colorPlain)}
-            size={12}
+          <ItemSettingSegmented
             values={RAKUEN_NEW_FLOOR_STYLE.map(item => item.label)}
             selectedIndex={RAKUEN_NEW_FLOOR_STYLE.findIndex(item => item.value === newFloorStyle)}
             onValueChange={title => {
@@ -243,10 +235,7 @@ function Topic() {
         hd='子楼层折叠'
         information='子回复超过此值后折叠，需手动展开；0 代表一直折叠，因性能问题暂不提供不折叠'
         ft={
-          <SegmentedControl
-            style={styles.segmentedControl}
-            backgroundColor={_.select(_.colorBg, _.colorPlain)}
-            size={12}
+          <ItemSettingSegmented
             values={RAKUEN_SUB_EXPAND.map(item => item.label)}
             selectedIndex={RAKUEN_SUB_EXPAND.findIndex(item => item.value === subExpand)}
             onValueChange={title => {

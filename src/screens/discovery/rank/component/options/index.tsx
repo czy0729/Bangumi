@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-28 21:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-28 21:00:00
+ * @Last Modified time: 2026-12-30 19:00:00
  *
  * 排行榜筛选与浏览设置
  */
@@ -18,11 +18,9 @@ import {
   TEXT_MENU_LIST_FOOTER_REFRESH,
   TEXT_MENU_LIST_PAGINATION
 } from '@constants'
-import Choice from './choice'
 import Filters from './filters'
 
 import type { Ctx } from '../../types'
-import type { Props } from './types'
 
 const Content = observer(function Content({ $ }: Pick<Ctx, '$'>) {
   const pending = $.pendingOptions.get()
@@ -36,10 +34,10 @@ const Content = observer(function Content({ $ }: Pick<Ctx, '$'>) {
     if (pending) $.scheduleOptions(pending)
   }, [$, pending])
 
-  const handleSelect = useStableFn((kind: Props['kind']) => {
-    if (kind === 'list' || kind === 'grid') $.setOptions({ list: kind === 'list' })
-    else $.setOptions({ pagination: kind === 'pagination' })
-  })
+  const handleList = useStableFn(() => $.setOptions({ list: true }))
+  const handleGrid = useStableFn(() => $.setOptions({ list: false }))
+  const handlePages = useStableFn(() => $.setOptions({ pagination: true }))
+  const handleContinuous = useStableFn(() => $.setOptions({ pagination: false }))
   const handleFixed = useStableFn((value: boolean) => $.setOptions({ fixed: value }))
   const handlePagination = useStableFn((value: boolean) => $.setOptions({ fixedPagination: value }))
   const handleCollected = useStableFn((value: boolean) => $.setOptions({ collected: value }))
@@ -48,25 +46,36 @@ const Content = observer(function Content({ $ }: Pick<Ctx, '$'>) {
     <>
       <Filters $={$} pending={pending} />
       <ItemSettingBlock title='加载方式'>
-        <Choice
-          kind='pagination'
+        <ItemSettingBlock.Item
+          preview='pagination'
           title={TEXT_MENU_LIST_PAGINATION}
           active={pagination}
-          onSelect={handleSelect}
+          onPress={handlePages}
         />
-        <Choice
-          kind='continuous'
+        <ItemSettingBlock.Item
+          preview='continuous'
           title={TEXT_MENU_LIST_FOOTER_REFRESH}
           active={!pagination}
-          onSelect={handleSelect}
+          onPress={handleContinuous}
         />
       </ItemSettingBlock>
       <ItemSettingBlock title='条目布局'>
-        <Choice kind='list' title={TEXT_MENU_LIST} active={list} onSelect={handleSelect} />
-        <Choice kind='grid' title={TEXT_MENU_GRID} active={!list} onSelect={handleSelect} />
+        <ItemSettingBlock.Item
+          preview='list'
+          title={TEXT_MENU_LIST}
+          active={list}
+          onPress={handleList}
+        />
+        <ItemSettingBlock.Item
+          preview='grid'
+          title={TEXT_MENU_GRID}
+          active={!list}
+          onPress={handleGrid}
+        />
       </ItemSettingBlock>
       <Divider />
       <ItemSetting
+        switchRow
         hd='固定工具栏'
         ft={
           <Switch
@@ -79,6 +88,7 @@ const Content = observer(function Content({ $ }: Pick<Ctx, '$'>) {
       />
       {pagination && (
         <ItemSetting
+          switchRow
           hd='固定分页器'
           ft={
             <Switch
@@ -91,6 +101,7 @@ const Content = observer(function Content({ $ }: Pick<Ctx, '$'>) {
         />
       )}
       <ItemSetting
+        switchRow
         hd='显示已收藏条目'
         ft={
           <Switch

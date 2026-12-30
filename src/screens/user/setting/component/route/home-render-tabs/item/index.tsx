@@ -2,11 +2,12 @@
  * @Author: czy0729
  * @Date: 2024-04-21 20:39:19
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-24 18:27:03
+ * @Last Modified time: 2026-12-30 07:31:27
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Flex, Highlight, Iconfont, Touchable } from '@components'
+import { Flex, Iconfont, Touchable } from '@components'
+import { SettingText } from '@_'
 import { _, systemStore } from '@stores'
 import { info } from '@utils'
 import { t } from '@utils/fetch'
@@ -45,14 +46,14 @@ function Item({ filter, label, name, size, show, handleSet }: Props) {
           <View style={styles.icon}>
             <Iconfont name={name} color={show ? _.colorDesc : _.colorIcon} size={size} />
           </View>
-          <Highlight
-            type={show ? undefined : _.select('sub', 'icon')}
-            size={11}
-            bold
-            value={filter}
+          <SettingText
+            role='chip'
+            tone={show ? undefined : 'disabled'}
+            align='center'
+            filter={filter}
           >
             {TEXTS.blocks[label.toLocaleLowerCase()]}
-          </Highlight>
+          </SettingText>
           {!show && <View style={styles.disabledLine} />}
         </Flex>
       </Touchable>

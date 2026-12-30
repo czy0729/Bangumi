@@ -2,16 +2,16 @@
  * @Author: czy0729
  * @Date: 2024-04-21 16:57:11
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-23 09:04:47
+ * @Last Modified time: 2026-12-30 07:33:44
  */
 import { useEffect, useState } from 'react'
+import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Flex, Highlight, Text } from '@components'
-import { Cover, ItemSettingBlock } from '@_'
+import { Flex } from '@components'
+import { Cover, ItemSettingBlock, SettingText } from '@_'
 import { _ } from '@stores'
 import { CDN_OSS_MAGMA_POSTER } from '@utils/cdn'
 import { ping } from '@utils/fetch'
-import commonStyles from '../../../styles'
 import { IMG_HEIGHT, IMG_WIDTH, TEXTS, URL_LAIN } from '../ds'
 import { IconSignal } from '../../icons'
 
@@ -37,32 +37,36 @@ function CDNTest({ filter }: WithFilterProps) {
   return (
     <ItemSettingBlock icon={<IconSignal />} filter={filter} sub {...TEXTS.test}>
       {test ? (
-        <Flex>
+        <>
           <Flex direction='column' justify='center'>
             <Cover size={IMG_WIDTH} height={IMG_HEIGHT} src={URL_LAIN} cdn={false} radius />
-            <Highlight style={_.mt.sm} type='sub' size={10} align='center' value={filter}>
-              不使用: {pings.lain || 0} ms
-            </Highlight>
+            <View style={_.mt.sm}>
+              <SettingText role='description' align='center' filter={filter}>
+                不使用: {pings.lain || 0} ms
+              </SettingText>
+            </View>
           </Flex>
-          <Flex style={_.ml.md} direction='column' justify='center'>
+          <Flex direction='column' justify='center'>
             <Cover
               size={IMG_WIDTH}
               height={IMG_HEIGHT}
               src={CDN_OSS_MAGMA_POSTER(URL_LAIN)}
               radius
             />
-            <Text style={_.mt.sm} type='sub' size={10} align='center'>
-              Magma: {pings.magma || 0} ms
-            </Text>
+            <View style={_.mt.sm}>
+              <SettingText role='description' align='center'>
+                Magma: {pings.magma || 0} ms
+              </SettingText>
+            </View>
           </Flex>
-        </Flex>
+        </>
       ) : (
-        <Text style={commonStyles.test} size={12} type='sub' onPress={() => setTest(true)}>
+        <SettingText role='description' onPress={() => setTest(true)}>
           各资源域的图片质量和访问速度，
-          <Text size={12} type='warning'>
+          <SettingText role='action' tone='warning'>
             点击测试
-          </Text>
-        </Text>
+          </SettingText>
+        </SettingText>
       )}
     </ItemSettingBlock>
   )

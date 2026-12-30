@@ -2,15 +2,14 @@
  * @Author: czy0729
  * @Date: 2024-04-25 17:08:01
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-04-25 17:13:23
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { observer } from 'mobx-react'
-import { Heatmap, SegmentedControl } from '@components'
-import { ItemSetting } from '@_'
+import { Heatmap } from '@components'
+import { ItemSetting, ItemSettingSegmented } from '@_'
 import { _ } from '@stores'
 import { t } from '@utils/fetch'
 import { IconTrendUp } from '../../icons'
-import styles from '../../../styles'
 import { DS, TEXTS } from '../ds'
 import { getYuqueThumbs } from '../../../utils'
 
@@ -22,9 +21,7 @@ function TinygrailMode({ filter }: WithFilterProps) {
     <ItemSetting
       icon={<IconTrendUp />}
       ft={
-        <SegmentedControl
-          style={styles.segmentedControl}
-          size={12}
+        <ItemSettingSegmented
           values={DS}
           selectedIndex={_.isWeb ? 2 : _.isGreen ? 0 : 1}
           onValueChange={value => {

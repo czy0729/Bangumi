@@ -2,29 +2,23 @@
  * @Author: czy0729
  * @Date: 2022-01-21 16:35:16
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-15 22:51:55
+ * @Last Modified time: 2026-12-30 07:31:27
  */
 import { _ } from '@stores'
 import { WEB } from '@constants'
 
 export default _.create({
-  switch: _.web(
-    {
-      marginRight: -4,
-      transform: [
-        {
-          scale: _.device(0.75, 1)
-        }
-      ]
-    },
-    {}
-  ),
-  segmentedControl: {
-    height: _.r(32),
-    width: _.r(172)
+  previewBlock: {
+    marginRight: -_._wind
   },
-  test: {
-    marginTop: -8
+  previewScroll: {
+    gap: _.md,
+    paddingRight: _._wind
+  },
+  previewItem: {
+    flex: 0,
+    width: 'auto',
+    minWidth: _.r(72)
   },
   acSearch: {
     paddingLeft: _._wind,
@@ -34,9 +28,6 @@ export default _.create({
   closePopablePlaceholder: {
     width: '100%',
     height: 160
-  },
-  sub: {
-    marginLeft: 24
   },
 
   /**

@@ -2,12 +2,11 @@
  * @Author: czy0729
  * @Date: 2024-04-26 05:07:34
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-24 21:52:16
+ * @Last Modified time: 2026-12-30 07:33:44
  */
 import { observer } from 'mobx-react'
 import { Heatmap } from '@components'
 import { ItemSetting } from '@_'
-import { _ } from '@stores'
 import { useNavigation } from '@utils/hooks'
 import { t } from '@utils/fetch'
 import { URL_ZHINAN } from '@constants'
@@ -24,9 +23,7 @@ function AppZhinan({ filter, setFalse }: Props) {
     <ItemSetting
       icon={<IconBook />}
       arrow
-      arrowStyle={_.mr.xxs}
       arrowIcon='md-open-in-new'
-      arrowSize={18}
       highlight
       filter={filter}
       onPress={() => {

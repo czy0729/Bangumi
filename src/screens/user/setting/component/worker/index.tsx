@@ -2,19 +2,18 @@
  * @Author: czy0729
  * @Date: 2026-05-30 12:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-14 20:40:25
+ * @Last Modified time: 2026-12-30 07:31:27
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { ActionSheet, Divider, Flex, Switch, Text } from '@components'
-import { IconTouchable, ItemSetting, ItemSettingBlock, Notice } from '@_'
+import { ActionSheet, Divider, Flex, Switch } from '@components'
+import { IconTouchable, ItemSetting, ItemSettingBlock, Notice, SettingText } from '@_'
 import { _, systemStore } from '@stores'
 import { info } from '@utils'
 import { useBoolean, useNavigation } from '@utils/hooks'
 import { getSupporterConfig } from '@utils/kv/worker'
-import { ANDROID, API_HOST, HOST, HOST_BGM_STATIC, IOS } from '@constants'
+import { ANDROID, API_HOST, HOST, HOST_BGM_STATIC } from '@constants'
 import { ECH_PROXY_ENABLED } from '@src/config'
-import commonStyles from '../../styles'
 import { getShows } from '../../utils'
 import {
   IconDomain,
@@ -136,10 +135,10 @@ function Worker({ filter, open }: Props) {
             extra={
               <Flex style={styles.preview}>
                 <Flex.Item>
-                  <Text type='sub' size={11}>
+                  <SettingText role='description'>
                     {host}
                     {!!value && ` → ${value}`}
-                  </Text>
+                  </SettingText>
                 </Flex.Item>
                 {!!value && (
                   <IconTouchable
@@ -235,41 +234,35 @@ function Worker({ filter, open }: Props) {
           />
         </View>
 
-        <ItemSettingBlock icon={<IconWifi />} filter={filter} {...TEXTS.proxyMode}>
+        <ItemSettingBlock
+          compact={ANDROID && ECH_PROXY_ENABLED}
+          icon={<IconWifi />}
+          filter={filter}
+          {...TEXTS.proxyMode}
+        >
           <ItemSettingBlock.Item
             title='直连'
+            information='直连默认服务器，不做任何处理'
             active={proxyMode === 'disabled'}
             filter={filter}
             onPress={() => setProxyMode('disabled')}
-          >
-            <Text style={_.mt.xs} type='sub' size={IOS ? 11 : 10} align='center'>
-              直连默认服务器，不做任何处理
-            </Text>
-          </ItemSettingBlock.Item>
+          />
           {ANDROID && ECH_PROXY_ENABLED && (
             <ItemSettingBlock.Item
-              style={IOS ? _.ml.md : _.ml.sm}
               title='ECH'
+              information='自动配置无需填写，加密 SNI 和 DNS 保护隐私（推荐）'
               active={proxyMode === 'ech'}
               filter={filter}
               onPress={() => setProxyMode('ech')}
-            >
-              <Text style={_.mt.xs} type='sub' size={IOS ? 11 : 10} align='center'>
-                自动配置无需填写，加密 SNI 和 DNS 保护隐私（推荐）
-              </Text>
-            </ItemSettingBlock.Item>
+            />
           )}
           <ItemSettingBlock.Item
-            style={IOS ? _.ml.md : _.ml.sm}
             title='镜像 / 反代'
+            information='自建或社区提供的服务，需填写地址'
             active={proxyMode === 'worker'}
             filter={filter}
             onPress={() => setProxyMode('worker')}
-          >
-            <Text style={_.mt.xs} type='sub' size={IOS ? 11 : 10} align='center'>
-              自建或社区提供的服务，需填写地址
-            </Text>
-          </ItemSettingBlock.Item>
+          />
         </ItemSettingBlock>
 
         <Divider />
@@ -277,14 +270,13 @@ function Worker({ filter, open }: Props) {
         {proxyMode === 'ech' && ANDROID && (
           <>
             <ItemSetting
-              style={_.mt.sm}
               icon={<IconLock />}
               ft={
-                <Text type={echRunning ? 'success' : 'sub'} size={13} bold>
+                <SettingText role='description' tone={echRunning ? 'success' : undefined}>
                   {echRunning
                     ? `${TEXTS.echStatus.running} Port: ${echPort}`
                     : TEXTS.echStatus.stopped}
-                </Text>
+                </SettingText>
               }
               filter={filter}
               {...TEXTS.echProxy}
@@ -301,11 +293,10 @@ function Worker({ filter, open }: Props) {
         {proxyMode === 'worker' && (
           <>
             <ItemSetting
-              style={_.mt.sm}
+              switchRow
               icon={<IconLock />}
               ft={
                 <Switch
-                  style={commonStyles.switch}
                   accessibilityLabel={TEXTS.supporterNode.hd}
                   testID='supporterNode'
                   checked={supporterOn}
@@ -313,7 +304,6 @@ function Worker({ filter, open }: Props) {
                 />
               }
               filter={filter}
-              informationStyle={styles.information}
               {...TEXTS.supporterNode}
             />
 
@@ -331,7 +321,10 @@ function Worker({ filter, open }: Props) {
                 <View style={_.container.block}>
                   <Flex style={styles.preview}>
                     <Flex.Item>
-                      <Text type={pingWorkerProxy.status === 'done' ? 'success' : 'sub'} size={11}>
+                      <SettingText
+                        role='description'
+                        tone={pingWorkerProxy.status === 'done' ? 'success' : undefined}
+                      >
                         {pingWorkerProxy.status === 'done'
                           ? `已连接 · ${pingWorkerProxy.ms}ms`
                           : pingWorkerProxy.status === 'fail'
@@ -339,7 +332,7 @@ function Worker({ filter, open }: Props) {
                           : pingWorkerProxy.status === 'testing'
                           ? '测试中…'
                           : '未测试'}
-                      </Text>
+                      </SettingText>
                     </Flex.Item>
                     <PingButton
                       status={pingWorkerProxy.status}
@@ -388,11 +381,10 @@ function Worker({ filter, open }: Props) {
 
                 {shows.workerProxyDirect && (
                   <ItemSetting
-                    style={_.mt.sm}
+                    switchRow
                     icon={<IconTerminal />}
                     ft={
                       <Switch
-                        style={commonStyles.switch}
                         accessibilityLabel={TEXTS.workerProxyDirect.hd}
                         testID='workerProxyDirect'
                         checked={!workerProxyDirect}
@@ -400,7 +392,6 @@ function Worker({ filter, open }: Props) {
                       />
                     }
                     filter={filter}
-                    informationStyle={styles.information}
                     {...TEXTS.workerProxyDirect}
                   />
                 )}
@@ -432,12 +423,7 @@ function Worker({ filter, open }: Props) {
         )}
 
         {proxyMode === 'disabled' && (
-          <ItemSetting
-            style={_.mt.sm}
-            icon={<IconInfo />}
-            filter={filter}
-            {...TEXTS.workerProxyDisabled}
-          />
+          <ItemSetting icon={<IconInfo />} filter={filter} {...TEXTS.workerProxyDisabled} />
         )}
       </ActionSheet>
     </>

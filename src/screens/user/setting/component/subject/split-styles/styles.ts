@@ -2,19 +2,12 @@
  * @Author: czy0729
  * @Date: 2025-04-11 04:09:08
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-04-12 03:07:49
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { _ } from '@stores'
 import { ITEM_WIDTH } from './ds'
 
 export const memoStyles = _.memoStyles(() => ({
-  block: {
-    marginTop: _.sm,
-    marginRight: -_._wind
-  },
-  scroll: {
-    paddingRight: _._wind
-  },
   item: {
     width: ITEM_WIDTH,
     height: 112

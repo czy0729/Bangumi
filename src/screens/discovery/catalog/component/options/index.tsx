@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-28 23:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-28 23:00:00
+ * @Last Modified time: 2026-12-30 19:00:00
  *
  * 目录关键字与固定设置
  */
@@ -34,12 +34,26 @@ const Content = observer(function Content({ $ }: Pick<Ctx, '$'>) {
       <ItemSetting
         switchRow
         hd='固定工具栏'
-        ft={<Switch checked={fixedFilter} onChange={handleFilter} />}
+        ft={
+          <Switch
+            accessibilityLabel='固定工具栏'
+            testID='catalog.fixedFilter'
+            checked={fixedFilter}
+            onChange={handleFilter}
+          />
+        }
       />
       <ItemSetting
         switchRow
         hd='固定分页器'
-        ft={<Switch checked={fixedPagination} onChange={handlePagination} />}
+        ft={
+          <Switch
+            accessibilityLabel='固定分页器'
+            testID='catalog.fixedPagination'
+            checked={fixedPagination}
+            onChange={handlePagination}
+          />
+        }
       />
     </>
   )

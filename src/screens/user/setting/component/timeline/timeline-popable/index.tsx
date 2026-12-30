@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-04-25 04:56:37
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-01-08 09:21:57
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { observer } from 'mobx-react'
 import { Heatmap, Switch, Touchable } from '@components'
@@ -23,10 +23,10 @@ function TimelinePopable({ filter }: WithFilterProps) {
   return (
     <>
       <ItemSetting
+        switchRow
         icon={<IconPopover />}
         ft={
           <Switch
-            style={commonStyles.switch}
             accessibilityLabel={TEXTS.timelinePopable.hd}
             testID='timelinePopable'
             checked={value}

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2025-04-10 23:31:11
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-03-09 22:37:51
+ * @Last Modified time: 2026-12-30 07:33:44
  */
 import { useCallback, useRef } from 'react'
 import { View } from 'react-native'
@@ -18,6 +18,7 @@ import { TEXTS } from '../ds'
 import { IconDivider } from '../../icons'
 import { ITEM_WIDTH } from './ds'
 import { memoStyles } from './styles'
+import commonStyles from '../../../styles'
 
 import type { ScrollTo } from '@components'
 import type { SettingSubjectSplitStyles } from '@types'
@@ -82,25 +83,25 @@ function SplitStyles({ filter }: WithFilterProps) {
 
   return (
     <ItemSettingBlock
-      style={styles.block}
+      style={commonStyles.previewBlock}
       icon={<IconDivider />}
       filter={filter}
       {...TEXTS.splitStyles.setting}
     >
       <ScrollView
         forwardRef={handleForwardRef}
-        contentContainerStyle={styles.scroll}
+        contentContainerStyle={commonStyles.previewScroll}
         horizontal
         maskColors={_.select(_.colorPlainRaw, _._colorDarkModeLevel1Raw)}
       >
-        {SETTING_SUBJECT_SPLIT_STYLES.map((item, index) => {
+        {SETTING_SUBJECT_SPLIT_STYLES.map(item => {
           const { value } = item
           const { title = '' } = TEXTS.splitStyles[value] || {}
           const { titleStyle, lineStyle, underlineStyle } = styleMap[value] || {}
           return (
             <ItemSettingBlock.Item
               key={value}
-              style={index ? _.ml.md : undefined}
+              style={commonStyles.previewItem}
               itemStyle={styles.item}
               active={label === title}
               filter={filter}

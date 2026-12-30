@@ -2,18 +2,17 @@
  * @Author: czy0729
  * @Date: 2026-04-25 22:04:22
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-04-25 22:08:34
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { observer } from 'mobx-react'
-import { Heatmap, SegmentedControl } from '@components'
-import { ItemSetting } from '@_'
+import { Heatmap } from '@components'
+import { ItemSetting, ItemSettingSegmented } from '@_'
 import { t } from '@utils/fetch'
 import { MODEL_USER_COMMENTS_LINES } from '@constants'
 import { IconList } from '../../icons'
 import { TEXTS } from '../ds'
 import { useAsyncSetSetting } from '../../../hooks'
 import { DATA } from './ds'
-import { styles } from './styles'
 
 import type { WithFilterProps } from '../../../types'
 
@@ -27,9 +26,7 @@ function UserCommentsLines({ filter }: WithFilterProps) {
     <ItemSetting
       icon={<IconList />}
       ft={
-        <SegmentedControl
-          style={styles.segmentedControl}
-          size={12}
+        <ItemSettingSegmented
           values={DATA}
           selectedIndex={DATA.findIndex(item => item === MODEL_USER_COMMENTS_LINES.getLabel(value))}
           onValueChange={label => {

@@ -2,11 +2,11 @@
  * @Author: czy0729
  * @Date: 2024-04-25 04:27:22
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-05-05 22:38:04
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { observer } from 'mobx-react'
 import { ItemSettingBlock } from '@_'
-import { _, userStore } from '@stores'
+import { userStore } from '@stores'
 import i18n from '@constants/i18n'
 import { IconCloud, IconDownload, IconRefresh, IconUpload } from '../../icons'
 import { useCloud } from '../hooks'
@@ -35,7 +35,6 @@ function SyncSetting({ filter }: WithFilterProps) {
         onPress={handleDownload}
       />
       <ItemSettingBlock.Item
-        style={_.ml.md}
         icon={<IconUpload />}
         title='上传'
         information={(!userStore.isLogin || !userStore.userInfo.id) && `需${i18n.login()}`}
@@ -43,7 +42,6 @@ function SyncSetting({ filter }: WithFilterProps) {
         onPress={handleUpload}
       />
       <ItemSettingBlock.Item
-        style={_.ml.md}
         icon={<IconRefresh />}
         title={`恢复${i18n.initial()}`}
         filter={filter}

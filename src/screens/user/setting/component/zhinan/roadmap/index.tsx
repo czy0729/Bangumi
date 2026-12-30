@@ -2,12 +2,11 @@
  * @Author: czy0729
  * @Date: 2024-04-26 05:09:42
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-24 21:54:21
+ * @Last Modified time: 2026-12-30 07:33:44
  */
 import { observer } from 'mobx-react'
 import { Heatmap } from '@components'
 import { ItemSetting } from '@_'
-import { _ } from '@stores'
 import { t } from '@utils/fetch'
 import { URL_DEV } from '@constants'
 import { IconMap } from '../../icons'
@@ -19,12 +18,9 @@ import type { Props } from './types'
 function Roadmap({ navigation, filter, setFalse }: Props) {
   return (
     <ItemSetting
-      style={_.mt.xs}
       icon={<IconMap />}
       arrow
-      arrowStyle={_.mr.xxs}
       arrowIcon='md-open-in-new'
-      arrowSize={18}
       highlight
       filter={filter}
       onPress={() => {

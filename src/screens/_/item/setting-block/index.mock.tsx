@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2023-04-05 05:37:51
  * @Last Modified by:   czy0729
- * @Last Modified time: 2023-04-05 05:37:51
+ * @Last Modified time: 2026-12-30 19:00:00
  */
 export const list = [
   {
@@ -11,8 +11,6 @@ export const list = [
     title: '主题',
     information:
       '点击顶部 Logo 亦可快速切换黑白模式，长按 Logo 则前往设置\n两种黑暗模式之间切换需要重新启动才能正确生效',
-    informationType: 'sub',
-    size: 16,
     filter: '',
     thumb: [
       {
@@ -32,8 +30,6 @@ export const list = [
     title: '主题',
     information:
       '点击顶部 Logo 亦可快速切换黑白模式，长按 Logo 则前往设置\n两种黑暗模式之间切换需要重新启动才能正确生效',
-    informationType: 'sub',
-    size: 16,
     filter: '',
     thumb: [
       {
@@ -53,8 +49,6 @@ export const list = [
     title: '字体',
     information:
       '开启后会强制使用 Resource Han Rounded (思源幼圆) 字体，以便在各设备达到设计上面的 UI 统一',
-    informationType: 'sub',
-    size: 16,
     filter: '',
     thumb: [
       {
@@ -70,8 +64,6 @@ export const list = [
     show: true,
     title: '封面拟物',
     information: '能确定类型的条目封面拟物化，增加区分度',
-    informationType: 'sub',
-    size: 16,
     filter: '',
     thumb: [
       {
@@ -86,8 +78,6 @@ export const list = [
     style: { marginTop: 8 },
     show: true,
     title: '图片圆角',
-    informationType: 'sub',
-    size: 16,
     filter: '',
     thumb: [
       {
@@ -106,8 +96,6 @@ export const list = [
     show: true,
     title: '看板娘吐槽',
     information: '通常在列表尾部出现表示已到底',
-    informationType: 'sub',
-    size: 16,
     filter: '',
     thumb: [
       {
@@ -119,8 +107,6 @@ export const list = [
     style: { marginTop: 8 },
     show: true,
     title: '头像',
-    informationType: 'sub',
-    size: 16,
     filter: '',
     thumb: [
       {
@@ -135,8 +121,6 @@ export const list = [
     style: { marginTop: 8, marginRight: -16 },
     show: true,
     title: '字号',
-    informationType: 'sub',
-    size: 16,
     filter: '',
     thumb: [
       {

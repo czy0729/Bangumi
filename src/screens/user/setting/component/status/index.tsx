@@ -2,12 +2,13 @@
  * @Author: czy0729
  * @Date: 2026-04-21 14:16:49
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-04-22 23:46:05
+ * @Last Modified time: 2026-12-30 07:31:27
  */
 import { useMemo } from 'react'
+import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { ActionSheet, Flex, SegmentedControl, Switch, Text, Touchable } from '@components'
-import { BreathingLight, ItemSetting } from '@_'
+import { ActionSheet, Flex, Switch, Touchable } from '@components'
+import { BreathingLight, ItemSetting, ItemSettingSegmented, SettingText } from '@_'
 import { _, systemStore } from '@stores'
 import { syncS2T } from '@utils/async'
 import { t } from '@utils/fetch'
@@ -72,9 +73,9 @@ function Status() {
           >
             <Flex>
               <BreathingLight running={serverStatusBreathing} />
-              <Text style={_.ml.sm} type='sub' size={12}>
-                查看详细
-              </Text>
+              <View style={_.ml.sm}>
+                <SettingText role='action'>查看详细</SettingText>
+              </View>
             </Flex>
           </Touchable>
         }
@@ -90,9 +91,7 @@ function Status() {
         hd='提示服务可用性'
         information='定期获取最新服务状态，在顶部 LOGO 旁，显示当前状态的亮点；点击亮点进入详细网页'
         ft={
-          <SegmentedControl
-            style={styles.segmentedControl}
-            size={12}
+          <ItemSettingSegmented
             values={DATA}
             selectedIndex={DATA.findIndex(
               item => item === MODEL_SETTING_SERVER_STATUS.getLabel(serverStatus)

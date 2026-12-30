@@ -2,11 +2,11 @@
  * @Author: czy0729
  * @Date: 2022-01-22 18:08:53
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-08-29 20:16:31
+ * @Last Modified time: 2026-12-30 07:31:27
  */
 import { observer } from 'mobx-react'
-import { ActionSheet, Heatmap, Text } from '@components'
-import { ItemSetting } from '@_'
+import { ActionSheet, Heatmap } from '@components'
+import { ItemSetting, SettingText } from '@_'
 import { _ } from '@stores'
 import { useBoolean } from '@utils/hooks'
 import { WEB } from '@constants'
@@ -40,9 +40,9 @@ function DangerZone({ filter }: WithFilterProps) {
         onPress={setTrue}
         {...TEXTS.dangerZone}
         hd={
-          <Text type='danger' size={WEB ? 13 : 14} bold>
+          <SettingText role='heading' tone='danger' filter={filter}>
             {TEXTS.dangerZone.hd}
-          </Text>
+          </SettingText>
         }
       >
         <Heatmap id='设置.退出登陆' />

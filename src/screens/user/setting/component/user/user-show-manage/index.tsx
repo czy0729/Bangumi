@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2025-08-26 02:16:04
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-08-26 02:17:27
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { observer } from 'mobx-react'
 import { Heatmap, Switch } from '@components'
@@ -12,7 +12,6 @@ import { IconEye } from '../../icons'
 import { TEXTS } from '../ds'
 import { useAsyncSwitchSetting } from '../../../hooks'
 import { getYuqueThumbs } from '../../../utils'
-import { styles } from './styles'
 
 import type { WithFilterProps } from '../../../types'
 
@@ -23,10 +22,10 @@ function UserShowManage({ filter }: WithFilterProps) {
 
   return (
     <ItemSetting
+      switchRow
       icon={<IconEye />}
       ft={
         <Switch
-          style={styles.switch}
           accessibilityLabel={hd}
           testID='userShowManage'
           checked={value}

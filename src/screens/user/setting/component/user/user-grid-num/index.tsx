@@ -2,15 +2,14 @@
  * @Author: czy0729
  * @Date: 2024-04-26 04:16:44
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-04-26 04:20:43
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { observer } from 'mobx-react'
-import { Heatmap, SegmentedControl } from '@components'
-import { ItemSetting } from '@_'
+import { Heatmap } from '@components'
+import { ItemSetting, ItemSettingSegmented } from '@_'
 import { t } from '@utils/fetch'
 import { SETTING_USER_GRID_NUM } from '@constants'
 import { IconGrid } from '../../icons'
-import styles from '../../../styles'
 import { TEXTS } from '../ds'
 import { useAsyncSetSetting } from '../../../hooks'
 import { getYuqueThumbs } from '../../../utils'
@@ -25,9 +24,7 @@ function UserGridNum({ filter }: WithFilterProps) {
     <ItemSetting
       icon={<IconGrid />}
       ft={
-        <SegmentedControl
-          style={styles.segmentedControl}
-          size={12}
+        <ItemSettingSegmented
           values={SETTING_USER_GRID_NUM.map(({ label }) => label)}
           selectedIndex={SETTING_USER_GRID_NUM.findIndex(item => item.value == value)}
           onValueChange={label => {

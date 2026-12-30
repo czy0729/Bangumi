@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-04-23 05:21:58
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-24 18:19:05
+ * @Last Modified time: 2026-12-30 07:28:59
  */
 import { useCallback, useRef } from 'react'
 import { View } from 'react-native'
@@ -59,7 +59,6 @@ function TranslateEngine({ filter, onScrollIntoViewIfNeeded }: Props) {
           {...TEXTS.engine.baidu}
         />
         <ItemSettingBlock.Item
-          style={_.ml.md}
           active={value === 'gemini'}
           filter={filter}
           onPress={() => {
