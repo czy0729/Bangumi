@@ -31,6 +31,7 @@ let showMenu: jest.Mock
 
 beforeEach(() => {
   state().s2t = false
+  state().spacing = false
   showMenu = jest.fn()
   ;(NativeModules as any).PopMenuModule = { show: showMenu }
   ;(UIManager as any).showPopupMenu = jest.fn()
@@ -55,6 +56,34 @@ describe('showAndroidPopMenu', () => {
     // findNodeHandle 在测试 mock 中固定返回 1; dark 跟随 _ mock 默认浅色
     expect(showMenu.mock.calls[0].slice(0, 2)).toEqual([1, false])
     expect(itemsOf().map(item => item.text)).toEqual(['买入', '卖出'])
+  })
+
+  it('原生模块支持 showWithFont 时传入字体名, 回调下标在末位', () => {
+    const showWithFont = jest.fn()
+    const onSelect = jest.fn()
+    ;(NativeModules as any).PopMenuModule = { show: showMenu, showWithFont }
+    showAndroidPopMenu({ anchor, data: ['买入', '卖出'], onSelect, evt })
+
+    expect(showWithFont).toHaveBeenCalledTimes(1)
+    expect(showMenu).not.toHaveBeenCalled()
+    expect(showWithFont.mock.calls[0].slice(0, 2)).toEqual([1, false])
+    expect(showWithFont.mock.calls[0][3]).toBe('rhrm')
+    showWithFont.mock.calls[0][4](1)
+    expect(onSelect).toHaveBeenCalledWith('卖出', 1, evt)
+  })
+
+  it('关闭内置字体时 fontFamily 传 null', () => {
+    const showWithFont = jest.fn()
+    ;(NativeModules as any).PopMenuModule = { show: showMenu, showWithFont }
+    const { _ } = require('@stores')
+    const original = _.fontFamily
+    _.fontFamily = undefined
+    try {
+      showAndroidPopMenu({ anchor, data: ['买入'] })
+      expect(showWithFont.mock.calls[0][3]).toBeNull()
+    } finally {
+      _.fontFamily = original
+    }
   })
 
   it('没有锚点时静默返回', () => {
@@ -133,6 +162,23 @@ describe('showAndroidPopMenu', () => {
     expect(itemsOf()).toHaveLength(3)
     showMenu.mock.calls[0][3](0)
     expect(onSelect).toHaveBeenCalledWith('买入', 0, undefined)
+  })
+
+  it('开启排版空格时只改展示文案, 选中回调仍按原始下标回传原始数据', () => {
+    state().spacing = true
+    const onSelect = jest.fn()
+    showAndroidPopMenu({
+      anchor,
+      data: ['看Bangumi动画', '第1话'],
+      title: '排序2',
+      onSelect,
+      evt
+    })
+
+    expect(itemsOf().map(item => item.text)).toEqual(['排序 2', '看 Bangumi 动画', '第 1 话'])
+    expect(itemsOf().map(item => item.index)).toEqual([-1, 0, 1])
+    showMenu.mock.calls[0][3](1)
+    expect(onSelect).toHaveBeenCalledWith('第1话', 1, evt)
   })
 
   it('原生模块缺失时降级到系统菜单 (纯文本), 索引归一为数字', () => {

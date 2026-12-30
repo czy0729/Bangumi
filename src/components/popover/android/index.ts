@@ -7,13 +7,13 @@
  * Android: 系统原生菜单 (PopMenuModule) 的 JS 侧入口
  *  - 仅限 .android 入口引用 (共享代码引用会打进 iOS 包)
  *  - PopMenuModule 用系统 ListPopupWindow (PopupMenu 内部容器) 渲染, 行视图提供
- *    行末素色勾 / 文字颜色 / 标题项
+ *    行末素色勾 / 文字颜色 / 标题项 / App 内字体 (经由 ReactFontManager)
  *  - 系统 UIManager.showPopupMenu 只接受 string[], 老 APK 未打包该模块时降级回它
  */
 import { useCallback, useRef } from 'react'
 import { findNodeHandle, NativeModules, UIManager } from 'react-native'
 import { getTextStyle } from '@components/text'
-import { _ } from '@stores'
+import { _, systemStore } from '@stores'
 import { globalWarn } from '@utils/dev'
 import { FROZEN_FN } from '@constants'
 import { ANDROID_DELAY_PRESS_IN } from '../ds'
@@ -151,13 +151,14 @@ export function showAndroidPopMenu<Data extends PopoverData>({
   const node = findNodeHandle(anchor)
   const manager = UIManager as typeof UIManager & UIManagerWithPopupMenu
   const native = NativeModules.PopMenuModule as PopMenuModuleType | undefined
+  const { s2t, spacing } = systemStore.setting
 
   /** 老 APK / 原生模块缺失时退回系统菜单 (纯文本, 无字色与勾) */
   if (typeof native?.show !== 'function') {
     if (typeof manager.showPopupMenu === 'function' && node != null) {
       // 系统菜单只收 string[]: 标题拼为首行, 选中下标减掉标题行数映射回原始数据
-      const labels = toMenuLabels(list)
-      if (title) labels.unshift(toMenuLabel(title))
+      const labels = toMenuLabels(list, s2t, spacing)
+      if (title) labels.unshift(toMenuLabel(title, s2t, spacing))
       manager.showPopupMenu(node, labels, FROZEN_FN, (_, index) => {
         const i = Number(index) - (title ? 1 : 0)
         if (!Number.isNaN(i) && i >= 0 && i < list.length) onSelect(list[i], i, evt)
@@ -172,7 +173,7 @@ export function showAndroidPopMenu<Data extends PopoverData>({
 
   if (node == null) return
 
-  const items: PopMenuNativeItem[] = toMenuEntries(list, value, title).map(entry => {
+  const items: PopMenuNativeItem[] = toMenuEntries(list, value, title, s2t, spacing).map(entry => {
     const color = getEntryColor(entry)
     return {
       text: entry.text,
@@ -183,10 +184,17 @@ export function showAndroidPopMenu<Data extends PopoverData>({
     }
   })
 
-  native.show(node, _.isDark, items, (index: number) => {
+  const handleSelect = (index: number) => {
     if (typeof index !== 'number' || index < 0 || index >= list.length) return
     onSelect(list[index], index, evt)
-  })
+  }
+
+  if (typeof native.showWithFont === 'function') {
+    native.showWithFont(node, _.isDark, items, _.fontFamily || null, handleSelect)
+    return
+  }
+
+  native.show(node, _.isDark, items, handleSelect)
 }
 
 /** Android: 锚点与按压属性, 点击/长按打开自定义原生菜单 */

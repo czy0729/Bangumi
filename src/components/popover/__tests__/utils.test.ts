@@ -102,6 +102,17 @@ describe('toMenuEntries', () => {
   it('空数据且无标题时返回空数组', () => {
     expect(toMenuEntries()).toEqual([])
   })
+
+  it('排版空格只改展示文案, raw / index / 勾选仍按原始文案', () => {
+    const data = ['看Bangumi动画', '第1话']
+    const entries = toMenuEntries(data, '看Bangumi动画', '排序2', false, true)
+
+    expect(entries.map(item => item.text)).toEqual(['排序 2', '看 Bangumi 动画', '第 1 话'])
+    expect(entries.map(item => item.index)).toEqual([-1, 0, 1])
+    expect(entries[1].checked).toBe(true)
+    expect(entries[2].checked).toBe(false)
+    expect(entries[1].raw).toBe(data[0])
+  })
 })
 
 describe('toMenuLabel', () => {

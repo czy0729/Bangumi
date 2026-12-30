@@ -227,6 +227,19 @@ export type PopMenuModuleType = {
     items: PopMenuNativeItem[],
     onSelect: (index: number) => void
   ) => void
+
+  /**
+   * 同 show, 额外按 RN 字体缓存中的 fontFamily 设置菜单行字体
+   *  - fontFamily 为 null 时跟随系统字体
+   *  - 旧 APK 无此方法, 调用前需判空
+   */
+  showWithFont?: (
+    anchorTag: number,
+    dark: boolean,
+    items: PopMenuNativeItem[],
+    fontFamily: string | null,
+    onSelect: (index: number) => void
+  ) => void
 }
 
 /** Android 命令式弹菜单参数 */

@@ -404,6 +404,8 @@ jest.mock(
         create: styles => styles,
         // 测试环境默认浅色; popover 的安卓系统菜单用它决定原生深浅主题
         isDark: false,
+        // 与 src/stores/theme/computed.ts 一致: 开启内置字体时返回 rhrm
+        fontFamily: 'rhrm',
         absoluteFill: {
           position: 'absolute',
           left: 0,

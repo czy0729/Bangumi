@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.res.ColorStateList;
 import android.content.res.TypedArray;
 import android.graphics.Paint;
+import android.graphics.Typeface;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.ContextThemeWrapper;
@@ -29,6 +30,7 @@ import com.facebook.react.bridge.ReadableArray;
 import com.facebook.react.bridge.ReadableMap;
 import com.facebook.react.bridge.UiThreadUtil;
 import com.facebook.react.uimanager.UIManagerModule;
+import com.facebook.react.views.text.ReactFontManager;
 
 /**
  * 增强版系统菜单: ListPopupWindow (PopupMenu 内部用的就是它, 弹窗背景 / 阴影 / 锚点定位 /
@@ -101,6 +103,30 @@ public class PopMenuModule extends ReactContextBaseJavaModule
    */
   @ReactMethod
   public void show(int anchorTag, boolean dark, ReadableArray items, final Callback onSelect) {
+    showInternal(anchorTag, dark, items, null, onSelect);
+  }
+
+  /**
+   * 同 show, 额外按 RN 字体缓存中的 fontFamily 设置行字体
+   *  - fontFamily 为 null 时跟随系统字体 (关闭内置字体 / 旧调用方)
+   *  - 独立方法而非给 show 加参数: 旧 APK 只有 4 参的 show, 新 JS 仍可安全降级
+   */
+  @ReactMethod
+  public void showWithFont(
+      int anchorTag,
+      boolean dark,
+      ReadableArray items,
+      String fontFamily,
+      final Callback onSelect) {
+    showInternal(anchorTag, dark, items, fontFamily, onSelect);
+  }
+
+  private void showInternal(
+      int anchorTag,
+      boolean dark,
+      ReadableArray items,
+      String fontFamily,
+      final Callback onSelect) {
     final Activity activity = getCurrentActivity();
 
     // 早退也要收起上一次的菜单, 避免旧菜单悬着关不掉
@@ -111,7 +137,8 @@ public class PopMenuModule extends ReactContextBaseJavaModule
 
     // bridge 参数 (ReadableArray) 只在调用线程消费, 拷成基础类型后再切 UI 线程
     Rows rows = buildRows(items);
-    UiThreadUtil.runOnUiThread(() -> showOnUiThread(activity, anchorTag, dark, rows, onSelect));
+    UiThreadUtil.runOnUiThread(
+        () -> showOnUiThread(activity, anchorTag, dark, rows, fontFamily, onSelect));
   }
 
   private static boolean hasValue(ReadableMap item, String key) {
@@ -148,6 +175,7 @@ public class PopMenuModule extends ReactContextBaseJavaModule
       int anchorTag,
       boolean dark,
       Rows rows,
+      String fontFamily,
       Callback onSelect) {
     dismiss();
 
@@ -167,9 +195,17 @@ public class PopMenuModule extends ReactContextBaseJavaModule
     Context themed = new ContextThemeWrapper(
         activity, dark ? android.R.style.Theme_Material : android.R.style.Theme_Material_Light);
 
+    // 字体由 expo-font 加载进 ReactFontManager; 未加载时回退系统默认字体
+    Typeface typeface = null;
+    if (fontFamily != null && !fontFamily.isEmpty()) {
+      typeface = ReactFontManager.getInstance().getTypeface(
+          fontFamily, Typeface.NORMAL, activity.getAssets());
+    }
+
     // 行宽用主题 TextView 自身的 paint 测量 (字体与用户字体缩放一致)
     TextView measuring = new TextView(themed);
     measuring.setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT_SIZE_SP);
+    if (typeface != null) measuring.setTypeface(typeface);
     Paint paint = measuring.getPaint();
 
     float maxTextWidth = 0;
@@ -192,7 +228,7 @@ public class PopMenuModule extends ReactContextBaseJavaModule
 
     ListPopupWindow newPopup = new ListPopupWindow(themed);
     newPopup.setAnchorView(anchor);
-    newPopup.setAdapter(new RowAdapter(themed, rows, dark));
+    newPopup.setAdapter(new RowAdapter(themed, rows, dark, typeface));
     newPopup.setWidth(contentWidth);
     newPopup.setModal(true);
     // 快速双击 / 菜单已被返回键关掉时不再回调: RN Callback 二次 invoke 会抛异常;
@@ -252,16 +288,18 @@ public class PopMenuModule extends ReactContextBaseJavaModule
     private final Context context;
     private final Rows rows;
     private final boolean dark;
+    private final Typeface typeface;
     private final int defaultTextColor;
     private final int rowHeight;
     private final int padH;
     private final int checkSize;
     private final int checkGap;
 
-    RowAdapter(Context context, Rows rows, boolean dark) {
+    RowAdapter(Context context, Rows rows, boolean dark, Typeface typeface) {
       this.context = context;
       this.rows = rows;
       this.dark = dark;
+      this.typeface = typeface;
       // 一次性解析主题默认字色 (textColorPrimary), 复用行时颜色可正确重置
       TypedArray ta = context.obtainStyledAttributes(new int[] {android.R.attr.textColorPrimary});
       ColorStateList list = ta.getColorStateList(0);
@@ -315,6 +353,7 @@ public class PopMenuModule extends ReactContextBaseJavaModule
 
         text = new TextView(context);
         text.setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT_SIZE_SP);
+        if (typeface != null) text.setTypeface(typeface);
         text.setSingleLine(true);
         text.setEllipsize(TextUtils.TruncateAt.END);
         row.addView(text, new LinearLayout.LayoutParams(

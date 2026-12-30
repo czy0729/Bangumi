@@ -5,7 +5,7 @@
 | 端 | 入口 | 渲染层 | 能力 |
 | --- | --- | --- | --- |
 | iOS | `index.tsx` | `HoldItem` → 自研 `hold-menu` | 文字颜色、右侧图标、选中勾、标题项、长按/点击激活 |
-| Android | `index.android.tsx` | `PopMenuModule`（系统 `ListPopupWindow`，即 PopupMenu 内部容器） | 文字颜色、选中勾（行末素色勾）、标题项（置灰不可点）、深浅主题 |
+| Android | `index.android.tsx` | `PopMenuModule`（系统 `ListPopupWindow`，即 PopupMenu 内部容器） | 文字颜色、选中勾（行末素色勾）、标题项（置灰不可点）、深浅主题、App 内字体 |
 | Web | `index.web.tsx` | `rc-dropdown` + `components/menu` | 纯文本 |
 
 `types.ts` 的 `PopoverItem` 是三端统一的数据契约：`text / icon / checked / type / color`。
@@ -43,6 +43,13 @@ RN 0.72.10 的 `NativeViewHierarchyManager.showPopupMenu` 只做
 - 宽度：用主题 TextView 自身的 paint 测量（字体与用户字体缩放一致），按最长文案 +
   行内边距 + 勾列计算，且不小于**系统 `popup_menu_item_layout` 的 `minWidth = 196dp`**
   （短文案菜单不会被挤窄），超屏夹取，行内省略号兜底
+- 字体：`showWithFont` 传入 RN 字体名，原生用
+  `ReactFontManager.getInstance().getTypeface(fontFamily, Typeface.NORMAL, assets)`
+  取 expo-font 启动时注册的 `Typeface`，行 TextView 与测量 TextView 同步设置；
+  `fontFamily` 为 null（关闭内置字体）时保持系统字体
+- 盘古之白：原生 TextView 不会走全局 `Text` 的排版转换，开启 `spacing` 设置时由
+  Android 侧把 `spacing` 传给 `toMenuEntries` / `toMenuLabels` / `toMenuLabel` 只加工展示
+  文案；`raw`、`index`、`value` 勾选与图标查表仍用原始文案，点击按 index 回传不受影响
 
 没有自绘弹窗容器（背景 / 阴影 / 定位逻辑），不要往那个方向加。
 
@@ -59,12 +66,17 @@ JS 侧：`src/components/popover/android/index.ts`（仅限 .android 入口引�
 `usePopoverPress()`（Popover 组件用）。另一处直接调用在
 `src/screens/discovery/pic/component/item/main/index.android.tsx`，已统一走这个入口。
 
-`NativeModules.PopMenuModule.show` 参数：
+`NativeModules.PopMenuModule` 方法：
 
 ```
-(anchorTag, dark, items, onSelect)
+show(anchorTag, dark, items, onSelect)
+showWithFont(anchorTag, dark, items, fontFamily, onSelect)
 ```
 
+- `showWithFont` 是 `show` 的超集，独立方法而非给 `show` 加参数：旧 APK 只有
+  4 参的 `show`，新 JS 先判 `typeof showWithFont === 'function'`，缺失时回退 `show`
+  （无字体，不因参数个数不匹配报错）
+- `fontFamily` 为 RN 字体名（`_.fontFamily`，开启内置字体时为 `'rhrm'`），关闭时传 `null`
 - `anchorTag` 为锚点 View 的 reactTag（`findNodeHandle`），原生在 UI 线程用
   `UIManagerModule.resolveView(tag)` 取回 View 作为弹窗锚点
 - `items`：`{ text, color?, checked, isTitle, index }[]`，`color` 为**带符号** 32 位
@@ -102,7 +114,7 @@ JS 侧：`src/components/popover/android/index.ts`（仅限 .android 入口引�
 ## 降级与兼容
 
 - 老 APK 未打包 `PopMenuModule` 时，`showAndroidPopMenu` 回退 `UIManager.showPopupMenu`，
-  只显示纯文本（无字色与勾）；标题拼为首行（系统菜单无法置灰，点它不触发回调），
+  只显示纯文本（无字色、勾与自定义字体）；标题拼为首行（系统菜单无法置灰，点它不触发回调），
   选中下标会映射回原始数据
 - 两者都缺失时 `globalWarn` 告警一次，不抛错
 - `title / value` 现在在安卓生效：会多出置顶标题项（置灰不可点）、命中项行末素色勾
