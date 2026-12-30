@@ -47,7 +47,6 @@ function PaginationListComponent<ItemT = unknown>({
         data={list as ListEmpty<ItemT>}
         {...other}
         {...(LIST_VIEW_V2 && {
-          onEndReachedThreshold: other.onEndReachedThreshold ?? (onFooterRefresh ? 0.5 : 0.8),
           itemHeightKey: JSON.stringify([resetKey, other.itemHeightKey])
         })}
         onFooterRefresh={handleFooterRefresh}

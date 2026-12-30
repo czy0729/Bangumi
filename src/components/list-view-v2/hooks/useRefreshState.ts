@@ -24,6 +24,8 @@ export function useRefreshState<T>({
   const pending = useRef<RequestKind | null>(null)
   const sequence = useRef(0)
   const attempted = useRef<string | null>(null)
+  const resumeFooter = useRef<(() => void) | null>(null)
+  const requestFooter = useStableFn(() => onFooterRefresh?.())
   const [indicator, setIndicator] = useState<RequestKind | null>(null)
   const [failed, setFailed] = useState(false)
   const [generation, setGeneration] = useState(0)
@@ -41,6 +43,8 @@ export function useRefreshState<T>({
       pending.current = null
       attempted.current = null
       timers.clear()
+      resumeFooter.current?.()
+      resumeFooter.current = null
     }
   }, [itemHeightKey, timers])
 
@@ -68,11 +72,20 @@ export function useRefreshState<T>({
     } else {
       attempted.current = cursor
       setFailed(false)
-      timers.after(FOOTER_DELAY_MS, () => setIndicator('footer'), 'indicator')
+      setIndicator('footer')
     }
 
     try {
-      const result: unknown = await request()
+      if (!header && !retry) {
+        await new Promise<void>(resolve => {
+          resumeFooter.current = resolve
+          timers.after(FOOTER_DELAY_MS, resolve)
+        })
+        if (id !== sequence.current) return
+        resumeFooter.current = null
+        if (attempted.current !== cursor) return
+      }
+      const result: unknown = await (header ? request() : requestFooter())
       if (id !== sequence.current) return
       if (result === false) {
         if (!header) setFailed(true)

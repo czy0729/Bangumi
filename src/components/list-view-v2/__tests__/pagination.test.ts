@@ -19,7 +19,15 @@ jest.mock('@utils/dev', () => ({ logger: {} }))
 
 const DATA = [1, 2, 3, 4]
 
-function useTest(onFooterRefresh: () => Promise<void>) {
+beforeEach(() => {
+  jest.useFakeTimers()
+})
+
+afterEach(() => {
+  jest.useRealTimers()
+})
+
+function useTest(onFooterRefresh?: () => Promise<void>) {
   const pagination = usePagination<number>({
     data: DATA,
     limit: 2,
@@ -32,6 +40,20 @@ function useTest(onFooterRefresh: () => Promise<void>) {
   return { pagination, refresh }
 }
 
+it('纯本地分页先显示加载页脚，640ms 后再追加下一页', async () => {
+  const { result } = renderHook(() => useTest())
+  act(() => {
+    void result.current.refresh.loadMore()
+  })
+  expect(result.current.refresh.state).toBe(REFRESH_STATE.FooterRefreshing)
+  expect(result.current.pagination.list.list).toEqual([1, 2])
+  await act(async () => {
+    jest.advanceTimersByTime(640)
+  })
+  expect(result.current.pagination.list.list).toEqual(DATA)
+  expect(result.current.refresh.state).toBe(REFRESH_STATE.NoMoreData)
+})
+
 it('PaginationList 本地翻到末页后网络失败仍显示重试并可恢复', async () => {
   const request = jest
     .fn()
@@ -43,7 +65,9 @@ it('PaginationList 本地翻到末页后网络失败仍显示重试并可恢复'
   expect(result.current.refresh.state).toBe(REFRESH_STATE.Idle)
 
   await act(async () => {
-    await result.current.refresh.loadMore()
+    const pending = result.current.refresh.loadMore()
+    jest.advanceTimersByTime(640)
+    await pending
   })
   expect(result.current.pagination.list.pagination).toEqual({ page: 2, pageTotal: 2 })
   expect(request).toHaveBeenCalledTimes(1)

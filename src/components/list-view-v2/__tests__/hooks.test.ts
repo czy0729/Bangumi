@@ -41,7 +41,28 @@ it('同一时间戳下按条数和页码同步空态与末页', () => {
   expect(result.current.state).toBe(REFRESH_STATE.NoMoreData)
 })
 
-it('上拉立即执行，同页去重，慢请求才显示加载，失败后允许手动重试', async () => {
+it('上拉等待期间切换数据源或卸载会取消翻页', async () => {
+  const onFooterRefresh = jest.fn()
+  const { result, rerender, unmount } = renderHook(
+    (itemHeightKey: number) => useRefreshState<number>({ data, itemHeightKey, onFooterRefresh }),
+    { initialProps: 1 }
+  )
+  act(() => {
+    void result.current.loadMore()
+  })
+  rerender(2)
+  expect(result.current.state).toBe(REFRESH_STATE.Idle)
+  act(() => {
+    void result.current.loadMore()
+  })
+  unmount()
+  await act(async () => {
+    jest.advanceTimersByTime(640)
+  })
+  expect(onFooterRefresh).not.toHaveBeenCalled()
+})
+
+it('上拉立即显示加载，延迟执行且同页去重，失败后允许手动重试', async () => {
   let reject: () => void
   const onFooterRefresh = jest.fn().mockImplementationOnce(
     () =>
@@ -53,11 +74,16 @@ it('上拉立即执行，同页去重，慢请求才显示加载，失败后允�
   act(() => {
     void result.current.loadMore()
     void result.current.loadMore()
-    jest.advanceTimersByTime(159)
+  })
+  expect(result.current.state).toBe(REFRESH_STATE.FooterRefreshing)
+  await act(async () => {
+    jest.advanceTimersByTime(639)
+  })
+  expect(onFooterRefresh).not.toHaveBeenCalled()
+  await act(async () => {
+    jest.advanceTimersByTime(1)
   })
   expect(onFooterRefresh).toHaveBeenCalledTimes(1)
-  expect(result.current.state).toBe(REFRESH_STATE.Idle)
-  act(() => jest.advanceTimersByTime(1))
   expect(result.current.state).toBe(REFRESH_STATE.FooterRefreshing)
   await act(async () => reject())
   expect(result.current.state).toBe(REFRESH_STATE.Failure)
