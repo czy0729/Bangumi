@@ -58,7 +58,7 @@ function MenuItem(props: Props) {
         />
       </View>
       <Text
-        type='tinygrailPlain'
+        overrideStyle={styles.label}
         size={14}
         lineHeight={18}
         numberOfLines={1}

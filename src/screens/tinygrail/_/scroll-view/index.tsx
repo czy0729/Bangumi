@@ -19,7 +19,7 @@ const wait = (timeout: number) => {
   })
 }
 
-function ScrollView({ onRefresh, onRefreshEnd, children, ...scrollProps }: Props) {
+function ScrollView({ onRefresh, onRefreshEnd, refreshColor, children, ...scrollProps }: Props) {
   const [refreshing, setRefreshing] = useState(false)
 
   const handleRefreshCallback = useCallback(async () => {
@@ -43,10 +43,10 @@ function ScrollView({ onRefresh, onRefreshEnd, children, ...scrollProps }: Props
       refreshControl={
         onRefresh ? (
           <RefreshControl
-            colors={[_.colorMain]}
+            colors={[refreshColor || _.colorTinygrailIcon]}
             progressBackgroundColor={_.select(_.colorPlain, _._colorDarkModeLevel2)}
-            titleColor={_.colorTinygrailText}
-            tintColor={_.colorTinygrailText}
+            titleColor={refreshColor || _.colorTinygrailIcon}
+            tintColor={refreshColor || _.colorTinygrailIcon}
             refreshing={refreshing}
             onRefresh={handleRefreshCallback}
           />

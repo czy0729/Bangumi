@@ -93,7 +93,7 @@ function List({ tab }: ListProps) {
   if (!listData._loaded) {
     return (
       <View style={styles.loadingBox}>
-        <Loading color={_.colorTinygrailText} />
+        <Loading color={_.colorTinygrailIcon} />
       </View>
     )
   }

@@ -6,7 +6,7 @@
  */
 import { computed } from 'mobx'
 import { computedFn } from '@utils/computed-fn'
-import { IOS, WEB } from '@constants'
+import { ANDROID, IOS, WEB } from '@constants'
 import { radiusMd } from '@styles'
 import State from './state'
 
@@ -163,6 +163,11 @@ export default class Computed extends State implements StoreConstructor<typeof S
   /** 主域名代理中 */
   @computed get isHostProxy() {
     return !this.setting.workerProxyDisabled && !!this.setting.workerProxy
+  }
+
+  /** Android 主 Tab 导航 */
+  @computed get navigationRedesign() {
+    return ANDROID && this.setting.navigationRedesign === true
   }
 
   /** 毛玻璃: 首屏页面顶部 */

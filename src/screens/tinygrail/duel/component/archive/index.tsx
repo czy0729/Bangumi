@@ -69,7 +69,7 @@ function TinygrailDuelArchive({ initialTab, playerId }: Props) {
         </Touchable>
       </View>
       {loading ? (
-        <Loading style={_.container.flex} color={_.colorTinygrailText} />
+        <Loading style={_.container.flex} color={_.colorTinygrailIcon} />
       ) : (
         <TinygrailScrollView
           key={`${tab}-${period}-${operation}-${page}`}

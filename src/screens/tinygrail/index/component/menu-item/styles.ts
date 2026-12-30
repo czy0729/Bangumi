@@ -8,7 +8,26 @@
  */
 import { flexStyle } from '@components'
 import { _ } from '@stores'
-import { COLOR_MENU_CARD, COLOR_MENU_SHADOW, CONTROL, SPACE, cardStyle } from '@tinygrail/ui'
+import { ANDROID } from '@constants'
+import {
+  COLOR_CARD,
+  COLOR_MENU_CARD,
+  COLOR_MENU_SHADOW,
+  CONTROL,
+  SPACE,
+  cardStyle
+} from '@tinygrail/ui'
+
+export function menuCardStyle() {
+  return {
+    ...cardStyle(),
+    shadowColor: _.select(...COLOR_MENU_SHADOW),
+    shadowOpacity: _.select(0.08, 0),
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: _.select(1, 0)
+  }
+}
 
 export const memoStyles = _.memoStyles(() => {
   const cell = {
@@ -20,20 +39,16 @@ export const memoStyles = _.memoStyles(() => {
     trade: cell,
     holding: { ...cell, gap: SPACE.micro },
     discover: {
-      ...cardStyle(),
+      ...menuCardStyle(),
       flexBasis: '46%',
       flexGrow: 1,
       minWidth: 0,
       minHeight: _.window.height < 720 ? CONTROL.touch : CONTROL.hero,
       justifyContent: 'center',
       paddingHorizontal: SPACE.block,
-      backgroundColor: _.select(...COLOR_MENU_CARD),
-      shadowColor: _.select(...COLOR_MENU_SHADOW),
-      shadowOpacity: _.select(0.08, 0),
-      shadowRadius: 10,
-      shadowOffset: { width: 0, height: 4 },
-      elevation: _.select(1, 0)
+      backgroundColor: ANDROID && !_.isDark ? COLOR_CARD[0] : _.select(...COLOR_MENU_CARD)
     },
+    label: { color: _.colorTinygrailPlain, backgroundColor: 'transparent' },
     watermark: {
       justifyContent: 'center',
       position: 'absolute',

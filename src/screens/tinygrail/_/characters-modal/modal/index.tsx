@@ -22,6 +22,7 @@ function Modal({
   tabAction,
   footer,
   onTabChange,
+  onAnimationEnd,
   onClose = FROZEN_FN,
   children
 }: Props) {
@@ -32,6 +33,7 @@ function Modal({
     <ModalView
       visible={!!visible}
       animationType='slide-up'
+      onAnimationEnd={onAnimationEnd}
       focus={false}
       maskClosable={false}
       wrapStyle={styles.wrap}
@@ -51,9 +53,7 @@ function Modal({
           {!!tabAction && <View style={styles.tabAction}>{tabAction}</View>}
         </GrailNavigation>
         <View style={styles.body}>{children}</View>
-        {!!footer && (
-          <View style={[styles.footer, { paddingBottom: bottom }]}>{footer}</View>
-        )}
+        {!!footer && <View style={[styles.footer, { paddingBottom: bottom }]}>{footer}</View>}
       </SafeAreaView>
     </ModalView>
   )

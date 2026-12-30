@@ -26,7 +26,7 @@ export const NIGHT_SCENES = {
   rain: '雨夜霓虹',
   aurora: '极夜流光',
   prayer: '月下祈愿',
-  tsukuyomi: '月面开演',
+  tsukuyomi: '月映灯海',
   cosmonaut: '暮海升空'
 } as const
 

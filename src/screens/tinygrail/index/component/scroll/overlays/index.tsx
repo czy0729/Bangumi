@@ -22,8 +22,7 @@ import { memoStyles } from './styles'
 import type { Props } from './types'
 
 function Overlays(props: Props) {
-  const { scene, allowed, clock, backdropClock, wind, target, release, departure, visit, drag } =
-    props
+  const { scene, allowed, clock, wind, target, release, departure, visit, drag } = props
   const styles = memoStyles()
   const shore = scene === 'lake' && allowed
   const gutter =
@@ -40,7 +39,7 @@ function Overlays(props: Props) {
   return (
     <View style={styles.sceneTrack} pointerEvents='none' accessible={false}>
       {scene === 'prayer' && allowed && <BlackCat visit={visit} target={target} wind={wind} />}
-      {scene === 'windmill' && <Dandelions clock={backdropClock} target={target} wind={wind} />}
+      {scene === 'windmill' && <Dandelions clock={clock} target={target} wind={wind} />}
       {gutter &&
         (scene === 'aurora' ? (
           <SnowGutters clock={clock} target={target} />
@@ -49,11 +48,11 @@ function Overlays(props: Props) {
         ) : scene === 'sakura' ? (
           <Petals clock={clock} target={target} release={release} departure={departure} />
         ) : (
-          <Grains clock={backdropClock} target={target} wind={wind} />
+          <Grains clock={clock} target={target} wind={wind} />
         ))}
       {scene === 'gold' && allowed && <GoldEdge clock={clock} target={target} />}
       {scene === 'snow' && (
-        <Snowfall key={allowed ? 'live' : 'still'} clock={backdropClock} target={target} />
+        <Snowfall key={allowed ? 'live' : 'still'} clock={clock} target={target} />
       )}
       {shore && <Shore clock={clock} target={target} drag={drag} />}
     </View>

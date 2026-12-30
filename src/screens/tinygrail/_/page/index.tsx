@@ -22,7 +22,7 @@ function TinygrailPage({ loading, header = true, style, children }: Props) {
     <Page
       style={stl(_.container.tinygrail, header && headerStyle, style)}
       loaded={$?.state?._loaded}
-      loadingColor={_.colorTinygrailText}
+      loadingColor={_.colorTinygrailIcon}
       loading={loading}
     >
       {children}

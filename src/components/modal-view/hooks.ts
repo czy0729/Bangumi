@@ -11,6 +11,7 @@ import { Dimensions } from 'react-native'
 import { Easing, useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
 import { isAnimationDisabled, timing } from '@utils'
 import useStableFn from '@utils/hooks/useStableFn'
+import useTimerBag from '@utils/hooks/useTimerBag'
 import { PAD } from '@constants/device'
 import { IOS } from '@constants/env'
 import { MODAL_FADE_PRESET } from '@src/config/app'
@@ -41,13 +42,14 @@ export const useModalAnimation = ({
   const shown = visible && (!animateAppear || disabled || animationType === 'none')
   const [mountId, setMountId] = useState(visible ? 1 : 0)
   const sequence = useRef(1)
-  const target = useRef(fade ? visible : shown)
+  const target = useRef(visible)
   const ready = useRef(shown)
   const mounted = useRef(false)
+  const timers = useTimerBag()
 
   const mask = useSharedValue(getOpacity(shown))
   const foreground = useSharedValue(getOpacity(shown))
-  const translateY = useSharedValue(getPosition(animationType, shown, screenHeight))
+  const offset = useSharedValue(getPosition(animationType, false, screenHeight))
   const preset = FADE_PRESETS[MODAL_FADE_PRESET]
   const scale = useSharedValue<number>(shown ? 1 : preset.initialScale)
   const focusMargin = useSharedValue(margin)
@@ -56,11 +58,23 @@ export const useModalAnimation = ({
   const finish = useStableFn((id: number, next: boolean) => {
     if (!mounted.current || sequence.current !== id || visible !== next) return
     sequence.current += 1
-    if (!next) {
-      ready.current = false
-      setMountId(0)
-    }
+    timers.cancel('slide')
+    ready.current = next
+    if (!next) setMountId(0)
     onAnimationEnd?.(next)
+  })
+
+  const guardSlide = useStableFn((id: number, next: boolean) => {
+    // 布局事件或动画回调缺失时，只有当前批次能提交终态。
+    timers.after(
+      500,
+      () => {
+        if (!mounted.current || sequence.current !== id) return
+        mask.value = getOpacity(next)
+        finish(id, next)
+      },
+      'slide'
+    )
   })
 
   const animate = useStableFn((id: number, next: boolean) => {
@@ -69,12 +83,9 @@ export const useModalAnimation = ({
       if (finished) finish(id, next)
     }
     if (!fade) {
-      mask.value = timing(opacity, { duration: 250 })
-      translateY.value = timing(
-        getPosition(animationType, next, screenHeight),
-        { duration: 250 },
-        complete
-      )
+      guardSlide(id, next)
+      const easing = next ? Easing.out(Easing.cubic) : Easing.in(Easing.quad)
+      mask.value = timing(opacity, { duration: 250, easing }, complete)
       return
     }
 
@@ -94,14 +105,14 @@ export const useModalAnimation = ({
 
   const handleLayout = useCallback(
     (event: LayoutChangeEvent) => {
-      const { width, height } = event.nativeEvent.layout
-      if (!mounted.current || !target.current || ready.current || mountId !== sequence.current)
-        return
-      if (width <= 0 || height <= 0) return
+      const { width, height, y } = event.nativeEvent.layout
+      if (!mounted.current || !target.current || width <= 0 || height <= 0) return
+      if (ready.current || mountId !== sequence.current) return
+      if (!fade) offset.value = getPosition(animationType, false, screenHeight, y, height)
       ready.current = true
       animate(mountId, true)
     },
-    [animate, mountId]
+    [animate, animationType, fade, mountId, offset, screenHeight]
   )
 
   useLayoutEffect(() => {
@@ -122,9 +133,9 @@ export const useModalAnimation = ({
       return
     }
 
-    if (fade && !ready.current) {
+    if (!ready.current) {
       if (visible) {
-        scale.value = preset.initialScale
+        if (fade) scale.value = preset.initialScale
         setMountId(id)
       } else {
         finish(id, false)
@@ -132,15 +143,20 @@ export const useModalAnimation = ({
       return
     }
 
-    if (visible && !fade) setMountId(id)
     animate(id, visible)
   }, [animate, animationType, disabled, fade, finish, mask, preset.initialScale, scale, visible])
 
   useLayoutEffect(() => {
+    if (visible && !fade && !ready.current && mountId === sequence.current) {
+      guardSlide(mountId, true)
+    }
+  }, [fade, guardSlide, mountId, visible])
+
+  useLayoutEffect(() => {
     if (disabled || previousMargin.current === margin) return
     previousMargin.current = margin
-    focusMargin.value = fade && !ready.current ? margin : timing(margin, { duration: 280 })
-  }, [disabled, fade, focusMargin, margin])
+    focusMargin.value = ready.current ? timing(margin, { duration: 280 }) : margin
+  }, [disabled, focusMargin, margin])
 
   const maskAnimatedStyle = useAnimatedStyle(() => ({ opacity: mask.value }))
   const contentAnimatedStyle = useAnimatedStyle(() => {
@@ -151,15 +167,17 @@ export const useModalAnimation = ({
         ...(!layered && { opacity: foreground.value })
       } as const
     }
-    return { transform: [{ translateY: translateY.value }], marginTop: focusMargin.value } as const
+    const progress = mask.value
+    const translateY = offset.value * (1 - progress) + focusMargin.value / 2
+    return { transform: [{ translateY }], opacity: progress === 0 ? 0 : 1 } as const
   })
   const focusStaticStyle: ViewStyle | undefined = focus ? { marginTop: margin } : undefined
 
   return {
     rendered: !!mountId,
-    cardKey: fade ? mountId : undefined,
+    cardKey: mountId,
     disabled,
-    handleLayout: fade ? handleLayout : undefined,
+    handleLayout,
     maskAnimatedStyle,
     contentAnimatedStyle,
     focusStaticStyle,

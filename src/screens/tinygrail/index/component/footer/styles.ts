@@ -7,7 +7,7 @@
 import { _ } from '@stores'
 
 export const memoStyles = _.memoStyles(() => {
-  const color = _.colorTinygrailIcon
+  const color = _.select(_.colorTinygrailText, _.colorTinygrailIcon)
   return {
     touch: {
       paddingTop: _.xs,

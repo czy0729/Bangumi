@@ -16,7 +16,7 @@ import type { FadeMotion, Props as ModalViewProps } from './types'
 export type { ModalViewProps }
 
 /** 退场保留最后一次可见的标题、按钮与正文。 */
-const FadeSurface = memo(
+const ModalSurface = memo(
   ({
     children,
     renderSurface,
@@ -85,10 +85,7 @@ export const ModalView = observer(
 
     return (
       <Portal>
-        <View
-          style={[styles.wrap, wrapStyle]}
-          pointerEvents={animationType === 'fade' && !visible ? 'none' : 'auto'}
-        >
+        <View style={[styles.wrap, wrapStyle]} pointerEvents={visible ? 'auto' : 'none'}>
           <TouchableWithoutFeedback onPress={maskClosable ? onClose : undefined}>
             <Animated.View style={[styles.absolute, maskAnimatedStyle]}>
               <View style={[styles.absolute, styles.mask, maskStyle]} />
@@ -100,13 +97,13 @@ export const ModalView = observer(
             pointerEvents={contentPointerEvents}
             onLayout={handleLayout}
           >
-            {animationType === 'fade' ? (
-              <FadeSurface visible={visible} renderSurface={renderSurface} motion={motion}>
-                {children}
-              </FadeSurface>
-            ) : (
-              children
-            )}
+            <ModalSurface
+              visible={visible}
+              renderSurface={animationType === 'fade' ? renderSurface : undefined}
+              motion={motion}
+            >
+              {children}
+            </ModalSurface>
           </Animated.View>
         </View>
       </Portal>

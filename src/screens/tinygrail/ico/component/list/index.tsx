@@ -24,7 +24,7 @@ function List({ id }: { id: TabsKey }) {
     () => Promise.all([$.fetchList(id), $.fetchInvested(true)]),
     [$, id]
   )
-  if (!list._loaded) return <Loading style={_.container.flex} color={_.colorTinygrailText} />
+  if (!list._loaded) return <Loading style={_.container.flex} color={_.colorTinygrailIcon} />
 
   const styles = memoStyles()
   const columns = card ? cardColumns() : 1

@@ -26,7 +26,7 @@ function List() {
     )
 
   if (!list.length) {
-    return <Loading style={styles.state} color={_.colorTinygrailText} />
+    return <Loading style={styles.state} color={_.colorTinygrailIcon} />
   }
 
   return (

@@ -6,9 +6,10 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { observer } from 'mobx-react'
-import { tinygrailStore } from '@stores'
+import { Loading } from '@components'
+import { _, tinygrailStore } from '@stores'
 import { confirm, getTimestamp, info, queue, trim } from '@utils'
-import { useBackHandler, useMount } from '@utils/hooks'
+import { useBackHandler, useMount, useStableFn } from '@utils/hooks'
 import { FROZEN_FN, LIST_EMPTY, M2 } from '@constants'
 import { SORT_HFSJ, sortList } from '../utils'
 import { CONTROL, GrailChip } from '@tinygrail/ui'
@@ -58,6 +59,7 @@ function CharactersModal({
 
   // 组件状态
   const [tab, setTab] = useState<ModalTab>(MODAL_SECTIONS[0])
+  const [entered, setEntered] = useState(!!visible)
   const [loading, setLoading] = useState(false)
   const [search, setSearch] = useState<PickItem[]>(null)
   const [amount, setAmount] = useState(0)
@@ -291,7 +293,6 @@ function CharactersModal({
     setRightSelected(null)
   }, [])
 
-
   // 不可选项目弱化: 塔/角色不满足道具规则时降透明度, 不直接筛选掉
   const isDimmedLeft = useCallback(
     (item: PickItem) => {
@@ -385,16 +386,7 @@ function CharactersModal({
     }
 
     setLeft({ ...LIST_EMPTY, ...base, list: filteredList })
-  }, [
-    itemType.isChaos,
-    itemType.isGuidePost,
-    itemType.isStarDust,
-    leftItem,
-    leftText,
-    rightItem,
-    rightSelected,
-    title
-  ])
+  }, [itemType.isChaos, itemType.isGuidePost, itemType.isStarDust, leftItem, leftText, title])
 
   // 更新右侧列表数据
   const handleUpdateRight = useCallback(() => {
@@ -489,13 +481,18 @@ function CharactersModal({
     itemType.isGuidePost,
     itemType.isStarBreak,
     itemType.isStarDust,
-    leftSelected,
     rightItem,
     rightItemId,
     rightText,
     search,
     title
   ])
+
+  const refreshLists = useStableFn(() => {
+    if (!visible || !entered) return
+    handleUpdateLeft()
+    handleUpdateRight()
+  })
 
   // 提交表单
   const handleSubmit = useCallback(async () => {
@@ -524,10 +521,7 @@ function CharactersModal({
         leftItem: leftSelected,
         rightItem: rightSelected
       })
-      if (itemType.isStarDust) {
-        handleUpdateLeft()
-        handleUpdateRight()
-      }
+      if (itemType.isStarDust) refreshLists()
     }
 
     if (itemType.isStarDust && !isDownSacrifices) {
@@ -548,8 +542,7 @@ function CharactersModal({
   }, [
     amount,
     clearSubmitTimer,
-    handleUpdateLeft,
-    handleUpdateRight,
+    refreshLists,
     isDownSacrifices,
     itemType.isStarDust,
     leftSelected,
@@ -560,59 +553,20 @@ function CharactersModal({
     title
   ])
 
-  // 请求数据
-  const handleInitFetch = useCallback(
-    async (refresh: boolean = false) => {
-      const now = getTimestamp()
-      const isStale = (loaded: Loaded) => (refresh ? true : !loaded || now - Number(loaded) > M2)
-      await queue(
-        [
-          isStale(tinygrailStore.temple(tinygrailStore.hash)._loaded) &&
-            (() => tinygrailStore.fetchTemple()),
-          isStale(tinygrailStore.myCharaAssets.chara._loaded) &&
-            (() => tinygrailStore.fetchMyCharaAssets()),
-          itemType.isGuidePost &&
-            isStale(tinygrailStore.msrc._loaded) &&
-            (() => tinygrailStore.fetchList('msrc')),
-          itemType.isStarBreak &&
-            isStale(tinygrailStore.star('1|100')._loaded) &&
-            (() => tinygrailStore.fetchStar(1, 100)),
-          itemType.isFishEye &&
-            isStale(tinygrailStore.fantasy._loaded) &&
-            (() => tinygrailStore.fetchFantasyList())
-        ].filter(Boolean) as (() => Promise<any>)[]
-      )
-      handleUpdateLeft()
-      handleUpdateRight()
-    },
-    [
-      handleUpdateLeft,
-      handleUpdateRight,
-      itemType.isFishEye,
-      itemType.isGuidePost,
-      itemType.isStarBreak
-    ]
-  )
-
   // 设置右侧选中项
-  const handleSetRightSelected = useCallback(
-    (nextId: number) => {
-      const id = nextId || rightItemId
-      if (!id) return
+  const handleSetRightSelected = useStableFn((id: number) => {
+    if (!id) return
 
-      const foundItem =
-        right.list?.find(item => item.id == id) ||
-        tinygrailStore.temple(tinygrailStore.hash).list?.find(item => item.id == id) ||
-        tinygrailStore.msrc.list?.find(item => item.id == id) ||
-        tinygrailStore.star('1|100').list?.find(item => item.id == id) ||
-        tinygrailStore.fantasy.list?.find(item => item.id == id)
-      if (foundItem) {
-        setRightSelected(foundItem)
-        setRightFilter('')
-      }
-    },
-    [right.list, rightItemId]
-  )
+    const foundItem =
+      tinygrailStore.temple(tinygrailStore.hash).list?.find(item => item.id == id) ||
+      tinygrailStore.msrc.list?.find(item => item.id == id) ||
+      tinygrailStore.star('1|100').list?.find(item => item.id == id) ||
+      tinygrailStore.fantasy.list?.find(item => item.id == id)
+    if (foundItem) {
+      setRightSelected(foundItem)
+      setRightFilter('')
+    }
+  })
 
   // 初始化组件本地状态
   useMount(() => {
@@ -665,13 +619,6 @@ function CharactersModal({
       setLeftSelected(leftItem || null)
       setRightSelected(rightItem || null)
       setRightSortType('')
-      handleSetRightSelected(rightItemId)
-
-      const initData = async () => {
-        await handleInitFetch()
-        handleSetRightSelected(rightItemId)
-      }
-      initData()
 
       const loadData = async () => {
         let state
@@ -694,29 +641,23 @@ function CharactersModal({
       }
       loadData()
     }
-  }, [
-    clearSubmitTimer,
-    handleInitFetch,
-    handleSetRightSelected,
-    leftItem,
-    rightItem,
-    rightItemId,
-    title
-  ])
+  }, [clearSubmitTimer, leftItem, rightItem, rightItemId, title])
 
   // 重新打开时重置瞬时状态并刷新列表
   useEffect(() => {
     const wasVisible = wasVisibleRef.current
     wasVisibleRef.current = !!visible
-    if (!visible) return
-    if (wasVisible) {
-      titleInitRef.current = false
+    if (!visible) {
+      if (wasVisible) {
+        setEntered(false)
+        setLeft({ ...LIST_EMPTY })
+        setRight({ ...LIST_EMPTY })
+      }
       return
     }
-
     const handledByTitle = titleInitRef.current
     titleInitRef.current = false
-    if (handledByTitle) return
+    if (wasVisible || handledByTitle) return
 
     clearSubmitTimer()
     autoAmountSkipRef.current = false
@@ -727,31 +668,49 @@ function CharactersModal({
     setIsDownSacrifices(false)
     if (leftItem) setLeftSelected(leftItem)
     if (rightItem) setRightSelected(rightItem)
+  }, [clearSubmitTimer, leftItem, rightItem, visible, title])
 
-    const initData = async () => {
-      await handleInitFetch()
+  useEffect(() => {
+    if (!visible || !title) return
+    handleSetRightSelected(rightItemId)
+    const now = getTimestamp()
+    const isStale = (loaded: Loaded) => !loaded || now - Number(loaded) > M2
+    const requests = [
+      isStale(tinygrailStore.temple(tinygrailStore.hash)._loaded) &&
+        (() => tinygrailStore.fetchTemple()),
+      isStale(tinygrailStore.myCharaAssets.chara._loaded) &&
+        (() => tinygrailStore.fetchMyCharaAssets()),
+      itemType.isGuidePost &&
+        isStale(tinygrailStore.msrc._loaded) &&
+        (() => tinygrailStore.fetchList('msrc')),
+      itemType.isStarBreak &&
+        isStale(tinygrailStore.star('1|100')._loaded) &&
+        (() => tinygrailStore.fetchStar(1, 100)),
+      itemType.isFishEye &&
+        isStale(tinygrailStore.fantasy._loaded) &&
+        (() => tinygrailStore.fetchFantasyList())
+    ].filter(request => typeof request === 'function')
+    if (!requests.length) return
+
+    let active = true
+    queue<unknown>(requests).then(() => {
+      if (!active) return
       handleSetRightSelected(rightItemId)
+      refreshLists()
+    })
+    return () => {
+      active = false
     }
-    initData()
-  }, [
-    clearSubmitTimer,
-    handleInitFetch,
-    handleSetRightSelected,
-    leftItem,
-    rightItem,
-    rightItemId,
-    visible
-  ])
+  }, [handleSetRightSelected, itemType, refreshLists, rightItemId, title, visible])
 
-  // 左搜索框变化
+  const listsReady = visible && entered
   useEffect(() => {
-    handleUpdateLeft()
-  }, [leftText, handleUpdateLeft])
+    if (listsReady) handleUpdateLeft()
+  }, [handleUpdateLeft, listsReady])
 
-  // 右搜索框变化
   useEffect(() => {
-    handleUpdateRight()
-  }, [rightText, handleUpdateRight])
+    if (listsReady) handleUpdateRight()
+  }, [handleUpdateRight, listsReady])
 
   const ratioText =
     itemType.isStarDust && leftSelected && rightSelected && leftSelected.id !== rightSelected.id
@@ -770,6 +729,7 @@ function CharactersModal({
       title={title}
       tab={tab}
       onTabChange={setTab}
+      onAnimationEnd={setEntered}
       onClose={handleClose}
       tabAction={
         itemType.isStarDust && tab === '使用' ? (
@@ -815,7 +775,9 @@ function CharactersModal({
         ) : undefined
       }
     >
-      {tab === '规则' ? (
+      {!listsReady ? (
+        <Loading style={_.container.flex} color={_.colorTinygrailIcon} />
+      ) : tab === '规则' ? (
         <Rules title={title} />
       ) : (
         <Content

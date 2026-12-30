@@ -192,7 +192,7 @@ function List({ id }: Props) {
             </Text>
           </Touchable>
         ) : (
-          <Loading style={styles.loading} color={_.colorTinygrailText} />
+          <Loading style={styles.loading} color={_.colorTinygrailIcon} />
         )}
       </View>
     )

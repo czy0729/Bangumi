@@ -7,10 +7,11 @@
  * 首页持仓列表样式
  */
 import { _ } from '@stores'
-import { SPACE, cardStyle } from '@tinygrail/ui'
+import { SPACE } from '@tinygrail/ui'
+import { menuCardStyle } from '../menu-item/styles'
 
 export const memoStyles = _.memoStyles(() => ({
-  card: cardStyle(),
+  card: menuCardStyle(),
   tradeRow: {
     paddingHorizontal: _.window.width < 360 ? SPACE.row : SPACE.block,
     paddingVertical: SPACE.inline

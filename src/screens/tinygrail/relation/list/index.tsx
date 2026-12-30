@@ -21,7 +21,7 @@ function List() {
   const { $ } = useStore<Ctx>()
 
   if (!$.list._loaded) {
-    return <Loading style={_.container.flex} color={_.colorTinygrailText} />
+    return <Loading style={_.container.flex} color={_.colorTinygrailIcon} />
   }
 
   const { level, sort, direction } = $.state

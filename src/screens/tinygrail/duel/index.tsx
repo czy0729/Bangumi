@@ -64,7 +64,7 @@ function TinygrailDuel() {
         ) : !record && duel.status === 'choose' ? (
           <Lobby duel={duel} onPick={pickHero} onOpen={setRecord} onArchive={setArchive} />
         ) : !record && (duel.status === 'loading' || duel.status === 'starting') ? (
-          <Loading style={styles.wait} color={_.colorTinygrailText} size='small'>
+          <Loading style={styles.wait} color={_.colorTinygrailIcon} size='small'>
             <Text type='tinygrailText' size={13}>
               {duel.message}
             </Text>

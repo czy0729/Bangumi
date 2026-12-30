@@ -34,7 +34,7 @@ function List() {
   )
 
   const { list, _loaded } = $.computedList
-  if (!_loaded) return <Loading style={_.container.flex} color={_.colorTinygrailText} />
+  if (!_loaded) return <Loading style={_.container.flex} color={_.colorTinygrailIcon} />
 
   return (
     <PaginationList

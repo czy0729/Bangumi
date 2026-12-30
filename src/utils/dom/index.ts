@@ -75,19 +75,24 @@ export function injectUtils() {
   }
 }
 
+/** 同步滚动当前页面列表 */
+export function scrollPageTo(y: number, animated: boolean = true) {
+  if (typeof window === 'undefined' || !WEB) return false
+  try {
+    const list = window.document.querySelector('component-page component-storybook-scroll > div')
+    if (!list?.scrollTo) return false
+    list.scrollTo({ x: 0, y, animated })
+    return true
+  } catch {
+    return false
+  }
+}
+
 /** 尝试把页面中唯一的列表滚动到顶 */
 export function scrollToTop(y: number = 0, animated: boolean = true) {
   if (typeof window === 'undefined' || !WEB) return
 
-  setTimeout(() => {
-    try {
-      window.document.querySelector('component-page component-storybook-scroll > div').scrollTo({
-        x: 0,
-        y,
-        animated
-      })
-    } catch {}
-  }, 0)
+  setTimeout(() => scrollPageTo(y, animated), 0)
 }
 
 /** 双击钩子 */

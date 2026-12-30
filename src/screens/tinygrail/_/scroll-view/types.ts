@@ -21,6 +21,8 @@ export type Props = PropsWithChildren<
     > & {
       contentContainerStyle?: ViewStyle
       onRefresh?: () => void
+      /** 刷新指示器颜色 */
+      refreshColor?: string
       /** 刷新指示器收起时的回调 */
       onRefreshEnd?: () => void
     }

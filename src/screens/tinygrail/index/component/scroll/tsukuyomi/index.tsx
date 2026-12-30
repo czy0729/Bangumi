@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-29 23:59:00
  *
- * 月面开演：朱柱与水面灯海
+ * 月映灯海：朱柱与水面灯海
  */
 import { memo, useMemo } from 'react'
 import Animated from 'react-native-reanimated'

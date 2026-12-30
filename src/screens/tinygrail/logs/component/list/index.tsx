@@ -70,7 +70,7 @@ function List({ title = '全部' }: Props) {
       )
     }
 
-    return <Loading style={styles.state} color={_.colorTinygrailText} />
+    return <Loading style={styles.state} color={_.colorTinygrailIcon} />
   }
 
   return (

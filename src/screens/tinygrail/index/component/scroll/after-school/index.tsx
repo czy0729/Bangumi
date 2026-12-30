@@ -7,7 +7,7 @@
  * 放课之后：雨后教室与倒悬的海
  */
 import { memo } from 'react'
-import { View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg'
 import { stl } from '@utils'
@@ -15,10 +15,40 @@ import Desk from './desk'
 import { useClassroom, useCurtain } from './hooks'
 import { styles } from './styles'
 
+import type { ViewStyle } from 'react-native'
 import type { Props } from '../wheat/types'
 
+const WIDE = {
+  width: '100%',
+  height: '100%',
+  viewBox: '0 0 432 344',
+  preserveAspectRatio: 'none'
+} as const
 const Stroke = Animated.createAnimatedComponent(Path)
-const Sea = Animated.createAnimatedComponent(G)
+
+function region(x: number, y: number, w: number, h: number): ViewStyle {
+  return {
+    position: 'absolute',
+    left: `${(x / 432) * 100}%`,
+    top: `${(y / 344) * 100}%`,
+    width: `${(w / 432) * 100}%`,
+    height: `${(h / 344) * 100}%`
+  }
+}
+
+function crop(x: number, y: number, w: number, h: number) {
+  return {
+    width: `${(w / 432) * 100}%` as const,
+    height: `${(h / 344) * 100}%` as const,
+    viewBox: `${x} ${y} ${w} ${h}`,
+    preserveAspectRatio: 'none' as const,
+    style: {
+      position: 'absolute',
+      left: `${(x / 432) * 100}%`,
+      top: `${(y / 344) * 100}%`
+    } as ViewStyle
+  }
+}
 
 function Coast() {
   return (
@@ -104,40 +134,33 @@ function Coast() {
 }
 
 function AfterSchool(props: Props) {
-  const { motion, ocean, shoal, glimmer, rain, bell, paper } = useClassroom(props)
+  const { motion, sea, shoal, glimmer, rain, bell, paper } = useClassroom(props)
   const left = useCurtain(motion, 0)
   const right = useCurtain(motion, 1)
   return (
     <>
       <View style={styles.window}>
-        <Svg width='100%' height='100%' viewBox='0 0 432 344' preserveAspectRatio='none'>
+        <Svg {...WIDE}>
           <Defs>
             <LinearGradient id='classSky' x2='0' y2='100%'>
               <Stop offset='0' stopColor='#65afda' />
               <Stop offset='0.42' stopColor='#c2edf9' />
               <Stop offset='1' stopColor='#f3faf8' />
             </LinearGradient>
-            <LinearGradient id='classSea' x2='0' y2='100%'>
-              <Stop offset='0' stopColor='#105287' />
-              <Stop offset='0.43' stopColor='#108abe' />
-              <Stop offset='0.79' stopColor='#5ce5f1' stopOpacity={0.7} />
-              <Stop offset='1' stopColor='#ccffff' stopOpacity={0} />
-            </LinearGradient>
-            <LinearGradient id='classHaze' x2='0' y2='100%'>
-              <Stop offset='0' stopColor='#eaffff' stopOpacity={0} />
-              <Stop offset='0.39' stopColor='#f1fbff' stopOpacity={0.88} />
-              <Stop offset='0.65' stopColor='#f4fcff' />
-              <Stop offset='1' stopColor='#e2f1f4' />
-            </LinearGradient>
-            <LinearGradient id='classLinen' x2='100%' y2='26%'>
-              <Stop offset='0' stopColor='#c5e1f6' />
-              <Stop offset='0.42' stopColor='#f8ffff' />
-              <Stop offset='1' stopColor='#ffffff' stopOpacity={0.76} />
-            </LinearGradient>
           </Defs>
           <Rect width={432} height={344} fill='url(#classSky)' />
           <Coast />
-          <Sea animatedProps={ocean}>
+        </Svg>
+        <Animated.View style={[region(0, 0, 432, 156), sea]}>
+          <Svg width='100%' height='100%' viewBox='0 0 432 156' preserveAspectRatio='none'>
+            <Defs>
+              <LinearGradient id='classSea' x2='0' y2='100%'>
+                <Stop offset='0' stopColor='#105287' />
+                <Stop offset='0.43' stopColor='#108abe' />
+                <Stop offset='0.79' stopColor='#5ce5f1' stopOpacity={0.7} />
+                <Stop offset='1' stopColor='#ccffff' stopOpacity={0} />
+              </LinearGradient>
+            </Defs>
             <Rect width={432} height={144} fill='url(#classSea)' />
             <Path
               fill='#9dffff'
@@ -161,9 +184,13 @@ function AfterSchool(props: Props) {
               <Circle cx={337} cy={95} r={3} />
               <Circle cx={332} cy={86} r={1.5} />
             </G>
-          </Sea>
+          </Svg>
+        </Animated.View>
+        <Svg {...crop(0, 0, 432, 130)}>
           <Stroke animatedProps={glimmer} stroke='#efffff' strokeWidth={1.7} fill='none' />
           <Stroke animatedProps={shoal} fill='#f4ffff' stroke='#75d5e8' strokeWidth={0.5} />
+        </Svg>
+        <Svg {...WIDE} style={StyleSheet.absoluteFill}>
           <Path fill='#d9f9ff' opacity={0.32} d='M0 0H116V286H0ZM310 0H432V286H310Z' />
           <Path
             fill='#f6ffff'
@@ -179,8 +206,29 @@ function AfterSchool(props: Props) {
             opacity={0.8}
             d='M86 136q-5 7 0 7q4 0 0 -7M98 178q-3 5 0 5q3 0 0 -5M74 101q-3 4 0 4q3 0 0 -4M336 79q-4 6 0 6q4 0 0 -6M343 153q-4 5 0 5q4 0 0 -5M357 128q-3 4 0 4q3 0 0 -4'
           />
+        </Svg>
+        <Svg {...crop(84, 70, 28, 162)}>
           <Stroke animatedProps={rain} fill='#ffffff' stroke='#79abc2' strokeWidth={0.6} />
+        </Svg>
+        <Svg {...crop(0, 129, 432, 215)}>
+          <Defs>
+            <LinearGradient id='classHaze' x2='0' y2='100%'>
+              <Stop offset='0' stopColor='#eaffff' stopOpacity={0} />
+              <Stop offset='0.39' stopColor='#f1fbff' stopOpacity={0.88} />
+              <Stop offset='0.65' stopColor='#f4fcff' />
+              <Stop offset='1' stopColor='#e2f1f4' />
+            </LinearGradient>
+          </Defs>
           <Rect y={129} width={432} height={215} fill='url(#classHaze)' />
+        </Svg>
+        <Svg {...crop(0, 0, 432, 280)}>
+          <Defs>
+            <LinearGradient id='classLinen' x2='100%' y2='26%'>
+              <Stop offset='0' stopColor='#c5e1f6' />
+              <Stop offset='0.42' stopColor='#f8ffff' />
+              <Stop offset='1' stopColor='#ffffff' stopOpacity={0.76} />
+            </LinearGradient>
+          </Defs>
           <Stroke animatedProps={left.cloth} fill='url(#classLinen)' />
           <Stroke animatedProps={left.folds} fill='#90bde1' opacity={0.35} />
           <Stroke animatedProps={left.trim} fill='none' stroke='#ffffff' strokeWidth={2} />
@@ -211,6 +259,8 @@ function AfterSchool(props: Props) {
           <Path fill='#ed8877' d='M17 131Q21 125 27 129L32 125L31 132L27 130Q23 134 17 131Z' />
           <Circle cx={24} cy={113} r={2.8} fill='#548aaf' />
           <Circle cx={24} cy={142} r={3} fill='#307ca2' />
+        </Svg>
+        <Svg width='100%' height='100%' style={StyleSheet.absoluteFill}>
           <Stroke animatedProps={paper} fill='#72cbe4' stroke='#f5ffff' strokeWidth={1.2} />
         </Svg>
       </Animated.View>

@@ -42,7 +42,7 @@ function List({ id }: Props) {
   )
 
   const list = $.computedList(id)
-  if (!list._loaded) return <Loading style={_.container.flex} color={_.colorTinygrailText} />
+  if (!list._loaded) return <Loading style={_.container.flex} color={_.colorTinygrailIcon} />
 
   return (
     <PaginationList

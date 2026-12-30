@@ -36,6 +36,9 @@ export type Props = {
   /** 松手时刻 */
   release: SharedValue<number>
 
+  /** 暮海升空发射时刻 */
+  launch: SharedValue<number>
+
   /** 黑猫来访进度 */
   visit: SharedValue<number>
 

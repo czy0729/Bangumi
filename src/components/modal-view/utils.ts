@@ -8,12 +8,14 @@
 export function getPosition(
   animationType: 'none' | 'slide-up' | 'slide-down' | 'fade',
   visible: boolean,
-  screenHeight: number
+  screenHeight: number,
+  y: number = 0,
+  height: number = screenHeight
 ): number {
   if (visible || animationType === 'fade' || animationType === 'none') {
     return 0
   }
-  return animationType === 'slide-down' ? -screenHeight : screenHeight
+  return animationType === 'slide-down' ? -(y + height) : Math.max(height, screenHeight - y)
 }
 
 export const FADE_PRESETS = {

@@ -143,7 +143,7 @@ function Auth({ ring, gemClock }: Props) {
 
   return (
     <View style={styles.profile}>
-      <View style={stl(styles.portrait, gemClock && styles.gemPortrait)}>
+      <View style={styles.portrait}>
         {gemClock ? <Gem gemClock={gemClock} /> : <Seal ring={ring} />}
         <Avatar
           key={src}

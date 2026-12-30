@@ -92,7 +92,7 @@ function List({ navigation, onToggle, onHeaderRefresh, onFooterRefresh }: Props)
   }, [])
 
   if (!tinygrailStore.starLogs._loaded) {
-    return <Loading style={styles.loading} color={_.colorTinygrailText} />
+    return <Loading style={styles.loading} color={_.colorTinygrailIcon} />
   }
 
   return (

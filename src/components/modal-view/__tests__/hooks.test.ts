@@ -164,16 +164,81 @@ it('未开启首次入场时直接显示', () => {
   expect(calls).toHaveLength(0)
 })
 
-it.each(['slide-up', 'slide-down'] as const)('%s 不等布局，沿用 250ms', animationType => {
-  const { result, end } = renderHook({ animationType })
-  expect(result.current.handleLayout).toBeUndefined()
-  expect(calls.map(([, config]) => config.duration)).toEqual([250, 250])
-  act(() => calls[1][2](true))
+it.each(['slide-up', 'slide-down'] as const)('%s 首次有效布局后共用一个入场进度', animationType => {
+  const { result, end, update } = renderHook({ animationType })
+  result.current.handleLayout(layout(0))
+  expect(calls).toHaveLength(0)
+  expect(result.current.contentAnimatedStyle).not.toHaveProperty('marginTop')
+  result.current.handleLayout(layout())
+  result.current.handleLayout(layout())
+  expect(calls).toHaveLength(1)
+  expect(calls[0][0]).toBe(1)
+  expect(calls[0][1]).toMatchObject({ duration: 250, easing: 'out-cubic' })
+  act(() => calls[0][2](true))
+  update({ visible: true })
+  expect(result.current.contentAnimatedStyle).toHaveProperty('transform.0.translateY', 0)
   expect(end.mock.calls).toEqual([[true]])
 })
 
-it.each(['none', 'fade'] as const)('%s 静态路径直接开关', animationType => {
-  ;(isAnimationDisabled as jest.Mock).mockReturnValue(animationType === 'fade')
+it('上滑布局前关闭不等动画，重开和反向中断忽略旧批次', () => {
+  const { result, end, update } = renderHook({ animationType: 'slide-up', visible: false })
+  update({ visible: true })
+  const stale = result.current.handleLayout
+  update({ visible: false })
+  expect(result.current.rendered).toBe(false)
+  update({ visible: true })
+  stale(layout())
+  expect(calls).toHaveLength(0)
+  result.current.handleLayout(layout())
+  const key = result.current.cardKey
+  update({ visible: false })
+  update({ visible: true })
+  expect(result.current.cardKey).toBe(key)
+  act(() => {
+    calls[0][2](true)
+    calls[1][2](true)
+    calls[2][2](true)
+  })
+  expect(end.mock.calls).toEqual([[false], [true]])
+  expect(result.current.rendered).toBe(true)
+})
+
+it('上滑进度停在半途时恢复终态，迟到的回调不重复通知', () => {
+  jest.useFakeTimers()
+  try {
+    const { result, end, update } = renderHook({ animationType: 'slide-up', visible: false })
+    update({ visible: true })
+    result.current.handleLayout(layout())
+    result.current.motion.mask.value = 0.5
+    act(() => jest.runOnlyPendingTimers())
+    act(() => calls[0][2](true))
+    expect(result.current.motion.mask.value).toBe(1)
+    expect(end.mock.calls).toEqual([[true]])
+  } finally {
+    jest.useRealTimers()
+  }
+})
+
+it('上滑缺失布局或完成回调时仍能展示和关闭', () => {
+  jest.useFakeTimers()
+  try {
+    const { result, end, update } = renderHook({ animationType: 'slide-up' })
+    act(() => jest.runOnlyPendingTimers())
+    expect(result.current.motion.mask.value).toBe(1)
+    result.current.handleLayout(layout())
+    expect(calls).toHaveLength(0)
+    update({ visible: false })
+    act(() => jest.runOnlyPendingTimers())
+    expect(result.current.rendered).toBe(false)
+    act(() => calls[0][2](true))
+    expect(end.mock.calls).toEqual([[true], [false]])
+  } finally {
+    jest.useRealTimers()
+  }
+})
+
+it.each(['none', 'fade', 'slide-up'] as const)('%s 静态路径直接开关', animationType => {
+  ;(isAnimationDisabled as jest.Mock).mockReturnValue(animationType !== 'none')
   const { result, update, end } = renderHook({ animationType, visible: false })
   update({ visible: true })
   expect(result.current.rendered).toBe(true)

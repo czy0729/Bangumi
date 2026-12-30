@@ -21,6 +21,11 @@ describe('getPosition', () => {
     expect(getPosition('slide-down', false, screenHeight)).toBe(-800)
   })
 
+  it('短面板按卡片到屏幕边缘的距离退场，包含边距', () => {
+    expect(getPosition('slide-up', false, screenHeight, 590, 200)).toBe(210)
+    expect(getPosition('slide-down', false, screenHeight, 10, 200)).toBe(-210)
+  })
+
   it('fade / none 恒为 0', () => {
     expect(getPosition('fade', false, screenHeight)).toBe(0)
     expect(getPosition('none', false, screenHeight)).toBe(0)

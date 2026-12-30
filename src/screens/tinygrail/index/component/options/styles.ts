@@ -21,6 +21,7 @@ export const memoStyles = _.memoStyles(() => {
       paddingTop: SPACE.row,
       paddingBottom: _.bottom
     },
+    close: { backgroundColor: COLOR_WASH[1], color },
     groups: { alignSelf: 'center', width: '100%', maxWidth: 600 },
     title: { color, marginBottom: SPACE.block },
     text: { color },

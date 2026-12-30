@@ -13,7 +13,7 @@ import {
   useDerivedValue,
   useSharedValue
 } from 'react-native-reanimated'
-import { breeze, curtain, ease, fish } from './utils'
+import { breeze, curtain, ease, fish, fix } from './utils'
 
 import type { Props } from '../wheat/types'
 import type { Motion } from './types'
@@ -28,7 +28,7 @@ export function useClassroom({ clock, wind }: Props) {
     }
   )
   const motion = useDerivedValue(() => breeze(frame.value, wind.value.release, pull.value))
-  const ocean = useAnimatedProps(() => ({ opacity: 0.08 + 0.92 * motion.value.sea }))
+  const sea = useAnimatedStyle(() => ({ opacity: 0.08 + 0.92 * motion.value.sea }))
   const shoal = useAnimatedProps(() => {
     const { sea, time, elapsed } = motion.value
     const t = time % 21
@@ -39,20 +39,20 @@ export function useClassroom({ clock, wind }: Props) {
   })
   const glimmer = useAnimatedProps(() => {
     const { time, sea } = motion.value
-    const x = Math.sin(time * 0.8) * 13
+    const x = fix(Math.sin(time * 0.8) * 13)
     return {
       opacity: 0.22 + 0.58 * sea,
-      d: `M${x} 41q72 -27 128 -8t112 5t121 1t101 -6M${65 - x} 29q44 -8 89 5t101 -5t160 2M${
+      d: `M${x} 41q72 -27 128 -8t112 5t121 1t101 -6M${fix(65 - x)} 29q44 -8 89 5t101 -5t160 2M${fix(
         180 + x
-      } 49q34 5 71 -5t85 1M${120 - x} 18l51 4m39 -7l72 3m14 -6l47 3`
+      )} 49q34 5 71 -5t85 1M${fix(120 - x)} 18l51 4m39 -7l72 3m14 -6l47 3`
     }
   })
   const rain = useAnimatedProps(() => {
     const t = motion.value.time % 12
-    const y = 76 + 29 * ease(t / 5) + 113 * ease((t - 5) / 2.3)
-    const r = 1.7 + 1.3 * ease((t - 4.6) * 2)
+    const y = fix(76 + 29 * ease(t / 5) + 113 * ease((t - 5) / 2.3))
+    const r = fix(1.7 + 1.3 * ease((t - 4.6) * 2))
     return {
-      d: `M97 ${y}q${-2 * r} ${3 * r} 0 ${3 * r}q${2 * r} 0 0 ${-3 * r}Z${
+      d: `M97 ${y}q${fix(-2 * r)} ${fix(3 * r)} 0 ${fix(3 * r)}q${fix(2 * r)} 0 0 ${fix(-3 * r)}Z${
         t < 5 ? 'M97 106q-4 6 0 6q4 0 0 -6Z' : ''
       }`,
       opacity: ease(t) * ease(8 - t)
@@ -67,10 +67,14 @@ export function useClassroom({ clock, wind }: Props) {
   })
   const paper = useAnimatedProps(() => {
     const { time, lift } = motion.value
-    const x = 22 + 6 * Math.sin(time * 2.7) + 14 * lift
-    return { d: `M19 163H29Q${x + 3} 179 ${x + 6} 197L${x - 5} 200Q${x - 6} 178 19 163Z` }
+    const x = fix(22 + 6 * Math.sin(time * 2.7) + 14 * lift)
+    return {
+      d: `M19 163H29Q${fix(x + 3)} 179 ${fix(x + 6)} 197L${fix(x - 5)} 200Q${fix(
+        x - 6
+      )} 178 19 163Z`
+    }
   })
-  return { motion, ocean, shoal, glimmer, rain, bell, paper }
+  return { motion, sea, shoal, glimmer, rain, bell, paper }
 }
 
 export function useCurtain(motion: Motion, side: number) {
@@ -100,27 +104,27 @@ export function useDesk(motion: Motion) {
       ] as const
     }
   })
-  const image = useAnimatedProps(() => ({ opacity: flip.value > 0.5 ? 1 : 0 }))
+  const image = useAnimatedStyle(() => ({ opacity: flip.value > 0.5 ? 1 : 0 }))
   const reels = useAnimatedProps(() => {
     const angle = motion.value.time * 1.4
     let d = ''
     for (let i = 0; i < 3; i++) {
       const x = Math.cos(angle + (i * Math.PI * 2) / 3)
       const y = Math.sin(angle + (i * Math.PI * 2) / 3)
-      d += `M${23 + x * 2} ${28 + y * 2}l${x * 3} ${y * 3}M${45 + x * 2} ${28 + y * 2}l${x * 3} ${
-        y * 3
-      }`
+      d += `M${fix(23 + x * 2)} ${fix(28 + y * 2)}l${fix(x * 3)} ${fix(y * 3)}M${fix(
+        45 + x * 2
+      )} ${fix(28 + y * 2)}l${fix(x * 3)} ${fix(y * 3)}`
     }
     return { d }
   })
   const reflection = useAnimatedProps(() => {
     const { time, sea } = motion.value
-    const x = 14 * Math.sin(time * 1.6)
+    const x = fix(14 * Math.sin(time * 1.6))
     return {
       opacity: 0.16 + 0.09 * Math.cos(time * 1.3) + 0.48 * sea,
-      d: `M${x} 34q69 -13 121 2t144 -8t180 13M${80 - x} 55q41 -19 87 -9t138 -4t152 4M${
+      d: `M${x} 34q69 -13 121 2t144 -8t180 13M${fix(80 - x)} 55q41 -19 87 -9t138 -4t152 4M${fix(
         301 + x
-      } 19q-12 18 44 27t16 24M${159 - x} 21q-23 8 17 19t-41 24`
+      )} 19q-12 18 44 27t16 24M${fix(159 - x)} 21q-23 8 17 19t-41 24`
     }
   })
   return { photo, image, reels, reflection }

@@ -32,6 +32,7 @@ function Footer() {
     }
 
     return [
+      { title: '游戏指南', action: () => jump('TinygrailWiki', {}, '游戏指南') },
       { title: '高级功能', action: () => jump('TinygrailAdvance', {}, '高级功能') },
       { title: '小组讨论', action: () => jump('Group', { groupId: 'tinygrail' }, '小组讨论') },
       { title: '粘贴板', action: () => jump('TinygrailClipboard', {}, '粘贴板') },
@@ -66,19 +67,6 @@ function Footer() {
       >
         <Text style={styles.text} size={12}>
           对战日榜
-        </Text>
-      </Touchable>
-      <Text style={styles.split}>·</Text>
-
-      <Touchable
-        style={styles.touch}
-        onPress={() => {
-          navigation.push('TinygrailWiki')
-          t('小圣杯.跳转', { to: 'TinygrailWiki', title: '游戏指南' })
-        }}
-      >
-        <Text style={styles.text} size={12}>
-          游戏指南
         </Text>
       </Touchable>
       <Text style={styles.split}>·</Text>

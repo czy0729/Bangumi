@@ -88,7 +88,7 @@ class KLine extends React.Component<Props> {
           />
         )}
         {(!_webview || loading) && (
-          <Loading style={this.styles.loading} color={_.colorTinygrailText}>
+          <Loading style={this.styles.loading} color={_.colorTinygrailIcon}>
             <Text style={_.mt.md} type='tinygrailText' size={12}>
               K线图加载中...
             </Text>

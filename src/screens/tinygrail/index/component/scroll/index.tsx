@@ -52,7 +52,6 @@ function Scroll({ children }: PropsWithChildren) {
   const frozenClock = useSharedValue(0)
   const departure = useSharedValue(0)
   const visit = useSharedValue(0)
-  const backdropClock = allowed ? clock : frozenClock
   const scene = _.isDark
     ? systemStore.setting.tinygrailNightScene
     : systemStore.setting.tinygrailDayScene
@@ -81,40 +80,38 @@ function Scroll({ children }: PropsWithChildren) {
       {rain && (
         <Rain
           key={allowed ? 'live' : 'still'}
-          clock={backdropClock}
+          clock={clock}
           wind={wind.state}
           target={target}
         />
       )}
-      <View
-        style={stl(styles.cover, scene === 'afterSchool' && styles.classroom)}
-        onLayout={onCoverLayout}
-      >
+      <View style={styles.cover} onLayout={onCoverLayout}>
         <Backdrop
           scene={scene}
           seed={SCENE_SEED}
           allowed={allowed}
-          clock={backdropClock}
+          clock={clock}
           wind={wind.state}
           target={target}
-          release={scene === 'cosmonaut' ? launch : wind.release}
+          release={wind.release}
+          launch={launch}
           visit={visit}
           meteors={meteors}
         />
         <StatusBarPlaceholder />
         <View style={styles.content}>
-          <Auth ring={ring} gemClock={minimal ? backdropClock : undefined} />
+          <Auth ring={ring} gemClock={minimal ? clock : undefined} />
         </View>
         <View>
-          {scene === 'snow' && <Snowfield clock={backdropClock} />}
-          {lake && <Lake clock={backdropClock} />}
+          {scene === 'snow' && <Snowfield clock={clock} />}
+          {lake && <Lake clock={clock} />}
           <View style={styles.figures}>
             <Assets />
           </View>
         </View>
         {sakura && (
           <Railway
-            clock={backdropClock}
+            clock={clock}
             target={target}
             release={wind.release}
             departure={departure}
@@ -161,7 +158,6 @@ function Scroll({ children }: PropsWithChildren) {
         scene={scene}
         allowed={allowed}
         clock={clock}
-        backdropClock={backdropClock}
         wind={wind.state}
         target={target}
         release={wind.release}

@@ -16,7 +16,7 @@ function ListWrap({ id }: Props) {
   const { $ } = useStore<Ctx>()
 
   if (!$.myCharaAssets._loaded) {
-    return <Loading style={_.container.flex} color={_.colorTinygrailText} />
+    return <Loading style={_.container.flex} color={_.colorTinygrailIcon} />
   }
 
   return <List id={id} />

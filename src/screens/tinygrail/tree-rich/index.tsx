@@ -38,7 +38,7 @@ function TinygrailTreeRich(props: NavigationProps) {
         />
         {loading ? (
           <View style={styles.refresh}>
-            <Activity color={_.colorTinygrailText} />
+            <Activity color={_.colorTinygrailIcon} />
           </View>
         ) : (
           <GrailHeaderIcon name='md-refresh' last onPress={$.refresh} />

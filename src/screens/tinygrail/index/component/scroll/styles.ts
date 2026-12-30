@@ -28,6 +28,7 @@ export function heroAccent() {
   if (scene === 'hanaikada') return '#296b75'
   if (scene === 'sakura') return SAKURA.accent
   if (scene === 'windmill') return WINDMILL.accent
+  if (scene === 'meadow') return '#4c67a8'
   return scene === 'wheat' ? COLOR_HERO_GOLD[0] : COLOR_HERO_ACCENT[0]
 }
 
@@ -55,9 +56,8 @@ export const memoStyles = _.memoStyles(() => {
       left: section.paddingHorizontal
     },
     cover: { overflow: 'hidden', paddingBottom: SPACE.wide + SPACE.row },
-    classroom: { paddingBottom: SPACE.wide + SPACE.row + 36 },
     content: { ...section, paddingTop: SPACE.inline },
-    figures: { ...section, paddingTop: SPACE.inline, gap: SPACE.row },
+    figures: { ...section, paddingTop: SPACE.wide + SPACE.inline, gap: SPACE.row },
     body: {
       ...section,
       paddingTop: 0,

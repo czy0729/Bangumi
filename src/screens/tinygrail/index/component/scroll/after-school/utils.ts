@@ -6,6 +6,11 @@
  *
  * 放课之后的风、帘褶与鱼群轨迹
  */
+export function fix(value: number) {
+  'worklet'
+  return Math.round(value * 10) / 10
+}
+
 export function ease(t: number) {
   'worklet'
   const x = Math.max(0, Math.min(1, t))
@@ -30,19 +35,19 @@ export function curtain(time: number, lift: number, side: number) {
   const y = (side ? 257 : 236) - 108 * lift + wave
   const top = side ? 110 : 52
   const mid = x * 0.66 + wave - lift * 40
-  const hem = `Q${x - 16} ${y - 4} ${x - 32} ${y + 6}T${x - 69} ${y + 9}Q${x - 83} ${y - 3} -12 ${
-    y + 14
-  }`
-  const edge = `M${top} -8 C${top - 4} 86 ${mid} ${y - 62} ${x} ${y}`
+  const hem = `Q${fix(x - 16)} ${fix(y - 4)} ${fix(x - 32)} ${fix(y + 6)}T${fix(x - 69)} ${fix(
+    y + 9
+  )}Q${fix(x - 83)} ${fix(y - 3)} -12 ${fix(y + 14)}`
+  const edge = `M${top} -8 C${top - 4} 86 ${fix(mid)} ${fix(y - 62)} ${fix(x)} ${fix(y)}`
   return {
     cloth: `${edge}${hem}H-16V-8Z`,
     folds:
-      `M${top - 14} -8Q${mid - 18} ${y * 0.65} ${x - 28} ${y + 2}C${mid - 60} ${y - 56} ${
-        top - 17
-      } 62 ${top - 23} -8Z` +
-      `M${top - 46} -8Q${mid - 48} ${y - 20} ${x - 63} ${y + 8}Q${mid - 78} ${y - 28} ${
-        top - 49
-      } -8Z`,
+      `M${top - 14} -8Q${fix(mid - 18)} ${fix(y * 0.65)} ${fix(x - 28)} ${fix(y + 2)}C${fix(
+        mid - 60
+      )} ${fix(y - 56)} ${top - 17} 62 ${top - 23} -8Z` +
+      `M${top - 46} -8Q${fix(mid - 48)} ${fix(y - 20)} ${fix(x - 63)} ${fix(y + 8)}Q${fix(
+        mid - 78
+      )} ${fix(y - 28)} ${top - 49} -8Z`,
     trim: `${edge}${hem}`
   }
 }
@@ -72,11 +77,13 @@ export function fish(time: number, elapsed: number, sea: number) {
     const [dx, dy, size] = SHOAL[i]
     const x = Math.round(head + dx)
     const y = Math.round(81 + dy + 9 * Math.sin(x / 66) + 3 * Math.sin(time * 2 + i))
-    const r = passing ? size : size * 0.58
-    const tail = Math.round(3 * r * Math.cos(time * 7 + i))
-    path += `M${x} ${y}q${8 * r} ${-7 * r} ${17 * r} 0l${6 * r} ${tail - 4 * r}q${-2 * r} ${
-      4 * r
-    } 0 ${8 * r}l${-6 * r} ${-tail - 4 * r}q${-9 * r} ${6 * r} ${-17 * r} 0Z`
+    const k = passing ? size : size * 0.58
+    const tail = Math.round(3 * k * Math.cos(time * 7 + i))
+    path += `M${x} ${y}q${fix(8 * k)} ${fix(-7 * k)} ${fix(17 * k)} 0l${fix(6 * k)} ${fix(
+      tail - 4 * k
+    )}q${fix(-2 * k)} ${fix(4 * k)} 0 ${fix(8 * k)}l${fix(-6 * k)} ${fix(-tail - 4 * k)}q${fix(
+      -9 * k
+    )} ${fix(6 * k)} ${fix(-17 * k)} 0Z`
   }
   return path
 }

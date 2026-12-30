@@ -21,9 +21,6 @@ export type Props = {
   /** 首页时钟 */
   clock: SharedValue<number>
 
-  /** 背景时钟 */
-  backdropClock: SharedValue<number>
-
   /** 风力状态 */
   wind: WindProps['wind']
 

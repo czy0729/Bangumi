@@ -74,14 +74,16 @@ const Toggle = observer(function Toggle({ setting, title, detail }: ToggleProps)
   )
 })
 
-const Scenes = observer(function Scenes() {
+const Scenes = observer(function Scenes({ onClose }: Pick<Props, 'onClose'>) {
   const styles = memoStyles()
-  const handleDay = useStableFn((scene: DayScene) =>
+  const handleDay = useStableFn((scene: DayScene) => {
     systemStore.setSetting('tinygrailDayScene', scene)
-  )
-  const handleNight = useStableFn((scene: NightScene) =>
+    onClose()
+  })
+  const handleNight = useStableFn((scene: NightScene) => {
     systemStore.setSetting('tinygrailNightScene', scene)
-  )
+    onClose()
+  })
   return (
     <View style={styles.preferences}>
       <Gallery
@@ -163,13 +165,14 @@ function Options({ show, onClose }: Props) {
       show={show}
       title='小圣杯设置'
       backgroundColor={_.select(...COLOR_CARD)}
+      closeColors={_.isDark ? styles.close : undefined}
       contentContainerStyle={styles.content}
       height={_.web(640, 760 + _.bottom - _.md)}
       autoHeight
       onClose={onClose}
     >
       <View style={styles.groups}>
-        <Scenes />
+        <Scenes onClose={onClose} />
         {!WEB && <Preferences />}
       </View>
     </ActionSheet>

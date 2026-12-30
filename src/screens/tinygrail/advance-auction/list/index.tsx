@@ -15,7 +15,7 @@ import type { Ctx } from '../types'
 function List() {
   const { $ } = useStore<Ctx>()
   if (!$.computedList._loaded) {
-    return <Loading style={_.container.flex} color={_.colorTinygrailText} />
+    return <Loading style={_.container.flex} color={_.colorTinygrailIcon} />
   }
 
   const EVENT = {

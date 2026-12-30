@@ -28,11 +28,11 @@ export const TINYGRAIL_LIST_PROPS = {
   updateCellsBatchingPeriod: 40,
   lazy: 24,
   refreshControlProps: {
-    titleColor: _.colorTinygrailText,
-    tintColor: _.colorTinygrailText
+    titleColor: _.colorTinygrailIcon,
+    tintColor: _.colorTinygrailIcon
   },
   footerTextType: 'tinygrailText',
   get footerLoadingColor() {
-    return _.colorTinygrailText
+    return _.colorTinygrailIcon
   }
 } as const

@@ -19,8 +19,8 @@ export const withHeaderParams = () => ({
 })
 
 export const refreshControlProps = {
-  titleColor: _.colorTinygrailText,
-  tintColor: _.colorTinygrailText
+  titleColor: _.colorTinygrailIcon,
+  tintColor: _.colorTinygrailIcon
 }
 
 export const TINYGRAIL_LIST_PROPS = {
@@ -30,6 +30,6 @@ export const TINYGRAIL_LIST_PROPS = {
   refreshControlProps,
   footerTextType: 'tinygrailText',
   get footerLoadingColor() {
-    return _.colorTinygrailText
+    return _.colorTinygrailIcon
   }
 } as const

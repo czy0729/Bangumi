@@ -33,7 +33,8 @@ import { memoStyles } from './styles'
 
 import type { Props } from './types'
 
-function Backdrop({ scene, seed, allowed, clock, wind, target, release, visit, meteors }: Props) {
+function Backdrop(props: Props) {
+  const { scene, seed, allowed, clock, wind, target, release, launch, visit, meteors } = props
   const styles = memoStyles()
   const shared = scrollStyles()
   const dark = _.isDark
@@ -84,7 +85,7 @@ function Backdrop({ scene, seed, allowed, clock, wind, target, release, visit, m
   if (scene === 'cosmonaut') {
     return (
       <View style={styles.backdrop} pointerEvents='none' accessible={false}>
-        <Cosmonaut clock={clock} allowed={allowed} release={release} />
+        <Cosmonaut clock={clock} allowed={allowed} release={launch} />
       </View>
     )
   }

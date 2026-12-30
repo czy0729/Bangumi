@@ -21,7 +21,7 @@ export const memoStyles = _.memoStyles(() => ({
   actions: {
     ...flexStyle({ justify: 'center' }),
     paddingHorizontal: SPACE.row,
-    marginTop: -SPACE.inline,
+    marginTop: SPACE.row,
     gap: SPACE.wide
   },
   action: { ...flexStyle(), gap: SPACE.inline, minHeight: CONTROL.regular }

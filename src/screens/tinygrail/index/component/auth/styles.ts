@@ -9,6 +9,7 @@ import { SPACE, heroStyles } from '@tinygrail/ui'
 
 const PORTRAIT_SIZE = 76
 const SEAL_TOP = 136
+const GEM_SIZE = { width: 120, center: 84 } as const
 
 export const memoStyles = _.memoStyles(() => ({
   ...heroStyles(),
@@ -20,8 +21,11 @@ export const memoStyles = _.memoStyles(() => ({
     justifyContent: 'center',
     alignItems: 'center'
   },
-  gemPortrait: { height: SEAL_TOP + PORTRAIT_SIZE / 2, marginTop: 0 },
-  gem: { position: 'absolute', top: 0, left: (PORTRAIT_SIZE - 120) / 2 },
+  gem: {
+    position: 'absolute',
+    top: PORTRAIT_SIZE / 2 - GEM_SIZE.center,
+    left: (PORTRAIT_SIZE - GEM_SIZE.width) / 2
+  },
   seal: {
     position: 'absolute',
     top: -102,
