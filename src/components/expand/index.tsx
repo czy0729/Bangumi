@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-28 12:00:00
  */
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { observer } from 'mobx-react'
@@ -29,19 +29,25 @@ export const Expand = observer(
     ratio = 1,
     linearGradient = true,
     linearGradientColor = _.colorPlainRaw,
-    checkLayout,
+    mode,
     onExpand,
     onPress,
-    collapsedChildren,
     children
   }: ExpandProps) => {
-    const [limit] = useState(() => Math.max(1, _.r(Math.floor(_.__contentWidth__ * 0.618)) * ratio))
-    const { phase, containerStyle, maskStyle, arrowStyle, handleLayout, handlePress } = useExpand(
-      limit,
-      { checkLayout, onExpand, onPress }
-    )
-    const collapsed = phase === 'initial' || phase === 'collapsed'
-    const showOverlay = phase === 'collapsed' || phase === 'opening'
+    const limit = Math.max(1, _.r(Math.floor(_.__contentWidth__ * 0.618)) * ratio)
+    const {
+      phase,
+      collapsed,
+      showOverlay,
+      measuring,
+      measureKey,
+      full,
+      containerStyle,
+      maskStyle,
+      arrowStyle,
+      handleLayout,
+      handlePress
+    } = useExpand(limit, { mode, children, onExpand, onPress })
     const linearGradientColorKey = linearGradientColor.join()
     const gradientColors = useMemo(
       () => [
@@ -56,8 +62,12 @@ export const Expand = observer(
     return (
       <Component id='component-expand'>
         <Animated.View style={stl(phase !== 'expanded' && styles.container, containerStyle, style)}>
-          <View style={styles.layout} onLayout={phase === 'expanded' ? undefined : handleLayout}>
-            {collapsed && collapsedChildren ? collapsedChildren : children}
+          <View
+            key={measureKey}
+            style={measuring ? styles.measure : styles.layout}
+            onLayout={phase === 'expanded' ? undefined : handleLayout}
+          >
+            {typeof children === 'function' ? children(full) : children}
           </View>
 
           {showOverlay && (

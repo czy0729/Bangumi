@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-06-05 21:58:44
  */
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo } from 'react'
 import { View } from 'react-native'
 import { Expand, Heatmap, RenderHtml } from '@components'
 import { _ } from '@stores'
@@ -26,22 +26,15 @@ const Info = memo(
     info = '',
     name = ''
   }) => {
-    const [expand, setExpand] = useState(false)
-
     const html = useMemo(() => {
       try {
-        const decoded = decodeURIComponent(info)
-        return expand ? decoded : decoded.slice(0, 560)
+        return decodeURIComponent(info)
       } catch (error) {
         return info
       }
-    }, [expand, info])
+    }, [info])
 
     const elRight = useMemo(() => (showInfo ? <IconWiki /> : null), [showInfo])
-
-    const handleExpand = useCallback(() => {
-      setExpand(true)
-    }, [])
 
     const handleExpandPress = useCallback(() => {
       navigation.push('SubjectInfo', {
@@ -90,19 +83,20 @@ const Info = memo(
         {showInfo && !!info && (
           <Expand
             ratio={0.88}
-            checkLayout={false}
-            onExpand={handleExpand}
+            mode='always'
             onPress={subjectHtmlExpand ? undefined : handleExpandPress}
           >
-            <View style={styles.info}>
-              <RenderHtml
-                baseFontStyle={_.baseFontStyle.md}
-                html={html}
-                onLinkPress={handleNavigate}
-              />
-              {subjectHtmlExpand && <IconHtmlExpand showPromoteAlias />}
-              <Heatmap id='条目.跳转' from='详情' />
-            </View>
+            {full => (
+              <View style={styles.info}>
+                <RenderHtml
+                  baseFontStyle={_.baseFontStyle.md}
+                  html={full ? html : html.slice(0, 560)}
+                  onLinkPress={handleNavigate}
+                />
+                {subjectHtmlExpand && <IconHtmlExpand showPromoteAlias />}
+                <Heatmap id='条目.跳转' from='详情' />
+              </View>
+            )}
           </Expand>
         )}
       </View>

@@ -13,6 +13,12 @@ export const styles = _.create({
   layout: {
     flexShrink: 0
   },
+  measure: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    left: 0
+  },
   overlay: {
     position: 'absolute',
     top: 0,

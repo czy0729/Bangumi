@@ -34,12 +34,13 @@ export const Expand = (args: Props) => (
       </Component>
     </StorybookList>
     <StorybookList wind space>
-      <Component
-        ratio={0.4}
-        checkLayout={false}
-        collapsedChildren={<Text lineHeight={20}>{'预览内容\n'.repeat(6)}</Text>}
-      >
-        <Text lineHeight={20}>{'预览内容\n'.repeat(6) + '展开后的完整内容\n'.repeat(36)}</Text>
+      <Component ratio={0.4} mode='always'>
+        {full => (
+          <Text lineHeight={20}>
+            {'预览内容\n'.repeat(6)}
+            {full && '展开后的完整内容\n'.repeat(36)}
+          </Text>
+        )}
       </Component>
       <Text>下一段内容</Text>
     </StorybookList>

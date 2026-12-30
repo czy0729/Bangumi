@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-28 12:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-28 12:00:00
+ * @Last Modified time: 2026-12-31 02:30:01
  *
  * 单向展开、内容测高与遮罩退场
  */
@@ -14,12 +14,16 @@ import useStableFn from '@utils/hooks/useStableFn'
 import type { LayoutChangeEvent, ViewStyle } from 'react-native'
 import type { ExpandPhase, UseExpandOptions } from './types'
 
-export function useExpand(
-  limit: number,
-  { checkLayout = true, onExpand, onPress }: UseExpandOptions
-) {
-  const [phase, setPhase] = useState<ExpandPhase>(checkLayout ? 'initial' : 'collapsed')
+export function useExpand(limit: number, { mode, children, onExpand, onPress }: UseExpandOptions) {
+  const always = mode === 'always'
+  const lazy = typeof children === 'function'
+  const [phase, setPhase] = useState<ExpandPhase>('idle')
+  const [overflow, setOverflow] = useState(false)
+  const [loaded, setLoaded] = useState(false)
+  const [measured, setMeasured] = useState(false)
+  const [measureKey, setMeasureKey] = useState(0)
   const contentHeight = useRef(0)
+  const laidOut = useRef(false)
   const requested = useRef(false)
   const sequence = useRef(0)
   const height = useSharedValue(limit)
@@ -47,26 +51,40 @@ export function useExpand(
     })
   })
 
-  const handleLayout = useStableFn((event: LayoutChangeEvent) => {
-    const next = event.nativeEvent.layout.height
-    if (phase === 'expanded' || next <= 0 || next === contentHeight.current) return
-    const first = !contentHeight.current
-    contentHeight.current = next
-    if (requested.current) {
-      animateHeight(next)
-    } else if (first) {
-      if (checkLayout && next <= limit) {
-        requested.current = true
-        finish()
-        onExpand?.()
-      } else {
-        setPhase('collapsed')
-      }
+  const checkOverflow = useStableFn(() => {
+    const next = contentHeight.current
+    if (always || requested.current) return
+    setOverflow(next > limit)
+    // 预览放得下时改测全文，后续裁切不再切回预览。
+    if (lazy && laidOut.current && !loaded && next <= limit) {
+      setLoaded(true)
+      setMeasured(false)
+      setMeasureKey(key => key + 1)
     }
   })
 
-  const handlePress = useStableFn(() => {
+  useLayoutEffect(() => {
     if (requested.current) return
+    height.value = limit
+    checkOverflow()
+  }, [always, lazy, limit, height, checkOverflow])
+
+  const handleLayout = useStableFn((event: LayoutChangeEvent) => {
+    const next = event.nativeEvent.layout.height
+    if (phase === 'expanded' || next < 0) return
+    laidOut.current = true
+    const changed = next !== contentHeight.current
+    if (changed) contentHeight.current = next
+    if (!measured) setMeasured(true)
+    if (!requested.current) checkOverflow()
+    else if (changed && next > 0) animateHeight(next)
+  })
+
+  const collapsed = phase === 'idle' && (always || overflow)
+  const measuring = phase !== 'expanded' && (always || phase !== 'idle' || !measured || overflow)
+  const full = !lazy || loaded || phase !== 'idle'
+  const handlePress = useStableFn(() => {
+    if (!collapsed || requested.current) return
     feedback(true)
     if (onPress) return onPress()
 
@@ -86,15 +104,33 @@ export function useExpand(
     onExpand?.()
   })
 
-  const containerStyle = useAnimatedStyle<ViewStyle>(() => ({
-    maxHeight: released.value ? undefined : height.value,
-    minHeight: released.value || checkLayout ? undefined : height.value
+  const openingStyle = useAnimatedStyle<ViewStyle>(() => ({
+    height: released.value ? undefined : height.value
   }))
+  const showOverlay = collapsed || phase === 'opening'
+  const containerStyle =
+    phase !== 'idle'
+      ? openingStyle
+      : collapsed || !measured || overflow
+      ? { height: limit }
+      : undefined
   const maskStyle = useAnimatedStyle(() => ({ opacity: mask.value }))
   const arrowStyle = useAnimatedStyle(() => ({
     opacity: Math.max(0, (arrow.value - 0.1) / 0.9),
     transform: [{ translateY: (1 - arrow.value) * 4 }]
   }))
 
-  return { phase, containerStyle, maskStyle, arrowStyle, handleLayout, handlePress }
+  return {
+    phase,
+    collapsed,
+    showOverlay,
+    measuring,
+    measureKey,
+    full,
+    containerStyle,
+    maskStyle,
+    arrowStyle,
+    handleLayout,
+    handlePress
+  }
 }

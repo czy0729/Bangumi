@@ -239,7 +239,7 @@ hold-menu/
 原 ant-design 系组件（现位于 `src/components/<name>`）遵循的模式：
 
 - **动画核心组件**独立成目录（如 `modal-view`），负责 Portal、遮罩、进出场动画（`withTiming`/`withSpring`），对外 UI 组件在之上组合（见 `modal/`）；动画逻辑抽 `hooks.ts`（如 `useModalAnimation`）。`timing` 的完成回调已在 JS 线程，按开合批次和最新目标过滤过期回调。`ModalView` 的 `fade` 在卡片首次有效布局后入场，`renderSurface` 分别消费遮罩与前景进度；静态路径不传进度。
-- `Expand` 单向展开：内层自然测高，外层裁切。`onExpand` 在展开请求时触发，懒加载期间按新高度续播，结束后解除高度限制。`onPress` 接管点击时不展开。
+- `Expand` 默认按自然高度动态裁切，`mode='always'` 固定预览高度并保留入口。首帧限高并独立测自然高度，未溢出时解除限高且不显示入口。普通内容直接传子节点；按需渲染传 `full => ReactNode`，自动模式下预览放得下时加载全文再测高，`full` 不代表已解除裁切。`onExpand` 只在用户请求原地展开时触发一次，动画跟随内容高度，结束后停止测量。`onPress` 接管点击时不展开。
 - `ActionSheet` 原生端在 `scroll/` 内组合 `Gesture.Native()` 与纵向 Pan，通过 `useScrollViewOffset` 读取列表位置，复用 `scroll-view` 的 `useScrollViewRef` 和 `useScrollLock`。手势、遮罩、按钮、返回键和 `show` 共用关闭入口，按展示批次过滤过期回调。
 - 需要静态 API 的组件用 `api.tsx` 提供命令式入口，通过 `Portal.add` 挂载（见 `action-sheet/api.tsx` 的 `AntmActionSheet`）
 - 纯逻辑抽到 `utils.ts`（如 `normalPercent`、`getUpdatedIndex`、`getPosition`），测试写 `__tests__/utils.test.ts`；hook 测试写 `__tests__/hooks.test.ts`，优先使用 `@testing-library/react-native` 的 `renderHook`，见 [testing.md](./testing.md) 的「hook 测试规范」

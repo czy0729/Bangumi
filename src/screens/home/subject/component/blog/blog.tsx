@@ -11,7 +11,6 @@ import { InView, ItemArticle, PreventTouchPlaceholder } from '@_'
 import { _, rakuenStore } from '@stores'
 import { getIsBlockedUser, stl } from '@utils'
 import { memo } from '@utils/decorators'
-import { useExpandLazy } from '@utils/hooks'
 import { TITLE_BLOG } from '../../ds'
 import BlockTitle from '../block-title'
 import IconBlog from '../icon/blog'
@@ -19,7 +18,7 @@ import { COMPONENT_MAIN, DEFAULT_PROPS } from './ds'
 
 const Blog = memo(
   ({ navigation, styles, showBlog = true, subjectId = 0, blog }) => {
-    const filterBlog = blog.filter(item => {
+    const list = blog.filter(item => {
       const { nickname, username } = item.user
       return !getIsBlockedUser(
         rakuenStore.blockUserIds,
@@ -28,39 +27,29 @@ const Blog = memo(
         `Subject|Blog|${subjectId}|${item.id}`
       )
     })
-    const { list, onExpand } = useExpandLazy(filterBlog)
 
     const elRight = useMemo(() => (showBlog ? <IconBlog /> : null), [showBlog])
 
-    const elList = useMemo(
-      () => (
-        <>
-          {list.map(item => (
-            <ItemArticle
-              key={item.id}
-              style={styles.item}
-              navigation={navigation}
-              avatar={item.user.avatar.small}
-              title={item.title}
-              summary={item.summary.replace(/\r\n/g, '').trim()}
-              nickname={item.user.nickname}
-              userId={item.user.username}
-              timestamp={item.timestamp}
-              replies={item.replies}
-              url={item.url}
-              event={{
-                id: '条目.跳转',
-                data: {
-                  from: '评论',
-                  subjectId
-                }
-              }}
-            />
-          ))}
-        </>
-      ),
-      [list, navigation, styles, subjectId]
-    )
+    const renderList = (full: boolean) =>
+      (full ? list : list.slice(0, 2)).map(item => (
+        <ItemArticle
+          key={item.id}
+          style={styles.item}
+          navigation={navigation}
+          avatar={item.user.avatar.small}
+          title={item.title}
+          summary={item.summary.replace(/\r\n/g, '').trim()}
+          nickname={item.user.nickname}
+          userId={item.user.username}
+          timestamp={item.timestamp}
+          replies={item.replies}
+          url={item.url}
+          event={{
+            id: '条目.跳转',
+            data: { from: '评论', subjectId }
+          }}
+        />
+      ))
 
     return (
       <InView
@@ -83,13 +72,7 @@ const Blog = memo(
 
         {showBlog && !!list.length && (
           <View style={_.mt.sm}>
-            {list.length <= 1 ? (
-              elList
-            ) : (
-              <Expand checkLayout={false} onExpand={onExpand}>
-                {elList}
-              </Expand>
-            )}
+            {list.length <= 1 ? renderList(true) : <Expand mode='always'>{renderList}</Expand>}
             <Heatmap id='条目.跳转' from='评论' />
           </View>
         )}

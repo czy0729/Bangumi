@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-06-03 18:42:42
  */
-import { useCallback, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { View } from 'react-native'
 import { Expand, Flex, Heatmap, Text } from '@components'
 import { SectionTitle, Tag } from '@_'
@@ -16,6 +16,25 @@ import IconDisc from '../../icon/disc'
 import IconSearchDisc from '../../icon/search-disc'
 import { COMPONENT_MAIN, DEFAULT_PROPS } from './ds'
 
+import type { Ctx } from '../../../types'
+
+const PREVIEW_TRACKS = 8
+
+type DiscItem = Ctx['$']['disc'][number]
+
+function previewDiscs(disc: readonly DiscItem[], max: number): DiscItem[] {
+  let remaining = max
+  const result: DiscItem[] = []
+  for (const item of disc) {
+    if (remaining <= 0) break
+    const tracks = item.disc.slice(0, remaining)
+    if (!tracks.length) continue
+    result.push({ ...item, disc: tracks })
+    remaining -= tracks.length
+  }
+  return result
+}
+
 const Disc = memo(
   ({
     navigation,
@@ -26,8 +45,6 @@ const Disc = memo(
     discTranslateResult = FROZEN_ARRAY,
     focusOrigin = false
   }) => {
-    const [expand, setExpand] = useState(false)
-
     const { length: discLength } = disc
     const { length: translateLength } = discTranslateResult
 
@@ -48,79 +65,67 @@ const Disc = memo(
       [focusOrigin, translateLength]
     )
 
-    const hasList = !!(disc || []).length
-    const hasShortList = (!hasList && loaded) || (hasList && disc?.[0]?.disc?.length <= 4)
-    const elList = useMemo(
-      () => (
-        <>
-          {disc
-            .filter((item, index) =>
-              expand ? true : item.disc.length >= 6 ? index < 1 : index < 2
-            )
-            .map((item, index) => (
-              <View key={item.title} style={!!index && _.mt.md}>
-                <Text type='sub' size={16} selectable>
-                  {item.title}
-                </Text>
-                <View style={_.mt.sm}>
-                  {item.disc.map((i, idx) => {
-                    const title = HTMLDecode(i.title).replace(`${idx + 1} `, '')
-                    const translate =
-                      discTranslateResult.length > 0
-                        ? discTranslateResult.find(d => d.src === title)?.dst || ''
-                        : ''
+    const hasList = !!discLength
+    const previewList = previewDiscs(disc, PREVIEW_TRACKS)
+    const renderList = (full: boolean) =>
+      (full ? disc : previewList).map((item, index) => (
+        <View key={item.title} style={!!index && _.mt.md}>
+          <Text type='sub' size={16} selectable>
+            {item.title}
+          </Text>
+          <View style={_.mt.sm}>
+            {item.disc.map((i, idx) => {
+              const title = HTMLDecode(i.title).replace(`${idx + 1} `, '')
+              const translate =
+                discTranslateResult.length > 0
+                  ? discTranslateResult.find(d => d.src === title)?.dst || ''
+                  : ''
 
-                    return (
-                      <Flex
-                        key={i.href}
-                        style={stl(styles.item, idx % 2 === 0 && styles.odd)}
-                        align='start'
-                      >
-                        <Text>{idx + 1}</Text>
-                        <Flex.Item style={_.ml.sm}>
-                          <Text
-                            onPress={() =>
-                              appNavigate(
-                                i.href,
-                                navigation,
-                                {},
-                                {
-                                  id: '条目.跳转',
-                                  data: { from: '曲目列表', subjectId }
-                                }
-                              )
-                            }
-                          >
-                            {title}
-                          </Text>
-                          {!!translate && (
-                            <Text style={styles.translate} type='sub' size={12}>
-                              {translate}
-                            </Text>
-                          )}
-                        </Flex.Item>
-                      </Flex>
-                    )
-                  })}
-                </View>
-              </View>
-            ))}
-        </>
-      ),
-      [disc, discTranslateResult, expand, navigation, styles, subjectId]
-    )
-
-    const handleExpand = useCallback(() => setExpand(true), [])
+              return (
+                <Flex
+                  key={i.href}
+                  style={stl(styles.item, idx % 2 === 0 && styles.odd)}
+                  align='start'
+                >
+                  <Text>{idx + 1}</Text>
+                  <Flex.Item style={_.ml.sm}>
+                    <Text
+                      onPress={() =>
+                        appNavigate(
+                          i.href,
+                          navigation,
+                          {},
+                          {
+                            id: '条目.跳转',
+                            data: { from: '曲目列表', subjectId }
+                          }
+                        )
+                      }
+                    >
+                      {title}
+                    </Text>
+                    {!!translate && (
+                      <Text style={styles.translate} type='sub' size={12}>
+                        {translate}
+                      </Text>
+                    )}
+                  </Flex.Item>
+                </Flex>
+              )
+            })}
+          </View>
+        </View>
+      ))
 
     return (
-      <View style={stl(styles.container, hasShortList && styles.containerShort)}>
+      <View style={stl(styles.container, !hasList && !loaded && styles.loading)}>
         <SectionTitle left={elLeft} right={elRight} splitStyles>
           曲目列表
         </SectionTitle>
 
         {hasList && (
           <View style={_.mt.md}>
-            {hasShortList ? elList : <Expand onExpand={handleExpand}>{elList}</Expand>}
+            <Expand>{renderList}</Expand>
             <Heatmap id='条目.跳转' from='曲目列表' />
           </View>
         )}

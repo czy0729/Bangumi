@@ -4,41 +4,38 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-28 12:00:00
  */
-import type React from 'react'
+import type { ReactNode } from 'react'
 import type { ColorValue, ViewStyle, WithViewStyles } from '@types'
-import type { PropsWithChildren } from 'react'
 
-export type ExpandPhase = 'initial' | 'collapsed' | 'opening' | 'expanded'
+export type ExpandPhase = 'idle' | 'opening' | 'expanded'
 
-export type UseExpandOptions = Pick<Props, 'checkLayout' | 'onExpand' | 'onPress'>
+export type UseExpandOptions = Pick<Props, 'mode' | 'onExpand' | 'onPress' | 'children'>
 
-export type Props = PropsWithChildren<
-  WithViewStyles<{
-    /** 展开箭头容器样式 */
-    moreStyle?: ViewStyle
+export type Props = WithViewStyles<{
+  /** 展开箭头容器样式 */
+  moreStyle?: ViewStyle
 
-    /** 展开箭头颜色 */
-    iconColor?: ColorValue
+  /** 展开箭头颜色 */
+  iconColor?: ColorValue
 
-    /** 比例 */
-    ratio?: number
+  /** 比例 */
+  ratio?: number
 
-    /** 是否显示渐变 */
-    linearGradient?: boolean
+  /** 是否显示渐变 */
+  linearGradient?: boolean
 
-    /** 渐变颜色 */
-    linearGradientColor?: [string, string, string]
+  /** 渐变颜色 */
+  linearGradientColor?: [string, string, string]
 
-    /** 是否检测首屏渲染时内部组件高度, 若高度小于收缩容器高度, 直接调用展开回调 */
-    checkLayout?: boolean
+  /** 默认按内容高度折叠，always 固定预览高度并保留展开入口 */
+  mode?: 'auto' | 'always'
 
-    /** 展开回调 */
-    onExpand?: () => void
+  /** 用户请求原地展开 */
+  onExpand?: () => void
 
-    /** 点击回调替代展开 */
-    onPress?: () => void
+  /** 点击回调替代展开 */
+  onPress?: () => void
 
-    /** 收起状态时渲染的内容, 未传则始终渲染 children */
-    collapsedChildren?: React.ReactNode
-  }>
->
+  /** 按需渲染时，full 表示加载完整内容，不代表已解除裁切 */
+  children?: ReactNode | ((full: boolean) => ReactNode)
+}>

@@ -4,7 +4,6 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-19 17:03:10
  */
-import { useCallback, useState } from 'react'
 import { observer } from 'mobx-react'
 import { Component, Expand, RenderHtml } from '@components'
 import { _ } from '@stores'
@@ -29,11 +28,6 @@ export const HTML = observer(
     url,
     event
   }: HTMLProps) => {
-    const [expand, setExpand] = useState(false)
-    const handleExpand = useCallback(() => {
-      setExpand(true)
-    }, [setExpand])
-
     let html = msg
     if (id) {
       // 遗留问题, 给宣传语增加一点高度
@@ -56,8 +50,8 @@ export const HTML = observer(
     if (removeHTMLTag(msg, false).length >= length) {
       return (
         <Component id='base-html' data-type='split'>
-          <Expand ratio={ratio} checkLayout={false} onExpand={handleExpand}>
-            <RenderHtml {...passProps} html={expand ? html : safeSliceHtml(html, length)} />
+          <Expand ratio={ratio} mode='always'>
+            {full => <RenderHtml {...passProps} html={full ? html : safeSliceHtml(html, length)} />}
           </Expand>
         </Component>
       )

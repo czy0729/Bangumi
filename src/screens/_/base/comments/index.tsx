@@ -27,22 +27,18 @@ export const Comments = observer(
     // maxLength 模式：超过视觉长度时用 Expand 包裹
     if (maxLength > 0 && getVisualLength(processedValue) > maxLength) {
       return (
-        <Expand
-          collapsedChildren={
-            <Text style={textStyle} size={size} lineHeight={16} selectable={selectable}>
-              {sliceByVisualLength(processedValue, maxLength)}
+        <Expand>
+          {full => (
+            <Text
+              style={textStyle}
+              size={size}
+              lineHeight={16}
+              selectable={selectable}
+              onLongPress={full ? handleLongPress : undefined}
+            >
+              {full ? processedValue : sliceByVisualLength(processedValue, maxLength)}
             </Text>
-          }
-        >
-          <Text
-            style={textStyle}
-            size={size}
-            lineHeight={16}
-            selectable={selectable}
-            onLongPress={handleLongPress}
-          >
-            {processedValue}
-          </Text>
+          )}
         </Expand>
       )
     }

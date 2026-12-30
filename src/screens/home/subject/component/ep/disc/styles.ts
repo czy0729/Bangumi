@@ -8,12 +8,11 @@ import { _ } from '@stores'
 
 export const memoStyles = _.memoStyles(() => ({
   container: {
-    minHeight: 262,
     paddingHorizontal: _.wind,
     marginTop: _.lg
   },
-  containerShort: {
-    minHeight: 'auto'
+  loading: {
+    minHeight: 262
   },
   item: {
     paddingHorizontal: _.sm,

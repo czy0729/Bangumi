@@ -23,17 +23,14 @@ export function div({ key, attrs, className, children, rawChildren }: DivRendere
     const needTruncate = lines.length > COLLAPSED_MAX_LINES
 
     return (
-      <Expand
-        key={key}
-        collapsedChildren={
-          needTruncate ? (
-            <CodeBlock style={attrs?.style}>
-              {lines.slice(0, COLLAPSED_MAX_LINES).join('\n') + '\n...'}
-            </CodeBlock>
-          ) : undefined
-        }
-      >
-        <CodeBlock style={attrs?.style}>{text}</CodeBlock>
+      <Expand key={key}>
+        {full => (
+          <CodeBlock style={attrs?.style}>
+            {full || !needTruncate
+              ? text
+              : lines.slice(0, COLLAPSED_MAX_LINES).join('\n') + '\n...'}
+          </CodeBlock>
+        )}
       </Expand>
     )
   }

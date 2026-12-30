@@ -11,7 +11,7 @@ import { getCoverSrc } from '@components/cover/utils'
 import { _, collectionStore } from '@stores'
 import { cnjp, getMonoCoverSmall, x18 } from '@utils'
 import { t } from '@utils/fetch'
-import { useExpandLazy, useStableFn } from '@utils/hooks'
+import { useStableFn } from '@utils/hooks'
 import { EVENT, IMG_INFO_ONLY } from '@constants'
 import { InView, Tag } from '../../base'
 import {
@@ -24,6 +24,7 @@ import {
 import { memoStyles } from './styles'
 
 import type { Props as ItemVoiceProps } from './types'
+import type { SubjectId } from '@types'
 export type { ItemVoiceProps }
 
 // 带前缀导出, 避免 @_ 聚合时与其它条目重名
@@ -48,8 +49,6 @@ export const ItemVoice = observer(
     showSubjectId,
     children
   }: ItemVoiceProps) => {
-    const { list, onExpand } = useExpandLazy(subject, 4)
-
     const styles = memoStyles()
 
     const cn = cnjp(nameCn, name)
@@ -71,36 +70,27 @@ export const ItemVoice = observer(
       })
     })
 
-    // 条目收藏状态, 同一渲染内每个 id 只查一次
-    // as const 让 map 回调产出元组, 否则被推断成数组, new Map 参数类型不匹配
-    const collectMap = new Map(
-      list.map(item => [item.id, collectionStore.collect(item.id)] as const)
-    )
-
-    // 角色级判断：是否存在任意收藏
-    const hasCollectedInSeries = list.some(item => collectMap.get(item.id))
-
-    // 当为 已收藏 或 系列有收藏 时
-    // 如果这个角色没有任何收藏作品，整个角色不显示
-    if ((collected === '已收藏' || collected === '系列有收藏') && !hasCollectedInSeries) {
-      return null
+    const filtering = collected !== '全部'
+    // 收藏筛选依赖整组状态，普通展示按实际渲染条目读取。
+    const collectMap = new Map<SubjectId, ReturnType<typeof collectionStore.collect>>()
+    if (filtering) {
+      subject.forEach(item => collectMap.set(item.id, collectionStore.collect(item.id)))
     }
+    const getCollect = (subjectId: SubjectId) =>
+      filtering ? collectMap.get(subjectId) : collectionStore.collect(subjectId)
 
-    let visibleIndex = 0
+    if (collected === '系列有收藏' && !subject.some(item => collectMap.get(item.id))) return null
+    const list =
+      collected === '已收藏' || collected === '未收藏'
+        ? subject.filter(item => !!collectMap.get(item.id) === (collected === '已收藏'))
+        : subject
+    if (collected === '已收藏' && !list.length) return null
 
     // 右侧系列条目
-    const elSubjects = (
+    const renderSubjects = (full: boolean) => (
       <Flex.Item style={_.ml.md} flex={3.4}>
-        {list.map(item => {
-          const collect = collectMap.get(item.id)
-
-          // 已收藏：只显示收藏作品
-          if (collected === '已收藏' && !collect) return null
-
-          // 未收藏：只显示未收藏作品
-          if (collected === '未收藏' && collect) return null
-
-          const currentIndex = visibleIndex++
+        {(full ? list : list.slice(0, 4)).map((item, currentIndex) => {
+          const collect = getCollect(item.id)
           const cn = cnjp(item.nameCn, item.name)
           const jp = cnjp(item.name, item.nameCn)
 
@@ -164,7 +154,7 @@ export const ItemVoice = observer(
       </Flex.Item>
     )
 
-    const elContent = (
+    const renderContent = (full: boolean) => (
       <>
         <Flex style={styles.wrap} align='start'>
           <Flex.Item flex={1.8}>
@@ -198,7 +188,7 @@ export const ItemVoice = observer(
             </Touchable>
           </Flex.Item>
 
-          {elSubjects}
+          {renderSubjects(full)}
         </Flex>
 
         {children}
@@ -208,8 +198,8 @@ export const ItemVoice = observer(
     if (list.length >= 4) {
       return (
         <Component id='item-voice' data-key={id} data-type='expand'>
-          <Expand style={style} ratio={1.8} onExpand={onExpand}>
-            {elContent}
+          <Expand style={style} ratio={1.8}>
+            {renderContent}
           </Expand>
         </Component>
       )
@@ -217,7 +207,7 @@ export const ItemVoice = observer(
 
     return (
       <Component id='item-voice' data-key={id} style={style}>
-        {elContent}
+        {renderContent(true)}
       </Component>
     )
   }
