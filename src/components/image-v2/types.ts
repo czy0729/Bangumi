@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-28
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-28
+ * @Last Modified time: 2026-12-31 03:30:00
  *
  * 图片请求与平台引擎接口
  */
@@ -73,7 +73,4 @@ export type OriginalSize = Pick<Props, 'headers'> & {
 export type UseImageSizeOptions = Pick<Props, 'autoSize' | 'autoHeight' | 'headers'> & {
   /** 需要测量的图片地址 */
   uri?: string
-
-  /** 测量失败回调 */
-  onError: EngineProps['onError']
 }

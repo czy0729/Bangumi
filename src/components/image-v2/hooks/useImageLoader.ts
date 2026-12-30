@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-28
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-28
+ * @Last Modified time: 2026-12-31 03:30:00
  *
  * 单张图片的请求、回退与退避重试
  */
@@ -154,10 +154,6 @@ export default function useImageLoader(props: Props, visible: boolean, fadeEnabl
     [batch, fade, url, loadStore, timers, placeholder, notifyLoad, onLoadEnd]
   )
 
-  const onMeasureError = useStableFn(() => {
-    if (!loadStore.getSnapshot()) commitError()
-  })
-
   const onProgress = useCallback<EngineProps['onProgress']>(
     event => {
       if (active.current === batch) notifyProgress?.(event)
@@ -195,9 +191,6 @@ export default function useImageLoader(props: Props, visible: boolean, fadeEnabl
 
     /** 加载失败回调 */
     onError,
-
-    /** 尺寸测量失败回调 */
-    onMeasureError,
 
     /** 当前失败重试次数 */
     getRetryCount: () => retryCount.current,

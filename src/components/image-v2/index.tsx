@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-28
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-28
+ * @Last Modified time: 2026-12-31 03:30:00
  *
  * 三端图片入口，按图片源隔离加载生命周期
  */
@@ -25,6 +25,7 @@ import { computeImageStyles, imageViewerCallback, withDefaults } from '../image/
 import { useInViewVisible } from '../in-view/context'
 import Engine from './engine'
 import { useImageLoader, useImageSize } from './hooks'
+import { getLoadSize } from './hooks/useImageSize'
 import { isSourceArray, requestHeaders } from './source'
 
 import type { Props as ImageProps } from './types'
@@ -58,20 +59,25 @@ const Picture = observer(function Picture(input: ImageProps) {
     loadStore,
     onLoad,
     onError,
-    onMeasureError,
     onProgress,
     getRetryCount
   } = loader
   const { uri, error, stage, attempt } = request
-  const { width, height, pending } = useImageSize({
+  const { width, height, needed, measured, pending, setLoadedSize } = useImageSize({
     uri: WEB ? undefined : url,
     headers,
     autoSize,
-    autoHeight,
-    onError: onMeasureError
+    autoHeight
+  })
+  const handleLoad = useStableFn((event: Parameters<typeof onLoad>[0]) => {
+    const size = getLoadSize(event)
+    if (size) setLoadedSize(size.width, size.height)
+    onLoad(event)
   })
   const layout = computeImageStyles(
-    pending && loadStore.getSnapshot() ? { ...props, autoSize: 0, autoHeight: 0 } : props,
+    needed && !measured && loadStore.getSnapshot()
+      ? { ...props, autoSize: 0, autoHeight: 0 }
+      : props,
     {
       uri,
       width,
@@ -140,7 +146,7 @@ const Picture = observer(function Picture(input: ImageProps) {
         containerStyle={containerStyle}
         remote={loader.remote}
         fade={loader.fade}
-        onLoad={onLoad}
+        onLoad={handleLoad}
         onError={onError}
         onProgress={onProgress}
       />

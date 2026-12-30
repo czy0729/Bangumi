@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-28
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-28
+ * @Last Modified time: 2026-12-31 03:30:00
  *
  * 图片加载批次、自动尺寸和失败回退
  */
@@ -331,16 +331,21 @@ describe('Image', () => {
     expect(FakeXMLHttpRequest.list).toHaveLength(1)
   })
 
-  it('尺寸测量失败不走 CDN 探测与回退', () => {
+  it('尺寸测量失败继续加载原图，由引擎加载事件补齐尺寸', () => {
     const src = `${d}/bgm_poster?size=200`
     const onError = jest.fn()
-    const view = render(
-      <Image src={src} fallbackSrc={b} autoSize={100} retryLimit={0} onError={onError} />
-    )
+    const view = render(<Image src={src} fallbackSrc={b} autoSize={100} onError={onError} />)
     act(() => size.mock.calls[0][3]())
-    expect(onError).toHaveBeenCalledWith(undefined, { willRetry: false })
+    expect(onError).not.toHaveBeenCalled()
     expect(FakeXMLHttpRequest.list).toHaveLength(0)
     expect(view.UNSAFE_queryByProps({ recyclingKey: b })).toBeNull()
+
+    const image = view.UNSAFE_getByProps({ recyclingKey: src })
+    act(() => image.props.onLoad({ source: { width: 400, height: 200 } }))
+    expect(view.UNSAFE_getByProps({ recyclingKey: src }).props.style).toMatchObject({
+      width: 100,
+      height: 50
+    })
   })
 
   it('成功后重置重试计数，后续失败重新计次', () => {

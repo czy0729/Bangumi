@@ -37,6 +37,7 @@ function Video({ item, epsThumbsHeader, showTitle = true }: Props) {
           headers={epsThumbsHeader}
           skeleton={false}
           radius={_.radiusSm}
+          retryLimit={0}
         />
         <View style={styles.play}>
           <View style={styles.touch}>

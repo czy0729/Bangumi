@@ -42,6 +42,7 @@ function Preview({ item, index, thumbs, epsThumbsHeader }: Props) {
         autoHeight={IMAGE_HEIGHT}
         skeleton={false}
         errorToHide={!WEB}
+        retryLimit={0}
       />
     </Touchable>
   )
