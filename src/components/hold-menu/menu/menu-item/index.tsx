@@ -17,7 +17,7 @@ import { useHoldMenu } from '../../context'
 import { memoStyles } from './styles'
 
 import type { MenuPressEvent } from '../../types'
-import type { TextType } from '@components/text/types'
+import type { TextType } from '@components/text'
 import type { TextStyle as RNTextStyle } from 'react-native'
 import type { Props } from './types'
 

@@ -19,7 +19,7 @@ import {
   TEXT_MENU_SPA
 } from './text'
 
-import type { TextType } from '@components/text/types'
+import type { TextType } from '@components/text'
 import type { IconfontNames } from '@types'
 
 /**

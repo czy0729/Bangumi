@@ -8,7 +8,7 @@
  */
 import { _ } from '@stores'
 import { flexStyle } from '@components'
-import { computedLineHeight } from '@components/text/utils'
+import { computedLineHeight } from '@components/text'
 import { COLOR_ACCENT, COLOR_SECONDARY, COLOR_WASH, RADIUS, SPACE } from '../../theme'
 import { GOAL_COLUMN, LABEL } from '../ds'
 

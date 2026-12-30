@@ -58,7 +58,7 @@ export function formatSpacing(children: TextProps['children']): ReactNode {
  */
 const textStyleCache = new WeakMap<object, Map<string, TextStyle[]>>()
 
-/** 计算文字样式 */
+/** 旧版样式计算，公共入口对应 text-v2/styles */
 export function getTextStyle({
   style,
   overrideStyle,

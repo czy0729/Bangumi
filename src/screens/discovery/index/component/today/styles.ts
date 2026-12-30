@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-29 12:00:00
  */
-import { computedLineHeight } from '@components/text/utils'
+import { computedLineHeight } from '@components/text'
 import { _ } from '@stores'
 import { colorSub } from '@styles'
 import { COVER_HEIGHT, COVER_WIDTH } from '../cover/today/ds'

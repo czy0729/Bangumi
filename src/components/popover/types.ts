@@ -9,7 +9,7 @@ import type { Insets, TouchableWithoutFeedbackProps } from 'react-native'
 import type { IconfontNames, ViewStyle, WithViewStyles, ViewInstance } from '@types'
 import type { TouchableHandlePress } from '../touchable'
 
-import type { TextType } from '@components/text/types'
+import type { TextType } from '@components/text'
 
 /**
  * 菜单项 (iOS hold-menu 渲染 icon 与文字颜色; Android PopMenuModule 渲染文字颜色与

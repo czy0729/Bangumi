@@ -16,7 +16,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import { observer } from 'mobx-react'
 import { Iconfont } from '@components/iconfont'
-import { Text } from '@components/text-v2'
+import { Text } from '@components/text'
 import { Touchable } from '@components/touchable'
 import { _ } from '@stores'
 import { stl } from '@utils'

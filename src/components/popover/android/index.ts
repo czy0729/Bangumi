@@ -21,7 +21,7 @@ import { toMenuEntries, toMenuLabel, toMenuLabels } from '../utils'
 
 import type { GestureResponderEvent, TextStyle as RNTextStyle } from 'react-native'
 import type { UIManagerWithPopupMenu, ViewInstance } from '@types'
-import type { TextType } from '@components/text/types'
+import type { TextType } from '@components/text'
 import type { TouchablePressEvent } from '../../touchable'
 import type {
   PopMenuModuleType,

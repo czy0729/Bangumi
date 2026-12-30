@@ -7,7 +7,7 @@
  * ICO 榜单条目样式
  */
 import { flexStyle } from '@components'
-import { computedLineHeight } from '@components/text/utils'
+import { computedLineHeight } from '@components/text'
 import { _ } from '@stores'
 import { cardStyle } from '../surface'
 import {

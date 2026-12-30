@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-25 13:00:00
  */
-import { computedLineHeight } from '@components/text/utils'
+import { computedLineHeight } from '@components/text'
 import { BADGE, SPACE } from '../../../ui/theme'
 
 export const COVER_ASPECT = 4 / 3

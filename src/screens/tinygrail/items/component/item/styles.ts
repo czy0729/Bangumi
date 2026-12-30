@@ -5,7 +5,7 @@
  * @Last Modified time: 2026-12-26 20:40:00
  */
 import { flexStyle } from '@components'
-import { computedLineHeight } from '@components/text/utils'
+import { computedLineHeight } from '@components/text'
 import { _ } from '@stores'
 import { COLOR_SECONDARY, RADIUS, SPACE } from '@tinygrail/ui'
 import { ITEM_ART_WIDTH } from '../../ds'

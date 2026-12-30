@@ -6,7 +6,7 @@
  */
 import type { PropsWithChildren } from 'react'
 import type { ReactNode, WithViewStyles } from '@types'
-import type { TextType } from '../text/types'
+import type { TextType } from '../text'
 import type { Props as ModalViewProps } from '../modal-view/types'
 
 export type Props = PropsWithChildren<

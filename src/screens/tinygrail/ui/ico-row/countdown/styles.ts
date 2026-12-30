@@ -7,7 +7,7 @@
  * ICO 倒计时样式
  */
 import { flexStyle } from '@components'
-import { computedLineHeight } from '@components/text/utils'
+import { computedLineHeight } from '@components/text'
 import { _ } from '@stores'
 import { COLOR_SECONDARY, SPACE } from '../../theme'
 import { LABEL } from '../ds'

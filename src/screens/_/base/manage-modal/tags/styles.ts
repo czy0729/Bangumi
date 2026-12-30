@@ -6,7 +6,7 @@
  *
  * 标签区样式 (单个标签按钮的样式在 item/styles.ts)
  */
-import { computedLineHeight } from '@components/text/utils'
+import { computedLineHeight } from '@components/text'
 import { _ } from '@stores'
 import { WEB } from '@constants'
 
