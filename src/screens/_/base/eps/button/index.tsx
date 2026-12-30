@@ -8,11 +8,10 @@ import { useMemo } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Button as ButtonComp, Popover } from '@components'
-import { _, rakuenStore, systemStore, userStore } from '@stores'
-import { WSA } from '@constants'
+import { rakuenStore, systemStore, userStore } from '@stores'
 import FlipButton from '../flip-button'
 import { getPopoverData, getType } from './utils'
-import { memoStyles } from './styles'
+import { getButtonLayout, memoStyles } from './styles'
 
 import type { Props } from './types'
 
@@ -23,8 +22,6 @@ function Button({ props, item, epStatus = '', isSp = false, num = 0 }: Props) {
   const {
     subjectId,
     width,
-    margin,
-    numbersOfLine,
     canPlay,
     login,
     advance,
@@ -37,19 +34,12 @@ function Button({ props, item, epStatus = '', isSp = false, num = 0 }: Props) {
   } = props
 
   const type = getType(userProgress[item.id], item.status)
-  const isSide = num % numbersOfLine === 0
   const replied =
     userStore.isLogin &&
     systemStore.setting.epRepliedDot !== false &&
     rakuenStore.epReplied(userStore.myUserId).has(Number(item.id))
 
-  const containerStyle = {
-    marginBottom: margin - 4
-  }
-  const itemStyle = {
-    marginRight: !_.isLandscape && !_.isPad && !WSA && isSide ? 0 : margin,
-    marginBottom: 6
-  }
+  const itemStyle = getButtonLayout(props, num)
   const btnPassProps = useMemo(
     () =>
       ({
@@ -109,9 +99,9 @@ function Button({ props, item, epStatus = '', isSp = false, num = 0 }: Props) {
   }, [heatMap, item.comment, styles.bar, commentMin, commentMax])
 
   return (
-    <View style={containerStyle}>
+    <View style={itemStyle}>
       {flip && <View style={styles.flip} />}
-      <View style={itemStyle}>
+      <View>
         {replied && <View style={styles.replied} />}
         {flip ? (
           <View>

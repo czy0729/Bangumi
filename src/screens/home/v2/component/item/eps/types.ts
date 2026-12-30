@@ -9,4 +9,7 @@ import type { Props as ItemProps } from '../types'
 export type Props = Pick<ItemProps, 'subjectId'> & {
   /** 是否列表第一项 */
   isFirst: boolean
+
+  /** 首次展开时按行挂载 */
+  progressive: boolean
 }

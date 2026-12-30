@@ -17,7 +17,7 @@ import type { Ep } from '@stores/subject/types'
 import type { Ctx } from '../../../types'
 import type { Props } from './types'
 
-function Eps({ subjectId, isFirst }: Props) {
+function Eps({ subjectId, isFirst, progressive }: Props) {
   const { $, navigation } = useStore<Ctx>()
 
   const handleSelect = useCallback(
@@ -30,6 +30,7 @@ function Eps({ subjectId, isFirst }: Props) {
   return (
     <View style={styles.eps}>
       <EpsComp
+        progressive={progressive}
         layoutWidth={window.contentWidth}
         login={$.isLogin}
         subjectId={subjectId}

@@ -59,7 +59,7 @@ const Item = memo(
 
     return (
       <>
-        <Container subjectId={subjectId}>
+        <Container key={subjectId} subjectId={subjectId}>
           <Flex style={styles.hd}>
             <Cover
               index={index}

@@ -5,10 +5,23 @@
  * @Last Modified time: 2023-03-02 22:20:39
  */
 import { _ } from '@stores'
+import { WSA } from '@constants'
+
+import type { PassProps } from '../types'
+
+export const BAR_HEIGHT = 5
+
+export function getButtonLayout({ margin, numbersOfLine }: PassProps, num: number) {
+  const isSide = num % numbersOfLine === 0
+  return {
+    marginRight: !_.isLandscape && !_.isPad && !WSA && isSide ? 0 : margin,
+    marginBottom: margin + 2
+  }
+}
 
 export const memoStyles = _.memoStyles(() => ({
   bar: {
-    height: 5,
+    height: BAR_HEIGHT,
     backgroundColor: _.colorWarning,
     borderRadius: 4
   },

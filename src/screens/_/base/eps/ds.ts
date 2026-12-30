@@ -28,6 +28,7 @@ export const DEFAULT_PROPS = {
   numbersOfLine,
   lines: 4 as number,
   pagination: false as boolean,
+  progressive: false as boolean,
   canPlay: false as boolean,
   login: false as boolean,
   filterEps: 0 as number,

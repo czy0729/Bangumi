@@ -33,6 +33,7 @@ export default memo(
     marginRight = 0,
     numbersOfLine = DEFAULT_PROPS.numbersOfLine,
     pagination = false,
+    progressive = false,
     subjectId = 0,
     userProgress = FROZEN_OBJECT,
     orientation = _.orientation,
@@ -179,7 +180,9 @@ export default memo(
 
     return (
       <View style={[layoutStyle, marginStyle]} onLayout={handleLayout}>
-        {mounted && <NormalButtons props={memoPassProps} eps={pages[0]} />}
+        {mounted && (
+          <NormalButtons props={memoPassProps} eps={pages[0]} progressive={progressive} />
+        )}
       </View>
     )
   },

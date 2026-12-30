@@ -49,6 +49,9 @@ export type Props = WithViewStyles<{
   /** 是否分页, 1 页 4 行按钮, 不分页显示 1 页, 分页会显示 Carousel */
   pagination?: boolean
 
+  /** 非分页列表首次展开时按行挂载普通章节 */
+  progressive?: boolean
+
   /** 条目 Id */
   subjectId?: SubjectId
 
