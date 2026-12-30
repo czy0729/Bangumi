@@ -39,10 +39,11 @@
 - 基础：`Text`、`Flex` / `Flex.Item`、`Touchable`（V2 默认防连点，`delay={false}` 允许连续点击，`withoutFeedback` 关闭视觉反馈）、`Iconfont`；点击热区尽量不小于 44×44 或加 `hitSlop`。
 - 输入框：`Input` 的 `style` 设置外框尺寸、边框和间距，`inputStyle` 设置文字。V2 单行默认原生居中，显式行高放在 `inputStyle`；多行按行高 × `numberOfLines` 分配文字区，外框另计内边距与边框，指定总高度时优先使用总高度。
 - 工具栏 / 菜单：`ToolBar`（`Popover` / `Icon` / `Touchable`）、`Popover`、`Modal` / `ModalView`。
-- 移动端居中 `Modal`：`src/config/app.ts` 的 `MODAL_FADE_PRESET` 默认 `classic`，从 1.05 回落至 1（500ms），放大至 1.05 退场（250ms），透明度与缩放同步。`quick` 从 1.035 回落至 1（280ms），缩小至 0.975 退场（180ms），前景淡入 / 淡出 200 / 150ms，遮罩 200 / 180ms。两者均在首次有效布局后入场，键盘避让用 `translateY`，iOS 毛玻璃独立调强度。
+- 移动端居中 `Modal`：`src/config/app.ts` 的 `MODAL_FADE_PRESET` 默认 `classic`，从 1.05 回落至 1（500ms），放大至 1.05 退场（250ms），Android 前景首次入场延后 60ms，用二次缓出淡入 440ms，退场时线性淡出 190ms。退场中重开不延迟。其余透明度变化与缩放同曲线。`quick` 从 1.035 回落至 1（280ms），缩小至 0.975 退场（180ms），前景淡入 / 淡出 200 / 150ms，遮罩 200 / 180ms。两者均在首次有效布局后入场，键盘避让用 `translateY`，iOS 毛玻璃独立调强度。
 - 动作面板：`ActionSheet` 默认固定高度，原生端短内容可传 `autoHeight`，`height` 为上限。顶部把手可拖动，内置列表回顶后继续下拉才移动面板；业务自带列表传 `scrollEnabled={false}`，仅把手接管拖动。保留底部「收起」入口。
 - 列表 / 状态：`ListView`、`PaginationList`、`EmptyGuide`、`Empty` / `EmptyCompact`、`Loading`、`Skeleton`、`Image`。
-- 导航 / 切换：`TabView`、`TabBar`、`SegmentedControl`。
+- 横向列表：启用 `onMore` 的 `HorizontalList` 保留「更多」按钮。原生端滑到末尾继续左拉，竖排「查看更多」距右缘至少 `_.wind`，箭头与文字未满 60dp 时为灰色，达到阈值立即切为粉色，箭头由 ← 翻至 →，松手跳转。回拉至阈值内立即恢复灰色；取消手势或惯性触底不跳转。
+- 导航 / 切换：`TabView`、`TabBar`、`SegmentedControl`。Android 主 Tab 可在主题设置启用实验导航，使用实色分组操作与悬浮底栏。底栏按宿主安全宽度等分，热区最小 48，窄屏横滚，大字放不下时单列当前完整名称。页面保留原有尾部填充，宿主只补遮挡差额。
 - 反馈：`@utils` 的 `info` / `feedback` 与 Toast；先完成业务逻辑再打点 `t()`。
 
 ### 工具栏与设置面板
@@ -54,7 +55,6 @@
 - **设置层级**：设置行、分组与面板共用 `SettingText`。一级标题 `heading` 14 粗体，二级 `subheading` 13 粗体，卡片 `option` 14，标签 `chip` 13，说明 `description` 和操作 `action` 12。字号随主题调整，业务不传字号、字重或颜色；状态用 `tone`，只有字体、图示等效果预览可自绘内容。
 - **图示选择**：设置页和工具栏面板共用 `ItemSettingBlock` 和 `ItemSettingBlock.Item preview`，卡间距默认 `_.md`，多列紧凑组用 `compact`。等宽卡片上图下文，沿用原版透明底、`_.radiusMd` 圆角、`_.colorSuccess` 选中描边和 `radio` 的 `checked` 状态。灰阶骨架图或业务预览只展示内容，卡片间距和选中反馈由公共组件提供。见 [排行榜设置](../../src/screens/discovery/rank/component/options/index.tsx)。
 - **设置行**：`ItemSetting` 统一标题、说明、间距与子项缩进。独立开关用 `switchRow` + `Switch`，开关不缩放、不加负边距；帮助和开关分别响应，窄屏或辅助大字号时操作区下移。特殊规则常驻说明，检查状态和错误另起一行。
-- **卡片留白**：同组缩略图的实际绘制高度相同，顶部到图、图到标题、标题到底部三处视觉间距一致。以 `_.sm + _.xs` 为基准，标题上下外距各减去 `(computedLineHeight(size) - 实际字号) / 2`，实际字号含字号调整和平板增量。保留 `Text` 的行高比例，随字号重新计算，卡片由内容撑高。见 [图示卡样式](../../src/screens/discovery/calendar/component/options/styles.ts)。
 - **乐观更新**：设置面板挂在页面 Provider 内、可切换内容之外。卡片选中态、受控开关和触觉反馈先响应，面板内容独立订阅，渲染后再提交会触发列表重算或页面切换的设置。不等待关闭，不逐项弹提示。见 [放送设置](../../src/screens/discovery/calendar/component/options/index.tsx)。
 - **面板筛选**：`ItemSettingBlock.Chip` 沿用灰底和常规字重，选中只增加与图示卡片相同的绿色细框。分组标签直接点选，长组默认展示两行，折叠时保留选中项，包括[目录](../../src/screens/discovery/catalog/component/options/filter-key.tsx)从搜索页带入的自定义关键字。右侧滑杆仅在当前模式下有已提交的非默认面板筛选时高亮。面板内重置只恢复面板筛选的默认值，保留工具栏条件和浏览设置。
 - **提交时机**：工具栏主筛选沿用原有即时操作。面板内的布局和开关在渲染后短延迟合并生效，不提前提交筛选。收起时按最终筛选条件一次性更新本地列表或发起查询，改回原值不触发更新。见[排行榜](../../src/screens/discovery/rank/store/action.ts)和[关联系列](../../src/screens/discovery/series/store/action.ts)。

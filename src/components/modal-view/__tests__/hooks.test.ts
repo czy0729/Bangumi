@@ -22,12 +22,14 @@ jest.mock('@utils', () => ({
 }))
 jest.mock('react-native-reanimated', () => ({
   Easing: {
+    linear: 'linear',
     cubic: 'cubic',
     quad: 'quad',
     out: (curve: string) => `out-${curve}`,
     in: (curve: string) => `in-${curve}`,
     bezier: (...args: number[]) => args
   },
+  withDelay: jest.fn((_: number, animation: number) => animation),
   useSharedValue: (value: number) => jest.requireActual('react').useRef({ value }).current,
   useAnimatedStyle: (read: () => unknown) => read()
 }))
@@ -68,7 +70,11 @@ function renderHook(options: ModalAnimationOptions = {}) {
 
 const config = jest.requireMock<{ MODAL_FADE_PRESET: 'classic' | 'quick' }>('@src/config/app')
 
+const env = jest.requireMock<{ IOS: boolean; ANDROID: boolean }>('@constants/env')
+
 afterEach(() => {
+  env.IOS = true
+  env.ANDROID = false
   config.MODAL_FADE_PRESET = 'quick'
   act(() => renderer.unmount())
   calls.length = 0
@@ -92,6 +98,30 @@ it('原版按相同曲线同步缩放和渐变，退场放大至 1.05', () => {
   act(() => calls[4][2](true))
   expect(end.mock.calls).toEqual([[false]])
   expect(result.current.rendered).toBe(false)
+})
+
+it('Android 原版分层弹窗前景晚进早退各 60ms，退场中重开不延迟', () => {
+  const { withDelay } = jest.requireMock('react-native-reanimated')
+  env.IOS = false
+  env.ANDROID = true
+  config.MODAL_FADE_PRESET = 'classic'
+  const { result, update } = renderHook({ renderSurface: children => children })
+  result.current.handleLayout(layout())
+  expect(withDelay).toHaveBeenCalledWith(60, 1)
+  expect(calls.map(([, options]) => options)).toEqual([
+    { duration: 440, easing: 'out-quad' },
+    { duration: 500, easing: 'out-cubic' },
+    { duration: 500, easing: 'out-cubic' }
+  ])
+  update({ visible: false })
+  expect(calls.slice(3).map(([, options]) => options)).toEqual([
+    { duration: 190, easing: 'linear' },
+    { duration: 250, easing: 'in-quad' },
+    { duration: 250, easing: 'in-quad' }
+  ])
+  update({ visible: true })
+  expect(withDelay).toHaveBeenCalledTimes(1)
+  expect(calls[6][1]).toEqual({ duration: 500, easing: 'out-quad' })
 })
 
 it('首次可见保持透明，只有首次有效布局启动入场，聚焦不重播', () => {

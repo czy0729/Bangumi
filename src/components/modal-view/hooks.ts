@@ -8,12 +8,12 @@
  */
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { Dimensions } from 'react-native'
-import { Easing, useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
+import { Easing, useAnimatedStyle, useSharedValue, withDelay } from 'react-native-reanimated'
 import { isAnimationDisabled, timing } from '@utils'
 import useStableFn from '@utils/hooks/useStableFn'
 import useTimerBag from '@utils/hooks/useTimerBag'
 import { PAD } from '@constants/device'
-import { IOS } from '@constants/env'
+import { ANDROID, IOS } from '@constants/env'
 import { MODAL_FADE_PRESET } from '@src/config/app'
 import { FADE_PRESETS, getFocusMargin, getOpacity, getPosition } from './utils'
 
@@ -98,7 +98,13 @@ export const useModalAnimation = ({
         : next
           ? Easing.bezier(0.2, 0.8, 0.2, 1)
           : Easing.bezier(0.4, 0, 1, 1)
-    foreground.value = timing(opacity, { duration: phase.foreground, easing })
+    const androidClassic = ANDROID && layered && MODAL_FADE_PRESET === 'classic'
+    const gap = androidClassic && (!next || id === mountId) ? 60 : 0
+    const fadeForeground = timing(opacity, {
+      duration: phase.foreground - gap,
+      easing: androidClassic ? (next ? Easing.out(Easing.quad) : Easing.linear) : easing
+    })
+    foreground.value = next && gap ? withDelay(gap, fadeForeground) : fadeForeground
     mask.value = timing(opacity, { duration: phase.mask, easing }, next ? undefined : complete)
     scale.value = timing(phase.target, { duration: phase.scale, easing }, next ? complete : undefined)
   })
