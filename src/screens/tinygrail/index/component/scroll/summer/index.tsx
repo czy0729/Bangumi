@@ -326,4 +326,35 @@ function Summer({ clock, still, wind }: Props) {
   )
 }
 
+export function SummerPreview() {
+  return (
+    <Svg width='100%' height='100%' viewBox='0 0 120 60' preserveAspectRatio='xMidYMid slice'>
+      <Rect width={120} height={60} fill={color.night} />
+      <Rect y={31} width={120} height={29} fill={color.river} />
+      <Rect y={45} width={120} height={15} fill={color.shore} />
+      <Path d='M0 50Q30 44 120 47V60H0Z' fill={color.meadowShade} />
+      <Circle cx={92} cy={15} r={9} fill={color.moon} opacity={0.2} />
+      <Circle cx={92} cy={15} r={5} fill={color.moon} />
+      <Path
+        d='M12 34h20M36 40h22M72 37h17M84 47h18M18 51h15'
+        stroke={color.silver}
+        strokeWidth={1.2}
+        opacity={0.45}
+      />
+      {[
+        [20, 37],
+        [37, 29],
+        [57, 45],
+        [79, 34],
+        [103, 43],
+        [48, 51],
+        [96, 52]
+      ].map(([x, y]) => (
+        <Circle key={`${x}-${y}`} cx={x} cy={y} r={1.5} fill={color.glow} />
+      ))}
+      <Path d='M0 60V40Q8 44 6 60Z M120 60V42Q112 46 114 60Z' fill={color.weed} />
+    </Svg>
+  )
+}
+
 export default memo(Summer)

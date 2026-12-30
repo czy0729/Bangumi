@@ -34,8 +34,8 @@
 ### 个人首页
 
 - **封面即身份与资产**：渐变铺满两侧和状态栏后，内容居中限宽；[头像](../../src/screens/tinygrail/index/component/auth/index.tsx)定圣印圆心，昵称、会员、排名在环纹下缘；返回、主题、搜索、三横菜单、日志分列两侧，底栏常驻时隐藏返回；整组随内容滚动，不设固定 Header。
-- **数字优先**：[总资产与可用余额](../../src/screens/tinygrail/index/component/assets/index.tsx)双列，变化额跟随金额，点金额切换缩略 / 完整；差额取上次保存快照，不标「今日盈亏」。股息计算居中一行，人物搜索在右上菜单左侧；持仓与委托共用跨封面下沿的纯色卡，点击区留在父容器内。
-- **大卡入口**：[8 玩法 + 资金日志 + 我的道具](../../src/screens/tinygrail/index/component/menus/index.tsx)两列，整卡高 `50`（小屏 `44`），左侧粗体标题 + 右侧低透明主题蓝图标，整卡可点、不单项配色；卡间只留空隙；指南并入页脚；签到、分红、福利收右上更多菜单，保留原权限与确认，状态不可靠不提示「可领取」。
+- **数字优先**：[总资产与可用余额](../../src/screens/tinygrail/index/component/assets/index.tsx)双列，变化额跟随金额，点金额切换缩略 / 完整；差额取上次保存快照，不标「今日盈亏」。股息计算居中一行，人物搜索在右上菜单左侧；持仓与委托共用跨封面下沿的纯色卡，与玩法卡共用圆角和阴影，点击区留在父容器内。
+- **大卡入口**：[8 玩法 + 资金日志 + 我的道具](../../src/screens/tinygrail/index/component/menus/index.tsx)两列，整卡高 `50`（小屏 `44`），左侧粗体标题 + 右侧低透明主题蓝图标，整卡可点、不单项配色；卡间只留空隙；指南放在页脚「更多功能」首项；签到、分红、福利收右上更多菜单，保留原权限与确认，状态不可靠不提示「可领取」。
 - **安全区与回弹**：头像中心到最高星尖为准，头像容器上距 `106 − 76 / 2 = 68`、内容顶部 `4`，星尖落状态栏下 `4`，不依赖顶部安全区高度；iOS 渐变固定透明滚动层后，头像 / 圣印 / 资产随回弹，列表铺整宽纯色底向下延伸，装饰层不接触摸。
 
 ### 资产重组
@@ -67,10 +67,10 @@
 ### 首页设置面板
 
 - **入口与边界**：[首页页脚](../../src/screens/tinygrail/index/component/footer/index.tsx)在「更多功能」右侧常驻「设置」，就地展开 [ActionSheet](../../src/screens/tinygrail/index/component/options/index.tsx)。封面只保留播放 / 暂停快捷操作。小圣杯总开关仅在客户端全局设置中提供，首页面板不展示、不修改该开关。
-- **场景画廊**：白天、夜间独立选择和保存。每个场景配一幅 [2:1 静态缩略图](../../src/screens/tinygrail/index/component/options/scenery.tsx)，使用对应场景的配色和标志性景物，不挂载场景动画。每组最多三列，随容器宽度和字号减列，名称放在画面下方，不用文字按钮代替预览。
+- **场景画廊**：白天、夜间独立选择和保存。每个场景配一幅 [2:1 静态缩略图](../../src/screens/tinygrail/index/component/options/scenery.tsx)，使用对应场景的配色和标志性景物，不挂载场景动画，打开面板时直接渲染缩略图。每组最多三列，随容器宽度和字号减列，名称放在画面下方，不用文字按钮代替预览。
 - **预览卡与单选**：能直观展示差异的偏好用等宽双列 [预览卡](../../src/screens/tinygrail/index/component/options/gallery.tsx)，上图下文，参考[每日放送](../../src/screens/discovery/calendar/component/options/choice.tsx)。卡内用[静态骨架图](../../src/screens/tinygrail/index/component/options/preview.tsx)：灰块和短线模拟列表，头像只变轮廓，烟花只变线束与圆点，涨跌色仅在方向标记上使用交易配色。无视觉差异的选项用普通单选，不做行内小卡片。
-- **选中态**：场景和偏好卡沿用传统设置的 `1px` 绿色细框（`_.colorSuccess`），选中文字加粗，不叠加彩底、角标或文字变色。整张卡按 `radio` 响应，点选即生效，不关闭面板。
-- **常规设置**：`COLOR_CARD` 面板底，独立开关和快捷入口沿用左标题、右操作的设置行。受控 `Switch` 的作用范围放在标题下。进度页快捷入口直接复用 [CustomBtn](../../src/screens/user/setting/component/home/custom-btn/index.tsx) 的三项布局、圆角外框和选择面板。
+- **选中态**：场景和偏好卡沿用传统设置的 `1px` 绿色细框（`_.colorSuccess`），选中文字加粗，不叠加彩底、角标或文字变色。整张卡按 `radio` 响应，切换白天或夜间场景后收起面板，重复点选当前场景或调整其他偏好不收起。
+- **常规设置**：`COLOR_CARD` 面板底，深色模式「收起」用 `COLOR_WASH` 底和 `_.colorTinygrailPlain` 字色。独立开关和快捷入口沿用左标题、右操作的设置行。受控 `Switch` 的作用范围放在标题下。进度页快捷入口直接复用 [CustomBtn](../../src/screens/user/setting/component/home/custom-btn/index.tsx) 的三项布局、圆角外框和选择面板。
 
 ## 4. 常见组件
 

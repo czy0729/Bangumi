@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-08-09 07:19:40
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-13 07:18:28
+ * @Last Modified time: 2026-12-31 00:39:27
  */
 import { memo } from 'react'
 import { View } from 'react-native'
@@ -16,9 +16,9 @@ import { MENU_ITEM_ICON_SIZE, MENU_ITEM_TEXT_SIZE, MENU_ITEM_TITLE_SIZE } from '
 import { useHoldMenu } from '../../context'
 import { memoStyles } from './styles'
 
-import type { MenuPressEvent } from '../../types'
-import type { TextType } from '@components/text'
 import type { TextStyle as RNTextStyle } from 'react-native'
+import type { TextType } from '@components/text'
+import type { MenuPressEvent } from '../../types'
 import type { Props } from './types'
 
 /** 从全局 Text 语义色解析具体颜色值 (getTextStyle 内部有缓存; 所有 TextType 均有对应色) */

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-29 23:30:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-29 23:30:00
+ * @Last Modified time: 2026-12-31 00:55:00
  *
  * 夏夜流萤样式
  */
@@ -23,7 +23,14 @@ export const SUMMER = {
   leaf: '#285047',
   pollen: '#95ae70',
   glow: '#c2ff58',
-  core: '#ffffbc'
+  core: '#ffffbc',
+  night: '#0b1834',
+  river: '#172d52',
+  shore: '#07131f',
+  meadowShade: '#0b1c16',
+  moon: '#fff4cf',
+  silver: '#dcecff',
+  weed: '#173a30'
 } as const
 
 export const styles = _.create({

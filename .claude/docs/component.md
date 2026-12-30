@@ -23,7 +23,8 @@ component-name/
 - 样式合并用 `stl()` 工具函数
 - 组件包裹 `<Component id='...'>` 调试壳
 - 设置页与工具栏面板共用 `@_` 的 `ItemSetting`、`ItemSettingBlock`、`ItemSettingSegmented` 和 `SettingText`。`sub` 表示二级，`switchRow` 扩展开关交互与自适应布局。文字层级由 [SETTING_TEXT](../../src/screens/_/item/setting/ds.ts) 定义，业务只传语义和内容。
-- `ItemSettingBlock.Item` 的 `preview` 接收 `list` / `grid` / `pagination` / `continuous` 或自定义图示。`ItemSettingBlock.Filters` 管理标签分列、选中、展开与重置；多组筛选用 `ItemSettingBlock.Section` 包裹 `Filters sub`。业务传标签、索引、回调及可选计数，`pinned` 指定折叠时同时保留的已提交项。
+- `ItemSettingBlock.Item` 的 `preview` 接收 `list` / `grid` / `pagination` / `continuous` 或自定义图示。`ItemSettingBlock.Filters` 管理标签分列、选中、展开与重置；多组筛选用 `ItemSettingBlock.Section` 包裹 `Filters sub`。业务传标签、索引、回调及可选计数，`pinned` 指定折叠时同时保留的已提交项。 `compact` 用于长列表单行左对齐，`ItemSettingSegmented` 统一固定宽度与暗色轨道。
+- `HorizontalList` 的 `onMore` 与区块「更多」按钮共用稳定回调。原生端手势绑定在遮罩内的滚动节点，独立于 `onEndReachedOnce`；不传时保留普通滚动。
 - 开关用 `Switch`，传 `checked`、`onChange(next)`、`accessibilityLabel` 和稳定的 `testID`；`busy` 仅表示阻塞校验，校验期间显示已确认值。无处理器按禁用处理。iOS 和 Android 共用自绘轨道，Web 使用 `button`。拖动仅预览，松手后由页面回写 `checked`。
 - 渐变统一使用 `@components` 的 `LinearGradient`，不直接引用 `expo-linear-gradient`：内部自动细分色标，色相差较大时沿色相短路线插值，`hue={false}` 可退回线性插值，`rawStops` 直接使用原始色标、不细分（如 Skeleton 扫光，见 `components/linear-gradient`）；颜色仅支持 hex / rgb / rgba / transparent / black / white，其他写法（如 `hsl()`、其他具名色）原样透传不插值
 
@@ -47,6 +48,12 @@ component-name/
 
 - `src/components/touchable/index.tsx` 统一普通导出、直引和懒加载。导出路径 `../touchable-v2` 为新版，`./legacy` 为旧版。
 - 两版共用类型、热区、无反馈组件和 iOS / Web 透明度反馈。新版 Android 按下时按比例降低透明度，松手恢复最新样式值，`useRN` 切换为原生 `TouchableOpacity`。
+
+## Android 主导航切换
+
+- `src/components/main-navigation/` 的 `MainNavigation` 常驻主 Tab 宿主；`systemStore.navigationRedesign` 控制局部样式和交互，不替换 Navigator、页面或列表。开关关闭时不订阅减少动态效果。
+- `FloatingBar` 读取实际路由，和旧版共用 `navigations/tab-bar/press.ts`。`Toolbar` 使用 `LogoHeader` 的原有操作槽；仅带顶部背景的主分类栏调整短线，沿用原位置插值。
+- 原有导航模糊偏好不随实验修改。已启用的原生模糊根保持父节点类型，新版移除顶部和底部采样层。
 
 ## Input 新旧版切换
 
@@ -238,8 +245,8 @@ hold-menu/
 
 原 ant-design 系组件（现位于 `src/components/<name>`）遵循的模式：
 
-- **动画核心组件**独立成目录（如 `modal-view`），负责 Portal、遮罩、进出场动画（`withTiming`/`withSpring`），对外 UI 组件在之上组合（见 `modal/`）；动画逻辑抽 `hooks.ts`（如 `useModalAnimation`）。`timing` 的完成回调已在 JS 线程，按开合批次和最新目标过滤过期回调。`ModalView` 的 `fade` 在卡片首次有效布局后入场，`renderSurface` 分别消费遮罩与前景进度；静态路径不传进度。
+- **动画核心组件**独立成目录（如 `modal-view`），负责 Portal、遮罩、进出场动画（`withTiming`/`withSpring`），对外 UI 组件在之上组合（见 `modal/`）；动画逻辑抽 `hooks.ts`（如 `useModalAnimation`）。`timing` 的完成回调已在 JS 线程，按开合批次和最新目标过滤过期回调。`ModalView` 的 `fade` 和 `slide` 在卡片首次有效布局后入场，退场保留最后一次可见内容。`slide` 按布局计算屏外位移，遮罩与卡片共用进度，重列表可在 `onAnimationEnd(true)` 后挂载。`fade` 的 `renderSurface` 分别消费遮罩与前景进度；静态路径不传进度。
 - `Expand` 默认按自然高度动态裁切，`mode='always'` 固定预览高度并保留入口。首帧限高并独立测自然高度，未溢出时解除限高且不显示入口。普通内容直接传子节点；按需渲染传 `full => ReactNode`，自动模式下预览放得下时加载全文再测高，`full` 不代表已解除裁切。`onExpand` 只在用户请求原地展开时触发一次，动画跟随内容高度，结束后停止测量。`onPress` 接管点击时不展开。
-- `ActionSheet` 原生端在 `scroll/` 内组合 `Gesture.Native()` 与纵向 Pan，通过 `useScrollViewOffset` 读取列表位置，复用 `scroll-view` 的 `useScrollViewRef` 和 `useScrollLock`。手势、遮罩、按钮、返回键和 `show` 共用关闭入口，按展示批次过滤过期回调。
+- `ActionSheet` 原生端在 `scroll/` 内组合 `Gesture.Native()` 与纵向 Pan，通过 `useScrollViewOffset` 读取列表位置，复用 `scroll-view` 的 `useScrollViewRef` 和 `useScrollLock`。手势、遮罩、按钮、返回键和 `show` 共用关闭入口，按展示批次过滤过期回调。`closeColors` 可单独指定「收起」按钮的底色和文字色。
 - 需要静态 API 的组件用 `api.tsx` 提供命令式入口，通过 `Portal.add` 挂载（见 `action-sheet/api.tsx` 的 `AntmActionSheet`）
 - 纯逻辑抽到 `utils.ts`（如 `normalPercent`、`getUpdatedIndex`、`getPosition`），测试写 `__tests__/utils.test.ts`；hook 测试写 `__tests__/hooks.test.ts`，优先使用 `@testing-library/react-native` 的 `renderHook`，见 [testing.md](./testing.md) 的「hook 测试规范」
