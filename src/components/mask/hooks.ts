@@ -26,13 +26,16 @@ export function useMask(show: boolean, duration: number = MASK_DURATION) {
    * 首帧求值直接落到目标态 (reanimated 首次不产生过渡), 表现为遮罩出现无淡入动画
    */
   const opacity = useSharedValue(0)
+  const hasShown = useRef(false)
 
   useEffect(() => {
+    if (!show && !hasShown.current) return
     clearTimeout(timerRef.current)
 
     opacity.value = timing(show ? 1 : 0, { duration })
 
     if (show) {
+      hasShown.current = true
       setShow(true)
       return
     }

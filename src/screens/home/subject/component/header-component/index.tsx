@@ -40,12 +40,12 @@ function HeaderComponent(props: Props) {
   )
 
   // 已放行的区块保持实例, 后续只追加新区块
-  const elBottom = useMemo(
-    () =>
-      BottomEls.slice(0, deferredCount).map((item, index) => renderWithErrorBoundary(item, index, props)),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [deferredCount]
-  )
+  const { onBlockRef, onScrollIntoViewIfNeeded } = props
+  const bottom = useMemo(() => {
+    const blockProps = { onBlockRef, onScrollIntoViewIfNeeded }
+    return BottomEls.map((item, index) => renderWithErrorBoundary(item, index, blockProps))
+  }, [onBlockRef, onScrollIntoViewIfNeeded])
+  const elBottom = bottom.slice(0, deferredCount)
 
   return (
     <Component key={_.orientation} id='screen-subject-header-component'>

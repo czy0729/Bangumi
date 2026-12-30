@@ -48,14 +48,17 @@ export function useInView({ y, onLayout, log, state, enabled = true }: UseInView
   useEffect(() => {
     if (!enabled || shown) return
 
-    return autorun(() => {
+    let dispose = () => {}
+    dispose = autorun(() => {
       // 必须先读 visibleBottom 建立订阅: 尚未测量到 y 时若提前 return, 之后滚动不会再触发判定
       const visibleBottom = state?.visibleBottom
       const target = hasY ? targetY : currentYRef.current
-      if (typeof target !== 'number') return
-
-      if (isInViewVisible(visibleBottom, target)) setShown(true)
+      if (typeof target === 'number' && isInViewVisible(visibleBottom, target)) {
+        dispose()
+        setShown(true)
+      }
     })
+    return dispose
   }, [enabled, hasY, shown, state, targetY])
 
   return {

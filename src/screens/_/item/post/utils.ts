@@ -50,6 +50,8 @@ export function isBlockedMessage(
   msg: string,
   uuid: string
 ) {
+  if (!blockKeywords.length) return false
+
   const key = `${blockKeywords.join('\n')}\n${uuid}\n${msg}`
   let result = blockedCache.get(key)
   if (result === undefined) {
@@ -127,7 +129,11 @@ export function isBlockUser(
   replySub: string = '',
   trackUUID?: string
 ) {
-  const findIndex = rakuenStore.blockUserIds.findIndex(item => {
+  const blocked = rakuenStore.blockUserIds
+  if (!blocked.length) return false
+
+  const splits = replySub ? replySub.split(',') : undefined
+  const findIndex = blocked.findIndex(item => {
     const [itemUserName, itemUserId] = item.split('@')
     if (itemUserId === 'undefined') return itemUserName === userName
 
@@ -135,10 +141,7 @@ export function isBlockUser(
      * userId 可能是用户更改后的英文单词, 但是外面屏蔽的 userId 一定是整数 ID
      * 所以需要优先使用 subReply('group',361479,1773295,0,456208,[572818],0) 中的 userId 进行匹配
      */
-    if (replySub) {
-      const splits = replySub.split(',')
-      if (splits.length === 7 && itemUserId == splits[5]) return true
-    }
+    if (splits?.length === 7 && itemUserId == splits[5]) return true
 
     return itemUserId == userId || itemUserName === userName
   })

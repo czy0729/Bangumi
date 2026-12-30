@@ -66,12 +66,8 @@ export default memo(
     onLikesLongPress = FROZEN_FN,
     onShowFixedTextare = FROZEN_FN
   }) => {
-    const {
-      msg: decodedMsg,
-      isBlocked,
-      isNew,
-      isJump
-    } = deriveFloorState({
+    const rawMsg = removeHTMLTag(decodeMessage(message))
+    const { msg, isBlocked, isNew, isJump } = deriveFloorState({
       message,
       id,
       time,
@@ -79,10 +75,8 @@ export default memo(
       readedTime,
       newFloorStyle,
       blockKeywords,
-      blockedSource: removeHTMLTag(decodeMessage(message))
+      blockedSource: rawMsg
     })
-    const msg = decodedMsg
-    const rawMsg = removeHTMLTag(msg)
     const isDelete = rawMsg.includes('删除了回复')
 
     const isAuthor = authorId === userId

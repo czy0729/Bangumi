@@ -24,6 +24,8 @@
   - 组件内用 `useTimerBag()`，卸载自动 `clear()`；store 内实例由页面 `unmount` 调用 `clear()`
   - 页面 store 会被 `GlobalStores` 缓存复用，`unmount` 只 `clear()`，不要永久 `dispose()`
 
+- Android 页面入场由 `usePageLifecycle` 监听 `transitionEnd`，650ms 兜底计时仅在聚焦时生效，完成或卸载后清理。
+
 ## 页面接入方式
 
 以 `src/screens/home/subject` 为参考模板：

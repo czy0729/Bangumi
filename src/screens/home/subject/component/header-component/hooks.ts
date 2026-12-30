@@ -7,6 +7,8 @@
  * 头部延迟区块的分帧放行
  */
 import { useEffect } from 'react'
+import { useNavigation } from '@react-navigation/native'
+import useIsFocusedApp from '@utils/hooks/useIsFocusedApp'
 import { postTask } from '@utils/scheduler'
 
 import type { Ctx } from '../../types'
@@ -16,6 +18,9 @@ const STEP_DELAY = 16
 
 /** 放行总耗时上限, 超过则一次性补齐 */
 const MAX_DURATION = 400
+
+/** 入场事件未触发时的放行兜底延迟 */
+const START_FALLBACK_DELAY = 650
 
 /**
  * 转场完成后逐个放行延迟区块
@@ -28,17 +33,28 @@ const MAX_DURATION = 400
  * @returns 已放行的区块数量
  */
 export function useDeferredBlocks($: Ctx['$'], total: number) {
+  const navigation = useNavigation()
+  const isFocused = useIsFocusedApp()
   /** 已放行数量, 只关心 0 与非 0 的翻转, 避免每次递增都重建任务链 */
   const count = Math.min($.state.deferredCount, total)
   const started = count > 0
 
   useEffect(() => {
-    if (!started) return
+    if (started || !isFocused) return
+
+    const timer = setTimeout(() => {
+      if (navigation?.isFocused?.() !== false && !$.state.deferredCount) $.startDefer()
+    }, START_FALLBACK_DELAY)
+    return () => clearTimeout(timer)
+  }, [$, isFocused, navigation, started])
+
+  useEffect(() => {
+    if (!started || !isFocused) return
 
     let alive = true
     const startTime = Date.now()
     const step = () => {
-      if (!alive) return
+      if (!alive || navigation?.isFocused?.() === false) return
 
       const current = $.state.deferredCount
       if (current >= total) return
@@ -55,7 +71,7 @@ export function useDeferredBlocks($: Ctx['$'], total: number) {
     return () => {
       alive = false
     }
-  }, [$, started, total])
+  }, [$, isFocused, navigation, started, total])
 
   return count
 }
