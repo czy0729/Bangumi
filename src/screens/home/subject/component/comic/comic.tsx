@@ -12,9 +12,11 @@ import { _ } from '@stores'
 import { truncateMiddle } from '@utils'
 import { memo } from '@utils/decorators'
 import { t } from '@utils/fetch'
+import { useStableFn } from '@utils/hooks'
 import { IOS } from '@constants'
 import { TITLE_COMIC } from '../../ds'
-import IconRelation from '../icon/relation'
+import IconMore from '../icon/more'
+import { openRelation } from '../icon/relation'
 import { COMPONENT_MAIN, COVER_HEIGHT, COVER_WIDTH, DEFAULT_PROPS } from './ds'
 import { styles } from './styles'
 
@@ -22,14 +24,17 @@ import type { SubjectFromHtmlComitItem } from '@stores/subject/types'
 import type { SubjectTypeCn } from '@types'
 
 const Comic = memo(
-  ({ navigation, subjectId = 0, comic }) => {
+  ({ navigation, subjectId = 0, comic, name }) => {
     const processedComic = (comic || []).map(item => ({
       ...item,
       // iOS 文字组件是可以原生中间省略的
       name: IOS ? item.name : truncateMiddle(item.name, 20)
     }))
 
-    const elRight = useMemo(() => <IconRelation title='单行本' list={comic} />, [comic])
+    const handleMore = useStableFn(() => {
+      openRelation({ navigation, subjectId, name, title: '单行本', list: comic })
+    })
+    const elRight = useMemo(() => <IconMore onMore={handleMore} />, [handleMore])
 
     const handlePress = useCallback(
       ({ id, name, image }: SubjectFromHtmlComitItem, type: string) => {
@@ -69,6 +74,7 @@ const Comic = memo(
           ellipsizeMode='middle'
           initialRenderNums={_.device(Math.floor(_.window.contentWidth / COVER_WIDTH) + 1, 6)}
           typeCn='书籍'
+          onMore={handleMore}
           onPress={handlePress}
         />
 

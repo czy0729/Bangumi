@@ -18,6 +18,9 @@ export default class State extends Store<typeof STATE> {
   /** 页面状态 */
   state = observable(STATE)
 
+  /** 当前页面进入标识 */
+  protected entry = 0
+
   /** 条目页节流 (冷却与配额) */
   protected throttle = createSubjectThrottle()
 }

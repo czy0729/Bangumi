@@ -45,12 +45,15 @@ export default class Fetch extends Extend {
 
   /** 网页的条目信息 (书籍只有网页端有数据源, 需要初始值) */
   fetchSubjectFromHTML = async (refresh: boolean = false, autoPrevent: boolean = true) => {
+    const entry = this.entry
     if (!refresh && (await this.throttle.cooling('html', this.subjectId))) return false
+    if (entry !== this.entry) return false
 
     const startedAt = getTimestamp()
     const data = await subjectStore.fetchSubjectFromHTML(this.subjectId, autoPrevent)
     if (Number(data?._loaded || 0) >= startedAt) {
       await this.throttle.mark('html', this.subjectId)
+      if (entry !== this.entry) return data
       const { watchedEps, book } = data
       this.setState({
         watchedEps: watchedEps ?? '',
@@ -72,19 +75,82 @@ export default class Fetch extends Extend {
     return userStore.fetchUserProgress(this.subjectId)
   }
 
-  /** 条目留言 */
-  fetchSubjectComments = async (refresh?: boolean, reverse?: boolean) => {
-    const data = await subjectStore.fetchSubjectComments(
-      {
-        subjectId: this.subjectId,
-        interest_type: this.state.filterStatus,
-        version: this.state.filterVersion
-      },
-      refresh,
-      reverse
-    )
-    this.updateCommentsThirdParty()
-    return data
+  protected commentsRevision = 0
+  protected commentsActive = false
+  protected commentsQueue: {
+    resolve: (value: Awaited<ReturnType<typeof subjectStore.fetchSubjectComments>>) => void
+    start: () => void
+  }[] = []
+  protected commentsRequests = new Map<
+    string,
+    ReturnType<typeof subjectStore.fetchSubjectComments>
+  >()
+
+  /** 条目留言, 同 key 复用且不同 key 按序执行, 避免旧响应覆盖新结果 */
+  fetchSubjectComments = (refresh = false, reverse = false) => {
+    const entry = this.entry
+    const { subjectId } = this
+    const { filterStatus, filterVersion } = this.state
+    const { pagination, _reverse } = subjectStore.subjectComments(subjectId)
+    const direction = reverse || (!refresh && _reverse)
+    const page = refresh ? 'refresh' : pagination.page
+    const key = [subjectId, filterStatus, filterVersion, direction, page].join(':')
+    const existing = this.commentsRequests.get(key)
+    if (existing) return existing
+
+    let revision = 0
+    const run = () => {
+      revision = ++this.commentsRevision
+      return subjectStore.fetchSubjectComments(
+        { subjectId, interest_type: filterStatus, version: filterVersion },
+        refresh,
+        reverse
+      )
+    }
+    let pending: ReturnType<typeof run>
+    if (this.commentsActive) {
+      let resolve!: (value: Awaited<ReturnType<typeof run>>) => void
+      let start!: () => void
+      pending = new Promise<Awaited<ReturnType<typeof run>>>((done, fail) => {
+        resolve = done
+        start = () => {
+          run().then(done, fail)
+        }
+      })
+      this.commentsQueue.push({ resolve, start })
+    } else {
+      this.commentsActive = true
+      pending = run()
+    }
+
+    const promise = pending
+      .then(data => {
+        if (revision === this.commentsRevision) this.updateCommentsThirdParty()
+        return data
+      })
+      .finally(() => {
+        if (entry !== this.entry) return
+        if (this.commentsRequests.get(key) === promise) this.commentsRequests.delete(key)
+        const next = this.commentsQueue.shift()
+        if (next) next.start()
+        else this.commentsActive = false
+      })
+    this.commentsRequests.set(key, promise)
+    return promise
+  }
+
+  /** 只补拉尚未加载的吐槽 */
+  ensureComments = () => {
+    if (
+      !this.state.focused ||
+      !this.showComment[0] ||
+      this.commentsRequests.size ||
+      subjectStore.subjectComments(this.subjectId)._loaded
+    ) {
+      return
+    }
+
+    void this.fetchSubjectComments(true).catch(() => false)
   }
 
   /** 更新追踪特定用户的用户信息 */

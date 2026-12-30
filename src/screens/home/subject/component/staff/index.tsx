@@ -33,6 +33,7 @@ function StaffWrap({ onBlockRef }: Props) {
           showStaff={$.showStaff[0]}
           subjectId={$.subjectId}
           staff={$.staff}
+          subjectName={$.cn}
         />
         <Split style={STAFF_STYLE} />
       </Component>

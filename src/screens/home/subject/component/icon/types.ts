@@ -6,7 +6,21 @@
  *
  * 条目头部图标通用类型
  */
-import type { ReactNode, SubjectId, ViewStyle } from '@types'
+import type { HorizontalListProps } from '@components/horizontal-list'
+import type { Navigation, ReactNode, SubjectId, ViewStyle } from '@types'
+
+export type MoreProps = Required<Pick<HorizontalListProps, 'onMore'>>
+
+export type OpenRelationOptions = RelationProps & {
+  /** 页面导航 */
+  navigation: Navigation
+
+  /** 当前条目 Id */
+  subjectId: SubjectId
+
+  /** 条目名称 */
+  name: string
+}
 
 export type IconProps = {
   style?: ViewStyle

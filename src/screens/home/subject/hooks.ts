@@ -2,266 +2,180 @@
  * @Author: czy0729
  * @Date: 2023-12-15 16:13:44
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-10-21 10:00:00
+ * @Last Modified time: 2026-12-30 00:00:00
  *
  * 条目页面初始化与滚动定位逻辑
  */
-import { useCallback, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { findNodeHandle } from 'react-native'
 import { useInitStore } from '@stores'
-import { feedback, info } from '@utils'
-import { scrollToTop } from '@utils/dom'
+import { feedback } from '@utils'
+import { scrollPageTo } from '@utils/dom'
 import { t } from '@utils/fetch'
-import { usePageLifecycle, useTimerBag } from '@utils/hooks'
+import { usePageLifecycle, useStableFn, useTimerBag } from '@utils/hooks'
 import { IOS, WEB } from '@constants'
 import { HEADER_HEIGHT } from '@styles'
-import { BottomEls } from './component/header-component/ds'
+import { blockCount } from './component/header-component/ds'
 import store from './store'
-import { TITLE_HEAD } from './ds'
+import { TITLE_COMMENT, TITLE_HEAD } from './ds'
 
-import type { RefObject } from 'react'
 import type { NavigationProps, ViewInstance } from '@types'
-import type { TimerBag } from '@utils/throttle'
 import type { ListViewScrollMethods } from '@components'
-import type {
-  Ctx,
-  HandleBlockRef,
-  HandleForwardRef,
-  HandleScrollIntoViewIfNeeded,
-  HandleScrollTo,
-  HandleScrollToTop
-} from './types'
+import type { Ctx, PendingScroll } from './types'
 
 /** 条目页面逻辑 */
 export function useSubjectPage(props: NavigationProps) {
   const context = useInitStore<Ctx['$']>(props, store)
   const { id, $ } = context
-
-  const { scrollViewRef, blockRefs, timers, handleForwardRef, handleBlockRef } = useSubjectRefs()
-
-  const { handleScrollIntoViewIfNeeded, handleScrollTo, handleScrollToTop } = useSubjectScroll(
-    $,
-    scrollViewRef,
-    blockRefs,
-    timers
-  )
-
-  usePageLifecycle(
-    {
-      async onEnterComplete() {
-        // 转场完成后才开始放行延迟区块, 逐帧递增见 HeaderComponent
-        $.startDefer()
-        await $.init()
-
-        t('条目.查看', {
-          subjectId: $.subjectId,
-          type: $.type
-        })
+  const { cancelScroll, resumeScroll, ...handlers } = useSubjectScroll($)
+  const lifecycle = useMemo(() => {
+    let active = false
+    return {
+      onEnter() {
+        active = true
       },
-      onLeaveComplete() {
+      async onEnterComplete() {
+        if (!active) return
+        $.startDefer()
+        if (!(await $.init(resumeScroll)) || !active) return
+        t('条目.查看', { subjectId: $.subjectId, type: $.type })
+      },
+      onBlur: cancelScroll,
+      onLeave() {
+        active = false
+        cancelScroll()
         $.unmount()
       }
-    },
-    id
-  )
+    }
+  }, [$, cancelScroll, resumeScroll])
+  usePageLifecycle(lifecycle, id)
 
-  return {
-    /** 页面上下文 (id / $ / navigation) */
-    ...context,
-
-    /** 收集长列表 ref */
-    handleForwardRef,
-
-    /** 收集区块锚点 ref */
-    handleBlockRef,
-
-    /** 滚动到指定 y 轴坐标 */
-    handleScrollIntoViewIfNeeded,
-
-    /** 滚动到指定区块 */
-    handleScrollTo,
-
-    /** 滚动到顶 */
-    handleScrollToTop
-  }
+  return { ...context, ...handlers, cancelScroll }
 }
 
-/** 管理所有 ref 收集和卸载清理 */
-function useSubjectRefs() {
-  /** ListView.ref */
-  const scrollViewRef = useRef<ListViewScrollMethods>(null)
-
-  /** 子组件的 ref */
-  const blockRefs = useRef<Record<string, ViewInstance>>({})
-
-  /** 延迟滚动定时器集合, 卸载时自动清理 */
+/** 同一时刻只保留最后一次定位 */
+function useSubjectScroll($: Ctx['$']) {
+  const listRef = useRef<ListViewScrollMethods>(null)
+  const anchors = useRef<Record<string, ViewInstance>>({})
+  const pending = useRef<PendingScroll>(null)
   const timers = useTimerBag()
 
-  /** 收集长列表的 ref */
-  const handleForwardRef = useCallback<HandleForwardRef>(ref => {
-    scrollViewRef.current = ref
-  }, [])
+  const cancelScroll = useStableFn(() => {
+    pending.current = null
+    timers.cancel('location')
+  })
 
-  /** 收集子组件的 ref, 区块卸载时同步移除 */
-  const handleBlockRef = useCallback<HandleBlockRef>((ref, componentName) => {
-    if (ref) {
-      blockRefs.current[componentName] = ref
-    } else {
-      delete blockRefs.current[componentName]
+  useEffect(() => {
+    if (!WEB || typeof window === 'undefined') return
+    const { document } = window
+    document.addEventListener('wheel', cancelScroll, true)
+    document.addEventListener('touchmove', cancelScroll, true)
+    return () => {
+      document.removeEventListener('wheel', cancelScroll, true)
+      document.removeEventListener('touchmove', cancelScroll, true)
     }
-  }, [])
+  }, [cancelScroll])
 
-  return {
-    /** 长列表 ref */
-    scrollViewRef,
+  const resumeScroll = useStableFn(() => {
+    const request = pending.current
+    if (!request || request.measuring || !$.state.focused) return
+    const { name, component } = request
+    const list = listRef.current
+    const head = anchors.current[TITLE_HEAD]
+    const target = anchors.current[name]
+    if (!list || !head || !target) return
+    if (name === TITLE_COMMENT) $.ensureComments()
 
-    /** 区块锚点 ref 集合 */
-    blockRefs,
+    const valid = () =>
+      pending.current === request &&
+      $.state.focused &&
+      listRef.current === list &&
+      anchors.current[TITLE_HEAD] === head &&
+      anchors.current[name] === target &&
+      (name !== TITLE_COMMENT || $.showComment[1])
 
-    /** 延迟滚动定时器集合 */
-    timers,
-
-    /** 收集长列表 ref */
-    handleForwardRef,
-
-    /** 收集区块锚点 ref */
-    handleBlockRef
-  }
-}
-
-/**
- * 所有滚动相关逻辑
- *
- * @param $ 条目页面 store
- * @param scrollViewRef 长列表 ref
- * @param blockRefs 区块锚点 ref 集合
- * @param timers 延迟滚动定时器包
- */
-function useSubjectScroll(
-  $: Ctx['$'],
-  scrollViewRef: RefObject<ListViewScrollMethods>,
-  blockRefs: RefObject<Record<string, ViewInstance>>,
-  timers: TimerBag
-) {
-  /** 子组件可以调用此方法定位到指定 y 轴坐标 */
-  const handleScrollIntoViewIfNeeded = useCallback<HandleScrollIntoViewIfNeeded>(
-    y => {
+    const scroll = (offset: number) => {
+      if (!valid() || !Number.isFinite(offset)) return
+      cancelScroll()
       try {
-        if (typeof scrollViewRef?.current?.scrollToOffset === 'function') {
-          scrollViewRef.current.scrollToOffset({
-            animated: true,
-            offset: y + $.onScrollY
-          })
+        if (WEB) {
+          if (!scrollPageTo(offset)) return
+        } else {
+          if (!list.scrollToOffset) return
+          list.scrollToOffset({ offset, animated: true })
         }
-      } catch {}
-    },
-    [$, scrollViewRef]
-  )
-
-  /** 实际执行滚动到目标子组件块 */
-  const doScrollTo = useCallback(
-    (name: string, component: string) => {
-      const callback = () => {
         feedback(true)
-        t('条目.跳转位置', {
-          subjectId: $.subjectId,
-          component
-        })
-      }
-
-      // ref 已注册不代表完成布局, 取不到锚点或长列表时直接放弃, 避免 measure 到未布局的值
-      const head = blockRefs.current[TITLE_HEAD]
-      const target = blockRefs.current[name]
-      if (!head || !target || !scrollViewRef.current) return
-
-      if (IOS) {
-        head.measure((_x: number, _y: number, _w: number, h: number) => {
-          target.measure((_x: number, y: number) => {
-            scrollViewRef.current.scrollToOffset({
-              offset: y + h - HEADER_HEIGHT,
-              animated: true
-            })
-            callback()
-          })
-        })
-        return
-      }
-
-      if (WEB) {
-        target.measureLayout(head, (_x: number, y: number) => {
-          scrollToTop(y + 128)
-          callback()
-        })
-        return
-      }
-
-      target.measureLayout(
-        findNodeHandle(scrollViewRef.current.getInnerRef()),
-        (_x: number, y: number) => {
-          scrollViewRef.current.scrollToOffset({
-            offset: y - HEADER_HEIGHT,
-            animated: true
-          })
-          callback()
-        }
-      )
-    },
-    [$, blockRefs, scrollViewRef]
-  )
-
-  /** 子组件可以调用此方法定位到指定子组件块 */
-  const handleScrollTo = useCallback<HandleScrollTo>(
-    (component: string) => {
-      try {
-        // 单行本 (10) => 单行本
-        const name = component.split('(')[0].trim()
-        if (!scrollViewRef.current) return
-
-        if (blockRefs.current[name]) {
-          doScrollTo(name, component)
-          return
-        }
-
-        // ref 不存在, 可能延迟区块还没放行, 直接全部放行后等 ref 注册完成再滚动
-        info('加载板块中，马上跳转...')
-        if ($.state.deferredCount < BottomEls.length) {
-          $.setState({ deferredCount: BottomEls.length })
-        }
-
-        let retried = false
-        const tryScroll = () => {
-          if (blockRefs.current[name]) {
-            doScrollTo(name, component)
-          } else if (!retried) {
-            retried = true
-            timers.after(1500, tryScroll)
-          }
-        }
-        timers.after(800, tryScroll)
+        t('条目.跳转位置', { subjectId: $.subjectId, component })
       } catch {}
-    },
-    [$, doScrollTo, blockRefs, timers, scrollViewRef]
-  )
+    }
 
-  /** 滚动到顶 */
-  const handleScrollToTop = useCallback<HandleScrollToTop>(() => {
-    if (!scrollViewRef.current) return
+    request.measuring = true
+    try {
+      if (IOS) {
+        head.measure((_x, _y, _w, height) => {
+          if (!valid()) return
+          target.measure((_x, y) => scroll(y + height - HEADER_HEIGHT))
+        })
+      } else if (WEB) {
+        target.measureLayout(head, (_x, y) => scroll(y + 128))
+      } else {
+        const container = findNodeHandle(list.getInnerRef?.())
+        if (container == null) return
+        target.measureLayout(container, (_x, y) => scroll(y - HEADER_HEIGHT))
+      }
+    } catch {
+      cancelScroll()
+    }
+  })
 
+  const handleForwardRef = useStableFn((ref: ListViewScrollMethods | null) => {
+    if (listRef.current && listRef.current !== ref) cancelScroll()
+    listRef.current = ref
+    if (ref) resumeScroll()
+  })
+
+  const handleBlockRef = useStableFn((ref: ViewInstance | null, name: string) => {
+    if (ref) {
+      anchors.current[name] = ref
+      if (name === TITLE_HEAD || pending.current?.name === name) resumeScroll()
+    } else {
+      delete anchors.current[name]
+      if (name === TITLE_HEAD || pending.current?.name === name) cancelScroll()
+    }
+  })
+
+  const handleScrollTo = useStableFn((component: string) => {
+    cancelScroll()
+    const name = component.split('(')[0].trim()
+    if (name === TITLE_COMMENT && !$.showComment[1]) return
+    pending.current = { name, component, measuring: false }
+    timers.after(2300, cancelScroll, 'location')
+    const count = blockCount(name)
+    if (count > $.state.deferredCount) $.setState({ deferredCount: count })
+    resumeScroll()
+  })
+
+  const handleScrollIntoViewIfNeeded = useStableFn((y: number) => {
+    cancelScroll()
+    try {
+      listRef.current?.scrollToOffset?.({ animated: true, offset: y + $.onScrollY })
+    } catch {}
+  })
+
+  const handleScrollToTop = useStableFn(() => {
+    cancelScroll()
+    if (!listRef.current) return
     feedback()
-    scrollViewRef.current.scrollToOffset({
-      offset: 0,
-      animated: true
-    })
-  }, [scrollViewRef])
+    listRef.current.scrollToOffset?.({ offset: 0, animated: true })
+  })
 
   return {
-    /** 滚动到指定 y 轴坐标 */
+    cancelScroll,
+    resumeScroll,
+    handleForwardRef,
+    handleBlockRef,
     handleScrollIntoViewIfNeeded,
-
-    /** 滚动到指定区块 */
     handleScrollTo,
-
-    /** 滚动到顶 */
     handleScrollToTop
   }
 }

@@ -8,6 +8,7 @@ import { Suspense } from 'react'
 import { observer } from 'mobx-react'
 import { Component } from '@components'
 import { useStore } from '@stores'
+import { cnjp } from '@utils'
 import { TITLE_CATALOG } from '../../ds'
 import BlockAnchor from '../block-anchor'
 import Split from '../split'
@@ -18,7 +19,7 @@ import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function CatalogWrap({ onBlockRef }: Props) {
-  const { $ } = useStore<Ctx>()
+  const { $, navigation } = useStore<Ctx>()
 
   if (!$.showCalalog[1]) return null
 
@@ -27,9 +28,12 @@ function CatalogWrap({ onBlockRef }: Props) {
       <Component id='screen-subject-catalog'>
         <BlockAnchor title={TITLE_CATALOG} onBlockRef={onBlockRef} />
         <Catalog
+          navigation={navigation}
+          subjectId={$.subjectId}
           styles={memoStyles()}
           showCatalog={$.showCalalog[0]}
           catalog={$.filterCatalog}
+          name={cnjp($.cn, $.jp)}
         />
         <Split />
       </Component>

@@ -12,9 +12,11 @@ import { _ } from '@stores'
 import { stl } from '@utils'
 import { memo } from '@utils/decorators'
 import { t } from '@utils/fetch'
+import { useStableFn } from '@utils/hooks'
 import { TITLE_RELATIONS } from '../../ds'
 import BlockTitle from '../block-title'
-import IconRelation from '../icon/relation'
+import IconMore from '../icon/more'
+import { openRelation } from '../icon/relation'
 import { COMPONENT_MAIN, COVER_HEIGHT, COVER_WIDTH, DEFAULT_PROPS } from './ds'
 import { styles } from './styles'
 
@@ -27,11 +29,15 @@ const Relations = memo(
     showRelations = true,
     subjectId = 0,
     relations,
+    name,
     typeCn = '' as SubjectTypeCn
   }) => {
+    const handleMore = useStableFn(() => {
+      openRelation({ navigation, subjectId, name, title: TITLE_RELATIONS, list: relations })
+    })
     const elRight = useMemo(
-      () => (showRelations ? <IconRelation title='关联' list={relations} /> : null),
-      [relations, showRelations]
+      () => (showRelations ? <IconMore onMore={handleMore} /> : null),
+      [handleMore, showRelations]
     )
 
     const handleNavigate = useCallback(
@@ -76,6 +82,7 @@ const Relations = memo(
               relationTypeCn={typeCn}
               initialRenderNums={_.device(Math.floor(_.window.contentWidth / COVER_WIDTH) + 1, 6)}
               ellipsizeMode='middle'
+              onMore={handleMore}
               onPress={handleNavigate}
             />
             <Heatmap id='条目.跳转' from='关联条目' />

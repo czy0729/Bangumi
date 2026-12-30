@@ -20,5 +20,6 @@ export const DEFAULT_PROPS = {
   navigation: {} as Navigation,
   showStaff: true as boolean,
   subjectId: 0 as $['subjectId'],
-  staff: [] as $['staff']
+  staff: [] as $['staff'],
+  subjectName: ''
 }

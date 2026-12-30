@@ -249,10 +249,17 @@ export default class Ui extends Fetch {
 
   onScrollY = 0
 
+  protected crossedHalf = false
+  protected onHalfScreen?: () => void
+
   /** 滑动回调 */
   onScroll = (e: ScrollEvent) => {
     const { y } = e.nativeEvent.contentOffset
     this.onScrollY = y
+    if (!this.crossedHalf && y >= _.window.height / 2) {
+      this.crossedHalf = true
+      this.onHalfScreen?.()
+    }
     this.updateVisibleBottom(e)
 
     // 关闭吐槽区可能展开的回复表情选择弹出层

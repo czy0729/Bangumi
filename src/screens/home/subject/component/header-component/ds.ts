@@ -26,6 +26,21 @@ import Tags from '../tags'
 import Thumbs from '../thumbs'
 import Topic from '../topic'
 import TrackComment from '../track-comment'
+import {
+  TITLE_ANITABI,
+  TITLE_BLOG,
+  TITLE_CATALOG,
+  TITLE_CHARACTER,
+  TITLE_COMIC,
+  TITLE_COMMENT,
+  TITLE_GAME,
+  TITLE_LIKE,
+  TITLE_RATING,
+  TITLE_RECENT,
+  TITLE_RELATIONS,
+  TITLE_STAFF,
+  TITLE_TOPIC
+} from '../../ds'
 
 /**
  * 顶部区块 (按渲染顺序)
@@ -42,19 +57,23 @@ export const TopEls = [
   { el: Info, defer: true }
 ] as const
 
-export const BottomEls = [
-  Game,
-  Rating,
-  Character,
-  Staff,
-  Anitabi,
-  Comic,
-  Relations,
-  Catalog,
-  Like,
-  Blog,
-  Topic,
-  Recent,
-  Comment,
-  TrackComment
+const blocks = [
+  [TITLE_GAME, Game],
+  [TITLE_RATING, Rating],
+  [TITLE_CHARACTER, Character],
+  [TITLE_STAFF, Staff],
+  [TITLE_ANITABI, Anitabi],
+  [TITLE_COMIC, Comic],
+  [TITLE_RELATIONS, Relations],
+  [TITLE_CATALOG, Catalog],
+  [TITLE_LIKE, Like],
+  [TITLE_BLOG, Blog],
+  [TITLE_TOPIC, Topic],
+  [TITLE_RECENT, Recent],
+  [TITLE_COMMENT, Comment],
+  ['', TrackComment]
 ] as const
+
+export const BottomEls = blocks.map(([, el]) => el)
+
+export const blockCount = (name: string) => blocks.findIndex(([title]) => title === name) + 1

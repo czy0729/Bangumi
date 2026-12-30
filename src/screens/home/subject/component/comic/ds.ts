@@ -23,5 +23,6 @@ export const COVER_HEIGHT = COVER_WIDTH * 1.4
 export const DEFAULT_PROPS = {
   navigation: {} as Navigation,
   subjectId: 0 as $['subjectId'],
-  comic: [] as $['comic']
+  comic: [] as $['comic'],
+  name: ''
 }

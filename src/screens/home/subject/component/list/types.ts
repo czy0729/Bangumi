@@ -13,6 +13,9 @@ export type Props = {
   /** 滚动到指定 y 轴坐标 */
   onScrollIntoViewIfNeeded: HandleScrollIntoViewIfNeeded
 
+  /** 手动拖动时取消定位 */
+  onScrollBeginDrag: () => void
+
   /** 收集区块锚点 ref */
   onBlockRef: HandleBlockRef
 }

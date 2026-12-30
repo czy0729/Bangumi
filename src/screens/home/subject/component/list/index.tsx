@@ -21,7 +21,7 @@ import { refreshControlProps } from './ds'
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
-function List({ forwardRef, onScrollIntoViewIfNeeded, onBlockRef }: Props) {
+function List({ forwardRef, onScrollIntoViewIfNeeded, onBlockRef, onScrollBeginDrag }: Props) {
   const { $ } = useStore<Ctx>()
 
   const elHeader = useMemo(
@@ -62,6 +62,7 @@ function List({ forwardRef, onScrollIntoViewIfNeeded, onBlockRef }: Props) {
       renderItem={renderItem}
       footerEmptyDataComponent={elFooterEmpty}
       onScroll={$.onScroll}
+      onScrollBeginDrag={onScrollBeginDrag}
       onHeaderRefresh={$.onHeaderRefresh}
       onFooterRefresh={$.fetchSubjectComments}
     />

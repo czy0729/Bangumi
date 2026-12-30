@@ -24,6 +24,7 @@ function Subject(props: NavigationProps) {
     id,
     $,
     handleForwardRef,
+    cancelScroll,
     handleBlockRef,
     handleScrollIntoViewIfNeeded,
     handleScrollTo,
@@ -37,6 +38,7 @@ function Subject(props: NavigationProps) {
           {IOS && <Bg />}
           <List
             forwardRef={handleForwardRef}
+            onScrollBeginDrag={cancelScroll}
             onScrollIntoViewIfNeeded={handleScrollIntoViewIfNeeded}
             onBlockRef={handleBlockRef}
           />

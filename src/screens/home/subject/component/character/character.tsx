@@ -14,7 +14,7 @@ import { t } from '@utils/fetch'
 import { useStableFn } from '@utils/hooks'
 import { FROZEN_OBJECT, HOST_BGM_STATIC } from '@constants'
 import { TITLE_CHARACTER } from '../../ds'
-import IconCharacter from '../icon/character'
+import IconMore from '../icon/more'
 import BlockTitle from '../block-title'
 import { getSortValue } from './utils'
 import { COMPONENT_MAIN, DEFAULT_PROPS } from './ds'
@@ -51,7 +51,14 @@ const Character = memo(
       [crt]
     )
 
-    const elRight = useMemo(() => (showCharacter ? <IconCharacter /> : null), [showCharacter])
+    const handleMore = useStableFn(() => {
+      navigation.push('Characters', { subjectId, name: subjectName })
+      t('条目.跳转', { to: 'Characters', from: TITLE_CHARACTER, subjectId })
+    })
+    const elRight = useMemo(
+      () => (showCharacter ? <IconMore onMore={handleMore} /> : null),
+      [handleMore, showCharacter]
+    )
 
     const handleNavigate = useStableFn(({ id, name, nameJP, _image }: Crt) => {
       navigation.push('Mono', {
@@ -104,6 +111,7 @@ const Character = memo(
               counts={crtCounts}
               typeCn='角色'
               initialRenderNums={_.device(Math.floor(_.window.contentWidth / 56) + 1, 8)}
+              onMore={handleMore}
               onPress={handleNavigate}
               onSubPress={handleSubPress}
             />

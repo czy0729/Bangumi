@@ -7,6 +7,7 @@
 import { rc } from '@utils/dev'
 import { COMPONENT as PARENT } from '../ds'
 
+import type { Navigation } from '@types'
 import type { Ctx } from '../../types'
 import type { memoStyles } from './styles'
 
@@ -17,7 +18,10 @@ export const COMPONENT = rc(PARENT, 'Catalog')
 export const COMPONENT_MAIN = rc(COMPONENT)
 
 export const DEFAULT_PROPS = {
+  navigation: {} as Navigation,
+  subjectId: 0 as $['subjectId'],
   styles: {} as ReturnType<typeof memoStyles>,
   showCatalog: true as boolean,
-  catalog: [] as $['catalog']
+  catalog: [] as $['catalog'],
+  name: ''
 }

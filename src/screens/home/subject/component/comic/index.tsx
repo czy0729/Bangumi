@@ -8,6 +8,7 @@ import { Suspense } from 'react'
 import { observer } from 'mobx-react'
 import { Component } from '@components'
 import { useStore } from '@stores'
+import { cnjp } from '@utils'
 import { TITLE_COMIC } from '../../ds'
 import BlockAnchor from '../block-anchor'
 import Split from '../split'
@@ -26,7 +27,12 @@ function ComicWrap({ onBlockRef }: Props) {
       <Component id='screen-subject-comic'>
         <BlockAnchor title={TITLE_COMIC} onBlockRef={onBlockRef} />
 
-        <Comic navigation={navigation} subjectId={$.subjectId} comic={$.comic} />
+        <Comic
+          navigation={navigation}
+          subjectId={$.subjectId}
+          comic={$.comic}
+          name={cnjp($.cn, $.jp)}
+        />
 
         <Split />
       </Component>

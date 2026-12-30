@@ -14,7 +14,7 @@ import { t } from '@utils/fetch'
 import { useStableFn } from '@utils/hooks'
 import { TITLE_STAFF } from '../../ds'
 import BlockTitle from '../block-title'
-import IconStaff from '../icon/staff'
+import IconMore from '../icon/more'
 import { removeDuplicateItemsById } from './utils'
 import { COMPONENT_MAIN, DEFAULT_PROPS } from './ds'
 import { styles } from './styles'
@@ -22,8 +22,15 @@ import { styles } from './styles'
 import type { Staff as StaffType } from '../../types'
 
 const Staff = memo(
-  ({ navigation, showStaff = true, subjectId = 0, staff }) => {
-    const elRight = useMemo(() => (showStaff ? <IconStaff /> : null), [showStaff])
+  ({ navigation, showStaff = true, subjectId = 0, staff, subjectName }) => {
+    const handleMore = useStableFn(() => {
+      navigation.push('Persons', { subjectId, name: subjectName })
+      t('条目.跳转', { to: 'Persons', from: TITLE_STAFF, subjectId })
+    })
+    const elRight = useMemo(
+      () => (showStaff ? <IconMore onMore={handleMore} /> : null),
+      [handleMore, showStaff]
+    )
 
     const handleNavigate = useStableFn(({ id, name, nameJP, _image }: StaffType) => {
       navigation.push('Mono', {
@@ -60,6 +67,7 @@ const Staff = memo(
               data={removeDuplicateItemsById(staff)}
               typeCn='角色'
               initialRenderNums={_.device(Math.floor(_.window.contentWidth / 56) + 1, 8)}
+              onMore={handleMore}
               onPress={handleNavigate}
             />
             <Heatmap id='条目.跳转' from={TITLE_STAFF} />

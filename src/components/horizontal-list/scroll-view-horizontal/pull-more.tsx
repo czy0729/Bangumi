@@ -21,7 +21,7 @@ import { memoStyles, styles } from './styles'
 
 import type { PullMoreProps } from './types'
 
-const LABEL = '查\n看\n更\n多'
+const LABEL = '更\n多'
 
 function PullMore(props: PullMoreProps) {
   const { onMore: _onMore, ...scrollProps } = props

@@ -285,8 +285,9 @@ export default class Menus extends Ui {
     }
   )
 
-  /** 补拉按布局门控的扩展数据 (仅这两个板块的请求受 showXxx 门控, 其余数据常驻请求) */
+  /** 展开板块时补拉缺失数据 */
   private fetchGatedData = (key: LayoutKey) => {
+    if (key === 'showComment') this.ensureComments()
     if (key === 'showAnitabi') this.fetchAnitabi()
     if (key === 'showRating') this.fetchVIB()
   }

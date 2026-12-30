@@ -19,8 +19,10 @@ export default class Oss extends Computed {
   fetchSubjectFromOSS = async () => {
     if (this.subjectFormHTML._loaded && (this.cn || this.jp)) return
 
+    const entry = this.entry
     try {
       const data = await get<ResultData<SubjectSnapshot>>(`subject_${this.subjectId}`)
+      if (entry !== this.entry) return
 
       // 云端没有数据存在, 本地计算后上传
       if (!data) {
@@ -49,8 +51,10 @@ export default class Oss extends Computed {
     if (subjectStore.subjectComments(this.subjectId)._loaded) return
     if (this.state.comments._loaded) return
 
+    const entry = this.entry
     try {
       const data = await get<ResultData<SubjectCommentValue>>(`comments_${this.subjectId}`)
+      if (entry !== this.entry) return
 
       // 云端没有数据存在, 本地计算后上传
       if (!data) {

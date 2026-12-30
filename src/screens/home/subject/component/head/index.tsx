@@ -48,7 +48,7 @@ function Head({ onBlockRef }: Props) {
   return (
     <Component id='screen-subject-head'>
       <View
-        ref={blockRef}
+        {...blockRef}
         style={{
           paddingTop: _.r(statusBarHeight) + _.device(_.ios(2, 16), 24),
           marginTop: _.ios(_.r(statusBarHeight) + 48, -80)

@@ -8,6 +8,7 @@ import { Suspense } from 'react'
 import { observer } from 'mobx-react'
 import { Component } from '@components'
 import { useStore } from '@stores'
+import { cnjp } from '@utils'
 import { TITLE_LIKE } from '../../ds'
 import BlockAnchor from '../block-anchor'
 import Split from '../split'
@@ -32,6 +33,7 @@ function LikeWrap({ onBlockRef }: Props) {
           subjectId={$.subjectId}
           like={$.like}
           typeCn={$.type}
+          name={cnjp($.cn, $.jp)}
         />
 
         <Split />

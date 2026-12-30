@@ -25,5 +25,6 @@ export const DEFAULT_PROPS = {
   showLike: true as boolean,
   subjectId: 0 as $['subjectId'],
   like: [] as $['like'],
-  typeCn: '' as $['type']
+  typeCn: '' as $['type'],
+  name: ''
 }

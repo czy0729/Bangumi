@@ -12,9 +12,11 @@ import { _ } from '@stores'
 import { stl } from '@utils'
 import { memo } from '@utils/decorators'
 import { t } from '@utils/fetch'
+import { useStableFn } from '@utils/hooks'
 import { TITLE_LIKE } from '../../ds'
 import BlockTitle from '../block-title'
-import IconRelation from '../icon/relation'
+import IconMore from '../icon/more'
+import { openRelation } from '../icon/relation'
 import { COMPONENT_MAIN, COVER_HEIGHT, COVER_WIDTH, DEFAULT_PROPS } from './ds'
 import { styles } from './styles'
 
@@ -22,10 +24,13 @@ import type { SubjectFromHtmlLikeItem } from '@stores/subject/types'
 import type { SubjectTypeCn } from '@types'
 
 const Like = memo(
-  ({ navigation, showLike = true, subjectId = 0, like, typeCn = '' as SubjectTypeCn }) => {
+  ({ navigation, showLike = true, subjectId = 0, like, typeCn = '' as SubjectTypeCn, name }) => {
+    const handleMore = useStableFn(() => {
+      openRelation({ navigation, subjectId, name, title: '猜你喜欢', list: like })
+    })
     const elRight = useMemo(
-      () => (showLike ? <IconRelation title='猜你喜欢' list={like} /> : null),
-      [like, showLike]
+      () => (showLike ? <IconMore onMore={handleMore} /> : null),
+      [handleMore, showLike]
     )
 
     const handleNavigate = useCallback(
@@ -68,6 +73,7 @@ const Like = memo(
               height={COVER_HEIGHT}
               typeCn={typeCn}
               initialRenderNums={_.device(Math.floor(_.window.contentWidth / COVER_WIDTH) + 1, 6)}
+              onMore={handleMore}
               onPress={handleNavigate}
             />
             <Heatmap id='条目.跳转' from={TITLE_LIKE} />

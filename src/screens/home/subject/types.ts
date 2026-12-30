@@ -41,7 +41,14 @@ export type Ctx = WithNavigation<{
 export type Params = GetRouteParams<RouteSubject>
 
 /** 收集长列表的 ref */
-export type HandleForwardRef = (ref: ListViewScrollMethods) => void
+export type HandleForwardRef = (ref: ListViewScrollMethods | null) => void
+
+/** 当前待定位的板块 */
+export type PendingScroll = {
+  name: string
+  component: string
+  measuring: boolean
+}
 
 /** 收集子组件的 ref (卸载时为 null) */
 export type HandleBlockRef = (ref: ViewInstance | null, componentName: string) => void

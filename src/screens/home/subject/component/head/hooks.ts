@@ -11,15 +11,15 @@ import { systemStore } from '@stores'
 import { copy } from '@utils'
 import { t } from '@utils/fetch'
 import { useInsets } from '@utils/hooks'
+import { useBlockAnchor } from '../block-anchor/hooks'
 import { TITLE_HEAD } from '../../ds'
 import { getTitleMetrics } from './utils'
 
-import type { ViewInstance } from '@types'
 import type { Ctx, HandleBlockRef } from '../../types'
 
 /** 区块锚点 ref */
 export function useHeadRef(onBlockRef: HandleBlockRef) {
-  return useCallback((ref: ViewInstance | null) => onBlockRef(ref, TITLE_HEAD), [onBlockRef])
+  return useBlockAnchor(TITLE_HEAD, onBlockRef)
 }
 
 /** 复制标题并埋点 */

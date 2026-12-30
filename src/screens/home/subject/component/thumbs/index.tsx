@@ -19,13 +19,14 @@ import {
 import { InView, PreventTouchPlaceholder } from '@_'
 import { _, useStore } from '@stores'
 import { findSubjectCn, openSearch, stl } from '@utils'
+import { t } from '@utils/fetch'
 import { useStableFn } from '@utils/hooks'
 import { HOST_DB_REFERER } from '@constants'
 import { TITLE_THUMBS } from '../../ds'
 import BlockAnchor from '../block-anchor'
 import BlockTitle from '../block-title'
+import IconMore from '../icon/more'
 import IconPic from '../icon/pic'
-import IconPreview from '../icon/preview'
 import IconThumbsRefresh from '../icon/refresh'
 import Split from '../split'
 import Preview from './preview'
@@ -38,7 +39,7 @@ import type { Ctx } from '../../types'
 import type { Props } from './types'
 
 function Thumbs({ onBlockRef }: Props) {
-  const { $ } = useStore<Ctx>()
+  const { $, navigation } = useStore<Ctx>()
 
   const [scrolled, setScrolled] = useState(false)
 
@@ -46,6 +47,18 @@ function Thumbs({ onBlockRef }: Props) {
     if (!scrolled) setScrolled(true)
   }, [scrolled])
   const handleOpenSearch = useStableFn(() => openSearch($.thumbsReferenceUrl))
+  const handleMore = useStableFn(() => {
+    if ($.thumbsReference !== HOST_DB_REFERER) return
+    navigation.push('Preview', {
+      subjectId: $.subjectId,
+      cn: $.cn,
+      jp: $.jp,
+      year: $.year,
+      _images: JSON.stringify($.thumbsData || []),
+      _headers: JSON.stringify($.state.epsThumbsHeader || {})
+    })
+    t('条目.跳转', { to: 'Preview', from: '预览', subjectId: $.subjectId })
+  })
 
   if (!$.showThumbs[1]) {
     return (
@@ -62,9 +75,10 @@ function Thumbs({ onBlockRef }: Props) {
   const { thumbsData, thumbsList, thumbsReference, thumbsTitle } = $
 
   // 右侧按钮
+  const showMore = showThumbs && thumbsReference === HOST_DB_REFERER
   let elRight: ReactNode
-  if (showThumbs && thumbsReference === HOST_DB_REFERER) {
-    elRight = <IconPreview data={thumbsData} headers={epsThumbsHeader} />
+  if (showMore) {
+    elRight = <IconMore onMore={handleMore} />
   } else {
     elRight = null
   }
@@ -98,6 +112,7 @@ function Thumbs({ onBlockRef }: Props) {
             style={styles.scroll}
             contentContainerStyle={_.container.wind}
             onScroll={scrolled ? undefined : handleScroll}
+            onMore={showMore ? handleMore : undefined}
           >
             {prioritizeByKeywords(videos, [
               $.artist,
