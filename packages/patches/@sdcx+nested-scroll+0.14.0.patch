@@ -1,0 +1,79 @@
+diff --git a/node_modules/@sdcx/nested-scroll/android/src/main/java/com/reactnative/nestedscroll/NestedScrollFlingHelper.java b/node_modules/@sdcx/nested-scroll/android/src/main/java/com/reactnative/nestedscroll/NestedScrollFlingHelper.java
+--- a/node_modules/@sdcx/nested-scroll/android/src/main/java/com/reactnative/nestedscroll/NestedScrollFlingHelper.java
++++ b/node_modules/@sdcx/nested-scroll/android/src/main/java/com/reactnative/nestedscroll/NestedScrollFlingHelper.java
+@@ -102,7 +102,7 @@
+         return unconsumed;
+     }
+ 
+-    private void abortAnimatedScroll() {
++    void abortAnimatedScroll() {
+         mScroller.abortAnimation();
+     }
+ 
+diff --git a/node_modules/@sdcx/nested-scroll/android/src/main/java/com/reactnative/nestedscroll/NestedScrollView.java b/node_modules/@sdcx/nested-scroll/android/src/main/java/com/reactnative/nestedscroll/NestedScrollView.java
+--- a/node_modules/@sdcx/nested-scroll/android/src/main/java/com/reactnative/nestedscroll/NestedScrollView.java
++++ b/node_modules/@sdcx/nested-scroll/android/src/main/java/com/reactnative/nestedscroll/NestedScrollView.java
+@@ -91,6 +91,11 @@
+         );
+     }
+ 
++    void scrollHeaderTo(int y) {
++        mFlingHelper.abortAnimatedScroll();
++        smoothScrollTo(0, y);
++    }
++
+     void notifyStickyHeightChanged() {
+         if (isLaidOut() && !isInLayout()) {
+             fitStickyHeightIfNeeded();
+diff --git a/node_modules/@sdcx/nested-scroll/android/src/main/java/com/reactnative/nestedscroll/NestedScrollViewHeader.java b/node_modules/@sdcx/nested-scroll/android/src/main/java/com/reactnative/nestedscroll/NestedScrollViewHeader.java
+--- a/node_modules/@sdcx/nested-scroll/android/src/main/java/com/reactnative/nestedscroll/NestedScrollViewHeader.java
++++ b/node_modules/@sdcx/nested-scroll/android/src/main/java/com/reactnative/nestedscroll/NestedScrollViewHeader.java
+@@ -68,6 +68,12 @@
+         return 0;
+     }
+ 
++    void setCollapsed(boolean collapsed) {
++        NestedScrollView parent = getParentNestedScrollView();
++        if (parent != null) {
++            parent.scrollHeaderTo(collapsed ? getHeight() - getStickyHeight() : 0);
++        }
++    }
+ 
+     private void notifyStickyHeightChanged() {
+         NestedScrollView nestedScrollView = getParentNestedScrollView();
+diff --git a/node_modules/@sdcx/nested-scroll/android/src/main/java/com/reactnative/nestedscroll/NestedScrollViewHeaderManager.java b/node_modules/@sdcx/nested-scroll/android/src/main/java/com/reactnative/nestedscroll/NestedScrollViewHeaderManager.java
+--- a/node_modules/@sdcx/nested-scroll/android/src/main/java/com/reactnative/nestedscroll/NestedScrollViewHeaderManager.java
++++ b/node_modules/@sdcx/nested-scroll/android/src/main/java/com/reactnative/nestedscroll/NestedScrollViewHeaderManager.java
+@@ -4,6 +4,7 @@
+ import androidx.annotation.Nullable;
+ import androidx.core.widget.NestedScrollView;
+ 
++import com.facebook.react.bridge.ReadableArray;
+ import com.facebook.react.common.MapBuilder;
+ import com.facebook.react.uimanager.PixelUtil;
+ import com.facebook.react.uimanager.ThemedReactContext;
+@@ -16,6 +17,24 @@
+ import java.util.Map;
+ 
+ public class NestedScrollViewHeaderManager extends ReactViewManager {
++    private static final int SET_COLLAPSED = 3;
++
++    @Override
++    public Map<String, Integer> getCommandsMap() {
++        Map<String, Integer> commands = new java.util.HashMap<>(super.getCommandsMap());
++        commands.put("setCollapsed", SET_COLLAPSED);
++        return commands;
++    }
++
++    @Override
++    public void receiveCommand(ReactViewGroup view, int commandId, @Nullable ReadableArray args) {
++        if (commandId == SET_COLLAPSED && args != null && args.size() > 0) {
++            ((NestedScrollViewHeader) view).setCollapsed(args.getBoolean(0));
++            return;
++        }
++        super.receiveCommand(view, commandId, args);
++    }
++
+     public final static String REACT_CLASS = "NestedScrollViewHeader";
+ 
+     @NonNull

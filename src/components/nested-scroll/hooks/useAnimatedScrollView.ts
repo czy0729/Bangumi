@@ -2,65 +2,67 @@
  * @Author: czy0729
  * @Date: 2023-12-27 15:45:31
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-03-14 17:38:25
+ * @Last Modified time: 2026-12-31 10:00:00
+ *
+ * Android 原生头部滚动与吸顶状态
  */
-import { useEffect, useRef, useState } from 'react'
-import { Animated } from 'react-native'
-import { USE_NATIVE_DRIVER } from '@constants'
+import { useImperativeHandle, useRef, useState } from 'react'
+import { UIManager } from 'react-native'
+import {
+  useAnimatedReaction,
+  useDerivedValue,
+  useEvent,
+  useSharedValue
+} from 'react-native-reanimated'
+import { useStableFn } from '@utils/hooks'
+import { scheduleOnRN } from '@utils/worklets'
+import { getCollapseProgress } from '../utils'
 
-/**
- * @fork https://github.com/kanelloc/react-native-animated-header-scroll-view/blob/main/src/hooks/useAnimateScrollView.ts
- * */
-export const useAnimateScrollView = (
-  imageHeight: number,
-  stickyHeight: number,
-  disableScale?: boolean
-) => {
-  const scroll = useRef(new Animated.Value(0)).current
-  const [isFixed, setIsFixed] = useState(false)
+import type { LayoutChangeEvent } from 'react-native'
+import type { NestedScrollEvent } from '@sdcx/nested-scroll'
+import type { HeaderRef } from '../nested-scroll-parallax-header/types'
 
-  // 监听滚动值，当超过阈值时触发状态更新
-  useEffect(() => {
-    const listenerId = scroll.addListener(({ value }) => {
-      const threshold = imageHeight - stickyHeight
-      const shouldBeFixed = value >= threshold
-
-      // 仅在状态改变时触发更新，避免无效渲染
-      if (shouldBeFixed !== isFixed) {
-        setIsFixed(shouldBeFixed)
+export function useAnimateScrollView(stickyHeight: number, headerRef?: HeaderRef) {
+  const tag = useRef(0)
+  const [fixed, setFixed] = useState(false)
+  const scroll = useSharedValue(0)
+  const height = useSharedValue(0)
+  const onLayout = useStableFn(({ nativeEvent }: LayoutChangeEvent) => {
+    if ('target' in nativeEvent && typeof nativeEvent.target === 'number') {
+      tag.current = nativeEvent.target
+    }
+    height.value = nativeEvent.layout.height
+  })
+  const onScroll = useEvent<NestedScrollEvent>(
+    event => {
+      'worklet'
+      scroll.value = (event as unknown as { contentOffset: { y: number } }).contentOffset.y
+    },
+    ['onScroll']
+  )
+  const progress = useDerivedValue(() =>
+    getCollapseProgress(scroll.value, height.value, stickyHeight)
+  )
+  useAnimatedReaction(
+    () => progress.value === 1,
+    (next, previous) => {
+      if (next !== (previous ?? false)) scheduleOnRN(setFixed, next)
+    }
+  )
+  useImperativeHandle(
+    headerRef,
+    () => (collapsed: boolean) => {
+      const config = UIManager.getViewManagerConfig('NestedScrollViewHeader') as
+        | { Commands?: { setCollapsed?: number } }
+        | null
+        | undefined
+      const command = config?.Commands?.setCollapsed
+      if (tag.current && command != null) {
+        UIManager.dispatchViewManagerCommand(tag.current, command, [collapsed])
       }
-    })
-    return () => scroll.removeListener(listenerId)
-  }, [scroll, imageHeight, stickyHeight, isFixed])
+    },
+    []
+  )
 
-  const scale = scroll.interpolate({
-    inputRange: [-imageHeight, 0, imageHeight],
-    outputRange: [2.5, 1, 0.85],
-    extrapolate: 'clamp'
-  })
-
-  const translateYDown = scroll.interpolate({
-    inputRange: [-imageHeight, 0, imageHeight],
-    outputRange: [-imageHeight * 0.6, 0, imageHeight * 0.5],
-    extrapolate: 'clamp'
-  })
-
-  const translateYUp = scroll.interpolate({
-    inputRange: [-imageHeight, 0, imageHeight],
-    outputRange: [imageHeight * 0.3, 0, 0],
-    extrapolate: 'clamp'
-  })
-
-  const onScroll = Animated.event([{ nativeEvent: { contentOffset: { y: scroll } } }], {
-    useNativeDriver: USE_NATIVE_DRIVER
-  })
-
-  return [
-    scroll,
-    onScroll,
-    disableScale ? 1 : scale,
-    disableScale ? 0 : translateYDown,
-    disableScale ? 0 : translateYUp,
-    isFixed
-  ] as const
+  return { scroll, progress, fixed, onLayout, onScroll }
 }

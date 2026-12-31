@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2023-04-04 06:26:51
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-11-12 02:51:15
+ * @Last Modified time: 2026-12-31 10:00:00
  */
 import { _, collectionStore, uiStore } from '@stores'
 import { debounce, feedback, updateVisibleBottom } from '@utils'
@@ -14,6 +14,7 @@ import Fetch from './fetch'
 import { NAMESPACE } from './ds'
 
 import type { ScrollToIndex, ScrollToOffset } from '@components'
+import type { ScrollHeader } from '@components/nested-scroll/nested-scroll-parallax-header/types'
 import type {
   CollectionsOrder,
   CollectionsOrderCn,
@@ -34,6 +35,21 @@ export default class Action extends Fetch {
   /** 页面滚动容器提供的吸顶距离 */
   collapseRange?: number
 
+  /** 嵌套滚动的外层头部定位 */
+  scrollHeader?: ScrollHeader
+
+  forwardHeaderRef = (scroll: ScrollHeader | null) => {
+    this.scrollHeader = scroll ?? undefined
+  }
+
+  private scrollToToolbar(page: number, fallback: number) {
+    this.scrollHeader?.(true)
+    this.scrollToOffset[page]?.({
+      offset: this.scrollHeader ? 0 : this.collapseRange ?? fallback,
+      animated: true
+    })
+  }
+
   /** 收集 ListView.scrollToIndex 引用 */
   forwardRef = (
     ref: {
@@ -50,16 +66,21 @@ export default class Action extends Fetch {
   onRefreshThenScrollTop = () => {
     try {
       const { page } = this.state
-      if (typeof this.scrollToIndex[page] === 'function') {
+      if (this.scrollHeader || typeof this.scrollToIndex[page] === 'function') {
         t('其他.刷新到顶', {
           screen: 'User'
         })
 
-        this.scrollToIndex[page]({
-          animated: true,
-          index: 0,
-          viewOffset: 8000
-        })
+        if (this.scrollHeader) {
+          this.scrollHeader(false)
+          this.scrollToOffset[page]?.({ offset: 0, animated: true })
+        } else {
+          this.scrollToIndex[page]({
+            animated: true,
+            index: 0,
+            viewOffset: 8000
+          })
+        }
         setTimeout(() => {
           feedback()
         }, 400)
@@ -187,12 +208,11 @@ export default class Action extends Fetch {
         filter: ''
       })
 
+      const { page } = this.state
       setTimeout(() => {
-        const { page } = this.state
-        this.scrollToOffset[page]?.({
-          offset: this.collapseRange ?? this.fixedHeight,
-          animated: true
-        })
+        if (page === this.state.page && this.state.showFilter) {
+          this.scrollToToolbar(page, this.fixedHeight)
+        }
       }, 0)
     } else {
       this.setState({
@@ -280,10 +300,7 @@ export default class Action extends Fetch {
     this.save()
 
     try {
-      this.scrollToOffset[page]({
-        offset: this.collapseRange ?? _.parallaxImageHeight - 100,
-        animated: true
-      })
+      this.scrollToToolbar(page, _.parallaxImageHeight - 100)
     } catch {}
     this.fetchUserCollectionsNormal(next)
   }

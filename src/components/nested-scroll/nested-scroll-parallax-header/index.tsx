@@ -2,11 +2,12 @@
  * @Author: czy0729
  * @Date: 2023-12-27 15:25:51
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-23 08:30:28
+ * @Last Modified time: 2026-12-31 10:00:00
  */
-import React, { useCallback, useMemo } from 'react'
+import React, { useMemo } from 'react'
 import { Animated, View } from 'react-native'
 import PagerView from 'react-native-pager-view'
+import Reanimated from 'react-native-reanimated'
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
 import { NestedScrollView, NestedScrollViewHeader } from '@sdcx/nested-scroll'
@@ -22,11 +23,11 @@ import ParallaxHeader from '../parallax-header'
 import TabBar from '../tab-bar'
 import { styles } from './styles'
 
-import type { NestedScrollEvent } from '@sdcx/nested-scroll'
 import type { Props as NestedScrollParallaxHeaderProps } from './types'
 export type { NestedScrollParallaxHeaderProps }
 
 const AnimatedPagerView = Animated.createAnimatedComponent<typeof PagerView>(PagerView)
+const AnimatedHeader = Reanimated.createAnimatedComponent(NestedScrollViewHeader)
 
 export const NestedScrollParallaxHeader = observer(
   ({
@@ -37,6 +38,7 @@ export const NestedScrollParallaxHeader = observer(
     blurRadius,
     lazyDistance = Infinity,
     stickyHeight = TABS_HEADER_HEIGHT,
+    headerRef,
     spacing,
     tabStyle,
     tabBarLocalKey,
@@ -49,12 +51,11 @@ export const NestedScrollParallaxHeader = observer(
     onIndexChange,
     children
   }: NestedScrollParallaxHeaderProps) => {
-    const [scroll, , scale, translateYDown, translateYUp, fixed] = useAnimateScrollView(
-      imageHeight,
+    const { scroll, progress, fixed, onLayout, onScroll } = useAnimateScrollView(
       stickyHeight,
-      true
+      headerRef
     )
-
+    const headerOpacity = useAnimatedNavbar(progress)
     const {
       pagerRef,
       setPage,
@@ -73,68 +74,31 @@ export const NestedScrollParallaxHeader = observer(
 
     const keepRange = usePagerKeep({ page, isIdle, scrollRange, distance: lazyDistance })
 
-    const [headerOpacity, overflowHeaderOpacity] = useAnimatedNavbar(
-      scroll,
-      imageHeight,
-      HEADER_HEIGHT
-    )
-
-    const handleScroll = useCallback(
-      (event: NestedScrollEvent) => {
-        Animated.event([
-          {
-            nativeEvent: {
-              contentOffset: {
-                y: scroll
-              }
-            }
-          }
-        ])(event)
-      },
-      [scroll]
-    )
-
     const elNavbar = useMemo(
       () => (
         <AnimatedNavbar
           statusBarHeight={STATUS_BAR_HEIGHT}
           headerHeight={HEADER_HEIGHT}
           headerOpacity={headerOpacity}
-          overflowHeaderOpacity={overflowHeaderOpacity}
           OverflowHeaderComponent={OverflowHeaderComponent}
           TopNavbarComponent={TopNavbarComponent}
         />
       ),
-      [OverflowHeaderComponent, TopNavbarComponent, headerOpacity, overflowHeaderOpacity]
+      [OverflowHeaderComponent, TopNavbarComponent, headerOpacity]
     )
 
     const elParallaxHeader = useMemo(
       () => (
         <ParallaxHeader
-          topBarHeight={HEADER_HEIGHT}
-          height={imageHeight}
+          imageHeight={imageHeight}
           imageSource={imageSource}
           blurRadius={blurRadius}
-          scale={scale}
-          translateYDown={translateYDown}
-          translateYUp={translateYUp}
           headerOpacity={headerOpacity}
-          overflowHeaderOpacity={overflowHeaderOpacity}
         >
           {HeaderComponent}
         </ParallaxHeader>
       ),
-      [
-        HeaderComponent,
-        blurRadius,
-        headerOpacity,
-        imageHeight,
-        imageSource,
-        overflowHeaderOpacity,
-        scale,
-        translateYDown,
-        translateYUp
-      ]
+      [HeaderComponent, blurRadius, headerOpacity, imageHeight, imageSource]
     )
 
     const elTabBar = useMemo(
@@ -213,10 +177,10 @@ export const NestedScrollParallaxHeader = observer(
         {elBackground}
         {elNavbar}
         <NestedScrollView bounces>
-          <NestedScrollViewHeader stickyHeight={stickyHeight} onScroll={handleScroll}>
+          <AnimatedHeader stickyHeight={stickyHeight} onLayout={onLayout} onScroll={onScroll}>
             {elParallaxHeader}
             {elTabBar}
-          </NestedScrollViewHeader>
+          </AnimatedHeader>
           {elAnimatedPagerView}
         </NestedScrollView>
       </View>

@@ -2,33 +2,14 @@
  * @Author: czy0729
  * @Date: 2023-12-27 15:44:50
  * @Last Modified by: czy0729
- * @Last Modified time: 2025-12-24 19:36:25
+ * @Last Modified time: 2026-12-31 10:00:00
+ *
+ * 吸顶前最后四分之一的导航过渡
  */
-import { useMemo } from 'react'
-import { STATUS_BAR_HEIGHT } from '@styles'
+import { useDerivedValue } from 'react-native-reanimated'
 
-import type { Animated } from 'react-native'
+import type { DerivedValue } from 'react-native-reanimated'
 
-/**
- * @fork https://github.com/kanelloc/react-native-animated-header-scroll-view/blob/main/src/hooks/useAnimateNavbar.ts
- * */
-export const useAnimatedNavbar = (
-  scroll: Animated.Value,
-  imageHeight: number,
-  headerHeight: number
-) =>
-  useMemo(() => {
-    const HEADER_HEIGHT_DIFFERENCE = imageHeight - headerHeight - STATUS_BAR_HEIGHT
-    const headerOpacity = scroll.interpolate({
-      inputRange: [0, HEADER_HEIGHT_DIFFERENCE * 0.75, HEADER_HEIGHT_DIFFERENCE],
-      outputRange: [0, 0, 1],
-      extrapolate: 'clamp'
-    })
-    const overflowHeaderOpacity = scroll.interpolate({
-      inputRange: [0, HEADER_HEIGHT_DIFFERENCE * 0.75, HEADER_HEIGHT_DIFFERENCE],
-      outputRange: [1, 1, 0],
-      extrapolate: 'clamp'
-    })
-
-    return [headerOpacity, overflowHeaderOpacity]
-  }, [headerHeight, imageHeight, scroll])
+export function useAnimatedNavbar(progress: DerivedValue<number>) {
+  return useDerivedValue(() => Math.max(0, progress.value * 4 - 3))
+}

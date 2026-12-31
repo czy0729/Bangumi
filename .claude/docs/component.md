@@ -43,6 +43,11 @@ component-name/
 - `fixed` 保留为业务状态（状态栏、按钮颜色、交互），只在跨越阈值时同步，不参与动画逐帧更新。
 - `header-v2/hooks` 的 `useHeaderScroll($)` 封装上述节奏：返回 `scrollOffset`（传 ListView）与 `transitionProgress`（传 HeaderV2），页面入口在 Web 端传 `undefined` 走原路径。
 
+## Android 嵌套滚动头部
+
+- `NestedScrollParallaxHeader` 以外层 `NestedScrollViewHeader` 的实测高度减 `stickyHeight` 作为折叠距离。背景、遮罩、用户信息和导航由 Reanimated 监听同一原生事件，`fixed` 仅在吸顶状态变化时通知 JS。
+- `headerRef` 提供外层定位方法（`true` 吸顶、`false` 展开），卸载时回传 `null`。Android 的 `@sdcx/nested-scroll` 补丁提供 `setCollapsed` 命令；旧客户端缺少命令时只定位内层列表。内层偏移从工具栏起算，不含头部折叠距离。
+
 ## Image 新旧版切换
 
 - `src/components/image-v2/active.ts` 是唯一全局入口，当前直接导出新版 `./index`；确认稳定后删除旧实现。

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2025-10-23 21:39:04
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-28 10:00:00
+ * @Last Modified time: 2026-12-31 10:00:00
  *
  * 收藏列表与平台滚动参数
  */
@@ -51,6 +51,7 @@ export type ContentProps = ListProps &
     | 'contentOffset'
     | 'progressViewOffset'
     | 'scrollsToTop'
+    | 'onLayout'
     | 'onContentSizeChange'
     | 'onScroll'
     | 'onScrollBeginDrag'
