@@ -59,14 +59,11 @@ function Images({ type, image, p3Text, p3Url, onNavigate }: Props) {
 
   // 有一次性操作很多条目很多图片的情况, 水平滚动比较合适
   return (
-    <ScrollView
-      style={styles.scrollView}
-      contentContainerStyle={styles.images}
-      horizontal
-      showMask={false}
-    >
-      {images}
-    </ScrollView>
+    <View style={styles.scrollView}>
+      <ScrollView contentContainerStyle={styles.images} horizontal>
+        {images}
+      </ScrollView>
+    </View>
   )
 }
 

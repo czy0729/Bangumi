@@ -43,6 +43,7 @@
 - 移动端居中 `Modal`：`src/config/app.ts` 的 `MODAL_FADE_PRESET` 默认 `classic`，从 1.05 回落至 1（500ms），放大至 1.05 退场（250ms），Android 前景首次入场延后 60ms，用二次缓出淡入 440ms，退场时线性淡出 190ms。退场中重开不延迟。其余透明度变化与缩放同曲线。`quick` 从 1.035 回落至 1（280ms），缩小至 0.975 退场（180ms），前景淡入 / 淡出 200 / 150ms，遮罩 200 / 180ms。两者均在首次有效布局后入场，键盘避让用 `translateY`，iOS 毛玻璃独立调强度。
 - 动作面板：`ActionSheet` 统一 `size='auto' | 'medium' | 'large'`，默认 `auto`。`auto` 首次按内容测量并锁定，最高窗口高度 80%；`medium`、`large` 固定为窗口高度的 60%、80%，展示期间内容变化不改变面板高度。搜索过滤结果使用 `auto`。设置项关联内容使用 `SettingCollapse` 原位展开，不驱动面板增高。顶部把手可拖动，内置列表回顶后继续下拉才移动面板；业务自带列表传 `scrollEnabled={false}` 和固定规格，仅把手接管拖动。保留底部「收起」入口。
 - 列表 / 状态：`ListView`、`PaginationList`、`EmptyGuide`、`Empty` / `EmptyCompact`、`Loading`、`Skeleton`、`Image`。
+- 横向遮罩：开启后，测量前默认显示右侧渐隐，测量完成后按实际滚动范围渐隐。
 - 横向列表：启用 `onMore` 的 `HorizontalList` 保留「更多」按钮。原生端滑到末尾继续左拉，竖排「查看更多」距右缘至少 `_.wind`，箭头与文字未满 60dp 时为灰色，达到阈值立即切为粉色，箭头由 ← 翻至 →，松手跳转。回拉至阈值内立即恢复灰色；取消手势或惯性触底不跳转。
 - 导航 / 切换：`TabView`、`TabBar`、`SegmentedControl`。Android 主 Tab 可在主题设置启用实验导航，使用实色分组操作与悬浮底栏。底栏按宿主安全宽度等分，热区最小 48，窄屏横滚，大字放不下时单列当前完整名称。页面保留原有尾部填充，宿主只补遮挡差额。
 - 反馈：`@utils` 的 `info` / `feedback` 与 Toast；先完成业务逻辑再打点 `t()`。

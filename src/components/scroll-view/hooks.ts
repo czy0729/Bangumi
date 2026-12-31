@@ -29,6 +29,7 @@ import type {
 export function useHorizontalMask({
   horizontal,
   showMask,
+  contentOffset,
   maskColors,
   onContentSizeChange
 }: UseHorizontalMaskOptions) {
@@ -45,23 +46,23 @@ export function useHorizontalMask({
     handleLayout,
     handleContentSizeChange,
     handleScroll
-  } = useMask(maskColors)
+  } = useMask(maskColors, undefined, contentOffset?.x)
 
-  /** 滚动回调, 横向且显示遮罩时同步遮罩位置 */
+  /** 滚动回调, 横向时始终记录位置, 遮罩动态开启后无需等下一次滚动 */
   const handleOnScroll = useCallback(
     (evt: ScrollEvent) => {
-      if (showMaskValue && horizontal) handleScroll(evt)
+      if (horizontal) handleScroll(evt)
     },
-    [handleScroll, horizontal, showMaskValue]
+    [handleScroll, horizontal]
   )
 
-  /** 内容尺寸变化回调, 横向遮罩需要同步更新 */
+  /** 内容尺寸变化回调, 横向时始终记录宽度, 遮罩动态开启后可直接复用 */
   const handleOnContentSizeChange = useCallback(
     (w: number, h: number) => {
-      if (showMaskValue && horizontal) handleContentSizeChange(w)
+      if (horizontal) handleContentSizeChange(w)
       onContentSizeChange?.(w, h)
     },
-    [handleContentSizeChange, horizontal, onContentSizeChange, showMaskValue]
+    [handleContentSizeChange, horizontal, onContentSizeChange]
   )
 
   return {

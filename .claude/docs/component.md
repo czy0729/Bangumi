@@ -24,6 +24,7 @@ component-name/
 - 组件包裹 `<Component id='...'>` 调试壳
 - 设置页与工具栏面板共用 `@_` 的 `ItemSetting`、`ItemSettingBlock`、`ItemSettingSegmented` 和 `SettingText`。`sub` 表示二级，`switchRow` 扩展开关交互与自适应布局。文字层级由 [SETTING_TEXT](../../src/screens/_/item/setting/ds.ts) 定义，业务只传语义和内容。
 - `ItemSettingBlock.Item` 的 `preview` 接收 `list` / `grid` / `pagination` / `continuous` 或自定义图示。`ItemSettingBlock.Filters` 管理标签分列、选中、展开与重置；多组筛选用 `ItemSettingBlock.Section` 包裹 `Filters sub`。业务传标签、索引、回调及可选计数，`pinned` 指定折叠时同时保留的已提交项。 `compact` 用于长列表单行左对齐，`ItemSettingSegmented` 统一固定宽度与暗色轨道。
+- 横向 `ScrollView` 与 `HorizontalList` 共用左右遮罩：测量前默认显示右侧渐隐，测量完成后按实际溢出切换；初始水平偏移取 `contentOffset.x`。
 - `HorizontalList` 的 `onMore` 与区块「更多」按钮共用稳定回调。原生端手势绑定在遮罩内的滚动节点，独立于 `onEndReachedOnce`；不传时保留普通滚动。
 - 开关用 `Switch`，传 `checked`、`onChange(next)`、`accessibilityLabel` 和稳定的 `testID`；`busy` 仅表示阻塞校验，校验期间显示已确认值。无处理器按禁用处理。iOS 和 Android 共用自绘轨道，Web 使用 `button`。拖动仅预览，松手后由页面回写 `checked`。
 - 渐变统一使用 `@components` 的 `LinearGradient`，不直接引用 `expo-linear-gradient`：内部自动细分色标，色相差较大时沿色相短路线插值，`hue={false}` 可退回线性插值，`rawStops` 直接使用原始色标、不细分（如 Skeleton 扫光，见 `components/linear-gradient`）；颜色仅支持 hex / rgb / rgba / transparent / black / white，其他写法（如 `hsl()`、其他具名色）原样透传不插值

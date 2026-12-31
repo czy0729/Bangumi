@@ -127,46 +127,30 @@ export const ItemTimeline = observer(
           )}
 
           <Flex.Item style={stl(showImages ? styles.noPR : styles.content, _.ml.sm)}>
-            <Flex align='start'>
-              <Flex.Item>
-                <Content
-                  style={showImages && styles.hasPR}
-                  likesStyle={styles.likes}
-                  rightMaskStyle={styles.rightMask}
-                  navigation={navigation}
-                  image={image}
-                  p1={p1}
-                  p2={p2}
-                  p3={p3}
-                  p4={p4}
-                  subject={subject}
-                  subjectId={subjectId}
-                  comment={comment}
-                  reply={reply}
-                  like={like}
-                  userId={userId}
-                  avatarSrc={avatarSrc}
-                  type={type}
-                  formhash={userStore.formhash || ''}
-                  index={index}
-                  y={y}
-                  event={event}
-                  onNavigate={handleNavigate}
-                />
-
-                <Footer
-                  style={stl(
-                    image.length === 1 && !(comment || reply.count) ? _.mt.lg : _.mt.md,
-                    _.mb.xxs,
-                    styles.footer
-                  )}
-                  displayTime={displayTime}
-                  star={star}
-                  replyCount={reply.count}
-                  onPress={handleReplyPress}
-                />
-              </Flex.Item>
-
+            <Content
+              style={showImages && styles.hasPR}
+              likesStyle={styles.likes}
+              rightMaskStyle={styles.rightMask}
+              navigation={navigation}
+              image={image}
+              p1={p1}
+              p2={p2}
+              p3={p3}
+              p4={p4}
+              subject={subject}
+              subjectId={subjectId}
+              comment={comment}
+              reply={reply}
+              like={like}
+              userId={userId}
+              avatarSrc={avatarSrc}
+              type={type}
+              formhash={userStore.formhash || ''}
+              index={index}
+              y={y}
+              event={event}
+              onNavigate={handleNavigate}
+            >
               <Flex align='start'>
                 {image.length === 1 && (
                   <InView key={index} y={y}>
@@ -196,7 +180,19 @@ export const ItemTimeline = observer(
                   onSelect={handleSelect}
                 />
               </Flex>
-            </Flex>
+            </Content>
+
+            <Footer
+              style={stl(
+                image.length === 1 && !(comment || reply.count) ? _.mt.lg : _.mt.md,
+                _.mb.xxs,
+                styles.footer
+              )}
+              displayTime={displayTime}
+              star={star}
+              replyCount={reply.count}
+              onPress={handleReplyPress}
+            />
           </Flex.Item>
         </Flex>
       </Component>

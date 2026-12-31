@@ -12,14 +12,15 @@ import {
   useSharedValue
 } from 'react-native-reanimated'
 import { _ } from '@stores'
-import { getMaskColors } from './utils'
+import { getMaskColors, getMaskOverflow } from './utils'
 
 import type { LayoutChangeEvent, NativeSyntheticEvent, NativeScrollEvent } from 'react-native'
+import type { MaskColors } from '../types'
 
 /** 水平滚动遮罩 hook */
-export function useMask(color: readonly [string, string, string], middleAlpha: number = 0.06) {
-  const scrollX = useSharedValue(0)
-  const contentWidth = useSharedValue(0)
+export function useMask(color: MaskColors, middleAlpha: number = 0.06, initialX: number = 0) {
+  const scrollX = useSharedValue(initialX)
+  const contentWidth = useSharedValue(-1)
   const containerWidth = useSharedValue(0)
 
   const handleLayout = useCallback(
@@ -48,9 +49,12 @@ export function useMask(color: readonly [string, string, string], middleAlpha: n
   }))
 
   const rightMaskStyleValue = useAnimatedStyle(() => {
-    const maxScroll = contentWidth.value - containerWidth.value
+    const maxScroll = getMaskOverflow(contentWidth.value, containerWidth.value)
     return {
-      opacity: interpolate(scrollX.value, [maxScroll - 20, maxScroll], [1, 0], Extrapolation.CLAMP)
+      opacity:
+        maxScroll < 0
+          ? 1
+          : interpolate(scrollX.value, [maxScroll - 20, maxScroll], [1, 0], Extrapolation.CLAMP)
     }
   })
 

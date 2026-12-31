@@ -5,7 +5,22 @@
  * @Last Modified time: 2026-09-16 00:46:45
  */
 import { DEFAULT_MASK_WIDTH } from '../ds'
-import { getMaskColors, getMaskWidthValue } from '../utils'
+import { getMaskColors, getMaskOverflow, getMaskWidthValue } from '../utils'
+
+describe('getMaskOverflow', () => {
+  it('测量完成前返回未知标记，保持右侧遮罩显示', () => {
+    expect(getMaskOverflow(-1, 0)).toBe(-1)
+    expect(getMaskOverflow(-1, 360)).toBe(-1)
+    expect(getMaskOverflow(300, 0)).toBe(-1)
+  })
+
+  it('实测后按实际溢出宽度计算，包括空列表和临界宽度', () => {
+    expect(getMaskOverflow(0, 360)).toBe(0)
+    expect(getMaskOverflow(360, 360)).toBe(0)
+    expect(getMaskOverflow(370, 360)).toBe(10)
+    expect(getMaskOverflow(480, 360)).toBe(120)
+  })
+})
 
 const base = {
   isPad: false,

@@ -70,7 +70,11 @@ export type ScrollLockOptions = {
 /** 水平渐隐遮罩参数 */
 export type UseHorizontalMaskOptions = Pick<
   Props,
-  'horizontal' | 'showMask' | 'maskColors' | 'onContentSizeChange'
+  | 'horizontal'
+  | 'showMask'
+  | 'contentOffset'
+  | 'maskColors'
+  | 'onContentSizeChange'
 >
 
 /** ScrollView ref 回调参数 */

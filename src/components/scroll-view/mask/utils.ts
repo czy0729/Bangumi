@@ -8,6 +8,13 @@ import { DEFAULT_MASK_WIDTH } from './ds'
 
 import type { MaskWidthOptions } from './types'
 
+/** 返回实测可滚动宽度，内容和容器测量未完成时返回 -1 */
+export function getMaskOverflow(contentWidth: number, containerWidth: number) {
+  'worklet'
+  if (contentWidth < 0 || containerWidth <= 0) return -1
+  return Math.max(0, contentWidth - containerWidth)
+}
+
 /**
  * 遮罩层宽度
  *  - 若 maskWidth >= DEFAULT_MASK_WIDTH 则认为是占满横屏的组件, 需要补偿倍率宽度

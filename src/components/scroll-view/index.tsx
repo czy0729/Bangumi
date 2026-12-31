@@ -52,7 +52,13 @@ export const ScrollView = observer(
       handleLayout,
       handleOnScroll: handleMaskOnScroll,
       handleOnContentSizeChange
-    } = useHorizontalMask({ horizontal, showMask, maskColors, onContentSizeChange })
+    } = useHorizontalMask({
+      horizontal,
+      showMask,
+      contentOffset: other.contentOffset,
+      maskColors,
+      onContentSizeChange
+    })
 
     /** 外部附加样式与内部 opacity 动画样式合并 (动画始终生效) */
     const leftMaskStyles = useMemo(

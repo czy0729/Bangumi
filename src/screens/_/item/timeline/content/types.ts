@@ -4,6 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-14 00:00:00
  */
+import type { ReactNode } from 'react'
 import type { SubjectTypeCn } from '@types'
 import type { Props as ItemTimelineProps } from '../types'
 
@@ -24,6 +25,9 @@ export type Props = Pick<
   | 'event'
   | 'style'
 > & {
+  /** 右侧封面与菜单 */
+  children?: ReactNode
+
   /** 贴贴列表样式 */
   likesStyle?: ItemTimelineProps['style']
 
