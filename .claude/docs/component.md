@@ -41,6 +41,7 @@ component-name/
 - `ListView` 的 `scrollOffset` 传入 SharedValue 后，由 UI 线程通过原生滚动事件持续写入列表滚动偏移；仅在 `onScroll` 为函数或未传时生效，函数回调仅保留基础滚动字段（`contentOffset` / `layoutMeasurement` / `contentSize`），其它处理器回退原列表路径。
 - `HeaderV2` transition 模式可传 `transitionProgress`（0~1）直接驱动渐显和标题位移，不传时沿用 `fixed` 切换触发 160ms 动画；Web 端继续使用原有 `fixed` 路径。
 - `fixed` 保留为业务状态（状态栏、按钮颜色、交互），只在跨越阈值时同步，不参与动画逐帧更新。
+- `header-v2/hooks` 的 `useHeaderScroll($)` 封装上述节奏：返回 `scrollOffset`（传 ListView）与 `transitionProgress`（传 HeaderV2），页面入口在 Web 端传 `undefined` 走原路径。
 
 ## Image 新旧版切换
 

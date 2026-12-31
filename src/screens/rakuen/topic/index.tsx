@@ -7,7 +7,9 @@
 import { observer } from 'mobx-react'
 import './styles'
 import { Component, Page } from '@components'
+import { useHeaderScroll } from '@components/header-v2/hooks'
 import { StoreContext } from '@stores'
+import { WEB } from '@constants'
 import Bottom from './component/bottom'
 import Extra from './component/extra'
 import List from './component/list'
@@ -21,6 +23,7 @@ import type { NavigationProps } from '@types'
 function Topic(props: NavigationProps) {
   const {
     id,
+    $,
     scrollViewRef,
     fixedTextareaRef,
     handleDirect,
@@ -30,6 +33,7 @@ function Topic(props: NavigationProps) {
     handleScrollToTop,
     handleShowFixedTextarea
   } = useTopicPage(props)
+  const { scrollOffset, transitionProgress } = useHeaderScroll($)
 
   return (
     <Component id='screen-topic'>
@@ -37,13 +41,17 @@ function Topic(props: NavigationProps) {
         <Page>
           <List
             forwardRef={scrollViewRef}
+            scrollOffset={WEB ? undefined : scrollOffset}
             onScrollTo={handleScrollTo}
             onShowFixedTextarea={handleShowFixedTextarea}
             onScrollToIndexFailed={handleScrollToIndexFailed}
           />
           <TouchScroll onPress={handleFloorPress} />
         </Page>
-        <Header onScrollToTop={handleScrollToTop} />
+        <Header
+          transitionProgress={WEB ? undefined : transitionProgress}
+          onScrollToTop={handleScrollToTop}
+        />
         <Bottom fixedTextareaRef={fixedTextareaRef} onDirect={handleDirect} />
         <Extra />
       </StoreContext.Provider>

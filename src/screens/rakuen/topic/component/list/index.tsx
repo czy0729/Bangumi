@@ -22,7 +22,13 @@ import type { CommentsItemWithSub } from '@stores/rakuen/types'
 import type { Props } from './types'
 import type { Ctx } from '../../types'
 
-function ListWrap({ forwardRef, onScrollTo, onShowFixedTextarea, onScrollToIndexFailed }: Props) {
+function ListWrap({
+  forwardRef,
+  onScrollTo,
+  onShowFixedTextarea,
+  onScrollToIndexFailed,
+  scrollOffset
+}: Props) {
   const { $ } = useStore<Ctx>()
 
   const { handleViewableItemsChanged } = useFixedFloor()
@@ -57,6 +63,7 @@ function ListWrap({ forwardRef, onScrollTo, onShowFixedTextarea, onScrollToIndex
     onViewableItemsChanged: handleViewableItemsChanged,
     onScroll: $.onScroll,
     onScrollToIndexFailed,
+    scrollOffset,
     onHeaderRefresh: $.fetchTopic
   } as const
 

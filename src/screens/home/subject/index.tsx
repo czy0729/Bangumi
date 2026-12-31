@@ -8,13 +8,13 @@
  */
 import { observer } from 'mobx-react'
 import { Component, Page } from '@components'
+import { useHeaderScroll } from '@components/header-v2/hooks'
 import { StoreContext } from '@stores'
 import { IOS, WEB } from '@constants'
 import Bg from './component/bg'
 import Extra from './component/extra'
 import List from './component/list'
 import Header from './header'
-import { useHeaderScroll } from './header/hooks'
 import { useSubjectPage } from './hooks'
 
 import type { NavigationProps } from '@types'

@@ -16,7 +16,7 @@ import MesumeChat from '../component/mesume-chat'
 import type { Props } from './types'
 import type { Ctx } from '../types'
 
-function Header({ onScrollToTop }: Props) {
+function Header({ onScrollToTop, transitionProgress }: Props) {
   const { $ } = useStore<Ctx>()
 
   const elHeaderTitle = useMemo(
@@ -40,6 +40,7 @@ function Header({ onScrollToTop }: Props) {
       mode='transition'
       statusBarEventsType='Topic'
       fixed={$.state.fixed}
+      transitionProgress={transitionProgress}
       title={$.topic.title}
       alias='帖子'
       hm={$.hm}

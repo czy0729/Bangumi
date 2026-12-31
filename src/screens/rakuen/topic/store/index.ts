@@ -4,6 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-04-20 11:58:40
  */
+import { HEADER_TRANSITION_HEIGHT } from '@components/header-v2/utils'
 import { rakuenStore, usersStore } from '@stores'
 import { getTimestamp } from '@utils'
 import { M1 } from '@constants'
@@ -29,6 +30,7 @@ export default class ScreenTopic extends Action {
       const state: typeof STATE = {
         ...storageData,
         ...EXCLUDE_STATE,
+        fixed: this.onScrollY > HEADER_TRANSITION_HEIGHT,
         reverse: commonState.reverse,
         focused: true,
         _loaded: loadedTime
@@ -71,6 +73,7 @@ export default class ScreenTopic extends Action {
     } catch (error) {
       this.setState({
         ...EXCLUDE_STATE,
+        fixed: this.onScrollY > HEADER_TRANSITION_HEIGHT,
         reverse: commonState.reverse,
         focused: true,
         _loaded: loadedTime
@@ -80,6 +83,7 @@ export default class ScreenTopic extends Action {
   }
 
   unmount = () => {
+    this.onScrollY = 0
     this.setState(RESET_STATE)
   }
 }

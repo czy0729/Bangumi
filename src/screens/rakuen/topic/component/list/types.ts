@@ -6,6 +6,7 @@
  *
  * 帖子列表 Props 与共用回调类型
  */
+import type { SharedValue } from 'react-native-reanimated'
 import type { ListViewProps } from '@components'
 import type { CommentsItemWithSub } from '@stores/rakuen/types'
 import type {
@@ -27,6 +28,9 @@ export type Props = {
 
   /** 滚动失败后的兜底 */
   onScrollToIndexFailed: HandleScrollToIndexFailed
+
+  /** 列表滚动偏移 */
+  scrollOffset?: SharedValue<number>
 }
 
 export type { HandleRenderItem } from '../../../types'

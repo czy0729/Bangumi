@@ -5,9 +5,20 @@
  * @Last Modified time: 2026-08-19 18:11:59
  */
 import { useEffect, useMemo, useRef } from 'react'
+import {
+  useAnimatedReaction,
+  useSharedValue,
+  withTiming
+} from 'react-native-reanimated'
 import { _, useStoreContextBridge } from '@stores'
-import { useNavigation } from '@utils/hooks'
-import { getHeaderTitleAlign, getHeaderTitleStyle } from './utils'
+import { useNavigation, useStableFn } from '@utils/hooks'
+import { scheduleOnRN } from '@utils/worklets'
+import {
+  getHeaderTitleAlign,
+  getHeaderTitleStyle,
+  HEADER_TRANSITION_DURATION,
+  HEADER_TRANSITION_HEIGHT
+} from './utils'
 
 import type { UseHeaderV2Options, UseHeaderV2Result } from './types'
 
@@ -52,4 +63,29 @@ export function useHeaderV2({
   )
 
   return { bridgedHeaderRight, headerTitleAlignValue, headerTitleStyleValue }
+}
+
+type HeaderFixedStore = {
+  state: { fixed: boolean }
+  setState: (state: { fixed: boolean }) => void
+}
+
+/** 页面级头部滚动进度, UI 线程同步 fixed 状态 */
+export function useHeaderScroll($: HeaderFixedStore) {
+  const scrollOffset = useSharedValue(0)
+  const transitionProgress = useSharedValue(0)
+  const syncFixed = useStableFn((fixed: boolean) => {
+    if ($.state.fixed !== fixed) $.setState({ fixed })
+  })
+  useAnimatedReaction(
+    () => scrollOffset.value > HEADER_TRANSITION_HEIGHT,
+    (next, previous) => {
+      if (next === previous) return
+      transitionProgress.value = withTiming(next ? 1 : 0, {
+        duration: HEADER_TRANSITION_DURATION
+      })
+      scheduleOnRN(syncFixed, next)
+    }
+  )
+  return { scrollOffset, transitionProgress }
 }
