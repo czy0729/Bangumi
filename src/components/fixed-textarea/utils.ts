@@ -8,20 +8,7 @@
  */
 import { SOURCE_FLAG, SOURCE_TEXT } from './ds'
 
-/** 计算选择 bgm 表情时插入的占位符文本 */
-export function getBgmLabel(id: number): string {
-  if (id >= 700) {
-    // 700-799 -> (blake_00) - (blake_99)
-    return `(blake_${String(id % 100).padStart(2, '0')})`
-  }
-  if (id >= 600) {
-    // 600-699 -> (musume_00) - (musume_99)
-    return `(musume_${String(id % 100).padStart(2, '0')})`
-  }
-
-  // 其他 -> (bgm01), (bgm123) 等
-  return `(bgm${id})`
-}
+export { getBgmLabel } from '../bgm-text/utils'
 
 /**
  * 计算提交文案, 开启来源宣传语且文本中未包含时在末尾拼接

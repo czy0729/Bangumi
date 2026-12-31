@@ -17,6 +17,11 @@ describe('parseEmojis', () => {
     expect(parseEmojis('<img alt="(musume_5)">')).toEqual([{ type: 'smile', id: 605 }])
   })
 
+  it('三位序号按前缀拼成四位编号', () => {
+    expect(parseEmojis('<img alt="(musume_100)">')).toEqual([{ type: 'smile', id: 6100 }])
+    expect(parseEmojis('<img alt="(blake_118)">')).toEqual([{ type: 'smile', id: 7118 }])
+  })
+
   it('bgm 前缀保持原 ID, 未知前缀按 0 基准', () => {
     expect(parseEmojis('<img alt="(bgm_10)">')).toEqual([{ type: 'smile', id: 10 }])
     expect(parseEmojis('<img alt="(foo_3)">')).toEqual([{ type: 'smile', id: 3 }])

@@ -42,6 +42,11 @@ describe('getBgmLabel', () => {
     expect(getBgmLabel(655)).toBe('(musume_55)')
   })
 
+  it('三位编号返回三位序号', () => {
+    expect(getBgmLabel(6100)).toBe('(musume_100)')
+    expect(getBgmLabel(7118)).toBe('(blake_118)')
+  })
+
   it('600 以下返回 bgm 占位符', () => {
     expect(getBgmLabel(1)).toBe('(bgm1)')
     expect(getBgmLabel(123)).toBe('(bgm123)')
@@ -50,7 +55,7 @@ describe('getBgmLabel', () => {
   it('边界值 599/699/999 不串组', () => {
     expect(getBgmLabel(599)).toBe('(bgm599)')
     expect(getBgmLabel(699)).toBe('(musume_99)')
-    expect(getBgmLabel(999)).toBe('(blake_99)')
+    expect(getBgmLabel(999)).toBe('(bgm999)')
   })
 })
 

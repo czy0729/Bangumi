@@ -12,7 +12,7 @@ import { desc, stl } from '@utils'
 import { useStableFn } from '@utils/hooks'
 import { IOS, SCROLL_VIEW_RESET_PROPS, WSA } from '@constants'
 import { BGM_EMOJIS_GROUP_DATA } from '../ds'
-import { BgmText } from '../../bgm-text'
+import { BgmText, getBgmCatfishSerial } from '../../bgm-text'
 import { Flex, flexStyle } from '../../flex'
 import { SegmentedControl } from '../../segmented-control'
 import { Text } from '../../text'
@@ -137,7 +137,8 @@ function Content(props: Props) {
 
                 // 统一逻辑：600 以上用大图，且计算描述文字
                 const isSpecial = numId >= 600
-                const descText = desc ? (numId >= 700 ? desc[numId - 700] : desc[numId - 600]) : ''
+                const serial = getBgmCatfishSerial(numId)
+                const descText = desc && serial !== undefined ? desc[serial] : ''
 
                 return (
                   <Touchable

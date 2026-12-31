@@ -9,7 +9,7 @@ import { observer } from 'mobx-react'
 import { rakuenStore } from '@stores'
 import { info } from '@utils'
 import { useActive } from '@utils/hooks'
-import { BGM_MAP_CATFISH_DESC, BgmText } from '../../bgm-text'
+import { BGM_MAP_CATFISH_DESC, BgmText, getBgmCatfishSerial } from '../../bgm-text'
 
 import type { BgmTextProps } from '../../bgm-text'
 
@@ -17,10 +17,12 @@ function EmojiText({ style, index, children, ...other }: BgmTextProps) {
   const active = useActive()
 
   const value = Number(index)
+  const serial = getBgmCatfishSerial(value)
 
   const handleLongPress = useCallback(() => {
-    info(`${BGM_MAP_CATFISH_DESC[value % 100]}`)
-  }, [value])
+    const desc = serial === undefined ? undefined : BGM_MAP_CATFISH_DESC[serial]
+    if (desc) info(desc)
+  }, [serial])
 
   return (
     <BgmText
@@ -28,7 +30,7 @@ function EmojiText({ style, index, children, ...other }: BgmTextProps) {
       index={index}
       animated={rakuenStore.setting.bigEmojiAnimated && active}
       {...other}
-      onLongPress={value >= 600 ? handleLongPress : undefined}
+      onLongPress={serial === undefined ? undefined : handleLongPress}
     />
   )
 }

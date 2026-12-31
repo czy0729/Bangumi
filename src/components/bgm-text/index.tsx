@@ -4,12 +4,12 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-09 04:42:00
  */
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Text } from 'react-native'
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
 import { stl } from '@utils'
-import { subscribeClock } from './clock'
+import { getClockTick, subscribeClock } from './clock'
 import { getBgmFrames, getBgmMiddleFrame } from './utils'
 import { BGM_MAP } from './ds'
 import { styles } from './styles'
@@ -24,7 +24,7 @@ export {
   BGM_MAP_VICKSCARLET,
   BGM_MAP_WUHANG
 } from './ds'
-export { getBgmMiddleFrame, getBgmFontFamily } from './utils'
+export { getBgmCatfishSerial, getBgmIndex, getBgmMiddleFrame, getBgmFontFamily } from './utils'
 
 import type { TextStyle } from '@types'
 import type { Props as BgmTextProps } from './types'
@@ -55,12 +55,29 @@ export const BgmText = observer(
       return getBgmFrames(raw)
     }, [raw, animated])
 
-    // 全局心跳订阅
-    const [tick, setTick] = useState(0)
+    const [frame, setFrame] = useState(() => {
+      if (!animated || frames.length <= 1) return ''
+      return frames[getClockTick() % frames.length] || ''
+    })
+    const frameRef = useRef(frame)
+
     useEffect(() => {
-      if (!animated || frames.length <= 1) return
-      return subscribeClock(globalClock => setTick(globalClock))
-    }, [animated, frames.length])
+      if (!animated || frames.length <= 1) {
+        frameRef.current = ''
+        return
+      }
+
+      const update = (tick: number) => {
+        const next = frames[tick % frames.length] || ''
+        if (next !== frameRef.current) {
+          frameRef.current = next
+          setFrame(next)
+        }
+      }
+
+      update(getClockTick())
+      return subscribeClock(update)
+    }, [animated, frames])
 
     // 内容计算
     const content = useMemo(() => {
@@ -73,16 +90,14 @@ export const BgmText = observer(
       // 动画模式：
       if (frames.length <= 1) return raw
 
-      const frameIndex = tick % frames.length
-      return frames[frameIndex] || raw
-    }, [children, animated, raw, frames, tick])
+      if (frame && frames.indexOf(frame) !== -1) return frame
+      return frames[0] || raw
+    }, [children, animated, raw, frames, frame])
 
     return (
       <Text
         style={stl(
           styles.text,
-          Number(index) >= 645 && styles.textMusume,
-          Number(index) >= 724 && styles.textBlake,
           size && (_[`fontSize${Math.floor(size)}`] as TextStyle),
           lineHeight !== undefined && {
             lineHeight: Math.floor(

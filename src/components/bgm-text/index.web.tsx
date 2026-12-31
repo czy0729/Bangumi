@@ -12,6 +12,16 @@ import { BGM_MAP } from './ds'
 import { styles } from './styles'
 
 export { BGM_MAP }
+export {
+  BGM_MAP_CATFISH_BLAKE,
+  BGM_MAP_CATFISH_DESC,
+  BGM_MAP_CATFISH_MUSUME,
+  BGM_MAP_CINNAMOR,
+  BGM_MAP_DSM,
+  BGM_MAP_VICKSCARLET,
+  BGM_MAP_WUHANG
+} from './ds'
+export { getBgmCatfishSerial, getBgmIndex, getBgmMiddleFrame, getBgmFontFamily } from './utils'
 
 import type { ViewStyle } from '@types'
 import type { Props as BgmTextProps } from './types'

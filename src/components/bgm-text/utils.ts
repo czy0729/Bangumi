@@ -27,9 +27,34 @@ export function getBgmFrames(raw: string): string[] {
 }
 
 /** 获得客户端实际显示表情的字体名称 */
-export function getBgmFontFamily(index: string | number) {
-  const value = Number(index || 0)
-  if (value >= 724) return 'bgm3'
-  if (value >= 645) return 'bgm2'
+export function getBgmFontFamily() {
   return 'bgm'
+}
+
+/** 取貓魚表情的原始序号 */
+export function getBgmCatfishSerial(index: string | number) {
+  const value = Number(index)
+  if (value >= 6100 && value < 6200) return value - 6000
+  if (value >= 7100 && value < 7200) return value - 7000
+  if (value >= 600 && value < 700) return value - 600
+  if (value >= 700 && value < 800) return value - 700
+  return undefined
+}
+
+/** 由标签前缀与序号得到表情编号 */
+export function getBgmIndex(prefix: string, serial: string | number) {
+  const value = String(serial)
+  const name = prefix.toLowerCase()
+  if (name === 'musume') return Number(`6${value.padStart(2, '0')}`)
+  if (name === 'blake') return Number(`7${value.padStart(2, '0')}`)
+  return Number(value)
+}
+
+/** 由表情编号得到标签 */
+export function getBgmLabel(id: number): string {
+  if (id >= 6100 && id < 6200) return `(musume_${id - 6000})`
+  if (id >= 7100 && id < 7200) return `(blake_${id - 7000})`
+  if (id >= 700 && id < 800) return `(blake_${String(id - 700).padStart(2, '0')})`
+  if (id >= 600 && id < 700) return `(musume_${String(id - 600).padStart(2, '0')})`
+  return `(bgm${id})`
 }

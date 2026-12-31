@@ -5,18 +5,13 @@
  * @Last Modified time: 2026-03-31 05:36:01
  */
 
+import { getBgmIndex } from '@components/bgm-text/utils'
+
 /** 分割并转换 BGM 表情 ID */
 export function parseEmojis(input: string) {
   // 正则：捕获前缀 (blake/musume) 和 数字 (20)
   const regex = /<img[^>]+alt="\(\s*([a-z]+)_?(\d+)\s*\)"[^>]*>/gi
   const result: (string | { type: 'smile'; id: number })[] = []
-
-  // 基础分值映射表
-  const prefixBase: Record<string, number> = {
-    blake: 700,
-    musume: 600,
-    bgm: 0
-  }
 
   let lastIndex = 0
   let match: RegExpExecArray | null
@@ -31,8 +26,7 @@ export function parseEmojis(input: string) {
     }
 
     // 2. 计算转换后的 ID
-    const base = prefixBase[prefix.toLowerCase()] ?? 0 // 如果找不到前缀，默认加 0
-    const finalId = base + Number(idStr)
+    const finalId = getBgmIndex(prefix, idStr)
 
     result.push({
       type: 'smile',

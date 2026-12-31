@@ -14,11 +14,5 @@ export const styles = _.create({
     // 一定要随便加个颜色，否则在安卓上面透明度会明显低于 1
     color: '#000',
     opacity: 1
-  },
-  textMusume: {
-    fontFamily: 'bgm2'
-  },
-  textBlake: {
-    fontFamily: 'bgm3'
   }
 })

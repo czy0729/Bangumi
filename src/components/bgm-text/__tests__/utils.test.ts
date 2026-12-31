@@ -6,7 +6,13 @@
  *
  * BGM 表情: 中间帧、帧拆分与字体分组边界
  */
-import { getBgmFontFamily, getBgmFrames, getBgmMiddleFrame } from '../utils'
+import {
+  getBgmCatfishSerial,
+  getBgmFontFamily,
+  getBgmFrames,
+  getBgmIndex,
+  getBgmMiddleFrame
+} from '../utils'
 
 const F1 = '\ue000'
 const F2 = '\ue001'
@@ -36,16 +42,26 @@ describe('getBgmFrames', () => {
 })
 
 describe('getBgmFontFamily', () => {
-  it('按码位分组', () => {
-    expect(getBgmFontFamily(0)).toBe('bgm')
-    expect(getBgmFontFamily(644)).toBe('bgm')
-    expect(getBgmFontFamily(645)).toBe('bgm2')
-    expect(getBgmFontFamily(723)).toBe('bgm2')
-    expect(getBgmFontFamily(724)).toBe('bgm3')
+  it('统一使用单字体', () => {
+    expect(getBgmFontFamily()).toBe('bgm')
   })
+})
 
-  it('字符串入参会先转数字', () => {
-    expect(getBgmFontFamily('724')).toBe('bgm3')
-    expect(getBgmFontFamily('')).toBe('bgm')
+describe('getBgmCatfishSerial', () => {
+  it('两位与三位编号映射到原始序号', () => {
+    expect(getBgmCatfishSerial(601)).toBe(1)
+    expect(getBgmCatfishSerial(699)).toBe(99)
+    expect(getBgmCatfishSerial(6100)).toBe(100)
+    expect(getBgmCatfishSerial(7118)).toBe(118)
+    expect(getBgmCatfishSerial(800)).toBeUndefined()
+  })
+})
+
+describe('getBgmIndex', () => {
+  it('前缀与序号拼成编号', () => {
+    expect(getBgmIndex('musume', '5')).toBe(605)
+    expect(getBgmIndex('musume', '100')).toBe(6100)
+    expect(getBgmIndex('blake', '118')).toBe(7118)
+    expect(getBgmIndex('bgm', '38')).toBe(38)
   })
 })

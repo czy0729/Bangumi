@@ -21,11 +21,7 @@ import useMount from '../useMount'
 async function loadBaseFonts(): Promise<boolean> {
   // Metro 资源 require 返回资源注册表 ID (number), 属 FontSource 的合法形态
   await loadAsync({
-    bgm: require('@assets/fonts/BgmV3_1.ttf') as number
-  })
-  await loadAsync({
-    bgm2: require('@assets/fonts/BgmV3_2.ttf') as number,
-    bgm3: require('@assets/fonts/BgmV3_3.ttf') as number
+    bgm: require('@assets/fonts/BgmV3.ttf') as number
   })
 
   return true

@@ -48,7 +48,7 @@ export const REGS = {
     /<(?!\/?(div|a|p|span|h1|h2|h3|h4|h5|strong|em|small|hr|br|q|blockquote|img|ol|ul|li))/g,
 
   // splitHtmlByEmoji 使用的正则（无 /g，仅 .test()）
-  emoji: /font-family:bgm[^>]*?>(?:6|7|8|9)\d{2}<\/span>/i,
+  emoji: /font-family:bgm[^>]*?>(?:61\d{2}|71\d{2}|6\d{2}|7\d{2})<\/span>/i,
   br: /<br\s*\/?>|\n/i,
   blockEnd: /^<\/(div|q|blockquote)>$/i,
   quoteOpen: /<q[\s>]/i,

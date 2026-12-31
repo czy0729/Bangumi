@@ -11,7 +11,7 @@ import { cheerio, HTMLDecode } from '@utils'
 import { logger } from '@utils/dev'
 import { WEB } from '@constants'
 import { REGS } from '../ds'
-import { BGM_MAP, getBgmFontFamily } from '../../bgm-text'
+import { BGM_MAP, getBgmFontFamily, getBgmIndex } from '../../bgm-text'
 import { fixedBaseFontStyle, getIncreaseFontSize } from './font'
 import { fixedHtml, hackFixedHTMLTags, hackMatchMediaLink } from './html-fixed'
 import { COMPONENT } from './ds'
@@ -40,20 +40,13 @@ export function formatHtml(
 
         if (alt) {
           const key = alt.replace(/[()]/g, '').trim()
-          if (key.startsWith('musume_')) {
-            const num = key.replace('musume_', '')
-            finalIndex = Number(`6${num}`)
-          } else if (key.startsWith('blake_')) {
-            const num = key.replace('blake_', '')
-            finalIndex = Number(`7${num}`)
-          } else if (key.startsWith('bgm')) {
-            finalIndex = Number(key.replace('bgm', ''))
-          }
+          const match = /^(musume|blake|bgm)_?(\d+)$/i.exec(key)
+          if (match) finalIndex = getBgmIndex(match[1], match[2])
 
           if (finalIndex) {
             const emoji = (BGM_MAP as Record<number, string | undefined>)[finalIndex]
             if (emoji) {
-              const fontFamily = getBgmFontFamily(finalIndex)
+              const fontFamily = getBgmFontFamily()
               const isLg = finalIndex >= 600
 
               const { fontSize, lineHeight } = fixedBaseFontStyle(baseFontStyle)
@@ -120,7 +113,7 @@ function trimBR(str: string) {
 
 /**
  * 将含有 Bangumi 动态表情的 HTML 字符串分割成片段
- * - 识别大表情（600-999）并作为独立块或吸附块处理。
+ * - 识别大表情（600 以上）并作为独立块或吸附块处理。
  * - 大表情会尝试”吞噬”前后小于 SPLIT_LENGTH 的短文本，使其共享大行高。
  * - 块级元素（div/q/blockquote）的闭合标签会触发物理分割，防止引用块与后续回复混淆。
  */
@@ -134,7 +127,7 @@ export function splitHtmlByEmoji(html: string, splitLength: number = 12) {
   // 1. 初始切分：匹配大表情、换行符、以及块级元素的结束标签
   // 增加 <\/div> 等捕获，是为了防止引用块内容与后面的追问文字粘连
   const regex =
-    /((?:<span [^>]*?font-family:bgm[^>]*?>(?:6|7|8|9)\d{2}<\/span>)+|(?:\r\n|\n|\r)|<br\s*\/?>|<\/(?:div|q|blockquote)>)/gi
+    /((?:<span [^>]*?font-family:bgm[^>]*?>(?:61\d{2}|71\d{2}|6\d{2}|7\d{2})<\/span>)+|(?:\r\n|\n|\r)|<br\s*\/?>|<\/(?:div|q|blockquote)>)/gi
   const rawSegments = html.split(regex).filter(item => item !== '' && item !== undefined)
   if (rawSegments.length <= 1) return [trimBR(html)].filter(Boolean)
 
