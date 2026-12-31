@@ -49,6 +49,7 @@ function IconExtra({
   likeType,
   replySub,
   erase,
+  floor = '',
   userId,
   userName,
   message = '',
@@ -109,7 +110,7 @@ function IconExtra({
 
         case ACTION_REPLY:
           if (typeof $?.showFixedTextarea === 'function') {
-            $.showFixedTextarea(userName, replySub, message, msg)
+            $.showFixedTextarea(userName, replySub, message, msg, floor)
           }
 
           if (typeof onShowFixedTextare === 'function') {
@@ -202,6 +203,7 @@ function IconExtra({
     [
       $,
       erase,
+      floor,
       formhash,
       id,
       likeType,

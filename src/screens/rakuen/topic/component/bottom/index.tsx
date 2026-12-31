@@ -15,7 +15,7 @@ import { memoStyles } from './styles'
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
-function Bottom({ fixedTextareaRef, onDirect }: Props) {
+function Bottom({ fixedTextareaRef, onDirect, onEditingHeightChange }: Props) {
   const { $, navigation } = useStore<Ctx>()
 
   if (!userStore.isWebLogin || userStore.isLimit) return null
@@ -52,11 +52,14 @@ function Bottom({ fixedTextareaRef, onDirect }: Props) {
   return (
     <FixedTextarea
       ref={fixedTextareaRef}
-      placeholder={placeholder ? placeholder : undefined}
+      targetId={$.state.editPostId || $.state.replySub}
+      targetFloor={$.state.editPostId ? '' : $.state.replyFloor}
+      placeholder={$.state.editPostId ? '编辑回复' : placeholder || undefined}
       value={value}
       source
       marks={MARKS}
       extraComponent={<Extra onDirect={onDirect} />}
+      onEditingHeightChange={onEditingHeightChange}
       onChange={$.onChange}
       onClose={$.closeFixedTextarea}
       onSubmit={$.doSubmit}

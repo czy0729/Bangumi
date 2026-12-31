@@ -113,10 +113,11 @@ export default class Action extends Fetch {
   }
 
   /** 滚动到底 */
-  scrollToBottom = (animated: boolean = false) => {
+  scrollToBottom = (animated: boolean = false, enabled?: () => boolean) => {
     if (!this.scrollViewRef?.scrollToEnd) return
 
     setTimeout(() => {
+      if (enabled && !enabled()) return
       try {
         this.scrollViewRef.scrollToEnd({
           animated
@@ -178,56 +179,44 @@ export default class Action extends Fetch {
   }
 
   /** 提交 */
-  doSubmit = (content: string, navigation: Navigation) => {
-    if (this.userId) {
-      if (!this.pmParams?.formhash) {
-        info('获取表单授权码失败')
-        return
-      }
-
-      this.doCreate(content, navigation)
-      return
+  doSubmit = async (content: string, navigation: Navigation) => {
+    if (!this.userId) return this.doReply(content)
+    if (!this.pmParams?.formhash) {
+      info('获取表单授权码失败')
+      return false
     }
 
-    if (!this.pmDetail?.form?.formhash) {
-      info('获取表单授权码失败，需要别人回复过才能继续发送')
-      return
+    const { title } = this.state
+    const response = await userStore.doPM({
+      msg_title: title.trim(),
+      msg_body: content,
+      submit: '发送',
+      ...this.pmParams
+    })
+    if (response == null) {
+      info('短信发送失败，请重试')
+      return false
     }
 
-    this.doReply(content)
-  }
-
-  /** 新短信 */
-  doCreate = (content: string, navigation: Navigation) => {
-    userStore.doPM(
-      {
-        msg_title: this.state.title.trim(),
-        msg_body: content,
-        submit: '发送',
-        ...this.pmParams
-      },
-      () => {
-        feedback()
-        this.setState({
-          title: '',
-          value: ''
-        })
-
-        navigation.goBack()
-        navigation.push('Notify', {
-          type: 'pm'
-        })
-
-        t('短信.新短信')
-      }
-    )
+    return (current: boolean) => {
+      feedback()
+      t('短信.新短信')
+      if (!current || title !== this.state.title) return
+      this.setState({ title: '' })
+      navigation.goBack()
+      navigation.push('Notify', { type: 'pm' })
+    }
   }
 
   /** 回复短信 */
-  doReply = (content: string) => {
+  doReply = async (content: string) => {
     const { thread } = this.state
     const tid = `${this.id}${thread ? `|${thread}` : ''}`
     const form = userStore.pmDetail(tid)?.form
+    if (!form?.formhash) {
+      info('获取表单授权码失败，需要别人回复过才能继续发送')
+      return false
+    }
     const data: ReplyParams = {
       msg_body: content,
       ...(thread ? {} : { msg_title: form?.msg_title ?? '' }),
@@ -238,20 +227,18 @@ export default class Action extends Fetch {
     }
     if (thread) data.redirect_thread = thread
 
-    userStore.doPM(data, async () => {
-      this.setState({
-        value: ''
-      })
-
-      if (thread) {
-        await this.fetchPMDetail(thread)
-      } else {
-        await this.fetchPMDetail()
-      }
-      feedback()
-      this.scrollToBottom()
-
+    const response = await userStore.doPM(data)
+    if (response == null) {
+      info('短信发送失败，请重试')
+      return false
+    }
+    return async (current: boolean) => {
       t('短信.回复短信')
-    })
+      await this.fetchPMDetail(thread || undefined)
+      feedback()
+      if (current && this.state.thread === thread) {
+        this.scrollToBottom(false, () => this.state.thread === thread)
+      }
+    }
   }
 }

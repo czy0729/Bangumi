@@ -10,6 +10,13 @@ import { HOST } from '@constants/host'
 /** 开发显示请求信息 */
 export const SHOW_LOG = true
 
+export class SubmitInterruptedError extends Error {
+  constructor() {
+    super('xhrSubmit: unknown result')
+    this.name = 'SubmitInterruptedError'
+  }
+}
+
 /** API 超时时间 */
 export const FETCH_TIMEOUT = 20000
 

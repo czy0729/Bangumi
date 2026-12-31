@@ -25,7 +25,7 @@ function Say(props: NavigationProps) {
 
   const handleSubmit = useCallback(
     (value: string) => {
-      $.doSubmit(value, navigation)
+      return $.doSubmit(value, navigation)
     },
     [$, navigation]
   )

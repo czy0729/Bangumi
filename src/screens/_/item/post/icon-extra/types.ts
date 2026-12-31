@@ -8,7 +8,7 @@ import type { BlogId, Id, Override, TopicId, ViewStyle } from '@types'
 import type { Props as ComponentProps } from '../types'
 
 export type Props = Override<
-  Pick<ComponentProps, 'erase' | 'id' | 'replySub' | 'userId' | 'userName' | 'onJumpTo'>,
+  Pick<ComponentProps, 'erase' | 'floor' | 'id' | 'replySub' | 'userId' | 'userName' | 'onJumpTo'>,
   {
     style: ViewStyle
     formhash: string
@@ -26,7 +26,8 @@ export type Ctx = {
       username: string,
       replySub: string,
       message: string,
-      msg?: string
+      msg?: string,
+      floor?: string
     ) => unknown
     showFixedTextareaEdit: (postId: Id, callback?: () => void, onJumpTo?: () => void) => unknown
     doDeleteReply: (url: string) => unknown

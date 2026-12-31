@@ -22,7 +22,9 @@ function Bottom({ fixedTextareaRef }: Props) {
   return (
     <FixedTextarea
       ref={fixedTextareaRef}
-      placeholder={placeholder ? `回复 ${placeholder}` : undefined}
+      targetId={$.state.editPostId || $.state.replySub}
+      targetFloor={$.state.editPostId ? '' : $.state.replyFloor}
+      placeholder={$.state.editPostId ? '编辑回复' : placeholder || undefined}
       value={value}
       source
       onChange={$.onChange}

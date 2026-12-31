@@ -10,7 +10,6 @@ export const styles = _.create({
   list: {
     display: 'flex',
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    paddingBottom: _.bottom
+    flexWrap: 'wrap'
   }
 })

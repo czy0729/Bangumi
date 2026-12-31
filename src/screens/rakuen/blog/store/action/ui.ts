@@ -8,7 +8,8 @@
  */
 import { getHeaderFixed } from '@components/header-v2/utils'
 import { rakuenStore } from '@stores'
-import { feedback, info } from '@utils'
+import { feedback, info, removeHTMLTag } from '@utils'
+import { decodeHTMLEntities } from '@utils/thirdParty/html'
 import { t } from '@utils/fetch'
 import { EXCLUDE_STATE } from '../ds'
 import Fetch from '../fetch'
@@ -35,22 +36,51 @@ export default class Ui extends Fetch {
   }
 
   /** 显示评论框 */
-  showFixedTextarea = (placeholder: string, replySub: string, message?: string) => {
+  showFixedTextarea = (
+    username: string,
+    replySub: string,
+    message?: string,
+    msg: string = '',
+    replyFloor: string = ''
+  ) => {
     t('日志.显示评论框', {
       blogId: this.blogId
     })
 
+    let placeholder = '回复'
+    if (username) placeholder += ` ${username}`
+    // 预览可展示 msg，但只有子楼层的 message 参与提交引用。
+    const body = message || msg
+    if (body) {
+      const _message = decodeHTMLEntities(body).replace(
+        /<div class="quote"><q>[\s\S]*?<\/q><\/div>/,
+        ''
+      )
+      let comment = decodeHTMLEntities(removeHTMLTag(_message, false))
+      if (comment.length >= 64) comment = `${comment.slice(0, 64)}...`
+      if (comment) placeholder += ` 说：${comment}`
+    }
+
+    this.editRequest++
     this.setState({
+      editPostId: '',
       placeholder,
+      replyUsername: username,
+      replyFloor,
       replySub,
-      message
+      message: message || ''
     })
   }
 
+  private editRequest = 0
+
   /** 收起评论框 */
   closeFixedTextarea = () => {
+    this.editRequest++
     this.setState({
       placeholder: '',
+      replyUsername: '',
+      replyFloor: '',
       replySub: '',
       message: '',
       editPostId: ''
@@ -64,23 +94,6 @@ export default class Ui extends Fetch {
     })
   }
 
-  /** 失败后恢复上次的内容 */
-  recoveryContent = (content: string) => {
-    t('日志.回复失败', {
-      blogId: this.blogId
-    })
-
-    info('回复失败，请重试')
-    this.setState({
-      value: ''
-    })
-    setTimeout(() => {
-      this.setState({
-        value: content
-      })
-    }, 160)
-  }
-
   updateShowHeaderTitle = (showHeaderTitle: boolean) => {
     this.setState({
       showHeaderTitle
@@ -89,7 +102,9 @@ export default class Ui extends Fetch {
 
   /** 显示编辑评论框 */
   showFixedTextareaEdit = async (postId: Id, showFixedTextareCallback: () => void) => {
+    const request = ++this.editRequest
     const value = await rakuenStore.fetchTopicEdit(postId, 'blog')
+    if (request !== this.editRequest) return
     if (value === true) {
       info('此楼层不再允许修改，可能已被回复过')
       return
@@ -101,15 +116,15 @@ export default class Ui extends Fetch {
     }
 
     this.setState({
-      value: ''
+      placeholder: '',
+      replyUsername: '',
+      replyFloor: '',
+      replySub: '',
+      message: '',
+      editPostId: postId,
+      value
     })
-    setTimeout(() => {
-      this.setState({
-        editPostId: postId,
-        value
-      })
-      showFixedTextareCallback()
-    }, 0)
+    showFixedTextareCallback()
   }
 
   /** 展开的子楼层 */

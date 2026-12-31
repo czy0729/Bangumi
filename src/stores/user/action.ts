@@ -5,7 +5,7 @@
  * @Last Modified time: 2026-09-05 04:43:28
  */
 import { getFormhash, getTimestamp, info, loading, urlStringify } from '@utils'
-import { xhr } from '@utils/fetch'
+import { xhr, xhrSubmit } from '@utils/fetch'
 import { createCooldown } from '@utils/throttle'
 import { axiosWithProxy, axiosWithProxyRedirect, parseOAuthCode } from '@utils/proxy'
 import { axios } from '@utils/thirdParty'
@@ -166,20 +166,7 @@ export default class Action extends Fetch {
   }
 
   /** 发短信 */
-  doPM = async (
-    data: PMParams,
-    success?: (responseText?: string, request?: XMLHttpRequest) => unknown,
-    fail?: () => void
-  ) => {
-    return xhr(
-      {
-        url: HTML_PM_CREATE(),
-        data
-      },
-      success,
-      fail
-    )
-  }
+  doPM = (data: PMParams) => xhrSubmit({ url: HTML_PM_CREATE(), data })
 
   /** 更新个人设置 */
   doUpdateUserSetting = async (

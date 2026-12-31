@@ -17,6 +17,8 @@ component-name/
 
 ## 关键模式
 
+`FixedTextarea` 的 `onSubmit` 失败返回 `false`，成功返回 `true` 或成功回调。回调在正文与目标版本检查后执行，仅 `current` 为真时可清理表单或跳转。回调异常不改变提交结果。
+
 - 所有组件为**函数组件**，包裹 `observer()`
 - Props 类型使用 `WithViewStyles<>`、`WithNavigation<>` 组合
 - 样式用 `_.memoStyles()` 缓存（theme-aware）

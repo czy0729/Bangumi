@@ -7,7 +7,7 @@
 import { confirm, getTimestamp, info } from '@utils'
 import { syncSystemStore, syncUserStore } from '@utils/async'
 import { getBucketId } from '@utils/bucket'
-import { fetchHTML, xhr } from '@utils/fetch'
+import { fetchHTML, xhr, xhrSubmit } from '@utils/fetch'
 import { collect, collectList, get, is, searchEncoreReplies, update } from '@utils/kv'
 import { plainClone } from '@utils/store/utils'
 import {
@@ -63,31 +63,20 @@ export default class Action extends Fetch {
   }
 
   /** 回复帖子 | 回复帖子子回复 */
-  doReply = async (
-    args: {
-      topicId: string | number
-      type?: RakuenReplyType
-      content?: string
-      formhash?: string
-      related?: string | number
-      sub_reply_uid?: string | number
-      post_uid?: string | number
-    },
-    success?: (responseText?: string, request?: XMLHttpRequest) => unknown
-  ) => {
+  doReply = async (args: {
+    topicId: string | number
+    type?: RakuenReplyType
+    content?: string
+    formhash?: string
+    related?: string | number
+    sub_reply_uid?: string | number
+    post_uid?: string | number
+  }) => {
     const { topicId, type = 'group/topic', ...other } = args || {}
-    xhr(
-      {
-        url: HTML_ACTION_RAKUEN_REPLY(topicId, type),
-        data: {
-          ...other,
-          related_photo: 0,
-          lastview: getTimestamp(),
-          submit: 'submit'
-        }
-      },
-      success
-    )
+    return xhrSubmit({
+      url: HTML_ACTION_RAKUEN_REPLY(topicId, type),
+      data: { ...other, related_photo: 0, lastview: getTimestamp(), submit: 'submit' }
+    })
   }
 
   /** 删除回复 */
@@ -102,29 +91,17 @@ export default class Action extends Fetch {
   }
 
   /** 编辑回复 */
-  doEditReply = async (
-    args: {
-      postId: Id
-      topicType: TopicType | 'blog'
-      content: string
-      formhash: string
-    },
-    success?: (responseText?: string, request?: XMLHttpRequest) => unknown,
-    fail?: () => void
-  ) => {
+  doEditReply = async (args: {
+    postId: Id
+    topicType: TopicType | 'blog'
+    content: string
+    formhash: string
+  }) => {
     const { postId, topicType, content, formhash } = args || {}
-    xhr(
-      {
-        url: HTML_TOPIC_EDIT(postId, topicType),
-        data: {
-          content,
-          formhash,
-          submit: '改好了'
-        }
-      },
-      success,
-      fail
-    )
+    return xhrSubmit({
+      url: HTML_TOPIC_EDIT(postId, topicType),
+      data: { content, formhash, submit: '改好了' }
+    })
   }
 
   private _doLiking = false
@@ -262,30 +239,19 @@ export default class Action extends Fetch {
   }
 
   /** 回复日志 */
-  doReplyBlog = async (
-    args: {
-      blogId: TopicId
-      content?: string
-      formhash?: string
-      related?: string | number
-      sub_reply_uid?: string | number
-      post_uid?: string | number
-    },
-    success?: (responseText?: string, request?: XMLHttpRequest) => unknown
-  ) => {
+  doReplyBlog = async (args: {
+    blogId: TopicId
+    content?: string
+    formhash?: string
+    related?: string | number
+    sub_reply_uid?: string | number
+    post_uid?: string | number
+  }) => {
     const { blogId, ...other } = args || {}
-    xhr(
-      {
-        url: HTML_ACTION_BLOG_REPLY(blogId),
-        data: {
-          ...other,
-          related_photo: 0,
-          lastview: getTimestamp(),
-          submit: 'submit'
-        }
-      },
-      success
-    )
+    return xhrSubmit({
+      url: HTML_ACTION_BLOG_REPLY(blogId),
+      data: { ...other, related_photo: 0, lastview: getTimestamp(), submit: 'submit' }
+    })
   }
 
   /** 删除日志回复 */

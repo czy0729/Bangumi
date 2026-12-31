@@ -6,7 +6,28 @@
  *
  * 验证超展开列表回复数解析与展示文本: 多种网页格式、无法解析时跳过与兜底展示
  */
-import { formatReplies, parseReplies } from '../utils'
+import { formatReplies, isReplySuccess, parseReplies } from '../utils'
+
+describe('isReplySuccess', () => {
+  it.each([true, false])('传输失败时回复和编辑均失败，iOS=%s', ios => {
+    expect(isReplySuccess(null, false, ios)).toBe(false)
+    expect(isReplySuccess(null, true, ios)).toBe(false)
+  })
+
+  it.each(['', '<html>', '{}', 'null', '{"status":"error"}'])(
+    'HTTP 200 返回 %j 时只有 iOS 非编辑回复判失败',
+    response => {
+      expect(isReplySuccess(response, false, true)).toBe(false)
+      expect(isReplySuccess(response, false, false)).toBe(true)
+      expect(isReplySuccess(response, true, true)).toBe(true)
+      expect(isReplySuccess(response, true, false)).toBe(true)
+    }
+  )
+
+  it('iOS 回复接受状态为 ok 的响应', () => {
+    expect(isReplySuccess('{"status":"ok"}', false, true)).toBe(true)
+  })
+})
 
 describe('parseReplies', () => {
   it('纯数字直接转换', () => {

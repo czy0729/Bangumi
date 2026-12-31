@@ -79,6 +79,9 @@ export type FetchHTMLArgs = {
 
 /** XHR 请求参数 */
 export type XHRArgs = {
+  /** 超时时间（毫秒） */
+  timeout?: number
+
   /** 请求方法 */
   method?: 'GET' | 'POST'
 

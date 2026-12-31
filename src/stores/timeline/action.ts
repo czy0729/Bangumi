@@ -5,7 +5,7 @@
  * @Last Modified time: 2026-12-08 19:00:00
  */
 import { getTimestamp } from '@utils'
-import { xhr } from '@utils/fetch'
+import { xhr, xhrSubmit } from '@utils/fetch'
 import { plainClone } from '@utils/store/utils'
 import {
   API_CONNECT,
@@ -140,48 +140,19 @@ export default class Action extends Fetch {
 
   // -------------------- action --------------------
   /** 回复吐槽 */
-  doReply = async (
-    args: {
-      id: Id
-      content: string
-      formhash: string
-    },
-    success?: (responseText?: string) => any
-  ) => {
-    const { id, content, formhash } = args || {}
-    xhr(
-      {
-        url: HTML_ACTION_TIMELINE_REPLY(id),
-        data: {
-          content,
-          formhash,
-          submit: 'submit'
-        }
-      },
-      success
-    )
+  doReply = ({ id, content, formhash }: { id: Id; content: string; formhash: string }) => {
+    return xhrSubmit({
+      url: HTML_ACTION_TIMELINE_REPLY(id),
+      data: { content, formhash, submit: 'submit' }
+    })
   }
 
   /** 新吐槽 */
-  doSay = async (
-    args: {
-      content: string
-      formhash: string
-    },
-    success?: (responseText?: string) => any
-  ) => {
-    const { content, formhash } = args || {}
-    xhr(
-      {
-        url: HTML_ACTION_TIMELINE_SAY(),
-        data: {
-          say_input: content,
-          formhash,
-          submit: 'submit'
-        }
-      },
-      success
-    )
+  doSay = ({ content, formhash }: { content: string; formhash: string }) => {
+    return xhrSubmit({
+      url: HTML_ACTION_TIMELINE_SAY(),
+      data: { say_input: content, formhash, submit: 'submit' }
+    })
   }
 
   private _doLiking = false

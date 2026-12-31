@@ -14,7 +14,8 @@ export const LISTVIEW_PROPS = {
   maxToRenderPerBatch: 120,
   updateCellsBatchingPeriod: 120,
   scrollToTop: true,
-  keyboardDismissMode: 'on-drag',
+  keyboardDismissMode: 'none',
+  keyboardShouldPersistTaps: 'always',
   ListHeaderComponent: <Top />
 } as const
 

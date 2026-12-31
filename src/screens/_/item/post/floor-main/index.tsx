@@ -81,6 +81,7 @@ function FloorMain({
           style={extraStyle}
           topicId={topicId}
           id={id}
+          floor={floor}
           formhash={formhash}
           likeType={likeType}
           msg={msg}

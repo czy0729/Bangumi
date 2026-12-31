@@ -37,6 +37,9 @@ export const EXCLUDE_STATE = {
   /** 回复用户名（用于 BBCode 构建） */
   replyUsername: '',
 
+  /** 回复目标楼层标识 */
+  replyFloor: '',
+
   /** 回复框 value */
   value: '',
 

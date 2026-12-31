@@ -9,6 +9,7 @@
 import type { SharedValue } from 'react-native-reanimated'
 import type { ListViewProps } from '@components'
 import type { CommentsItemWithSub } from '@stores/rakuen/types'
+import type { Props as BottomProps } from '../bottom/types'
 import type {
   HandleScrollTo,
   HandleScrollToIndexFailed,
@@ -16,7 +17,9 @@ import type {
   HandleShowFixedTextarea
 } from '../../types'
 
-export type Props = {
+export type Props = Pick<BottomProps, 'fixedTextareaRef'> & {
+  editingHeight: number
+
   /** 列表引用 */
   forwardRef: HandleScrollViewRef
 

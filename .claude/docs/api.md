@@ -1,7 +1,8 @@
 # API 层
 
-## 两种请求方式
+## 请求方式
 
+- **`xhrSubmit()`** — 带登录信息的表单提交，超时为 `FETCH_TIMEOUT`。HTTP 200 返回原始响应文本（含空字符串），其他状态码或同步发送异常返回 `null`。超时、网络错误或中止时抛出 `SubmitInterruptedError`，保留草稿并提示先刷新确认。仅 iOS 的帖子回复、日志回复和吐槽提交额外校验 JSON 的 `status === 'ok'`，编辑回复和短信只判断 HTTP 结果。
 - **`fetchAPI()`** — JSON API 调用，自动附加 Authorization header，支持重试。非 2xx JSON 返回错误体，仅当前请求所用令牌仍有效时标记授权过期。`preserveNull: true` 保留 HTTP 200 的顶层 JSON `null`，用于区分无进度与请求失败。
 - **`fetchHTML()`** — HTML 页面抓取，携带 cookies，支持代理，cheerio 解析
 

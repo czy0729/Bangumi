@@ -9,8 +9,9 @@
 import { rakuenStore } from '@stores'
 import { decodeHTMLEntities, feedback, info, removeHTMLTag } from '@utils'
 import { t } from '@utils/fetch'
-import { HOST, IOS } from '@constants'
+import { HOST } from '@constants'
 import i18n from '@constants/i18n'
+import { isReplySuccess } from '../../utils'
 import Fetch from './fetch'
 
 import type { Id, TopicType } from '@types'
@@ -18,15 +19,23 @@ import type { RakuenReplyType } from '@constants/html/types'
 
 export default class Reply extends Fetch {
   /** 显示评论框 */
-  showFixedTextarea = (username: string, replySub: string, message: string) => {
+  showFixedTextarea = (
+    username: string,
+    replySub: string,
+    message: string,
+    msg: string = '',
+    replyFloor: string = ''
+  ) => {
     t('帖子.显示评论框', {
       topicId: this.topicId
     })
 
+    // 预览可展示 msg，但只有子楼层的 message 参与提交引用。
+    const body = message || msg
     let placeholder = '回复'
     if (username) placeholder += ` ${username}`
-    if (message) {
-      const _message = decodeHTMLEntities(message).replace(
+    if (body) {
+      const _message = decodeHTMLEntities(body).replace(
         /<div class="quote"><q>[\s\S]*?<\/q><\/div>/,
         ''
       )
@@ -35,19 +44,26 @@ export default class Reply extends Fetch {
       if (comment) placeholder += ` 说：${comment}`
     }
 
+    this.editRequest++
     this.setState({
+      editPostId: '',
       placeholder,
       replyUsername: username,
+      replyFloor,
       replySub,
       message
     })
   }
 
+  private editRequest = 0
+
   /** 收起评论框 */
   closeFixedTextarea = () => {
+    this.editRequest++
     this.setState({
       placeholder: '',
       replyUsername: '',
+      replyFloor: '',
       replySub: '',
       message: '',
       editPostId: ''
@@ -56,10 +72,12 @@ export default class Reply extends Fetch {
 
   /** 显示编辑评论框 */
   showFixedTextareaEdit = async (postId: Id, showFixedTextareCallback: () => void) => {
+    const request = ++this.editRequest
     const value = await rakuenStore.fetchTopicEdit(
       postId,
       String(this.topicId).split('/')?.[0] as TopicType
     )
+    if (request !== this.editRequest) return
     if (value === true) {
       info('此楼层不再允许修改，可能已被回复过')
       return
@@ -71,15 +89,15 @@ export default class Reply extends Fetch {
     }
 
     this.setState({
-      value: ''
+      placeholder: '',
+      replyUsername: '',
+      replyFloor: '',
+      replySub: '',
+      message: '',
+      editPostId: postId,
+      value
     })
-    setTimeout(() => {
-      this.setState({
-        editPostId: postId,
-        value
-      })
-      showFixedTextareCallback()
-    }, 0)
+    showFixedTextareCallback()
   }
 
   /** 输入框变化 */
@@ -89,25 +107,12 @@ export default class Reply extends Fetch {
     })
   }
 
-  /** 失败后恢复上次的内容 */
-  recoveryContent = (content: string) => {
-    t('帖子.回复失败', {
-      topicId: this.topicId
-    })
-
-    info('回复失败，或登录状态已过期')
-    this.setState({
-      value: ''
-    })
-    setTimeout(() => {
-      this.setState({
-        value: content
-      })
-    }, 160)
-  }
-
   /** 提交回复 */
-  doSubmit = (content: string) => {
+  doSubmit = async (content: string) => {
+    if (!this.topic.formhash) {
+      info(`表单验证码为空，${i18n.login()}可能过期了`)
+      return false
+    }
     let type: RakuenReplyType
     if (this.topicId.includes('group/')) {
       type = 'group/topic'
@@ -120,21 +125,26 @@ export default class Reply extends Fetch {
     } else if (this.topicId.includes('prsn/')) {
       type = 'person'
     } else {
-      return
+      return false
     }
 
     const { replySub, editPostId } = this.state
-    if (editPostId) {
-      this.doEditReply(editPostId, content)
-      return
+    const response = editPostId
+      ? await this.doEditReply(editPostId, content)
+      : replySub
+      ? await this.doReplySub(content, type)
+      : await this.doReply(content, type)
+    const success = isReplySuccess(response, !!editPostId)
+    if (!success) {
+      t('帖子.回复失败', { topicId: this.topicId })
+      info('回复失败，或登录状态已过期')
+      if (response != null) this.fetchTopic()
+      return false
     }
-
-    if (replySub) {
-      this.doReplySub(content, type)
-      return
+    return async () => {
+      feedback()
+      await this.fetchTopic()
     }
-
-    this.doReply(content, type)
   }
 
   /** 编辑回复 */
@@ -144,73 +154,32 @@ export default class Reply extends Fetch {
       postId
     })
 
-    const { formhash } = this.topic
-    rakuenStore.doEditReply(
-      {
-        postId,
-        topicType: String(this.topicId).split('/')?.[0] as TopicType,
-        content,
-        formhash
-      },
-      async () => {
-        this.setState({
-          value: '',
-          editPostId: ''
-        })
-
-        await this.fetchTopic()
-        feedback()
-      }
-    )
+    return rakuenStore.doEditReply({
+      postId,
+      topicType: String(this.topicId).split('/')?.[0] as TopicType,
+      content,
+      formhash: this.topic.formhash
+    })
   }
 
   /** 回复 */
   doReply = (content: string, type: RakuenReplyType) => {
-    const { formhash } = this.topic
-    if (!formhash) {
-      info(`表单验证码为空，${i18n.login()}可能过期了`)
-      return
-    }
-
     t('帖子.回复', {
       topicId: this.topicId,
       sub: false
     })
 
-    rakuenStore.doReply(
-      {
-        type,
-        topicId: this.topicId.match(/\d+/g)[0],
-        content,
-        formhash
-      },
-      responseText => {
-        let res: { status?: string } = {}
-        try {
-          res = JSON.parse(responseText) as { status?: string }
-        } catch {}
-
-        if (IOS && res.status !== 'ok') {
-          this.recoveryContent(content)
-        } else {
-          this.setState({
-            value: ''
-          })
-        }
-
-        feedback()
-        this.fetchTopic()
-      }
-    )
+    return rakuenStore.doReply({
+      type,
+      topicId: this.topicId.match(/\d+/g)[0],
+      content,
+      formhash: this.topic.formhash
+    })
   }
 
   /** 回复子回复 */
   doReplySub = (content: string, type: RakuenReplyType) => {
     const { formhash } = this.topic
-    if (!formhash) {
-      info(`表单验证码为空，${i18n.login()}可能过期了`)
-      return
-    }
 
     t('帖子.回复', {
       topicId: this.topicId,
@@ -231,36 +200,15 @@ export default class Reply extends Fetch {
       )}[/quote]\n${content}`
     }
 
-    rakuenStore.doReply(
-      {
-        type,
-        content: _content,
-        formhash,
-        topicId: String(topicId || '').trim(),
-        related: String(related || '').trim(),
-        sub_reply_uid: String(subReplyUid || '').trim(),
-        post_uid: String(postUid || '').trim()
-      },
-      responseText => {
-        let res: { status?: string } = {}
-        try {
-          res = JSON.parse(responseText) as { status?: string }
-        } catch (error) {
-          // do nothing
-        }
-
-        if (IOS && res.status !== 'ok') {
-          this.recoveryContent(content)
-        } else {
-          this.setState({
-            value: ''
-          })
-        }
-
-        feedback()
-        this.fetchTopic()
-      }
-    )
+    return rakuenStore.doReply({
+      type,
+      content: _content,
+      formhash,
+      topicId: String(topicId || '').trim(),
+      related: String(related || '').trim(),
+      sub_reply_uid: String(subReplyUid || '').trim(),
+      post_uid: String(postUid || '').trim()
+    })
   }
 
   /** 删除回复 */

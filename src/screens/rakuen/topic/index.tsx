@@ -4,6 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-10-30 00:00:00
  */
+import { useState } from 'react'
 import { observer } from 'mobx-react'
 import './styles'
 import { Component, Page } from '@components'
@@ -34,12 +35,15 @@ function Topic(props: NavigationProps) {
     handleShowFixedTextarea
   } = useTopicPage(props)
   const { scrollOffset, transitionProgress } = useHeaderScroll($)
+  const [editingHeight, setEditingHeight] = useState(0)
 
   return (
     <Component id='screen-topic'>
       <StoreContext.Provider value={id}>
         <Page>
           <List
+            editingHeight={editingHeight}
+            fixedTextareaRef={fixedTextareaRef}
             forwardRef={scrollViewRef}
             scrollOffset={WEB ? undefined : scrollOffset}
             onScrollTo={handleScrollTo}
@@ -52,7 +56,11 @@ function Topic(props: NavigationProps) {
           transitionProgress={WEB ? undefined : transitionProgress}
           onScrollToTop={handleScrollToTop}
         />
-        <Bottom fixedTextareaRef={fixedTextareaRef} onDirect={handleDirect} />
+        <Bottom
+          fixedTextareaRef={fixedTextareaRef}
+          onDirect={handleDirect}
+          onEditingHeightChange={setEditingHeight}
+        />
         <Extra />
       </StoreContext.Provider>
     </Component>

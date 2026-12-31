@@ -21,8 +21,13 @@ jest.mock('../utils', () => ({
   log: jest.fn()
 }))
 
-import { FETCH_TIMEOUT } from '../ds'
-import { ping, xhrCustom } from '../xhr'
+jest.mock('../../async', () => ({ syncUserStore: () => ({ userCookie: {} }) }))
+jest.mock('../../ui', () => ({ loading: jest.fn() }))
+
+import { loading } from '../../ui'
+import { FETCH_TIMEOUT, SubmitInterruptedError } from '../ds'
+import { checkDenied } from '../utils'
+import { ping, xhrCustom, xhrSubmit } from '../xhr'
 
 class FakeXMLHttpRequest {
   static last: FakeXMLHttpRequest
@@ -36,6 +41,7 @@ class FakeXMLHttpRequest {
   withCredentials = false
   headers: Record<string, string> = {}
   onreadystatechange: (() => void) | null = null
+  onload: (() => void) | null = null
   onerror: (() => void) | null = null
   ontimeout: (() => void) | null = null
   onabort: (() => void) | null = null
@@ -63,14 +69,75 @@ class FakeXMLHttpRequest {
     this.responseText = responseText
     this.readyState = readyState
     this.onreadystatechange?.()
+    if (readyState === 4) this.onload?.()
   }
 }
 
-describe('xhrCustom', () => {
-  beforeAll(() => {
-    ;(globalThis as any).XMLHttpRequest = FakeXMLHttpRequest
+beforeAll(() => {
+  ;(globalThis as any).XMLHttpRequest = FakeXMLHttpRequest
+})
+
+describe('xhrSubmit', () => {
+  afterEach(() => {
+    jest.restoreAllMocks()
   })
 
+  it('HTTP 非 200 返回 null，未收到响应头就超时则结果未知', async () => {
+    const result = xhrSubmit({ url: 'https://bgm.tv/submit' })
+    expect(FakeXMLHttpRequest.last.timeout).toBe(FETCH_TIMEOUT)
+    FakeXMLHttpRequest.last.ontimeout?.()
+    await expect(result).rejects.toBeInstanceOf(SubmitInterruptedError)
+    const failed = xhrSubmit({ url: 'https://bgm.tv/submit' })
+    FakeXMLHttpRequest.last.respond(403)
+    await expect(failed).resolves.toBeNull()
+  })
+
+  it.each(['ontimeout', 'onerror', 'onabort'] as const)(
+    '收到 200 响应头后先触发 DONE 再触发 %s 则结果未知',
+    async event => {
+      const hide = jest.fn()
+      jest.mocked(loading).mockReturnValueOnce(hide)
+      const result = xhrSubmit({ url: 'https://bgm.tv/submit' })
+      const request = FakeXMLHttpRequest.last
+      request.respond(200, '', 2)
+      request.readyState = 4
+      request.onreadystatechange?.()
+      request[event]?.()
+      request.onload?.()
+      await expect(result).rejects.toBeInstanceOf(SubmitInterruptedError)
+      expect(hide).toHaveBeenCalledTimes(1)
+    }
+  )
+
+  it('初始化同步异常返回 null', async () => {
+    jest.mocked(checkDenied).mockImplementationOnce(() => {
+      throw new Error('denied')
+    })
+    await expect(xhrSubmit({ url: 'https://bgm.tv/submit' })).resolves.toBeNull()
+  })
+
+  it('send 同步异常返回 null 且只关闭一次加载提示', async () => {
+    const hide = jest.fn()
+    jest.mocked(loading).mockReturnValueOnce(hide)
+    jest.spyOn(FakeXMLHttpRequest.prototype, 'send').mockImplementationOnce(() => {
+      throw new Error('send')
+    })
+    await expect(xhrSubmit({ url: 'https://bgm.tv/submit' })).resolves.toBeNull()
+    FakeXMLHttpRequest.last.onerror?.()
+    expect(hide).toHaveBeenCalledTimes(1)
+  })
+
+  it.each(['', '{}', '{"status":"error"}', '{"status":"ok"}', '<html>', '{'])(
+    'HTTP 200 原样返回响应文本 %j',
+    async body => {
+      const result = xhrSubmit({ url: 'https://bgm.tv/submit' })
+      FakeXMLHttpRequest.last.respond(200, body)
+      await expect(result).resolves.toBe(body)
+    }
+  )
+})
+
+describe('xhrCustom', () => {
   it('2xx resolve, 且设置了请求超时', async () => {
     const promise = xhrCustom({ url: 'https://bgm.tv/a' })
     const request = FakeXMLHttpRequest.last

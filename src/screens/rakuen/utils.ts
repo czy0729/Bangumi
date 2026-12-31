@@ -6,6 +6,18 @@
  *
  * 超展开频道共用工具
  */
+import { IOS } from '@constants'
+
+export function isReplySuccess(response: string | null, editing: boolean, ios: boolean = IOS) {
+  if (response == null) return false
+  if (editing || !ios) return true
+  try {
+    const result = JSON.parse(response) as { status?: string } | null
+    return result?.status === 'ok'
+  } catch {
+    return false
+  }
+}
 
 /**
  * 清洗列表中的回复数文本

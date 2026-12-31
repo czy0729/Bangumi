@@ -80,6 +80,7 @@ function Scroll() {
       )}
       <FixedTextarea
         ref={fixedTextareaRef}
+        targetId={$.state.thread}
         placeholder={$.userId ? '正文' : '回复'}
         value={$.state.value}
         onChange={$.onChange}

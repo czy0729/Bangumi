@@ -13,7 +13,7 @@ import { FROZEN_FN } from '@constants/init'
 import { syncUserStore } from '../async'
 import { loading } from '../ui'
 import { urlStringify } from '../utils'
-import { FETCH_TIMEOUT } from './ds'
+import { FETCH_TIMEOUT, SubmitInterruptedError } from './ds'
 import { checkDenied, err, log } from './utils'
 
 import type { XHRArgs, XHRCustomArgs } from './types'
@@ -22,7 +22,7 @@ import type { XHRArgs, XHRCustomArgs } from './types'
 export function xhr(
   args: XHRArgs,
   success: (responseText?: string, request?: XMLHttpRequest) => void = FROZEN_FN,
-  fail: (request: XMLHttpRequest) => void = FROZEN_FN
+  fail: (request: XMLHttpRequest, reason: 'http' | 'unknown') => void = FROZEN_FN
 ) {
   const { method = 'POST', url, data = {}, noConsole } = args || {}
   checkDenied(url, false)
@@ -43,28 +43,67 @@ export function xhr(
   const requestHeaders = proxyResult.headers
   logProxy('xhr', proxyResult.proxyType, url, requestUrl)
 
-  const hide = noConsole ? 0 : loading()
   const request = new XMLHttpRequest()
-
-  request.onreadystatechange = () => {
-    if (request.readyState !== 4) return
-    if (hide) hide()
-    if (request.status === 200) {
-      success(request.responseText, request)
-    } else {
-      fail(request)
-      err('xhr', 'fail:', { requestUrl })
-    }
-  }
-
   request.open(method, requestUrl)
   request.withCredentials = false
-
+  if (args.timeout) request.timeout = args.timeout
   Object.keys(requestHeaders).forEach(key => {
     request.setRequestHeader(key, requestHeaders[key])
   })
 
-  request.send(urlStringify(data))
+  const body = urlStringify(data)
+  const hide = noConsole ? 0 : loading()
+  let settled = false
+  const finish = (result: 'success' | 'http' | 'unknown') => {
+    if (settled) return
+    settled = true
+    if (hide) hide()
+    if (result === 'success') {
+      success(request.responseText, request)
+    } else {
+      fail(request, result)
+      err('xhr', 'fail:', { requestUrl })
+    }
+  }
+  const complete = () => finish(request.status === 200 ? 'success' : 'http')
+  if (args.timeout) {
+    // RN 在 timeout/error 前先派发 DONE，此时可能仍保留响应头的 200。
+    const interrupted = () => finish('unknown')
+    request.onload = complete
+    request.onerror = interrupted
+    request.ontimeout = interrupted
+    request.onabort = interrupted
+  } else {
+    request.onreadystatechange = () => {
+      if (request.readyState === 4) complete()
+    }
+  }
+
+  try {
+    request.send(body)
+  } catch (error) {
+    if (!settled && hide) hide()
+    settled = true
+    throw error
+  }
+}
+
+/** HTTP 200 返回原文，明确失败返回 null，传输中断时提交结果未知。 */
+export function xhrSubmit(args: Pick<XHRArgs, 'url' | 'data'>): Promise<string | null> {
+  return new Promise((resolve, reject) => {
+    try {
+      xhr(
+        { ...args, timeout: FETCH_TIMEOUT },
+        (text = '') => resolve(text),
+        (_, reason) => {
+          if (reason === 'unknown') reject(new SubmitInterruptedError())
+          else resolve(null)
+        }
+      )
+    } catch {
+      resolve(null)
+    }
+  })
 }
 
 /** 自定义 XHR */
