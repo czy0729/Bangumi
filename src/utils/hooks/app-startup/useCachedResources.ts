@@ -44,9 +44,7 @@ export function loadAppFonts(): Promise<boolean> {
 }
 
 async function loadAppFontsOnce(): Promise<boolean> {
-  // 思源幼圆 (Resource Han Rounded CN)，原始文件约 13-14MB
-  // 经 pyftsubset 子集化裁剪至 ~3MB，仅保留 GB2312 一级+二级常用字 (6,763 字)
-  // 如需更新字表或重新生成，见 web/fontmin/subset.sh
+  // 思源幼圆 (Resource Han Rounded CN)，按 Wiki 字频与界面文案裁剪，保留 5,000 字符
   try {
     await loadAsync({
       rhrm: require('@assets/fonts/ResourceHanRoundedCN-Medium.min.ttf') as number,
