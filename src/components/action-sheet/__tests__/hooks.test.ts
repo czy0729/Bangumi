@@ -171,14 +171,16 @@ describe('useSheetPan', () => {
   })
 })
 
-function setup(autoHeight: boolean = true, initialProps: boolean = true) {
+function setup(size: 'auto' | 'medium' | 'large' = 'auto', initialProps: boolean = true) {
   const onClose = jest.fn()
-  const hook = renderHook((show: boolean) => useActionSheet({ show, onClose, autoHeight }), {
+  const hook = renderHook((show: boolean) => useActionSheet({ show, onClose, size }), {
     initialProps
   })
   const layout = (height: number) =>
     act(() => {
-      hook.result.current.handleLayout?.({ nativeEvent: { layout: { height } } } as LayoutChangeEvent)
+      hook.result.current.handleLayout?.({
+        nativeEvent: { layout: { height } }
+      } as LayoutChangeEvent)
     })
   return { ...hook, onClose, layout }
 }
@@ -248,31 +250,34 @@ describe('useActionSheet', () => {
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 
-  it.each([true, false])('Android 首次布局后展开，后续布局不打断拖动 (autoHeight=%s)', autoHeight => {
-    mockAndroid = true
-    const { result, rerender, layout } = setup(autoHeight, false)
-    rerender(true)
-    const { position } = result.current.motion
-    layout(0)
-    expect(position.value).toBe(1)
-    layout(216)
-    expect(position.value).toBe(0)
-    expect(result.current.motion.height).toBe(autoHeight ? 200 : 480)
-    position.value = 0.4
-    layout(300)
-    expect(position.value).toBe(0.4)
-    rerender(false)
-    rerender(true)
-    expect(position.value).toBe(0)
-    rerender(false)
-    const calls = jest.mocked(timing).mock.calls
-    const close = calls[calls.length - 1][2]
-    act(() => close?.(true))
-    rerender(true)
-    expect(position.value).toBe(1)
-    layout(216)
-    expect(position.value).toBe(0)
-  })
+  it.each(['auto', 'medium'] as const)(
+    'Android 首次布局后展开，后续布局不打断拖动 (size=%s)',
+    size => {
+      mockAndroid = true
+      const { result, rerender, layout } = setup(size, false)
+      rerender(true)
+      const { position } = result.current.motion
+      layout(0)
+      expect(position.value).toBe(1)
+      layout(216)
+      expect(position.value).toBe(0)
+      expect(result.current.motion.height).toBe(size === 'auto' ? 200 : 480)
+      position.value = 0.4
+      layout(300)
+      expect(position.value).toBe(0.4)
+      rerender(false)
+      rerender(true)
+      expect(position.value).toBe(0)
+      rerender(false)
+      const calls = jest.mocked(timing).mock.calls
+      const close = calls[calls.length - 1][2]
+      act(() => close?.(true))
+      rerender(true)
+      expect(position.value).toBe(1)
+      layout(216)
+      expect(position.value).toBe(0)
+    }
+  )
 
   it('Android 布局事件缺失或高度为零时超时兜底展开', () => {
     jest.useFakeTimers()
@@ -300,11 +305,22 @@ describe('useActionSheet', () => {
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 
-  it('自适应高度排除上拉延伸区并受原高度限制', () => {
-    const { result, layout } = setup()
+  it('Auto 首次布局锁定高度，内容变化与再次布局不影响面板', () => {
+    const { result, layout, rerender, onClose } = setup()
     layout(216)
     expect(result.current.motion.height).toBe(200)
     layout(640)
-    expect(result.current.motion.height).toBe(480)
+    expect(result.current.motion.height).toBe(200)
+    rerender(false)
+    act(() => jest.mocked(timing).mock.calls[0][2](true))
+    expect(onClose).toHaveBeenCalledTimes(1)
+    rerender(true)
+    layout(300)
+    expect(result.current.motion.height).toBe(284)
+  })
+
+  it('固定规格按窗口高度选择比例', () => {
+    expect(setup('medium').result.current.motion.height).toBe(480)
+    expect(setup('large').result.current.motion.height).toBe(640)
   })
 })

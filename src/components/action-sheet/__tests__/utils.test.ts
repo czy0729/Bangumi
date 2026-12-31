@@ -6,7 +6,14 @@
  *
  * 面板交接、松手与收起时长
  */
-import { getCloseDuration, getHandleOffset, getSheetOffset, shouldCloseOnDragEnd } from '../utils'
+import {
+  getAutoHeight,
+  getCloseDuration,
+  getHandleOffset,
+  getSheetHeight,
+  getSheetOffset,
+  shouldCloseOnDragEnd
+} from '../utils'
 
 describe('getSheetOffset', () => {
   it('从偏移 100 回顶，列表位移不参与关闭', () => {
@@ -63,5 +70,23 @@ describe('getCloseDuration', () => {
     expect(getCloseDuration(240, 480, 0)).toBe(120)
     expect(getCloseDuration(240, 480, 1000)).toBeLessThan(120)
     expect(getCloseDuration(1, 480, 3000)).toBe(80)
+  })
+})
+
+describe('getSheetHeight', () => {
+  it('按窗口高度与规格返回上限', () => {
+    expect(getSheetHeight('auto', 800)).toBe(640)
+    expect(getSheetHeight('medium', 800)).toBe(480)
+    expect(getSheetHeight('large', 800)).toBe(640)
+    expect(getSheetHeight('large', 932)).toBe(745)
+  })
+})
+
+describe('getAutoHeight', () => {
+  it('排除原生延伸区并限制最大高度', () => {
+    expect(getAutoHeight(0, 640, 16)).toBe(0)
+    expect(getAutoHeight(216, 640, 16)).toBe(200)
+    expect(getAutoHeight(900, 640, 16)).toBe(640)
+    expect(getAutoHeight(300, 640, 0)).toBe(300)
   })
 })

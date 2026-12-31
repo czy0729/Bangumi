@@ -29,11 +29,13 @@ export const memoStyles = _.memoStyles(() => ({
   natural: {
     flexGrow: 0
   },
+  fill: {
+    flex: 1
+  },
   container: {
     paddingBottom: _.md
   },
   view: {
-    ..._.web({}, { flex: 1 }),
     paddingTop: _.web(_.md, 0),
     paddingHorizontal: _.wind - _._wind
   }

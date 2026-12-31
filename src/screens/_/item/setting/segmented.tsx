@@ -20,7 +20,10 @@ function ItemSettingSegmented<T extends DataSource>(props: SegmentedProps<T>) {
     <SegmentedControl
       {...props}
       style={memoStyles().segmented}
-      backgroundColor={_.select(_.colorBg, _.colorPlain)}
+      backgroundColor={_.select(
+        _.colorBg,
+        _.deep(`rgba(${_.colorPlainRaw.join()}, 0.4)`, _.colorPlain)
+      )}
       size={SETTING_TEXT.segment.size}
     />
   )

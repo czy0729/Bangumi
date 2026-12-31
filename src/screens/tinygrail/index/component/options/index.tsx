@@ -162,13 +162,12 @@ function Options({ show, onClose }: Props) {
   const styles = memoStyles()
   return (
     <ActionSheet
+      size='large'
       show={show}
       title='小圣杯设置'
       backgroundColor={_.select(...COLOR_CARD)}
       closeColors={_.isDark ? styles.close : undefined}
       contentContainerStyle={styles.content}
-      height={_.web(640, 760 + _.bottom - _.md)}
-      autoHeight
       onClose={onClose}
     >
       <View style={styles.groups}>

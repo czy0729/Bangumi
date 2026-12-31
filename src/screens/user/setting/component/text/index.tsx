@@ -31,9 +31,9 @@ function Text({ filter }: WithFilterProps) {
         {...TEXTS.text}
       />
       <ActionSheet
+        size={filter ? 'auto' : 'large'}
         show={state}
         title={TEXTS.text.hd}
-        height={filter ? 440 : 760}
         onClose={setFalse}
       >
         {shows.font && <CustomFontFamily filter={filter} />}

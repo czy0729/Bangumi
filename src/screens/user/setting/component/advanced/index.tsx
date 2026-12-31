@@ -37,9 +37,9 @@ function Advanced({ filter }: WithFilterProps) {
         {...TEXTS.advanced}
       />
       <ActionSheet
+        size={filter ? 'auto' : 'large'}
         show={state}
         title={TEXTS.advanced.hd}
-        height={filter ? 440 : 720}
         onClose={setFalse}
       >
         {shows.webhook && <Webhook filter={filter} setFalse={setFalse} />}

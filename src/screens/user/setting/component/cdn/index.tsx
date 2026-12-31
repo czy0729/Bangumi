@@ -40,9 +40,9 @@ function CDN({ filter }: WithFilterProps) {
         {...TEXTS.cdn}
       />
       <ActionSheet
+        size={filter ? 'auto' : 'large'}
         show={state}
         title={TEXTS.cdn.hd}
-        height={filter || WEB ? 440 : 760}
         onClose={setFalse}
       >
         {shows.coverThings && <CoverThings filter={filter} />}

@@ -33,7 +33,7 @@ function System({ filter }: WithFilterProps) {
         filter={filter}
         onPress={setTrue}
       />
-      <ActionSheet show={state} title='同步' onClose={setFalse}>
+      <ActionSheet size='auto' show={state} title='同步' onClose={setFalse}>
         {shows.setting && <SyncSetting filter={filter} />}
         {/* {shows.settingTopic && <SyncTopic filter={filter} />} */}
       </ActionSheet>

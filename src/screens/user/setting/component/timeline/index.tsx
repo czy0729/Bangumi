@@ -48,6 +48,7 @@ function Timeline({ filter }: WithFilterProps) {
         }}
       />
       <ActionSheet
+        size='auto'
         show={state}
         title='时间胶囊'
         onClose={() => {

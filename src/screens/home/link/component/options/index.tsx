@@ -42,9 +42,9 @@ function Options() {
 
   return (
     <ActionSheet
+      size='large'
       show={$.state.show}
       title='关联图'
-      height={Math.floor(_.window.height * 0.76)}
       onClose={() => $.setOptions('show', false)}
     >
       {!WEB && (

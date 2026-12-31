@@ -97,7 +97,7 @@ function VibTrend() {
         size={18}
         onPress={handleTrendPress}
       />
-      <ActionSheet height={data.length ? 560 : 360} show={state} onClose={setFalse}>
+      <ActionSheet size='medium' show={state} onClose={setFalse}>
         <Text type='sub' size={12} bold align='center'>
           评分分布
         </Text>

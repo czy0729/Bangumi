@@ -12,13 +12,6 @@ import { stl } from '@utils'
 import { t } from '@utils/fetch'
 import Comments from './comments'
 import Subjects from './subjects'
-import {
-  ACTION_SHEET_HEIGHT_LG,
-  ACTION_SHEET_HEIGHT_MD,
-  ACTION_SHEET_HEIGHT_SM,
-  
-  NUM_COLUMNS
-} from './ds'
 
 import type { ReactNode } from '@types'
 import type { Ctx } from '../../types'
@@ -77,27 +70,13 @@ function SelectedList() {
   }
 
   const length = isCollection ? $.selectedSubjects.length : $.selectedComment.length
-  let height = ACTION_SHEET_HEIGHT_LG
-  if (isCollection) {
-    if (length <= NUM_COLUMNS) {
-      height = ACTION_SHEET_HEIGHT_SM
-    } else if (length <= NUM_COLUMNS * 2) {
-      height = ACTION_SHEET_HEIGHT_MD
-    }
-  } else {
-    if (length <= 2) {
-      height = ACTION_SHEET_HEIGHT_SM
-    } else if (length <= 4) {
-      height = ACTION_SHEET_HEIGHT_MD
-    }
-  }
 
   return (
     <ActionSheet
+      size='large'
       show={$.state.show}
       title={`${$.state.title} (${length})`}
       titleLeft={titleLeft}
-      height={height}
       scrollEnabled={false}
       usePortal={false}
       onTitlePress={handleTitle}

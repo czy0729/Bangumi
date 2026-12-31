@@ -144,7 +144,7 @@ function Status() {
   return (
     <>
       {elTouch}
-      <ActionSheet show={state} title='Bangumi Status' onClose={setFalse}>
+      <ActionSheet size='auto' show={state} title='Bangumi Status' onClose={setFalse}>
         {elCurrentStatus}
         {elServerStatus}
         {elServerStatusBreathing}

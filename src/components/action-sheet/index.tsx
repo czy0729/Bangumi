@@ -37,8 +37,7 @@ export const ActionSheet = observer(
     forwardRef,
     contentContainerStyle,
     show = false,
-    height = 480,
-    autoHeight = false,
+    size = 'auto',
     title = '',
     titleLeft,
     scrollEnabled = true,
@@ -50,17 +49,17 @@ export const ActionSheet = observer(
     onScroll,
     children
   }: ActionSheetProps) => {
-    const fitContent = !WEB && scrollEnabled && autoHeight
     const {
       showValue,
       closing,
       calcHeight,
+      fitContent,
       motion,
       contentStyle,
       maskStyle,
       handleClose,
       handleLayout
-    } = useActionSheet({ show, height, autoHeight: fitContent, backgroundColor, onClose })
+    } = useActionSheet({ show, size, backgroundColor, onClose })
 
     if (!showValue) return null
 
@@ -83,11 +82,7 @@ export const ActionSheet = observer(
     }
 
     const elContent = (
-      <View
-        style={
-          WEB ? { minHeight: height - _.bottom } : scrollEnabled ? undefined : _.container.flex
-        }
-      >
+      <View style={!scrollEnabled && !fitContent ? _.container.flex : undefined}>
         {!!elTitle && (
           // 整行可点: 原来只有 Text 绑定了 onTitlePress, 右侧箭头与 ReactNode 标题点不到
           <Touchable
@@ -118,7 +113,7 @@ export const ActionSheet = observer(
           style={stl(
             styles.content,
             fitContent
-              ? { maxHeight: calcHeight + OVERDRAG }
+              ? { maxHeight: calcHeight + (WEB ? 0 : OVERDRAG) }
               : { height: calcHeight + (WEB ? 0 : OVERDRAG) },
             contentStyle
           )}
@@ -128,7 +123,7 @@ export const ActionSheet = observer(
             forwardRef={forwardRef}
             contentContainerStyle={contentContainerStyle}
             height={calcHeight}
-            autoHeight={fitContent}
+            natural={fitContent}
             motion={motion}
             scrollEnabled={scrollEnabled}
             onScroll={onScroll}

@@ -15,42 +15,61 @@ import { useBackHandler, useStableFn } from '@utils/hooks'
 import useTimerBag from '@utils/hooks/useTimerBag'
 import { ANDROID, IOS, WEB } from '@constants'
 import { LAYOUT_GUARD, OVERDRAG, SPRING } from './ds'
-import { getCloseDuration } from './utils'
+import { getAutoHeight, getCloseDuration, getSheetHeight } from './utils'
 
 import type { LayoutChangeEvent } from 'react-native'
 import type { Props, SheetMotion } from './types'
 
+type Measurement = {
+  height: number
+  session: number
+  width: number
+}
+
 export function useActionSheet({
   show = false,
-  height = 480,
-  autoHeight,
+  size = 'auto',
   backgroundColor,
   onClose
-}: Pick<Props, 'show' | 'height' | 'autoHeight' | 'backgroundColor' | 'onClose'>) {
+}: Pick<Props, 'show' | 'size' | 'backgroundColor' | 'onClose'>) {
   const navigation = useContext(NavigationContext)
   const disabled = isAnimationDisabled()
   const [showValue, setShow] = useState(show)
   const [closing, setClosing] = useState(false)
-  const [measured, setMeasured] = useState(0)
+  const [measured, setMeasured] = useState<Measurement | null>(null)
   const sequence = useRef(0)
   const current = useRef(0)
   const timers = useTimerBag()
   const session = useSharedValue(0)
   const position = useSharedValue(disabled || (WEB && show) ? 0 : 1)
-  const calcHeight = Math.min(
-    Math.floor(height * _.device(1, 1.4)) || Math.floor(_.window.height * 0.5),
-    Math.floor(_.window.height * _.web(0.92, 0.88))
-  )
-  const sheetHeight = autoHeight && measured ? Math.min(measured, calcHeight) : calcHeight
+  const windowHeight = _.window.height
+  const width = _.window.width ?? 0
+  const limit = getSheetHeight(size, windowHeight)
+  const locked =
+    size === 'auto' && measured?.session === current.current && measured.width === width
+      ? Math.min(measured.height, limit)
+      : 0
+  const isAuto = size === 'auto'
+  const sheetHeight = isAuto ? locked || limit : limit
+  const fitContent = isAuto && !locked
   const contentBg = backgroundColor || _.select(_.colorPlain, _._colorDarkModeLevel1)
   const maskOpacity = WEB ? 1 : IOS ? 0.5 : 0.5625
 
   // Android 的 Portal 内容可能晚于展开请求挂载，首次布局后再启动动画。
   const laidOut = useRef(false)
   const handleLayout = useStableFn((event: LayoutChangeEvent) => {
-    const { height } = event.nativeEvent.layout
-    if (current.current <= 0 || height <= 0) return
-    if (autoHeight) setMeasured(Math.max(1, height - OVERDRAG))
+    const raw = event.nativeEvent.layout.height
+    const id = current.current
+    if (id <= 0 || raw <= 0) return
+    if (isAuto) {
+      const height = getAutoHeight(raw, limit, WEB ? 0 : OVERDRAG)
+      if (height) {
+        setMeasured(prev => {
+          if (prev?.session === id && prev.width === width && prev.height > 0) return prev
+          return { height, session: id, width }
+        })
+      }
+    }
     if (!ANDROID || laidOut.current) return
     timers.cancel('layout')
     laidOut.current = true
@@ -64,7 +83,7 @@ export function useActionSheet({
     laidOut.current = false
     setClosing(false)
     setShow(false)
-    setMeasured(0)
+    setMeasured(null)
     onClose?.()
   })
 
@@ -107,6 +126,7 @@ export function useActionSheet({
     current.current = id
     session.value = id
     setClosing(false)
+    setMeasured(prev => (prev === null ? prev : null))
     setShow(true)
     if (disabled) {
       timers.cancel('layout')
@@ -154,11 +174,12 @@ export function useActionSheet({
   return {
     showValue,
     closing,
-    calcHeight,
+    calcHeight: sheetHeight,
+    fitContent,
     motion,
     contentStyle,
     maskStyle,
     handleClose,
-    handleLayout: ANDROID || autoHeight ? handleLayout : undefined
+    handleLayout: isAuto || ANDROID ? handleLayout : undefined
   }
 }

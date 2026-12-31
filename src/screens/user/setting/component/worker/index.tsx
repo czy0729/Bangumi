@@ -211,9 +211,9 @@ function Worker({ filter, open }: Props) {
         }
       />
       <ActionSheet
+        size={filter ? 'auto' : 'large'}
         show={state}
         title={TEXTS.worker.hd}
-        height={filter ? 440 : 720}
         onClose={() => {
           saveFields()
           setFalse()

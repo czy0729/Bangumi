@@ -253,6 +253,7 @@ hold-menu/
 
 - **动画核心组件**独立成目录（如 `modal-view`），负责 Portal、遮罩、进出场动画（`withTiming`/`withSpring`），对外 UI 组件在之上组合（见 `modal/`）；动画逻辑抽 `hooks.ts`（如 `useModalAnimation`）。`timing` 的完成回调已在 JS 线程，按开合批次和最新目标过滤过期回调。`ModalView` 的 `fade` 和 `slide` 在卡片首次有效布局后入场，退场保留最后一次可见内容。`slide` 按布局计算屏外位移，遮罩与卡片共用进度，重列表可在 `onAnimationEnd(true)` 后挂载。`fade` 的 `renderSurface` 分别消费遮罩与前景进度；静态路径不传进度。
 - `Expand` 默认按自然高度动态裁切，`mode='always'` 固定预览高度并保留入口。首帧限高并独立测自然高度，未溢出时解除限高且不显示入口。普通内容直接传子节点；按需渲染传 `full => ReactNode`，自动模式下预览放得下时加载全文再测高，`full` 不代表已解除裁切。`onExpand` 只在用户请求原地展开时触发一次，动画跟随内容高度，结束后停止测量。`onPress` 接管点击时不展开。
-- `ActionSheet` 原生端在 `scroll/` 内组合 `Gesture.Native()` 与纵向 Pan，通过 `useScrollViewOffset` 读取列表位置，复用 `scroll-view` 的 `useScrollViewRef` 和 `useScrollLock`。手势、遮罩、按钮、返回键和 `show` 共用关闭入口，按展示批次过滤过期回调。`closeColors` 可单独指定「收起」按钮的底色和文字色。
+- `ActionSheet` 统一 `size='auto' | 'medium' | 'large'`，默认 `auto` 首次按内容测量并锁定；`medium` / `large` 为窗口高度的 60% / 80%。同一展示期间内容变化不改变面板高度，宽度变化会重新测量；手势与布局使用同一有效高度。原生端 `scroll/` 内组合 `Gesture.Native()` 与纵向 Pan，通过 `useScrollViewOffset` 读取列表位置，复用 `scroll-view` 的 `useScrollViewRef` 和 `useScrollLock`。手势、遮罩、按钮、返回键和 `show` 共用关闭入口，按展示批次过滤过期回调。`closeColors` 可单独指定「收起」按钮的底色和文字色。自带列表的面板使用固定规格并传 `scrollEnabled={false}`。
+- 设置项关联内容用 `SettingCollapse`（`expanded` 受控）：首次展开不播放动画，主动切换时长抽 260ms / 收 200ms，整组高度、透明度、6px 位移协同；快速反向取当前位置，收起完成才卸载子内容，系统关闭动画时直接切换。父设置项与后续内容不参与动画，也不改变 ActionSheet 高度。
 - 需要静态 API 的组件用 `api.tsx` 提供命令式入口，通过 `Portal.add` 挂载（见 `action-sheet/api.tsx` 的 `AntmActionSheet`）
 - 纯逻辑抽到 `utils.ts`（如 `normalPercent`、`getUpdatedIndex`、`getPosition`），测试写 `__tests__/utils.test.ts`；hook 测试写 `__tests__/hooks.test.ts`，优先使用 `@testing-library/react-native` 的 `renderHook`，见 [testing.md](./testing.md) 的「hook 测试规范」

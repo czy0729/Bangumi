@@ -12,25 +12,32 @@ import { BTN_HEIGHT } from '../ds'
 import { ScrollView } from '../../scroll-view'
 import { memoStyles } from './styles'
 
-import type { Props } from '../types'
+import type { ScrollProps } from '../types'
 
 function Scroll({
   contentContainerStyle,
   height,
+  natural,
   scrollEnabled = true,
   children
-}: Pick<Props, 'contentContainerStyle' | 'height' | 'scrollEnabled' | 'children'>) {
+}: Pick<
+  ScrollProps,
+  'contentContainerStyle' | 'height' | 'scrollEnabled' | 'children' | 'natural'
+>) {
   const styles = memoStyles()
+  const naturalStyle = {
+    maxHeight: Math.max(0, height - BTN_HEIGHT - _.xs)
+  }
 
   if (scrollEnabled) {
     return (
       <ScrollView
-        style={[
+        style={stl(
           styles.scroll,
-          {
-            height
-          }
-        ]}
+          natural && styles.natural,
+          natural && naturalStyle,
+          !natural && styles.fill
+        )}
         contentContainerStyle={stl(_.container.bottom, contentContainerStyle)}
       >
         {children}
@@ -40,13 +47,13 @@ function Scroll({
 
   return (
     <View
-      style={[
+      style={stl(
         styles.view,
-        {
-          height: height - BTN_HEIGHT - _.xs
-        },
+        natural && styles.natural,
+        natural && naturalStyle,
+        !natural && styles.fill,
         contentContainerStyle
-      ]}
+      )}
     >
       {children}
     </View>

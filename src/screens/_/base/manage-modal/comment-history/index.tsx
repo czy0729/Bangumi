@@ -43,7 +43,7 @@ function CommentHistory({ data, onShow, onSelect }: Props) {
         <IconTouchable name='icon-history' size={20} onPress={handlePress} />
       </View>
       {mounted && (
-        <ActionSheet show={show} title='吐槽历史' autoHeight onClose={handleClose}>
+        <ActionSheet size='auto' show={show} title='吐槽历史' onClose={handleClose}>
           {data.map((item, index) => (
             <Touchable key={index} style={styles.commentHistory} onPress={selectHandlers[index]}>
               <Text lineHeight={18}>{item}</Text>

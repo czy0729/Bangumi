@@ -38,7 +38,7 @@ function User({
   return (
     <>
       <ItemSetting icon={<IconUser />} hd={hd} arrow highlight filter={filter} onPress={setTrue} />
-      <ActionSheet show={state} title={hd} height={720} onClose={setFalse}>
+      <ActionSheet size='large' show={state} title={hd} onClose={setFalse}>
         {shows.userGridNum && <UserGridNum filter={filter} />}
         {shows.userPagination && <UserPagination filter={filter} />}
         {shows.userShowManage && <UserShowManage filter={filter} />}

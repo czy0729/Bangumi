@@ -5,7 +5,7 @@
  * @Last Modified time: 2026-07-24 17:27:37
  */
 import { observer } from 'mobx-react'
-import { ActionSheet } from '@components'
+import { ActionSheet, SettingCollapse } from '@components'
 import { ItemSetting } from '@_'
 import { systemStore } from '@stores'
 import { useBoolean } from '@utils/hooks'
@@ -40,17 +40,15 @@ function Discovery({ filter, open = false }: Props) {
         filter={filter}
         onPress={setTrue}
       />
-      <ActionSheet show={state} title='发现' height={640} onClose={setFalse}>
+      <ActionSheet size='large' show={state} title='发现' onClose={setFalse}>
         {shows.discoveryMenuNum && <DiscoveryMenuNum filter={filter} />}
         {!WEB && shows.live2DV2 && <Live2D filter={filter} />}
-        {!WEB && shows.live2DModel && systemStore.setting.live2DV2 && (
-          <Live2DModel filter={filter} />
-        )}
-        {!WEB && shows.live2dScale && systemStore.setting.live2DV2 && (
-          <Live2DScale filter={filter} />
-        )}
-        {!WEB && shows.live2DVoice && systemStore.setting.live2DV2 && (
-          <Live2DVoice filter={filter} />
+        {!WEB && (
+          <SettingCollapse expanded={systemStore.setting.live2DV2}>
+            {shows.live2DModel && <Live2DModel filter={filter} />}
+            {shows.live2dScale && <Live2DScale filter={filter} />}
+            {shows.live2DVoice && <Live2DVoice filter={filter} />}
+          </SettingCollapse>
         )}
         {shows.discoveryTodayOnair && <DiscoveryTodayOnair filter={filter} />}
         {shows.discoveryHiRes && <DiscoveryHiRes filter={filter} />}

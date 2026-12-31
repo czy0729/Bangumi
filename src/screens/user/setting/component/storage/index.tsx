@@ -109,7 +109,7 @@ function Storage({ filter }: WithFilterProps) {
         filter={filter}
         onPress={setTrue}
       />
-      <ActionSheet show={state} title='缓存' onClose={setFalse}>
+      <ActionSheet size='auto' show={state} title='缓存' onClose={setFalse}>
         {/* 清除数据缓存 */}
         <ItemSetting
           icon={<IconTrash />}

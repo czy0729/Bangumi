@@ -45,10 +45,10 @@ function Track({
       />
       {/* 内容为分组卡片 (Block), 面板底色用页面底色, 浅色下卡片才能与面板区分开 */}
       <ActionSheet
+        size='large'
         contentContainerStyle={styles.container}
         show={state}
         title={TEXTS.track.hd}
-        height={760}
         backgroundColor={_.select(_.colorBg, _._colorDarkModeLevel1)}
         onClose={setFalse}
       >

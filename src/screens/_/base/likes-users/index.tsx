@@ -30,12 +30,7 @@ export const LikesUsers = observer(({ show, list, emoji, onClose }) => {
 
   return (
     <Component id='base-likes-users'>
-      <ActionSheet
-        show={show}
-        height={list.length < 10 ? 480 : 640}
-        title={elTitle}
-        onClose={onClose}
-      >
+      <ActionSheet size='large' show={show} title={elTitle} onClose={onClose}>
         <View style={_.container.wind}>
           {list
             .slice()

@@ -36,7 +36,7 @@ function Route({ filter }: WithFilterProps) {
         filter={filter}
         onPress={setTrue}
       />
-      <ActionSheet show={state} title='页面导航' height={680} onClose={setFalse}>
+      <ActionSheet size='large' show={state} title='页面导航' onClose={setFalse}>
         {shows.blocks && <HomeRenderTabs filter={filter} />}
         {shows.initialPage && <InitialPage filter={filter} />}
         {shows.bottomTabLazy && <BottomTabLazy filter={filter} />}

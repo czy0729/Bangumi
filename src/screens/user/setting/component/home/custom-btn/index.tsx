@@ -78,7 +78,7 @@ function CustomBtn() {
         />
       </Flex>
 
-      <ActionSheet show={state} height={552} onClose={handleCloseActionSheet}>
+      <ActionSheet size='medium' show={state} onClose={handleCloseActionSheet}>
         <View style={stl(_.mt.sm, _.mb.xs)}>
           <SettingText role='heading' align='center'>
             选择一个功能作为入口

@@ -119,11 +119,10 @@ function Options() {
 
   return (
     <ActionSheet
+      size='auto'
       show={$.state.showOptions}
       title='放送设置'
       contentContainerStyle={_.container.bottom}
-      height={_.web(660, 660 + _.bottom - _.md)}
-      autoHeight
       onClose={$.onCloseOptions}
     >
       <Content $={$} />

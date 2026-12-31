@@ -11,6 +11,8 @@ import type { SharedValue } from 'react-native-reanimated'
 import type { ReactNode } from '@types'
 import type { ScrollViewProps } from '../scroll-view'
 
+export type ActionSheetSize = 'auto' | 'medium' | 'large'
+
 export type Props = PropsWithChildren<{
   /** 连接组件内部 ScrollView 的 scrollTo 方法 (scrollEnabled 为 false 时无滚动容器, 不生效) */
   forwardRef?: ScrollViewProps['forwardRef']
@@ -21,11 +23,8 @@ export type Props = PropsWithChildren<{
   /** 是否显示, 默认 false */
   show?: boolean
 
-  /** 面板高度, 不会超过屏幕高度的 88%, 默认 480 */
-  height?: number
-
-  /** 原生滚动面板按内容收缩，height 为上限 */
-  autoHeight?: boolean
+  /** 面板规格: auto 首次按内容确定, medium 窗口高度 60%, large 窗口高度 80% */
+  size?: ActionSheetSize
 
   /** 标题, 传入 ReactNode 时按节点渲染 */
   title?: string | ReactNode
@@ -74,10 +73,12 @@ export type SheetMotion = {
 
 export type ScrollProps = Pick<
   Props,
-  'forwardRef' | 'contentContainerStyle' | 'scrollEnabled' | 'onScroll' | 'children' | 'autoHeight'
+  'forwardRef' | 'contentContainerStyle' | 'scrollEnabled' | 'onScroll' | 'children'
 > & {
   /** 面板手势 */
   motion: SheetMotion
-  /** Web 滚动区高度 */
+  /** 本次展示的有效高度 */
   height: number
+  /** 尚未锁定高度, 按内容自然布局 */
+  natural?: boolean
 }

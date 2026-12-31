@@ -48,9 +48,9 @@ function DangerZone({ filter }: WithFilterProps) {
         <Heatmap id='设置.退出登陆' />
       </ItemSetting>
       <ActionSheet
+        size={filter ? 'auto' : 'large'}
         show={state}
         title={TEXTS.dangerZone.hd}
-        height={filter ? 480 : 720}
         onClose={setFalse}
       >
         {shows.settings && <Settings filter={filter} />}

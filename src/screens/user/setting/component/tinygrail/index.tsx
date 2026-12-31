@@ -41,7 +41,7 @@ function Tinygrail({ filter, open = false }: Props) {
         filter={filter}
         onPress={setTrue}
       />
-      <ActionSheet show={state} title='小圣杯' height={580} onClose={setFalse}>
+      <ActionSheet size='medium' show={state} title='小圣杯' onClose={setFalse}>
         {shows.tinygrail && <AppTinygrail filter={filter} />}
         {shows.tinygrailMode && <TinygrailMode filter={filter} />}
         {shows.tinygrailAvatarRound && <TinygrailAvatarRound filter={filter} />}

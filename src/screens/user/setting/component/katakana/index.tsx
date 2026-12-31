@@ -6,7 +6,7 @@
  */
 import { useCallback, useRef } from 'react'
 import { observer } from 'mobx-react'
-import { ActionSheet, Heatmap } from '@components'
+import { ActionSheet, Heatmap, SettingCollapse } from '@components'
 import { ItemSetting } from '@_'
 import { systemStore } from '@stores'
 import { useBoolean } from '@utils/hooks'
@@ -55,10 +55,10 @@ function Katakana({ filter }: WithFilterProps) {
         <Heatmap id='设置.切换' title='片假名终结者' />
       </ItemSetting>
       <ActionSheet
+        size={filter ? 'auto' : 'large'}
         forwardRef={handleForwardRef}
         show={state}
         title={TEXTS.other.hd}
-        height={filter ? 560 : 720}
         onClose={setFalse}
       >
         {shows.engine && (
@@ -68,7 +68,11 @@ function Katakana({ filter }: WithFilterProps) {
           />
         )}
         {shows.katakana && <AppKatakana filter={filter} />}
-        {shows.cnFirst && systemStore.setting.katakana && <CnFirst filter={filter} sub />}
+        {shows.cnFirst && (
+          <SettingCollapse expanded={systemStore.setting.katakana}>
+            <CnFirst filter={filter} sub />
+          </SettingCollapse>
+        )}
       </ActionSheet>
     </>
   )

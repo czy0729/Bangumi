@@ -28,10 +28,10 @@ function Setting({ length }: { length: number }) {
     <>
       <IconTouchable name='icon-setting' size={19} color={_.colorDesc} onPress={setTrue} />
       <ActionSheet
+        size='large'
         contentContainerStyle={styles.container}
         show={state}
         title='设置'
-        height={800}
         onClose={setFalse}
       >
         <View style={styles.share}>

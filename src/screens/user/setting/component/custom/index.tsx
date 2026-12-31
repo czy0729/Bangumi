@@ -35,9 +35,9 @@ function Custom({ filter }: WithFilterProps) {
         {...TEXTS.custom}
       />
       <ActionSheet
+        size={filter ? 'auto' : 'medium'}
         show={state}
         title={TEXTS.custom.hd}
-        height={filter ? 400 : 560}
         onClose={setFalse}
       >
         {shows.hideScore && <HideScore filter={filter} />}

@@ -37,7 +37,7 @@ function Zhinan({ filter }: WithFilterProps) {
         filter={filter}
         onPress={setTrue}
       />
-      <ActionSheet show={state} title='更多' height={580} onClose={setFalse}>
+      <ActionSheet size='medium' show={state} title='更多' onClose={setFalse}>
         {shows.topic && <RepoTopic filter={filter} setFalse={setFalse} />}
         {shows.tips && <Tips filter={filter} setFalse={setFalse} />}
         {shows.serverStatus && <ServerStatus filter={filter} setFalse={setFalse} />}

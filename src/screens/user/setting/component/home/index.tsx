@@ -5,7 +5,7 @@
  * @Last Modified time: 2026-07-24 17:31:26
  */
 import { observer } from 'mobx-react'
-import { ActionSheet } from '@components'
+import { ActionSheet, SettingCollapse } from '@components'
 import { ItemSetting } from '@_'
 import { systemStore, userStore } from '@stores'
 import { useBoolean } from '@utils/hooks'
@@ -43,6 +43,8 @@ function Home({ filter }: WithFilterProps) {
   if (WEB || !shows) return null
 
   const isList = systemStore.setting.homeLayout === MODEL_SETTING_HOME_LAYOUT.getValue('列表')
+  const showSortSink =
+    systemStore.setting.homeSorting !== MODEL_SETTING_HOME_SORTING.getValue('网页')
 
   return (
     <>
@@ -54,23 +56,33 @@ function Home({ filter }: WithFilterProps) {
         filter={filter}
         onPress={setTrue}
       />
-      <ActionSheet show={state} title='进度' height={filter ? 440 : 760} onClose={setFalse}>
+      <ActionSheet size={filter ? 'auto' : 'large'} show={state} title='进度' onClose={setFalse}>
         {shows.homeCustom && <HomeCustom filter={filter} />}
         <HomeTabs filter={filter} />
         {shows.homeListLimit && <HomeListLimit filter={filter} />}
         {shows.homeLayout && <HomeLayout filter={filter} />}
-        {shows.homeAnimeInfoInline && isList && <HomeAnimeInfoInline filter={filter} />}
-        {shows.homeListCompact && isList && <HomeListCompact filter={filter} />}
-        {shows.homeGridCoverLayout && !isList && <HomeGridCoverLayout filter={filter} />}
-        {shows.homeGridTitle && !isList && <HomeGridTitle filter={filter} />}
-        {shows.homeGridEpAutoAdjust && !isList && <HomeGridEpAutoAdjust filter={filter} />}
+        <SettingCollapse expanded>
+          {isList ? (
+            <>
+              {shows.homeAnimeInfoInline && <HomeAnimeInfoInline filter={filter} />}
+              {shows.homeListCompact && <HomeListCompact filter={filter} />}
+            </>
+          ) : (
+            <>
+              {shows.homeGridCoverLayout && <HomeGridCoverLayout filter={filter} />}
+              {shows.homeGridTitle && <HomeGridTitle filter={filter} />}
+              {shows.homeGridEpAutoAdjust && <HomeGridEpAutoAdjust filter={filter} />}
+            </>
+          )}
+        </SettingCollapse>
         {shows.homeHeatMap && <HomeHeatMap filter={filter} />}
         {shows.homeEpRepliedDot && <HomeEpRepliedDot filter={filter} />}
         {shows.homeSorting && <HomeSorting filter={filter} />}
-        {shows.homeSortSink &&
-          systemStore.setting.homeSorting !== MODEL_SETTING_HOME_SORTING.getValue('网页') && (
+        {shows.homeSortSink && (
+          <SettingCollapse expanded={showSortSink}>
             <HomeSortSink filter={filter} />
-          )}
+          </SettingCollapse>
+        )}
         {shows.homeCountView && <HomeCountView filter={filter} />}
         {shows.homeOrigin && !userStore.isLimit && <HomeOrigin filter={filter} />}
         {shows.homeOnAir && <HomeOnair filter={filter} />}

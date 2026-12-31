@@ -48,9 +48,9 @@ function Options() {
 
   return (
     <ActionSheet
+      size='medium'
       show={show}
       title='照片墙'
-      height={Math.floor(_.window.height * 0.68)}
       onClose={() => $.setOptions('show', false)}
     >
       {!WEB && (

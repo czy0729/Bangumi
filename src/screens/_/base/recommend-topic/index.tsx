@@ -50,7 +50,7 @@ export const RecommendTopic = observer(
     return (
       <>
         <IconTouchable style={styles.icon} name='icon-series' size={iconSize} onPress={onShow} />
-        <ActionSheet show={visible} title={title} height={680} onClose={onHide}>
+        <ActionSheet size='large' show={visible} title={title} onClose={onHide}>
           {openWebBrowser && (
             <Notice style={_.mb.sm}>
               点击链接可以直接复制，请仔细区分链接的类型，不要在代理中填反了。

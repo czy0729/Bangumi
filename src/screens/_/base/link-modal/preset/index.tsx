@@ -17,7 +17,7 @@ import type { Props } from './types'
 
 function Preset({ show, onClose, onSelect }: Props) {
   return (
-    <ActionSheet show={show} title='预设' height={640} onClose={onClose}>
+    <ActionSheet size='medium' show={show} title='预设' onClose={onClose}>
       <View style={_.container.wind}>
         {LINKS.map(item => (
           <Touchable key={item.key} style={styles.item} onPress={() => onSelect(item.value)}>

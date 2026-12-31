@@ -63,11 +63,10 @@ function Options() {
   const { $ } = useStore<Ctx>()
   return (
     <ActionSheet
+      size='large'
       show={$.state.showOptions}
       title='目录设置'
       contentContainerStyle={_.container.bottom}
-      height={_.web(840, 840 + _.bottom - _.md)}
-      autoHeight
       onClose={$.onCloseOptions}
     >
       <Content $={$} />

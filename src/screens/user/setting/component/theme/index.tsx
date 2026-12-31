@@ -5,7 +5,7 @@
  * @Last Modified time: 2026-05-06 00:23:27
  */
 import { observer } from 'mobx-react'
-import { ActionSheet } from '@components'
+import { ActionSheet, SettingCollapse } from '@components'
 import { ItemSetting } from '@_'
 import { systemStore } from '@stores'
 import { useBoolean } from '@utils/hooks'
@@ -39,9 +39,9 @@ function Theme({ filter }: WithFilterProps) {
         {...TEXTS.theme}
       />
       <ActionSheet
+        size={filter ? 'auto' : 'large'}
         show={state}
         title={TEXTS.theme.hd}
-        height={filter || IOS ? 560 : 760}
         onClose={setFalse}
       >
         {shows.theme && <AppTheme filter={filter} />}
@@ -52,7 +52,9 @@ function Theme({ filter }: WithFilterProps) {
         {!IOS && !IS_BEFORE_ANDROID_10 && (
           <>
             {shows.androidBlur && <AndroidBlur filter={filter} />}
-            {systemStore.setting.androidBlur && <AndroidBlurLayout shows={shows} filter={filter} />}
+            <SettingCollapse expanded={systemStore.setting.androidBlur}>
+              <AndroidBlurLayout shows={shows} filter={filter} />
+            </SettingCollapse>
           </>
         )}
       </ActionSheet>

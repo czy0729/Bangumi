@@ -26,7 +26,7 @@ import type { ScrollViewInstance } from '@types'
 import type { ScrollProps } from '../types'
 
 const SheetList = observer(
-  ({ motion, autoHeight, forwardRef, contentContainerStyle, onScroll, children }: ScrollProps) => {
+  ({ motion, natural, forwardRef, contentContainerStyle, onScroll, children }: ScrollProps) => {
     const styles = memoStyles()
     const animatedRef = useAnimatedRef<ScrollViewInstance>()
     const scrollY = useScrollViewOffset(animatedRef)
@@ -53,7 +53,7 @@ const SheetList = observer(
       <GestureDetector gesture={gesture}>
         <ScrollView
           ref={connect}
-          style={stl(styles.scroll, autoHeight && styles.natural)}
+          style={stl(styles.scroll, natural ? styles.natural : styles.fill)}
           contentContainerStyle={stl(styles.container, contentContainerStyle)}
           bounces={false}
           scrollIndicatorInsets={{ right: 1 }}
@@ -72,7 +72,7 @@ const SheetList = observer(
 )
 
 function Scroll(props: ScrollProps) {
-  const { motion, scrollEnabled, contentContainerStyle, children } = props
+  const { motion, scrollEnabled, natural, contentContainerStyle, children } = props
   const { gesture } = useSheetPan(motion)
   const styles = memoStyles()
 
@@ -86,7 +86,11 @@ function Scroll(props: ScrollProps) {
       {scrollEnabled ? (
         <SheetList {...props} />
       ) : (
-        <View style={stl(styles.view, contentContainerStyle)}>{children}</View>
+        <View
+          style={stl(styles.view, natural ? styles.natural : styles.fill, contentContainerStyle)}
+        >
+          {children}
+        </View>
       )}
     </>
   )

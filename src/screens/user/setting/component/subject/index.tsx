@@ -41,7 +41,7 @@ function Subject({ filter, open = false }: Props) {
         filter={filter}
         onPress={setTrue}
       />
-      <ActionSheet show={state} title='条目' height={filter ? 440 : 760} onClose={setFalse}>
+      <ActionSheet size={filter ? 'auto' : 'large'} show={state} title='条目' onClose={setFalse}>
         {shows.splitStyles && <SplitStyles filter={filter} />}
         {shows.showAirdayMonth && <ShowAirdayMonth filter={filter} />}
         {shows.htmlExpand && <HtmlExpand filter={filter} />}

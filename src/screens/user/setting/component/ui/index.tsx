@@ -36,7 +36,12 @@ function UI({ filter }: WithFilterProps) {
         onPress={setTrue}
         {...TEXTS.ui}
       />
-      <ActionSheet show={state} title={TEXTS.ui.hd} height={filter ? 440 : 760} onClose={setFalse}>
+      <ActionSheet
+        size={filter ? 'auto' : 'large'}
+        show={state}
+        title={TEXTS.ui.hd}
+        onClose={setFalse}
+      >
         {shows.cnFirst && <CnFirst filter={filter} />}
         {!WEB && shows.vibration && <Vibration filter={filter} />}
         {shows.horizontalShowMask && <HorizontalShowMask filter={filter} />}
