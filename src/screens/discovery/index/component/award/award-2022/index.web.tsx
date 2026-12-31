@@ -2,27 +2,28 @@
  * @Author: czy0729
  * @Date: 2023-04-11 10:44:34
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-29 02:46:04
+ * @Last Modified time: 2026-12-31 14:12:08
  */
 import { useEffect, useRef } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Squircle, Touchable } from '@components'
+import { Squircle } from '@components'
+import { Popover } from '@_'
 import { systemStore } from '@stores'
 import { stl } from '@utils'
-import { t } from '@utils/fetch'
-import { useActive, useNavigation, useStableFn } from '@utils/hooks'
-import { HOST } from '@constants'
+import { useActive } from '@utils/hooks'
+import { AWARD_MENU_DATA, getAwardUri } from '../../../../yearbook/ds'
+import { useAwardMenu } from '../../../../yearbook/hooks'
 import { getHtml } from './utils'
 import { styles } from './styles'
 
 import type { Props } from './types'
 
 function Award2022({ width, height }: Props) {
-  const navigation = useNavigation()
   const ref = useRef(null)
 
   const active = useActive()
+  const { handleSelect } = useAwardMenu(getAwardUri(2022))
 
   useEffect(() => {
     if (!active) return
@@ -37,18 +38,6 @@ function Award2022({ width, height }: Props) {
   const w = width || styles.item2022.width
   const h = height || styles.item2022.height
 
-  const handlePress = useStableFn(() => {
-    navigation.push('Award', {
-      uri: `${HOST}/award/2022`
-    })
-
-    t('发现.跳转', {
-      to: 'Award',
-      year: 2022,
-      from: 'Award2022'
-    })
-  })
-
   return (
     <View
       style={stl(styles.container, {
@@ -56,18 +45,13 @@ function Award2022({ width, height }: Props) {
         marginRight: height ? 0 : styles.container.marginRight
       })}
     >
-      <Squircle width={w} height={h} radius={systemStore.coverRadius}>
-        <Touchable
-          style={stl(styles.item2022, {
-            width: w,
-            height: h
-          })}
-          animate
-          onPress={handlePress}
-        >
-          <View ref={ref} />
-        </Touchable>
-      </Squircle>
+      <Popover data={AWARD_MENU_DATA} onSelect={handleSelect}>
+        <Squircle width={w} height={h} radius={systemStore.coverRadius}>
+          <View style={stl(styles.item2022, { width: w, height: h })}>
+            <View ref={ref} />
+          </View>
+        </Squircle>
+      </Popover>
     </View>
   )
 }

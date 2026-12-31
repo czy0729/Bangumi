@@ -2,57 +2,45 @@
  * @Author: czy0729
  * @Date: 2024-04-04 02:01:40
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-09-09 12:46:16
+ * @Last Modified time: 2026-12-31 14:12:08
  *
  * 2010-2017 年鉴文字入口
  */
 import { observer } from 'mobx-react'
-import { Flex, Squircle, Text, Touchable } from '@components'
+import { Flex, Squircle, Text } from '@components'
+import { Popover } from '@_'
 import { _, systemStore } from '@stores'
 import { stl } from '@utils'
-import { withT } from '@utils/fetch'
-import { useNavigation } from '@utils/hooks'
-import { HOST } from '@constants'
-import { YEARS } from '../../ds'
+import { AWARD_MENU_DATA, YEARS, getAwardUri } from '../../ds'
+import { useAwardMenu } from '../../hooks'
 import { memoStyles } from './styles'
 
-function Years() {
-  const navigation = useNavigation()
-
+function Year({ year, side }: { year: (typeof YEARS)[number]; side: boolean }) {
   const styles = memoStyles()
+  const { handleSelect } = useAwardMenu(getAwardUri(year))
 
+  return (
+    <Popover style={stl(styles.item, side && styles.side)} data={AWARD_MENU_DATA} onSelect={handleSelect}>
+      <Squircle
+        width={styles.itemBody.width}
+        height={styles.itemBody.height}
+        radius={systemStore.coverRadius}
+      >
+        <Flex style={styles.itemBody} justify='center' direction='column'>
+          <Text type='__plain__' size={18} bold>
+            {year}
+          </Text>
+        </Flex>
+      </Squircle>
+    </Popover>
+  )
+}
+
+function Years() {
   return (
     <Flex wrap='wrap'>
       {YEARS.map((item, index) => (
-        <Touchable
-          key={item}
-          style={stl(styles.item, index % _.portrait(2, 4) === 0 && styles.side)}
-          animate
-          onPress={withT(
-            () => {
-              navigation.push('Award', {
-                uri: `${HOST}/award/${item}`
-              })
-            },
-            'Bangumi年鉴.跳转',
-            {
-              to: 'Award',
-              year: item
-            }
-          )}
-        >
-          <Squircle
-            width={styles.itemBody.width}
-            height={styles.itemBody.height}
-            radius={systemStore.coverRadius}
-          >
-            <Flex style={styles.itemBody} justify='center' direction='column'>
-              <Text type='__plain__' size={18} bold>
-                {item}
-              </Text>
-            </Flex>
-          </Squircle>
-        </Touchable>
+        <Year key={item} year={item} side={index % _.portrait(2, 4) === 0} />
       ))}
     </Flex>
   )

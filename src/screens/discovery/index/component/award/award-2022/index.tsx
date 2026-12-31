@@ -2,40 +2,30 @@
  * @Author: czy0729
  * @Date: 2023-01-22 06:05:17
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-07-16 22:23:46
+ * @Last Modified time: 2026-12-31 14:12:08
  */
 import { View } from 'react-native'
 import { WebView } from 'react-native-webview'
 import { observer } from 'mobx-react'
-import { Squircle, Touchable } from '@components'
+import { Squircle } from '@components'
+import { Popover } from '@_'
 import { systemStore } from '@stores'
 import { stl } from '@utils'
-import { t } from '@utils/fetch'
-import { useActive, useNavigation, useStableFn } from '@utils/hooks'
-import { HOST, TEXT_ONLY } from '@constants'
+import { useActive } from '@utils/hooks'
+import { TEXT_ONLY } from '@constants'
+import { AWARD_MENU_DATA, getAwardUri } from '../../../../yearbook/ds'
+import { useAwardMenu } from '../../../../yearbook/hooks'
 import { getHtml } from './utils'
 import { styles } from './styles'
 
 import type { Props } from './types'
 
 function Award2022({ width, height }: Props) {
-  const navigation = useNavigation()
-
   const active = useActive()
+  const { handleSelect } = useAwardMenu(getAwardUri(2022))
 
   const w = width || styles.item2022.width
   const h = height || styles.item2022.height
-
-  const handlePress = useStableFn(() => {
-    navigation.push('Award', {
-      uri: `${HOST}/award/2022`
-    })
-    t('发现.跳转', {
-      to: 'Award',
-      year: 2022,
-      from: 'Award2022'
-    })
-  })
 
   return (
     <View
@@ -44,14 +34,7 @@ function Award2022({ width, height }: Props) {
         marginRight: height ? 0 : styles.container.marginRight
       })}
     >
-      <Touchable
-        style={stl(styles.item2022, {
-          width: w,
-          height: h
-        })}
-        animate
-        onPress={handlePress}
-      >
+      <Popover data={AWARD_MENU_DATA} onSelect={handleSelect}>
         <Squircle width={w} height={h} radius={systemStore.coverRadius}>
           {!TEXT_ONLY && (
             <View
@@ -80,7 +63,7 @@ function Award2022({ width, height }: Props) {
             </View>
           )}
         </Squircle>
-      </Touchable>
+      </Popover>
     </View>
   )
 }
