@@ -16,14 +16,14 @@ import { memoStyles } from './styles'
 
 import type { Props } from './types'
 
-function Transition({ fixed, title, headerTitle }: Props) {
+function Transition({ fixed, title, headerTitle, transitionProgress }: Props) {
   // 避免页面退后也触发了渐出动画
   const _fixed =
     (StorybookState.navigateAction === 'POP' &&
       StorybookState.scrollTopMap.get(window?.location?.search)) >= 80
       ? true
       : fixed
-  const { wrapStyles, bodyStyles } = useTransitionProgress(_fixed)
+  const { wrapStyles, bodyStyles } = useTransitionProgress(_fixed, transitionProgress)
 
   const titleText = systemStore.setting.s2t && title ? s2t(title) : title
 

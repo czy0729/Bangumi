@@ -16,9 +16,9 @@ import { memoStyles } from './styles'
 
 import type { Props } from './types'
 
-function Transition({ fixed, title, headerTitle }: Props) {
+function Transition({ fixed, title, headerTitle, transitionProgress }: Props) {
   const { statusBarHeight } = useInsets()
-  const { wrapStyles, bodyStyles } = useTransitionProgress(fixed)
+  const { wrapStyles, bodyStyles } = useTransitionProgress(fixed, transitionProgress)
 
   const titleText = systemStore.setting.s2t && title ? s2t(title) : title
 

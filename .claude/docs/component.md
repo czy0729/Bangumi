@@ -36,6 +36,12 @@ component-name/
 - 两版共用 `in-view/context` 和 `InView.y`。新版按页面 `state` 共享 `visibleBottom` 订阅，同坐标分组，越线后单次激活。
 - 普通模式的占位尺寸由外层样式提供；`keepMounted` 保留子树，只延迟消费 Context 的图片。未传 `y` 时测量的是父容器内的坐标。
 
+## HeaderV2 与 ListView 的滚动进度联动
+
+- `ListView` 的 `scrollOffset` 传入 SharedValue 后，由 UI 线程通过原生滚动事件持续写入列表滚动偏移；仅在 `onScroll` 为函数或未传时生效，函数回调仅保留基础滚动字段（`contentOffset` / `layoutMeasurement` / `contentSize`），其它处理器回退原列表路径。
+- `HeaderV2` transition 模式可传 `transitionProgress`（0~1）直接驱动渐显和标题位移，不传时沿用 `fixed` 切换触发 160ms 动画；Web 端继续使用原有 `fixed` 路径。
+- `fixed` 保留为业务状态（状态栏、按钮颜色、交互），只在跨越阈值时同步，不参与动画逐帧更新。
+
 ## Image 新旧版切换
 
 - `src/components/image-v2/active.ts` 是唯一全局入口，当前直接导出新版 `./index`；确认稳定后删除旧实现。

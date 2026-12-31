@@ -8,8 +8,7 @@ import { useCallback } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { InView, ITEM_COMMENT_HEIGHT, ItemComment } from '@_'
-import { _, rakuenStore, systemStore, useStore } from '@stores'
-import { getIsBlockedUser } from '@utils'
+import { systemStore, useStore } from '@stores'
 import { POPOVER_DATA } from './ds'
 import { styles } from './styles'
 
@@ -29,7 +28,8 @@ function Item({
   relatedId,
   action,
   mainId,
-  mainName
+  mainName,
+  headerHeight
 }: Props) {
   const { $, navigation } = useStore<Ctx>()
 
@@ -49,14 +49,10 @@ function Item({
     [$, navigation]
   )
 
-  if (getIsBlockedUser(rakuenStore.blockUserIds, userName, userId, `Subject|${$.subjectId}`)) {
-    return null
-  }
-
-  if (!$.deferredStarted) return <View style={styles.item} />
+  if (headerHeight == null) return <View style={styles.item} />
 
   return (
-    <InView key={id} y={InView.y(index, ITEM_COMMENT_HEIGHT, _.window.height)}>
+    <InView key={id} style={styles.item} y={InView.y(index, ITEM_COMMENT_HEIGHT, headerHeight)}>
       <ItemComment
         time={time}
         avatar={avatar}

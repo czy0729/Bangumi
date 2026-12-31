@@ -13,6 +13,9 @@ import type { StatusBarEventsType } from './types'
 /** 渐显阈值 (px) */
 export const HEADER_TRANSITION_HEIGHT = 32
 
+/** 渐显动画时长 (ms) */
+export const HEADER_TRANSITION_DURATION = 160
+
 /**
  * 计算滑动后头部是否需要固定
  *

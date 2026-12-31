@@ -90,9 +90,6 @@ export const EXCLUDE_STATE = {
 export const STATE = {
   ...EXCLUDE_STATE,
 
-  /** 已放行的延迟区块数量 (0 表示转场未完成; 不随 init 重置, 退出页面时还原) */
-  deferredCount: 0,
-
   /** 章节是否倒序 */
   epsReverse: false,
 

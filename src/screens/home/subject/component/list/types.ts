@@ -4,6 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2025-09-23 06:09:17
  */
+import type { SharedValue } from 'react-native-reanimated'
 import type { HandleBlockRef, HandleForwardRef, HandleScrollIntoViewIfNeeded } from '../../types'
 
 export type Props = {
@@ -18,4 +19,7 @@ export type Props = {
 
   /** 收集区块锚点 ref */
   onBlockRef: HandleBlockRef
+
+  /** 列表滚动偏移 */
+  scrollOffset?: SharedValue<number>
 }

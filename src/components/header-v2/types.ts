@@ -4,6 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-22 07:47:51
  */
+import type { SharedValue } from 'react-native-reanimated'
 import type { ReactNode, TextStyle, ViewStyle, ColorValue } from '@types'
 import type { TrackProps } from '../track'
 
@@ -78,6 +79,9 @@ export type ModeProps = CommonProps & {
 
   /** 头部是否固定, transition 模式下驱动渐显动画 */
   fixed?: boolean
+
+  /** 外部驱动的渐显进度 (0~1), 传入时不再由 fixed 触发定时动画 */
+  transitionProgress?: SharedValue<number>
 
   /** 预设的状态栏主题, 决定返回按钮等元素的亮暗色 */
   statusBarEventsType?: StatusBarEventsType

@@ -19,6 +19,7 @@ import type { Props } from './types'
 /** 模式头部 (transition / float): Transition 渐显层 + 返回键 + 左右节点 */
 function HeaderMode({
   fixed,
+  transitionProgress,
   title,
   statusBarEventsType,
   onBackPress,
@@ -37,7 +38,12 @@ function HeaderMode({
 
   return (
     <Flex style={headerStyle}>
-      <Transition fixed={fixed} title={title} headerTitle={headerTitle} />
+      <Transition
+        fixed={fixed}
+        transitionProgress={transitionProgress}
+        title={title}
+        headerTitle={headerTitle}
+      />
       <Back style={styles.back} color={backColor} onPress={onBackPress} />
       {headerLeft}
       <Flex.Item />

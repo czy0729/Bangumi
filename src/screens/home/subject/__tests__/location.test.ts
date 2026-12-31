@@ -15,9 +15,6 @@ import { useSubjectPage } from '../hooks'
 import type { ViewInstance } from '@types'
 
 jest.mock('../store', () => ({}))
-jest.mock('../component/header-component/ds', () => ({
-  blockCount: (name: string) => (name === '角色' ? 3 : 4)
-}))
 jest.mock('@constants', () => ({ IOS: true, WEB: false }))
 jest.mock('@styles', () => ({ HEADER_HEIGHT: 50 }))
 jest.mock('@utils', () => ({ feedback: jest.fn() }))
@@ -32,7 +29,7 @@ jest.mock('@stores', () => ({
   useInitStore: () => ({
     $: {
       subjectId: 1,
-      state: { focused: true, deferredCount: 1 },
+      state: { focused: true },
       setState: jest.fn(),
       showComment: [true, true],
       ensureComments: jest.fn()
@@ -64,7 +61,7 @@ describe('useSubjectPage', () => {
   it('首次布局立即滚动，同一锚点再次选择无需新布局', () => {
     const { page, scrollToOffset } = setup()
     page.handleScrollTo('角色')
-    expect(page.$.setState).toHaveBeenCalledWith({ deferredCount: 3 })
+    expect(page.$.setState).not.toHaveBeenCalled()
     page.anchor.ref({ measure: fn => fn(0, 300, 0, 0, 0, 0) } as ViewInstance)
     expect(scrollToOffset).not.toHaveBeenCalled()
     page.anchor.onLayout()

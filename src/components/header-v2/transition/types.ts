@@ -6,4 +6,4 @@
  */
 import type { ModeProps } from '../types'
 
-export type Props = Pick<ModeProps, 'fixed' | 'title' | 'headerTitle'>
+export type Props = Pick<ModeProps, 'fixed' | 'title' | 'headerTitle' | 'transitionProgress'>

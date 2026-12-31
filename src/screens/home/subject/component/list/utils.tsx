@@ -9,7 +9,10 @@ import Item from '../item'
 import type { SubjectCommentsItem } from '@stores/subject/types'
 import type { RenderItem } from '@types'
 
-export function renderItem({ item, index }: RenderItem<SubjectCommentsItem>) {
+export function renderItem(
+  { item, index }: RenderItem<SubjectCommentsItem>,
+  headerHeight: number | null
+) {
   return (
     <Item
       index={index}
@@ -24,6 +27,7 @@ export function renderItem({ item, index }: RenderItem<SubjectCommentsItem>) {
       time={item.time}
       userId={item.userId}
       userName={item.userName}
+      headerHeight={headerHeight}
     />
   )
 }

@@ -19,6 +19,7 @@ import type { Props } from './types'
 function HeaderMode({
   mode,
   fixed,
+  transitionProgress,
   title,
   statusBarEventsType,
   onBackPress,
@@ -39,7 +40,12 @@ function HeaderMode({
         alignItems: 'center'
       }}
     >
-      <Transition fixed={fixed} title={title} headerTitle={headerTitle} />
+      <Transition
+        fixed={fixed}
+        transitionProgress={transitionProgress}
+        title={title}
+        headerTitle={headerTitle}
+      />
       <Component id='component-header-back'>
         <Back color={backColor} onPress={onBackPress} />
       </Component>

@@ -44,7 +44,7 @@ import {
 
 /**
  * 顶部区块 (按渲染顺序)
- * @defer 为 true 的区块在切页动画完成后才渲染
+ * @defer 为 true 的区块在首屏渲染后再挂载
  */
 export const TopEls = [
   { el: Lock, defer: true },
@@ -75,5 +75,3 @@ const blocks = [
 ] as const
 
 export const BottomEls = blocks.map(([, el]) => el)
-
-export const blockCount = (name: string) => blocks.findIndex(([title]) => title === name) + 1

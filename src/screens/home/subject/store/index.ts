@@ -6,6 +6,7 @@
  *
  * 条目页面状态机: 初始化、分区请求与退出拦截
  */
+import { HEADER_TRANSITION_HEIGHT } from '@components/header-v2/utils'
 import { _, collectionStore, rakuenStore, subjectStore, userStore } from '@stores'
 import { getTimestamp } from '@utils'
 import { getBucketId } from '@utils/bucket'
@@ -50,6 +51,7 @@ export default class ScreenSubject extends Action {
       this.setState({
         ...storageData,
         ...EXCLUDE_STATE,
+        fixed: this.onScrollY > HEADER_TRANSITION_HEIGHT,
         focused: true,
         _loaded: loadedTime
       })
@@ -67,6 +69,7 @@ export default class ScreenSubject extends Action {
       if (entry !== this.entry) return false
       this.setState({
         ...EXCLUDE_STATE,
+        fixed: this.onScrollY > HEADER_TRANSITION_HEIGHT,
         focused: true,
         _loaded: loadedTime
       })
@@ -189,10 +192,8 @@ export default class ScreenSubject extends Action {
     this.commentsRequests.clear()
     this._timers.clear()
 
-    // deferredCount 不在 RESET_STATE 内, 以免 init 的 EXCLUDE_STATE 把它冲回 0
     this.setState({
-      ...RESET_STATE,
-      deferredCount: 0
+      ...RESET_STATE
     })
   }
 }

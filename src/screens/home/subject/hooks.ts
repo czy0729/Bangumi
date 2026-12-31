@@ -15,7 +15,6 @@ import { t } from '@utils/fetch'
 import { usePageLifecycle, useStableFn, useTimerBag } from '@utils/hooks'
 import { IOS, WEB } from '@constants'
 import { HEADER_HEIGHT } from '@styles'
-import { blockCount } from './component/header-component/ds'
 import store from './store'
 import { TITLE_COMMENT, TITLE_HEAD } from './ds'
 
@@ -36,7 +35,6 @@ export function useSubjectPage(props: NavigationProps) {
       },
       async onEnterComplete() {
         if (!active) return
-        $.startDefer()
         if (!(await $.init(resumeScroll)) || !active) return
         t('条目.查看', { subjectId: $.subjectId, type: $.type })
       },
@@ -150,8 +148,6 @@ function useSubjectScroll($: Ctx['$']) {
     if (name === TITLE_COMMENT && !$.showComment[1]) return
     pending.current = { name, component, measuring: false }
     timers.after(2300, cancelScroll, 'location')
-    const count = blockCount(name)
-    if (count > $.state.deferredCount) $.setState({ deferredCount: count })
     resumeScroll()
   })
 

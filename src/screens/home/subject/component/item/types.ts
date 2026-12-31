@@ -21,5 +21,8 @@ export type Props = WithIndex<
     | 'time'
     | 'userId'
     | 'userName'
-  >
+  > & {
+    /** 列表头部实测高度, 未就绪时为 null */
+    headerHeight?: number | null
+  }
 >

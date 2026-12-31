@@ -9,11 +9,12 @@
 import { observer } from 'mobx-react'
 import { Component, Page } from '@components'
 import { StoreContext } from '@stores'
-import { IOS } from '@constants'
+import { IOS, WEB } from '@constants'
 import Bg from './component/bg'
 import Extra from './component/extra'
 import List from './component/list'
 import Header from './header'
+import { useHeaderScroll } from './header/hooks'
 import { useSubjectPage } from './hooks'
 
 import type { NavigationProps } from '@types'
@@ -30,6 +31,7 @@ function Subject(props: NavigationProps) {
     handleScrollTo,
     handleScrollToTop
   } = useSubjectPage(props)
+  const { scrollOffset, transitionProgress } = useHeaderScroll($)
 
   return (
     <Component id='screen-subject'>
@@ -38,12 +40,17 @@ function Subject(props: NavigationProps) {
           {IOS && <Bg />}
           <List
             forwardRef={handleForwardRef}
+            scrollOffset={WEB ? undefined : scrollOffset}
             onScrollBeginDrag={cancelScroll}
             onScrollIntoViewIfNeeded={handleScrollIntoViewIfNeeded}
             onBlockRef={handleBlockRef}
           />
         </Page>
-        <Header onScrollTo={handleScrollTo} onScrollToTop={handleScrollToTop} />
+        <Header
+          transitionProgress={WEB ? undefined : transitionProgress}
+          onScrollTo={handleScrollTo}
+          onScrollToTop={handleScrollToTop}
+        />
         <Extra />
       </StoreContext.Provider>
     </Component>

@@ -10,6 +10,7 @@ export type Props = Pick<
   ModeProps,
   | 'mode'
   | 'fixed'
+  | 'transitionProgress'
   | 'title'
   | 'statusBarEventsType'
   | 'onBackPress'

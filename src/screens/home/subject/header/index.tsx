@@ -20,7 +20,7 @@ import type { Props } from './types'
 /** 头部左侧固定元素, 实例常驻, 无需随渲染重建 */
 const elHeaderLeft = <PopToTop />
 
-function Header({ onScrollTo, onScrollToTop }: Props) {
+function Header({ onScrollTo, onScrollToTop, transitionProgress }: Props) {
   const { $ } = useStore<Ctx>()
 
   const elHeaderTitle = useMemo(
@@ -35,6 +35,7 @@ function Header({ onScrollTo, onScrollToTop }: Props) {
       mode='transition'
       statusBarEventsType='Subject'
       fixed={$.state.fixed}
+      transitionProgress={transitionProgress}
       title='条目'
       domTitle={$.jp || $.cn}
       hm={$.hm}

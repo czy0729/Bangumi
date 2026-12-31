@@ -68,6 +68,7 @@ function StaticView({
 function ModeView({
   mode,
   fixed,
+  transitionProgress,
   title,
   domTitle,
   hm,
@@ -88,6 +89,7 @@ function ModeView({
         mode={mode}
         /** @fixed float 语义为常驻可见, 恒以 fixed=true 渲染; transition 由页面滚动驱动 */
         fixed={mode === 'transition' ? fixed : true}
+        transitionProgress={transitionProgress}
         title={title}
         statusBarEventsType={statusBarEventsType}
         onBackPress={onBackPress}

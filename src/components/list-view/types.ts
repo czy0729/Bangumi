@@ -5,6 +5,7 @@
  * @Last Modified time: 2026-07-28 13:03:34
  */
 import type { FlatList, FlatListProps } from 'react-native'
+import type { SharedValue } from 'react-native-reanimated'
 import type { ListEmpty, MaybeReadonly, Override, ReactNode, Ref, Sections } from '@types'
 import type { TextProps } from '../text'
 import type { REFRESH_STATE } from './ds'
@@ -136,6 +137,12 @@ export type Props<ItemT = unknown> = Override<
      * 头部刷新结束视为整批替换数据，缓存会自动重建；追加分页保留已测量高度
      */
     itemHeightKey?: string | number
+
+    /**
+     * 原生滚动偏移共享值，传入后由 UI 线程持续写入列表滚动距离
+     * 仅在 onScroll 为函数或未传时生效，其它滚动处理器保留原列表路径
+     */
+    scrollOffset?: SharedValue<number>
 
     /** @deprecated 点击列表顶部区域自动回顶（Android 专用） */
     scrollToTop?: boolean
