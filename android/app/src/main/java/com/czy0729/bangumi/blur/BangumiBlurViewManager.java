@@ -3,15 +3,11 @@ package com.czy0729.bangumi.blur;
 import androidx.annotation.NonNull;
 
 import com.facebook.react.uimanager.ThemedReactContext;
-import com.facebook.react.uimanager.ViewGroupManager;
 import com.facebook.react.uimanager.annotations.ReactProp;
+import com.facebook.react.views.view.ReactViewManager;
 
-/**
- * 模糊层 (见 BangumiBlurView)
- *
- * 用 ViewGroupManager: 现库的用法是 BlurView 内再放一个定尺寸的子 View, 需要能装子视图
- */
-public class BangumiBlurViewManager extends ViewGroupManager<BangumiBlurView> {
+/** 模糊容器沿用 RN View 的布局、裁剪和触摸属性。 */
+public class BangumiBlurViewManager extends ReactViewManager {
 
   /** JS 端 requireNativeComponent 用的名字 */
   public static final String REACT_CLASS = "BangumiBlurView";
@@ -24,7 +20,7 @@ public class BangumiBlurViewManager extends ViewGroupManager<BangumiBlurView> {
 
   @NonNull
   @Override
-  protected BangumiBlurView createViewInstance(@NonNull ThemedReactContext reactContext) {
+  public BangumiBlurView createViewInstance(@NonNull ThemedReactContext reactContext) {
     return new BangumiBlurView(reactContext);
   }
 
@@ -38,6 +34,12 @@ public class BangumiBlurViewManager extends ViewGroupManager<BangumiBlurView> {
   @ReactProp(name = "radius", defaultFloat = 10f)
   public void setRadius(BangumiBlurView view, float radius) {
     view.setRadius(radius);
+  }
+
+  /** 页面尚未完成采样时的底色 */
+  @ReactProp(name = "fallbackColor", defaultInt = 0)
+  public void setFallbackColor(BangumiBlurView view, int color) {
+    view.setFallbackColor(color);
   }
 
   /** 叠加色 (ARGB int), 用于代替 tint */

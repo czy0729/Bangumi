@@ -6,13 +6,12 @@
  *
  * iOS 面板底色由自身提供, 毛玻璃只负责模糊, 不依赖背后画面的明暗
  */
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { observer } from 'mobx-react'
-import { BlurView } from 'expo-blur'
-import { _ } from '@stores'
-import { IOS, WEB } from '@constants'
+import { _, systemStore } from '@stores'
+import { BlurView } from '../../blur-layer/surface'
 import { BLURVIEW_TINT_DARK, BLURVIEW_TINT_LIGHT } from '../../blur-view'
-import { SafeAreaBottom } from '../../safe-area-bottom'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
@@ -20,24 +19,23 @@ import type { Props } from './types'
 function Container({ children }: Props) {
   const styles = memoStyles()
 
-  if (IOS || WEB) {
+  const { bottom } = useSafeAreaInsets()
+  const paddingBottom = _.ios(20, bottom)
+  if (!systemStore.blurInput) {
     return (
-      <View style={[styles.container, styles.base]}>
-        <BlurView
-          style={StyleSheet.absoluteFill}
-          tint={_.select(BLURVIEW_TINT_LIGHT, BLURVIEW_TINT_DARK)}
-          intensity={100}
-          pointerEvents='none'
-        />
-        {children}
-      </View>
+      <View style={[styles.container, styles.plain, { paddingBottom }]}>{children}</View>
     )
   }
 
   return (
-    <SafeAreaBottom style={[styles.container, styles.plain]} type='paddingBottom'>
+    <BlurView
+      style={[styles.container, styles.base, { paddingBottom }]}
+      fallbackStyle={styles.plain}
+      tint={_.select(BLURVIEW_TINT_LIGHT, BLURVIEW_TINT_DARK)}
+      intensity={100}
+    >
       {children}
-    </SafeAreaBottom>
+    </BlurView>
   )
 }
 

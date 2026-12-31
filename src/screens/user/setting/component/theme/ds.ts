@@ -5,7 +5,13 @@
  * @Last Modified time: 2026-06-22 20:35:50
  */
 
-export const BLUR_SETTINGS = ['blurTopTabs', 'blurBottomTabs', 'blurToast', 'blurModal'] as const
+export const BLUR_SETTINGS = [
+  'blurTopTabs',
+  'blurBottomTabs',
+  'blurInput',
+  'blurToast',
+  'blurModal'
+] as const
 
 export const TEXTS = {
   theme: {
@@ -34,9 +40,9 @@ export const TEXTS = {
     information: '是否允许点击顶部 Logo 快速切换主题'
   },
   androidBlur: {
-    hd: '毛玻璃效果（实验性）',
+    hd: '毛玻璃效果',
     information:
-      '在首屏顶部底部、模态框、输入框等 UI 背景上，启用仿 iOS 的毛玻璃效果\n\n安卓上，毛玻璃的实现需要消耗大量资源，极可能出现明显掉帧情况，请自行决定是否适用\n\n切换后可能需要重新冷启动才能正常表现'
+      '在首屏顶部底部、输入框、轻提示、弹窗与浮层等界面背景上启用实时毛玻璃效果\n\n毛玻璃会随页面内容滚动和切换实时更新，持续占用一定性能，性能较低的设备可能出现掉帧，请按实际体验开启'
   },
   blurTopTabs: {
     hd: '首屏页面顶部'
@@ -44,10 +50,13 @@ export const TEXTS = {
   blurBottomTabs: {
     hd: '首屏页面底部'
   },
+  blurInput: {
+    hd: '输入框'
+  },
   blurToast: {
     hd: '轻提示'
   },
   blurModal: {
-    hd: '模态框'
+    hd: '弹窗与浮层'
   }
 } as const

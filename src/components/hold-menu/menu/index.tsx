@@ -11,7 +11,7 @@ import Animated, {
   useAnimatedReaction,
   useAnimatedScrollHandler
 } from 'react-native-reanimated'
-import { BlurView } from 'expo-blur'
+import { BlurView } from '../../blur-layer/surface'
 import { MENU_BLUR_LIGHT_BACKGROUND_COLOR, MENU_SCROLL_THRESHOLD } from '../ds'
 import { useHoldMenu, useHoldMenuParams } from '../context'
 import MenuItems from './menu-items'

@@ -4,11 +4,12 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-17 00:00:00
  *
- * 状态栏毛玻璃条, 仅 iOS 显示
+ * 仅订阅滚动位置时挂载状态栏毛玻璃。
  */
-import type { FC } from 'react'
+import StatusBarBlur from './index.ios'
+
 import type { Props } from './types'
 
-const StatusBarBlur: FC<Props> = () => null
-
-export default StatusBarBlur
+export default function Background(props: Props) {
+  return props.scrollY ? <StatusBarBlur {...props} /> : null
+}

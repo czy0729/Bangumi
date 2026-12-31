@@ -184,6 +184,13 @@ export default class Computed extends State implements StoreConstructor<typeof S
     return this.setting.androidBlur && this.setting.blurBottomTabs
   }
 
+  /** 毛玻璃: 输入框 */
+  @computed get blurInput() {
+    if (IOS || WEB) return true
+
+    return this.setting.androidBlur && this.setting.blurInput
+  }
+
   /** 毛玻璃: 轻提示 */
   @computed get blurToast() {
     if (IOS || WEB) return true
@@ -191,7 +198,7 @@ export default class Computed extends State implements StoreConstructor<typeof S
     return this.setting.androidBlur && this.setting.blurToast
   }
 
-  /** 毛玻璃: 模态框 */
+  /** 毛玻璃: 弹窗与浮层 */
   @computed get blurModal() {
     if (IOS || WEB) return true
 

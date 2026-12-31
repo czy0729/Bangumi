@@ -6,7 +6,7 @@
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { BlurView } from 'expo-blur'
+import { BlurView } from '@components/blur-layer/surface'
 import { _ } from '@stores'
 import { stl } from '@utils'
 import { IOS } from '@constants'

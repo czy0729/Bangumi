@@ -24,6 +24,9 @@ export type Props = PropsWithChildren<
 
     /** 切换回调 */
     onToggle: () => void
+
+    /** 关闭动画结束回调 */
+    onCloseEnd?: () => void
   }>
 >
 

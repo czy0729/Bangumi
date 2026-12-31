@@ -8,6 +8,12 @@ import { _ } from '@stores'
 
 export const memoStyles = _.memoStyles(() => ({
   tint: {
-    backgroundColor: _.select('rgba(255, 255, 255, 0.4)', 'rgba(18, 18, 18, 0.6)')
+    backgroundColor: _.ios(
+      _.select('rgba(255, 255, 255, 0.4)', 'rgba(18, 18, 18, 0.6)'),
+      'transparent'
+    )
+  },
+  fallback: {
+    backgroundColor: 'transparent'
   }
 }))

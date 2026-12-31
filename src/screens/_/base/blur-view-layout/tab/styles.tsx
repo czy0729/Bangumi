@@ -26,7 +26,6 @@ export const memoStyles = _.memoStyles(() => {
       top: 0,
       right: 0,
       left: 0,
-      backgroundColor: _.select('transparent', 'rgba(0, 0, 0, 0.5)'),
       overflow: 'hidden'
     },
     view: {

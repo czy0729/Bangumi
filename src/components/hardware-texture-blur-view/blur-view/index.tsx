@@ -5,7 +5,7 @@
  * @Last Modified time: 2026-09-09 16:53:58
  */
 import Animated from 'react-native-reanimated'
-import { BlurView } from 'expo-blur'
+import { BlurView } from '@components/blur-layer/surface'
 import { _ } from '@stores'
 import { stl } from '@utils'
 import { BLURVIEW_TINT_DARK, BLURVIEW_TINT_LIGHT } from '../../blur-view'

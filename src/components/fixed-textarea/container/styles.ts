@@ -16,15 +16,16 @@ export const memoStyles = _.memoStyles(() => ({
     maxHeight: Math.floor(_.window.height * 0.8),
     paddingTop: 2,
     paddingBottom: _.ios(20, 0),
-    marginBottom: -1,
     backgroundColor: 'transparent',
     border: 0,
     borderRadius: 0
   },
   base: {
+    marginBottom: _.ios(-1, 0),
     backgroundColor: _.select('rgba(255, 255, 255, 0.64)', 'rgba(255, 255, 255, 0.08)')
   },
   plain: {
+    marginBottom: -1,
     backgroundColor: _.select(_.colorPlain, _._colorDarkModeLevel1),
     borderTopWidth: _.select(_.hairlineWidth, 0),
     borderTopColor: _.colorBorder

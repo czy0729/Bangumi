@@ -12,15 +12,23 @@ import { IOS, USE_NATIVE_DRIVER } from '@constants'
 import { DRAWER_DURATION, DRAWER_WITDH, SWIPE_CLOSE_RATIO, SWIPE_CLOSE_VELOCITY } from './ds'
 
 /** 抽屉开合进度 (0 收起, 1 展开) */
-export function useDrawerProgress(show: boolean) {
+export function useDrawerProgress(show: boolean, onCloseEnd?: () => void) {
   const progress = useRef(new Animated.Value(0)).current
+  const showRef = useRef(show)
+  const onCloseEndRef = useRef(onCloseEnd)
+  showRef.current = show
+  onCloseEndRef.current = onCloseEnd
 
   useEffect(() => {
-    Animated.timing(progress, {
+    const animation = Animated.timing(progress, {
       toValue: show ? 1 : 0,
       duration: DRAWER_DURATION,
       useNativeDriver: USE_NATIVE_DRIVER
-    }).start()
+    })
+    animation.start(({ finished }) => {
+      if (finished && !showRef.current) onCloseEndRef.current?.()
+    })
+    return () => animation.stop()
   }, [progress, show])
 
   return progress

@@ -9,9 +9,8 @@ import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { observer } from 'mobx-react'
 import { Flex, Link, Text } from '@components'
-import { _, userStore } from '@stores'
+import { _, systemStore, userStore } from '@stores'
 import { useStableFn } from '@utils/hooks'
-import { IOS, WEB } from '@constants'
 import i18n from '@constants/i18n'
 import { IconTouchable } from '../../icon/touchable'
 import { BlurView } from '../blur-view'
@@ -29,16 +28,6 @@ export const LoginNotice = observer(() => {
 
   const styles = memoStyles()
 
-  const isBlur = IOS || WEB
-  const Component = isBlur ? BlurView : View
-  const passProps = !isBlur
-    ? {
-        style: {
-          backgroundColor: _.colorMainLight
-        }
-      }
-    : undefined
-
   return (
     <View
       style={[
@@ -48,7 +37,10 @@ export const LoginNotice = observer(() => {
         }
       ]}
     >
-      <Component {...passProps}>
+      <BlurView
+        fallbackStyle={{ backgroundColor: _.colorMainLight }}
+        enabled={systemStore.blurToast}
+      >
         <Flex style={styles.body}>
           <Flex.Item>
             <Link style={styles.touch} path='LoginV2'>
@@ -59,7 +51,7 @@ export const LoginNotice = observer(() => {
           </Flex.Item>
           <IconTouchable style={_.ml.sm} name='md-close' size={18} onPress={handleClose} />
         </Flex>
-      </Component>
+      </BlurView>
     </View>
   )
 })

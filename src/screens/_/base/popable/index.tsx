@@ -77,7 +77,11 @@ export const Popable = observer(({ subjectId, visible, portalKey, x, y }: Popabl
           visible={visible}
         >
           {!!subjectId && (
-            <BlurView style={styles.container} intensity={_.select(64, 80)}>
+            <BlurView
+              style={styles.container}
+              intensity={_.select(64, 80)}
+              enabled={systemStore.blurModal}
+            >
               {textTop ? (
                 <Touchable onPress={handlePress}>
                   <Flex align='start'>

@@ -25,6 +25,7 @@
 取 `@styles` 与 `@stores` 的 `_`，定义见 [colors.ts](../../src/styles/colors.ts)、[layout.ts](../../src/styles/layout.ts)。
 
 - 颜色：浅色页面底 `colorPlain`、边界 `colorBorder`；暗色 `_colorPlain`、`_colorDarkModeLevel1` / `_colorDarkModeLevel2`、`_colorBorder`；选择用 `_.select(light, dark)`。
+- 实时毛玻璃用 `@_` 的 `BlurView`，前景放在 `children` 内。安卓转场中新页面先显示主题底色，栈顶稳定后再采样，关闭时使用 `fallbackStyle` 或主题底色。安卓毛玻璃贴边铺满，边界由原生镜像采样处理，不加纯色收边或像素偏移。
 - 间距：两侧 `_.wind`（手机 16，平板居中），刻度 `_.xs` / `_.sm` / `_.md` / `_.lg` / `_.space`，工具类 `_.mt/mb/ml/mr` 等。
 - 容器驱动布局：新组件 / 新页面优先用 `@components` 的 `Layout`、`Container`、`Grid`、`SplitView`（见 [component.md](./component.md#容器驱动布局components-的-layout)），按自身容器宽度决定留白、列数和单双栏，不在组件内自行读取全局窗口；手机与平板差异继续由 `Container` 的内容策略和全局主题 token 承担，迁移前旧页面的 `_.wind` / `_._wind` 保持原样。
 - 圆角：`_.radiusXs` / `radiusSm` / `radiusMd` / `radiusLg`（6 / 8 / 12 / 16）。

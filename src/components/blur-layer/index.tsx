@@ -31,25 +31,10 @@ export function BlurRootView({ name, style, children }: BlurRootViewProps) {
 }
 
 /** 模糊层 */
-export function BlurLayer({
-  blurNode,
-  radius = 10,
-  overlayColor = 0,
-  style,
-  children
-}: BlurLayerProps) {
-  if (!NativeBlurLayer) return <View style={style}>{children}</View>
+export function BlurLayer({ radius = 10, overlayColor = 0, ...props }: BlurLayerProps) {
+  if (!NativeBlurLayer) return <View style={props.style}>{props.children}</View>
 
-  return (
-    <NativeBlurLayer
-      blurNode={blurNode}
-      radius={radius}
-      overlayColor={overlayColor}
-      style={style}
-    >
-      {children}
-    </NativeBlurLayer>
-  )
+  return <NativeBlurLayer {...props} radius={radius} overlayColor={overlayColor} />
 }
 
 export default BlurLayer

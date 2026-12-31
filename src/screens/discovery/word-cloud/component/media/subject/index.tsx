@@ -10,7 +10,7 @@ import { BLURVIEW_TINT_DARK, Cover, Flex, Text } from '@components'
 import { BlurView, Rank, Stars } from '@_'
 import { _, useStore } from '@stores'
 import { stl } from '@utils'
-import { IMG_HEIGHT_SM, IMG_WIDTH_SM, IOS } from '@constants'
+import { IMG_HEIGHT_SM, IMG_WIDTH_SM } from '@constants'
 import { styles } from './styles'
 
 import type { Ctx } from '../../../types'
@@ -23,19 +23,13 @@ function Subject() {
   const top = $.subject.name_cn || $.subject.name
   const bottom = $.subject.name
 
-  const Component = IOS ? BlurView : View
-  const passProps = IOS
-    ? {
-        style: styles.container,
-        tint: BLURVIEW_TINT_DARK,
-        intensity: 64
-      }
-    : {
-        style: styles.container
-      }
-
   return (
-    <Component {...passProps}>
+    <BlurView
+      style={styles.container}
+      fallbackStyle={styles.container}
+      tint={BLURVIEW_TINT_DARK}
+      intensity={64}
+    >
       <Flex align='start'>
         <Cover
           src={$.subject.images?.medium}
@@ -74,7 +68,7 @@ function Subject() {
           </Flex>
         </Flex.Item>
       </Flex>
-    </Component>
+    </BlurView>
   )
 }
 

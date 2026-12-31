@@ -10,7 +10,7 @@ import type { SharedValue } from 'react-native-reanimated'
 export type ScrollHandler = (event: NativeSyntheticEvent<NativeScrollEvent>) => void
 
 export type StatusBarBlurScroll = {
-  /** 列表滚动位置, 非 iOS 端不提供 */
+  /** 启用毛玻璃时的列表滚动位置 */
   scrollY?: SharedValue<number>
 
   /** 包装后的滚动回调 */
@@ -18,7 +18,7 @@ export type StatusBarBlurScroll = {
 }
 
 export type Props = {
-  /** 列表滚动位置, 非 iOS 端不提供 */
+  /** 启用毛玻璃时的列表滚动位置 */
   scrollY?: SharedValue<number>
 
   /** 状态栏高度 */

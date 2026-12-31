@@ -6,7 +6,7 @@
  */
 import { observer } from 'mobx-react'
 import { Component, PopoverContent, Portal } from '@components'
-import { _, rakuenStore } from '@stores'
+import { _, rakuenStore, systemStore } from '@stores'
 import { stl } from '@utils'
 import { LIKE_TYPE_TIMELINE } from '@constants'
 import { BlurView } from '../blur-view'
@@ -45,6 +45,7 @@ export const LikesGrid = observer(
               <BlurView
                 style={stl(styles.container, { height: position.height })}
                 intensity={_.select(64, 80)}
+                enabled={systemStore.blurModal}
               >
                 <Grid
                   data={data}

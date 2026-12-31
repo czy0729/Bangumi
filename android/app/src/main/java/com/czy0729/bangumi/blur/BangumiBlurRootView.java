@@ -10,25 +10,28 @@ import android.graphics.RenderEffect;
 import android.graphics.RenderNode;
 import android.graphics.Shader;
 import android.os.Build;
-import android.view.Choreographer;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
+import android.view.animation.Animation;
+
+import com.facebook.react.views.view.ReactViewGroup;
+import com.swmansion.rnscreens.Screen;
+import com.swmansion.rnscreens.ScreenStack;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-/**
- * 模糊节点根容器: 持有整页内容的一份 1/8 采样, 供多个 {@link BangumiBlurView} 共享
- *
- * 刷新链路是这类实现最容易做成"定死的假模糊"的地方, 这里固定为:
- *  - Choreographer 每帧比较 {@code getDrawingTime()}, 只有内容真的重绘过才重新抓取
- *  - 每次抓取 {@code captureVersion++}, 模糊结果按 (radius) 缓存并在抓取时整体失效
- *  - 抓取时 {@code isCapturing = true}, 各 BlurView 的 dispatchDraw 短路, 避免自糊/递归
- */
-public class BangumiBlurRootView extends ViewGroup {
+/** 模糊节点根容器: 多个 {@link BangumiBlurView} 共享整页 1/8 采样, 按半径复用模糊结果 */
+public class BangumiBlurRootView extends ReactViewGroup implements ViewTreeObserver.OnPreDrawListener {
+
+  private static final long CAPTURE_INTERVAL_NS = 1_000_000_000L / 30;
+  private static final int MAX_AUTO_RETRIES = 3;
+  private static final long[] RETRY_DELAYS_MS = {250L, 500L, 1000L, 2000L};
 
   /** 采样缩放: 与 react-native-realtimeblurview 的 DEFAULT_SCALE_FACTOR 保持一致 */
   private static final float DOWNSCALE = 8f;
@@ -41,15 +44,17 @@ public class BangumiBlurRootView extends ViewGroup {
 
   private final Canvas captureCanvas = new Canvas();
   private final Paint bitmapPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
-  private final Map<Float, Bitmap> blurBitmaps = new HashMap<>();
-  /** 值类型为 RenderNode, 只在 API 31+ 的 Api31 里强转, 避免旧版本类校验加载不到该类 */
-  private final Map<Float, Object> blurNodes = new HashMap<>();
+  private final Map<Float, BlurCache> blurCache = new LinkedHashMap<Float, BlurCache>(4, 0.75f, true) {
+    @Override
+    protected boolean removeEldestEntry(Map.Entry<Float, BlurCache> eldest) {
+      return size() > 4;
+    }
+  };
+  private final Rect visibleRect = new Rect();
   private final Map<BangumiBlurView, Boolean> consumers = new WeakHashMap<>();
   private final ArrayList<BangumiBlurView> consumerSnapshot = new ArrayList<>();
   private final int[] viewLocation = new int[2];
   private final int[] rootLocation = new int[2];
-  private final Rect srcRect = new Rect();
-  private final Rect dstRect = new Rect();
 
   private Bitmap capture;
   private int[] blurPixels = new int[0];
@@ -58,8 +63,13 @@ public class BangumiBlurRootView extends ViewGroup {
   private float scaleY = 1f;
   private boolean capturing = false;
   private int captureVersion = 0;
-  private long lastDrawingTime = -1;
+  private long lastCaptureNs;
+  private boolean observing;
+  private boolean pending;
   private String nodeName = "";
+  private int captureFailures;
+  private long nextRetryNs;
+  private boolean retryPosted;
 
   public BangumiBlurRootView(Context context) {
     super(context);
@@ -76,39 +86,199 @@ public class BangumiBlurRootView extends ViewGroup {
     bindConsumers();
   }
 
-  private final Choreographer.FrameCallback frameCallback = new Choreographer.FrameCallback() {
-    @Override
-    public void doFrame(long frameTimeNanos) {
-      if (!isAttachedToWindow()) return;
-
-      boolean canCapture = !consumers.isEmpty()
-          && isShown()
-          && getWindowVisibility() == VISIBLE;
-      if (canCapture) {
-        long drawingTime = getDrawingTime();
-        if (drawingTime != lastDrawingTime) {
-          lastDrawingTime = drawingTime;
-          captureOnce();
+  void updateObservation() {
+    if (isAttachedToWindow() && getWindowVisibility() == VISIBLE && isShown()) {
+      for (BangumiBlurView view : consumers.keySet()) {
+        if (!view.isShown()) continue;
+        if (!observing) {
+          getViewTreeObserver().addOnPreDrawListener(this);
+          observing = true;
         }
-      } else {
-        lastDrawingTime = -1;
+        pending = true;
+        invalidate();
+        return;
       }
-      Choreographer.getInstance().postFrameCallback(this);
+    }
+    stopObservation();
+  }
+
+  private void stopObservation() {
+    if (!observing) return;
+    getViewTreeObserver().removeOnPreDrawListener(this);
+    observing = false;
+    candidate = null;
+    unsupportedScreen = null;
+    stack = null;
+    pending = false;
+    cancelRefresh();
+    resetCaptureFailure();
+    releaseCapture();
+  }
+
+  private boolean refreshPosted;
+  private final Runnable refresh = () -> {
+    refreshPosted = false;
+    if (observing && pending) invalidate();
+  };
+
+  private void cancelRefresh() {
+    if (!refreshPosted) return;
+    removeCallbacks(refresh);
+    refreshPosted = false;
+  }
+
+  private final Runnable retryCapture = () -> {
+    retryPosted = false;
+    if (observing) {
+      nextRetryNs = 0;
+      invalidate();
     }
   };
+
+  private void cancelRetry() {
+    if (!retryPosted) return;
+    removeCallbacks(retryCapture);
+    retryPosted = false;
+  }
+
+  private void scheduleRetry(long delayMs) {
+    if (retryPosted) return;
+    retryPosted = postDelayed(retryCapture, delayMs);
+  }
+
+  private void resetCaptureFailure() {
+    captureFailures = 0;
+    nextRetryNs = 0;
+    cancelRetry();
+  }
+
+  private static long retryDelayMs(int failures) {
+    int index = Math.max(0, Math.min(failures - 1, RETRY_DELAYS_MS.length - 1));
+    return RETRY_DELAYS_MS[index];
+  }
+
+  private void invalidateMovedPortals() {
+    for (BangumiBlurView view : consumers.keySet()) {
+      if (!view.isPortalConsumer() || !view.isShown()) continue;
+      view.invalidateIfPositionChanged();
+    }
+  }
+
+  private boolean isVisible(View view) {
+    if (!view.isShown() || !view.getGlobalVisibleRect(visibleRect)) return false;
+    while (true) {
+      if (view.getAlpha() <= 0f) return false;
+      if (!(view.getParent() instanceof View)) return true;
+      view = (View) view.getParent();
+    }
+  }
+
+  private ScreenStack stack;
+  private Screen capturedScreen;
+  private Screen candidate;
+  private Screen unsupportedScreen;
+
+  private static ScreenStack findStack(View view) {
+    if (view instanceof ScreenStack) return (ScreenStack) view;
+    if (view instanceof ViewGroup) {
+      ViewGroup group = (ViewGroup) view;
+      for (int i = 0; i < group.getChildCount(); i++) {
+        ScreenStack found = findStack(group.getChildAt(i));
+        if (found != null) return found;
+      }
+    }
+    return null;
+  }
+
+  private Screen stableScreen() {
+    if (stack == null || !stack.isAttachedToWindow()) stack = findStack(this);
+    if (stack == null || stack.getChildCount() != 1) return null;
+    Screen top = stack.getTopScreen();
+    View fragment = stack.getChildAt(0);
+    if (top == null || top.getParent() != fragment || !isVisible(top)) return null;
+    // 退出中的 Fragment 可能已不在 getChildAt() 列表里。
+    if (capturedScreen != null && capturedScreen != top && capturedScreen.isAttachedToWindow()) {
+      return null;
+    }
+    Animation animation = fragment.getAnimation();
+    if (animation != null && !animation.hasEnded()) return null;
+    return top;
+  }
+
+  boolean isActiveScreen(Screen screen) {
+    return screen == candidate && stack != null && stack.getTopScreen() == screen;
+  }
+
+  private boolean canCapture(Screen screen) {
+    for (BangumiBlurView view : consumers.keySet()) {
+      if (view.belongsTo(screen) && isVisible(view)) return true;
+    }
+    return false;
+  }
+
+  @Override
+  public boolean onPreDraw() {
+    if (!observing) return true;
+    Screen screen = stableScreen();
+    if (screen != candidate) {
+      candidate = screen;
+      unsupportedScreen = null;
+      resetCaptureFailure();
+      pending = true;
+      cancelRefresh();
+      if (capturedScreen != null && screen != capturedScreen) {
+        for (BangumiBlurView view : consumers.keySet()) {
+          if (!view.belongsTo(capturedScreen)) view.invalidate();
+        }
+      }
+      // 栈顶刚切换时 Fragment 可能还没开始播放动画。
+      if (screen != null) postInvalidateOnAnimation();
+      return true;
+    }
+    if (screen == null) return true;
+    long now = System.nanoTime();
+    if (screen == unsupportedScreen) {
+      if (now < nextRetryNs) return true;
+      if (!screen.isDirty() && captureFailures > MAX_AUTO_RETRIES) return true;
+    }
+    if (!pending && !screen.isDirty() && capture != null) {
+      invalidateMovedPortals();
+      return true;
+    }
+    if (capturedScreen != null && capturedScreen != screen) releaseCapture();
+    pending = true;
+    if (!canCapture(screen)) {
+      cancelRefresh();
+      return true;
+    }
+
+    long remaining = CAPTURE_INTERVAL_NS - (now - lastCaptureNs);
+    if (lastCaptureNs != 0 && remaining > 0) {
+      // 滚动在限频区间内结束时仍需补齐最后一帧。
+      if (!refreshPosted) refreshPosted = postDelayed(refresh, (remaining + 999_999) / 1_000_000);
+      return true;
+    }
+
+    cancelRefresh();
+    cancelRetry();
+    pending = false;
+    lastCaptureNs = now;
+    captureOnce(screen);
+    return true;
+  }
 
   @Override
   protected void onAttachedToWindow() {
     super.onAttachedToWindow();
     registerNode();
-    lastDrawingTime = -1;
-    Choreographer.getInstance().postFrameCallback(frameCallback);
+    updateObservation();
   }
 
   @Override
   protected void onDetachedFromWindow() {
-    Choreographer.getInstance().removeFrameCallback(frameCallback);
+    stopObservation();
     unregisterNode();
+    stack = null;
     releaseCapture();
     super.onDetachedFromWindow();
   }
@@ -116,37 +286,25 @@ public class BangumiBlurRootView extends ViewGroup {
   @Override
   protected void onVisibilityChanged(View changedView, int visibility) {
     super.onVisibilityChanged(changedView, visibility);
-    lastDrawingTime = -1;
+    updateObservation();
   }
 
   @Override
   protected void onWindowVisibilityChanged(int visibility) {
     super.onWindowVisibilityChanged(visibility);
-    lastDrawingTime = -1;
+    updateObservation();
   }
 
   @Override
   protected void onSizeChanged(int w, int h, int oldw, int oldh) {
     super.onSizeChanged(w, h, oldw, oldh);
     releaseCapture();
+    resetCaptureFailure();
+    if (observing) {
+      pending = true;
+      invalidate();
+    }
   }
-
-  /**
-   * 不覆写 onMeasure / 不在 onLayout 里摆放子层:
-   * RN 的布局由 Yoga + updateLayout 逐视图下发, 这里自行 measure/layout 会覆盖页面原有定位
-   * (ScrollView / TabView 作为子层时会直接白屏)
-   */
-  @Override
-  protected void onLayout(boolean changed, int l, int t, int r, int b) {}
-
-  /**
-   * 与 ReactViewGroup 一致地终止 requestLayout 向上传播
-   *
-   * 用普通 ViewGroup 且不拦截时, 子层(ScrollView / TabView)的 requestLayout 会冒泡到 Android 根,
-   * 触发全量 measure/layout 与 RN 自己的布局互相拉扯, 表现为页面空白/卡死
-   */
-  @Override
-  public void requestLayout() {}
 
   boolean isCapturing() {
     return capturing;
@@ -177,25 +335,21 @@ public class BangumiBlurRootView extends ViewGroup {
 
   void registerConsumer(BangumiBlurView view) {
     consumers.put(view, Boolean.TRUE);
-    lastDrawingTime = -1;
-    invalidate();
+    updateObservation();
   }
 
   void unregisterConsumer(BangumiBlurView view) {
     consumers.remove(view);
-  }
-
-  private ArrayList<BangumiBlurView> snapshotConsumers() {
-    consumerSnapshot.clear();
-    consumerSnapshot.addAll(consumers.keySet());
-    return consumerSnapshot;
+    updateObservation();
   }
 
   /** 节点重建或 name 变化后, 让旧实例重新绑定 */
   private void bindConsumers() {
-    for (BangumiBlurView view : snapshotConsumers()) {
+    consumerSnapshot.addAll(consumers.keySet());
+    for (BangumiBlurView view : consumerSnapshot) {
       view.refreshRoot();
     }
+    consumerSnapshot.clear();
   }
 
   private void releaseCapture() {
@@ -204,47 +358,56 @@ public class BangumiBlurRootView extends ViewGroup {
       capture = null;
       captureCanvas.setBitmap(null);
     }
-    invalidateBlurCache();
+    blurCache.clear();
+    capturedScreen = null;
   }
 
-  private void invalidateBlurCache() {
-    blurBitmaps.clear();
-    blurNodes.clear();
-    captureVersion++;
-  }
-
-  int getCaptureVersion() {
-    return captureVersion;
-  }
-
-  private void captureOnce() {
-    int width = getWidth();
-    int height = getHeight();
+  private void captureOnce(Screen screen) {
+    int width = screen.getWidth();
+    int height = screen.getHeight();
     if (width <= 0 || height <= 0) return;
 
     ensureCapture(width, height);
-    if (capture == null) return;
-
     capturing = true;
+    int saveCount = captureCanvas.save();
     try {
       capture.eraseColor(Color.TRANSPARENT);
-      captureCanvas.save();
       captureCanvas.scale(scaleX, scaleY);
-      draw(captureCanvas);
-      captureCanvas.restore();
+      // 不绘制 ScreenStack 的转场队列及栈外的 Portal。
+      screen.draw(captureCanvas);
+    } catch (IllegalArgumentException | IllegalStateException exception) {
+      // 硬件位图等内容可能不支持软件 Canvas。
+      unsupportedScreen = screen;
     } finally {
+      captureCanvas.restoreToCount(saveCount);
       capturing = false;
     }
 
-    invalidateBlurCache();
-    for (BangumiBlurView view : snapshotConsumers()) {
-      view.invalidate();
+    if (unsupportedScreen == screen) {
+      captureFailures = Math.min(captureFailures + 1, MAX_AUTO_RETRIES + 1);
+      long delayMs = retryDelayMs(captureFailures);
+      nextRetryNs = System.nanoTime() + delayMs * 1_000_000L;
+      if (captureFailures <= MAX_AUTO_RETRIES) scheduleRetry(delayMs);
+      else cancelRetry();
+      releaseCapture();
+      for (BangumiBlurView view : consumers.keySet()) view.invalidate();
+      return;
+    }
+    unsupportedScreen = null;
+    resetCaptureFailure();
+    capturedScreen = screen;
+    screen.getLocationOnScreen(rootLocation);
+    captureVersion++;
+    for (BangumiBlurView view : consumers.keySet()) {
+      if (view.belongsTo(screen) && view.isShown()) view.invalidate();
     }
   }
 
   private void ensureCapture(int width, int height) {
     int captureWidth = Math.max(1, Math.round(width / DOWNSCALE));
     int captureHeight = Math.max(1, Math.round(height / DOWNSCALE));
+    scaleX = captureWidth / (float) width;
+    scaleY = captureHeight / (float) height;
     if (capture != null
         && capture.getWidth() == captureWidth
         && capture.getHeight() == captureHeight) {
@@ -254,8 +417,10 @@ public class BangumiBlurRootView extends ViewGroup {
     releaseCapture();
     capture = Bitmap.createBitmap(captureWidth, captureHeight, Bitmap.Config.ARGB_8888);
     captureCanvas.setBitmap(capture);
-    scaleX = captureWidth / (float) width;
-    scaleY = captureHeight / (float) height;
+  }
+
+  boolean hasCaptureFor(BangumiBlurView view) {
+    return capturedScreen != null && view.belongsTo(capturedScreen);
   }
 
   /** 供 BlurView 调用: 按自身位置从共享采样里裁剪绘制 */
@@ -267,95 +432,67 @@ public class BangumiBlurRootView extends ViewGroup {
     if (viewWidth <= 0 || viewHeight <= 0) return;
 
     view.getLocationOnScreen(viewLocation);
-    getLocationOnScreen(rootLocation);
+    view.markDrawnPosition(viewLocation[0], viewLocation[1], viewWidth, viewHeight);
 
-    int left = viewLocation[0] - rootLocation[0];
-    int top = viewLocation[1] - rootLocation[1];
-    int srcLeft = Math.round(left * scaleX);
-    int srcTop = Math.round(top * scaleY);
-    int srcRight = Math.round((left + viewWidth) * scaleX);
-    int srcBottom = Math.round((top + viewHeight) * scaleY);
-
-    int clampedLeft = clamp(srcLeft, 0, capture.getWidth());
-    int clampedTop = clamp(srcTop, 0, capture.getHeight());
-    int clampedRight = clamp(srcRight, 0, capture.getWidth());
-    int clampedBottom = clamp(srcBottom, 0, capture.getHeight());
-    if (clampedRight <= clampedLeft || clampedBottom <= clampedTop) return;
-
-    // 部分离屏时按比例收缩目标区域, 避免拉伸
-    float ratioX = viewWidth / (float) Math.max(1, srcRight - srcLeft);
-    float ratioY = viewHeight / (float) Math.max(1, srcBottom - srcTop);
-    srcRect.set(clampedLeft, clampedTop, clampedRight, clampedBottom);
-    dstRect.set(
-        Math.round((clampedLeft - srcLeft) * ratioX),
-        Math.round((clampedTop - srcTop) * ratioY),
-        Math.round((clampedRight - srcLeft) * ratioX),
-        Math.round((clampedBottom - srcTop) * ratioY));
-
-    drawBlurred(canvas, srcRect, dstRect, clampRadius(radius));
+    // 两条渲染路径共用屏幕坐标，裁剪前不对低分辨率采样坐标取整。
+    int saveCount = canvas.save();
+    canvas.clipRect(0, 0, viewWidth, viewHeight);
+    canvas.translate(rootLocation[0] - viewLocation[0], rootLocation[1] - viewLocation[1]);
+    canvas.scale(1f / scaleX, 1f / scaleY);
+    drawBlurred(canvas, clampRadius(radius));
+    canvas.restoreToCount(saveCount);
   }
 
-  private void drawBlurred(Canvas canvas, Rect src, Rect dst, float radius) {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-        && Api31.draw(canvas, capture, src, dst, radius, blurNodes)) {
+  private static final class BlurCache {
+    Object node;
+    int nodeVersion = -1;
+    Bitmap bitmap;
+    int bitmapVersion = -1;
+  }
+
+  private void drawBlurred(Canvas canvas, float radius) {
+    BlurCache cache = blurCache.get(radius);
+    if (cache == null) {
+      cache = new BlurCache();
+      blurCache.put(radius, cache);
+    }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && canvas.isHardwareAccelerated()) {
+      Api31.draw(canvas, capture, radius, cache, captureVersion);
       return;
     }
 
-    Bitmap blurred = getBlurredBitmap(radius);
-    if (blurred != null) canvas.drawBitmap(blurred, src, dst, bitmapPaint);
+    int pixels = Math.round(radius);
+    if (pixels == 0 || capture.getWidth() < 3 || capture.getHeight() < 3) {
+      canvas.drawBitmap(capture, 0, 0, bitmapPaint);
+      return;
+    }
+    if (cache.bitmap == null) {
+      cache.bitmap = Bitmap.createBitmap(capture.getWidth(), capture.getHeight(), Bitmap.Config.ARGB_8888);
+    }
+    if (cache.bitmapVersion != captureVersion) {
+      boxBlur(cache.bitmap, pixels);
+      cache.bitmapVersion = captureVersion;
+    }
+    canvas.drawBitmap(cache.bitmap, 0, 0, bitmapPaint);
   }
 
-  /**
-   * API 31+ 实现: 抓取图挂 RenderEffect, 由 GPU 在绘制时模糊
-   *
-   * 单独放在内部类里, 避免 API 21~30 的类校验去解析 RenderNode / RenderEffect
-   */
+  /** 仅在 API 31+ 解析 RenderNode / RenderEffect。 */
   private static final class Api31 {
-
-    static boolean draw(
-        Canvas canvas, Bitmap capture, Rect src, Rect dst, float radius, Map<Float, Object> cache) {
-      if (capture == null || canvas == null || !canvas.isHardwareAccelerated()) return false;
-
-      RenderNode node = (RenderNode) cache.get(radius);
+    static void draw(Canvas canvas, Bitmap capture, float radius, BlurCache cache, int version) {
+      RenderNode node = (RenderNode) cache.node;
       if (node == null) {
-        node = build(capture, radius);
-        cache.put(radius, node);
+        node = new RenderNode("bangumi-blur");
+        node.setPosition(0, 0, capture.getWidth(), capture.getHeight());
+        node.setRenderEffect(RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.MIRROR));
+        cache.node = node;
       }
-      if (node == null) return false;
-
-      canvas.save();
-      canvas.clipRect(dst);
-      canvas.scale(dst.width() / (float) Math.max(1, src.width()),
-          dst.height() / (float) Math.max(1, src.height()));
-      canvas.translate(-src.left, -src.top);
+      if (cache.nodeVersion != version || !node.hasDisplayList()) {
+        node.beginRecording().drawBitmap(capture, 0, 0, null);
+        node.endRecording();
+        cache.nodeVersion = version;
+      }
       canvas.drawRenderNode(node);
-      canvas.restore();
-      return true;
     }
-
-    private static RenderNode build(Bitmap capture, float radius) {
-      RenderNode node = new RenderNode("bangumi-blur");
-      node.setPosition(0, 0, capture.getWidth(), capture.getHeight());
-      android.graphics.RecordingCanvas recording = node.beginRecording();
-      recording.drawBitmap(capture, 0, 0, null);
-      node.endRecording();
-      node.setRenderEffect(RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP));
-      return node;
-    }
-  }
-
-  /** API 31 以下: 1/8 图上的 CPU 三次 box blur, 成本约等于零 */
-  private Bitmap getBlurredBitmap(float radius) {
-    Bitmap blurred = blurBitmaps.get(radius);
-    if (blurred != null) return blurred;
-    if (capture == null) return null;
-
-    blurred = capture.copy(Bitmap.Config.ARGB_8888, true);
-    if (blurred == null) return null;
-
-    boxBlur(blurred, Math.round(radius));
-    blurBitmaps.put(radius, blurred);
-    return blurred;
   }
 
   private static float clampRadius(float radius) {
@@ -363,21 +500,15 @@ public class BangumiBlurRootView extends ViewGroup {
     return Math.min(radius, MAX_RADIUS);
   }
 
-  private static int clamp(int value, int min, int max) {
-    return Math.max(min, Math.min(max, value));
-  }
-
   private void boxBlur(Bitmap bitmap, int radius) {
     int width = bitmap.getWidth();
     int height = bitmap.getHeight();
-    if (radius <= 0 || width < 3 || height < 3) return;
-
     int size = width * height;
     if (blurPixels.length < size) {
       blurPixels = new int[size];
       blurBuffer = new int[size];
     }
-    bitmap.getPixels(blurPixels, 0, width, 0, 0, width, height);
+    capture.getPixels(blurPixels, 0, width, 0, 0, width, height);
 
     // 三次 box blur 近似高斯
     for (int i = 0; i < 3; i++) {
@@ -387,6 +518,14 @@ public class BangumiBlurRootView extends ViewGroup {
     bitmap.setPixels(blurPixels, 0, width, 0, 0, width, height);
   }
 
+  private static int mirror(int index, int length) {
+    if (index >= 0 && index < length) return index;
+    int period = length * 2;
+    int position = index < 0 ? -index - 1 : index;
+    position %= period;
+    return position < length ? position : period - 1 - position;
+  }
+
   private static void blurPass(
       int[] src, int[] dst, int width, int height, int radius, boolean horizontal) {
     int length = horizontal ? width : height;
@@ -394,13 +533,14 @@ public class BangumiBlurRootView extends ViewGroup {
     int window = radius * 2 + 1;
 
     for (int line = 0; line < lines; line++) {
-      int alpha = 0;
-      int red = 0;
-      int green = 0;
-      int blue = 0;
+      // 奇数窗口加半窗后整除，避免六次取整累积偏暗。
+      int alpha = radius;
+      int red = radius;
+      int green = radius;
+      int blue = radius;
 
       for (int offset = -radius; offset <= radius; offset++) {
-        int index = clamp(offset, 0, length - 1);
+        int index = mirror(offset, length);
         int color = horizontal ? src[line * width + index] : src[index * width + line];
         alpha += (color >>> 24) & 0xFF;
         red += (color >> 16) & 0xFF;
@@ -416,8 +556,8 @@ public class BangumiBlurRootView extends ViewGroup {
         int index = horizontal ? line * width + i : i * width + line;
         dst[index] = (outAlpha << 24) | (outRed << 16) | (outGreen << 8) | outBlue;
 
-        int addIndex = Math.min(i + radius + 1, length - 1);
-        int removeIndex = Math.max(i - radius, 0);
+        int addIndex = mirror(i + radius + 1, length);
+        int removeIndex = mirror(i - radius, length);
         int add = horizontal ? src[line * width + addIndex] : src[addIndex * width + line];
         int remove = horizontal ? src[line * width + removeIndex] : src[removeIndex * width + line];
         alpha += ((add >>> 24) & 0xFF) - ((remove >>> 24) & 0xFF);

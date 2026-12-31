@@ -6,7 +6,7 @@
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { BlurView as ExpoBlurView } from 'expo-blur'
+import { BlurView as Surface } from '@components/blur-layer/surface'
 import { syncSystemStore, syncThemeStore } from '@utils/async'
 import { BLURVIEW_TINT_DARK, BLURVIEW_TINT_LIGHT } from './ds'
 import { memoStyles } from './styles'
@@ -20,13 +20,14 @@ function BlurView({ style, children }: Props) {
 
   if (systemStore.blurToast) {
     return (
-      <ExpoBlurView
+      <Surface
         style={[style, styles.blurView]}
+        fallbackStyle={styles.view}
         tint={_.select(BLURVIEW_TINT_LIGHT, BLURVIEW_TINT_DARK)}
         intensity={64}
       >
         {children}
-      </ExpoBlurView>
+      </Surface>
     )
   }
 

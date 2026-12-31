@@ -484,10 +484,13 @@ export const INIT_SETTING = {
   /** 毛玻璃: 首屏页面底部 (android) */
   blurBottomTabs: WEB,
 
+  /** 毛玻璃: 输入框 (android) */
+  blurInput: WEB,
+
   /** 毛玻璃: 轻提示 (android) */
   blurToast: WEB,
 
-  /** 毛玻璃: 模态框 (android) */
+  /** 毛玻璃: 弹窗与浮层 (android) */
   blurModal: WEB,
 
   /** 自定义百度翻译 APP ID */

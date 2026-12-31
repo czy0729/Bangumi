@@ -10,7 +10,7 @@
  * 直接 requireNativeComponent 会在渲染期抛错并崩掉整个页面
  */
 import { UIManager, requireNativeComponent } from 'react-native'
-import { ANDROID } from '@constants'
+import { ANDROID } from '@constants/env'
 
 import type { HostComponent } from 'react-native'
 import type { BlurLayerProps, BlurRootViewProps } from './types'
@@ -43,7 +43,15 @@ export function isNativeBlurLayerAvailable(): boolean {
 
 /** 模糊根容器与模糊层是否都可用 */
 export function isNativeBlurAvailable(): boolean {
-  return isNativeBlurRootAvailable() && isNativeBlurLayerAvailable()
+  if (!isNativeBlurRootAvailable() || !isNativeBlurLayerAvailable()) return false
+  try {
+    const config = UIManager.getViewManagerConfig(NATIVE_BLUR_LAYER_NAME)
+    if (!config || !('NativeProps' in config)) return false
+    const props = config.NativeProps
+    return !!props && typeof props === 'object' && 'fallbackColor' in props
+  } catch {
+    return false
+  }
 }
 
 /** 模糊根容器, 不可用时为 null */

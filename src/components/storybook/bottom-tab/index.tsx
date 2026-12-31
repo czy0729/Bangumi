@@ -5,7 +5,7 @@
  * @Last Modified time: 2026-07-16 22:32:37
  */
 import { observer } from 'mobx-react'
-import { BlurView } from 'expo-blur'
+import { BlurView } from '@components/blur-layer/surface'
 import { _, userStore } from '@stores'
 import { getSPAId } from '@utils'
 import { scrollToTop } from '@utils/dom'

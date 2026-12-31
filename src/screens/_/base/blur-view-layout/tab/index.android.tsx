@@ -57,8 +57,6 @@ export const BlurViewTab = observer(({ length = 0 }) => {
           height: headerHeight + _.sm
         }
       )}
-      edgeTop
-      edgeColor={_.select(_.colorPlain, _.deepDark ? _._colorPlain : _._colorDarkModeLevel1)}
     />
   )
 })

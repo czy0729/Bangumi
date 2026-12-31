@@ -7,11 +7,10 @@
  * 居中弹窗材质与前景
  */
 import { StyleSheet, View } from 'react-native'
-import Animated, { useAnimatedProps, useAnimatedStyle } from 'react-native-reanimated'
+import Animated, { useAnimatedStyle } from 'react-native-reanimated'
 import { observer } from 'mobx-react'
-import { BlurView as ExpoBlurView } from 'expo-blur'
+import { BlurView as Surface } from '@components/blur-layer/surface'
 import { syncSystemStore, syncThemeStore } from '@utils/async'
-import { IOS } from '@constants/env'
 import { BLURVIEW_TINT_DARK, BLURVIEW_TINT_LIGHT } from '../../blur-view/ds'
 import { memoStyles } from './styles'
 
@@ -19,7 +18,6 @@ import type { Props } from './types'
 
 const _ = syncThemeStore()
 const systemStore = syncSystemStore()
-const AnimatedBlur = Animated.createAnimatedComponent(ExpoBlurView)
 
 function BlurView({ style, motion, children }: Props) {
   const styles = memoStyles()
@@ -28,10 +26,6 @@ function BlurView({ style, motion, children }: Props) {
   const foreground = motion?.foreground
   const materialStyle = useAnimatedStyle(() => ({ opacity: mask?.value ?? 1 }))
   const foregroundStyle = useAnimatedStyle(() => ({ opacity: foreground?.value ?? 1 }))
-  const animateBlur = IOS && blur
-  const blurProps = useAnimatedProps(() => ({
-    intensity: animateBlur && mask ? mask.value * 100 : 0
-  }))
 
   if (!motion) return <View style={[style, styles.view]}>{children}</View>
 
@@ -44,17 +38,14 @@ function BlurView({ style, motion, children }: Props) {
       <Animated.View
         pointerEvents='none'
         style={[StyleSheet.absoluteFill, { backgroundColor }, materialStyle]}
-      >
-        {blur && !IOS && (
-          <ExpoBlurView style={StyleSheet.absoluteFill} tint={tint} intensity={100} />
-        )}
-      </Animated.View>
-      {blur && IOS && (
-        <AnimatedBlur
+      />
+      {blur && (
+        <Surface
           pointerEvents='none'
           style={StyleSheet.absoluteFill}
           tint={tint}
-          animatedProps={blurProps}
+          intensity={100}
+          progress={mask}
         />
       )}
       <Animated.View style={foregroundStyle}>{children}</Animated.View>

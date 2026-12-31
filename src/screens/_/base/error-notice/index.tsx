@@ -10,7 +10,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { observer } from 'mobx-react'
 import { Flex, Text } from '@components'
 import { _, systemStore, userStore } from '@stores'
-import { ANDROID, IOS, WEB } from '@constants'
 import { IconTouchable } from '../../icon/touchable'
 import { BlurView } from '../blur-view'
 import { HIT_SLOP } from './ds'
@@ -24,14 +23,6 @@ export const ErrorNotice = observer(() => {
   if (!userStore.websiteError || !show) return null
 
   const styles = memoStyles()
-  const isBlur = IOS || WEB || (ANDROID && systemStore.setting.androidBlur)
-  const Component = isBlur ? BlurView : View
-  const passProps: any = {}
-  if (!isBlur) {
-    passProps.style = {
-      backgroundColor: _.colorMainLight
-    }
-  }
 
   return (
     <View
@@ -42,7 +33,10 @@ export const ErrorNotice = observer(() => {
         }
       ]}
     >
-      <Component {...passProps}>
+      <BlurView
+        fallbackStyle={{ backgroundColor: _.colorMainLight }}
+        enabled={systemStore.blurToast}
+      >
         <Flex style={styles.body}>
           <Flex.Item>
             <Text type='sub' size={12} bold>
@@ -57,7 +51,7 @@ export const ErrorNotice = observer(() => {
             onPress={() => setShow(false)}
           />
         </Flex>
-      </Component>
+      </BlurView>
     </View>
   )
 })

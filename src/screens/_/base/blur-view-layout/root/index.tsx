@@ -7,12 +7,7 @@
 
 import type { Props } from './types'
 
-/**
- * iOS 是不需要这套逻辑的, 会直接渲染成 View
- *
- * 安卓端会把子层级下的所有 BlurView 渲染到根本的 RootContainer
- * 始终渲染 BlurRootView 以保持 blur node 引用有效, 避免切换设置时毛玻璃失效
- */
+/** 首屏布局容器 */
 export const BlurViewRoot = ({ children }: Props) => {
   return <>{children}</>
 }

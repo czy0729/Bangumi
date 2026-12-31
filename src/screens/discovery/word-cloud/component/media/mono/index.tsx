@@ -4,13 +4,11 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-07-16 22:08:38
  */
-import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { BLURVIEW_TINT_DARK, Cover, Flex, Text } from '@components'
 import { BlurView } from '@_'
 import { _, useStore } from '@stores'
 import { getMonoCoverSmall, stl } from '@utils'
-import { IOS } from '@constants'
 import { styles } from './styles'
 
 import type { Ctx } from '../../../types'
@@ -31,19 +29,13 @@ function Mono() {
   }
   const bottomText = bottom.filter(item => !!item).join(' · ')
 
-  const Component = IOS ? BlurView : View
-  const passProps = IOS
-    ? {
-        style: styles.container,
-        tint: BLURVIEW_TINT_DARK,
-        intensity: 64
-      }
-    : {
-        style: styles.container
-      }
-
   return (
-    <Component {...passProps}>
+    <BlurView
+      style={styles.container}
+      fallbackStyle={styles.container}
+      tint={BLURVIEW_TINT_DARK}
+      intensity={64}
+    >
       <Flex align='start'>
         <Cover
           src={getMonoCoverSmall($.mono.cover)}
@@ -72,7 +64,7 @@ function Mono() {
           </Flex>
         </Flex.Item>
       </Flex>
-    </Component>
+    </BlurView>
   )
 }
 

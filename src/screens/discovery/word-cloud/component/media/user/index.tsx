@@ -4,13 +4,11 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-07-16 22:07:44
  */
-import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Avatar, BLURVIEW_TINT_DARK, Flex, Text } from '@components'
 import { BlurView } from '@_'
 import { _, useStore } from '@stores'
 import { stl } from '@utils'
-import { IOS } from '@constants'
 import { styles } from './styles'
 
 import type { Ctx } from '../../../types'
@@ -29,19 +27,13 @@ function User() {
   if (userStats?.percent) bottom.push(`完成率 ${userStats.percent}`)
   const bottomText = bottom.join(' · ')
 
-  const Component = IOS ? BlurView : View
-  const passProps = IOS
-    ? {
-        style: styles.container,
-        tint: BLURVIEW_TINT_DARK,
-        intensity: 64
-      }
-    : {
-        style: styles.container
-      }
-
   return (
-    <Component {...passProps}>
+    <BlurView
+      style={styles.container}
+      fallbackStyle={styles.container}
+      tint={BLURVIEW_TINT_DARK}
+      intensity={64}
+    >
       <Flex align='start'>
         <Avatar src={avatar} size={styles.body.height} radius={_.radiusMd - 2} />
         <Flex.Item>
@@ -67,7 +59,7 @@ function User() {
           </Flex>
         </Flex.Item>
       </Flex>
-    </Component>
+    </BlurView>
   )
 }
 

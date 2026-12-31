@@ -4,9 +4,9 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-09-10 01:42:20
  */
-import { View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { observer } from 'mobx-react'
+import { BlurForeground } from '../../blur-layer/surface'
 import { useMask } from '../../mask'
 import { Touchable } from '../../touchable'
 import { memoStyles } from './styles'
@@ -25,11 +25,11 @@ function Mask({ showTextarea, showBgm, onMask }: Props) {
    * 与挂载合并成最终态, 遮罩出现没有淡入过渡
    */
   return (
-    <View style={styles.container} pointerEvents={show ? 'auto' : 'none'}>
+    <BlurForeground style={styles.container} pointerEvents={show ? 'auto' : 'none'}>
       <Touchable withoutFeedback onPress={onMask}>
         <Animated.View style={[styles.mask, disabled ? staticMaskStyle : maskStyle]} />
       </Touchable>
-    </View>
+    </BlurForeground>
   )
 }
 

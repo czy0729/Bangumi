@@ -9,7 +9,7 @@ import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { systemStore } from '@stores'
 import { t } from '@utils/fetch'
-import { IconBell, IconPanelBottom, IconPanelTop, IconSquare } from '../../icons'
+import { IconBell, IconChat, IconPanelBottom, IconPanelTop, IconSquare } from '../../icons'
 import { BLUR_SETTINGS, TEXTS } from '../ds'
 
 import type { Props } from './types'
@@ -18,6 +18,7 @@ import type { Props } from './types'
 const ICONS = {
   blurTopTabs: <IconPanelTop />,
   blurBottomTabs: <IconPanelBottom />,
+  blurInput: <IconChat />,
   blurToast: <IconBell />,
   blurModal: <IconSquare />
 }

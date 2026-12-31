@@ -6,7 +6,7 @@
  *
  * 状态栏毛玻璃条, 随列表滚动距离渐显
  */
-import { useState } from 'react'
+import { memo, useState } from 'react'
 import Animated, {
   Extrapolation,
   interpolate,
@@ -15,7 +15,6 @@ import Animated, {
   useAnimatedStyle
 } from 'react-native-reanimated'
 import { BlurView } from '@_'
-import { memo } from '@utils/decorators'
 import { BLUR_END, BLUR_START } from './ds'
 import { styles } from './styles'
 

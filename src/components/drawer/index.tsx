@@ -26,9 +26,10 @@ export const Drawer = observer(
     maskColor,
     swipeToClose,
     onToggle,
+    onCloseEnd,
     children
   }: DrawerProps) => {
-    const progress = useDrawerProgress(show)
+    const progress = useDrawerProgress(show, onCloseEnd)
 
     const handleToggle = useStableFn(onToggle)
 

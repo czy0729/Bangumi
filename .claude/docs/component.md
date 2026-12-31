@@ -53,7 +53,13 @@ component-name/
 
 - `src/components/main-navigation/` 的 `MainNavigation` 常驻主 Tab 宿主；`systemStore.navigationRedesign` 控制局部样式和交互，不替换 Navigator、页面或列表。开关关闭时不订阅减少动态效果。
 - `FloatingBar` 读取实际路由，和旧版共用 `navigations/tab-bar/press.ts`。`Toolbar` 使用 `LogoHeader` 的原有操作槽；仅带顶部背景的主分类栏调整短线，沿用原位置插值。
-- 原有导航模糊偏好不随实验修改。已启用的原生模糊根保持父节点类型，新版移除顶部和底部采样层。
+- 原有导航模糊偏好不随实验修改。新版移除顶部和底部采样层。
+
+## 实时背景毛玻璃
+
+- 页面用 `@_` 的 `BlurView`，组件内部用 `@components/blur-layer/surface`，两端共用 `style`、`tint`、`intensity`、`children`。`fallbackStyle` 指定安卓关闭时的样式。`@components` 的 `BlurView` 专用于图片虚化。
+- `Provider` 内的 `BlurHost` 常驻。安卓只采样稳定的原生栈顶 `Screen`，排除 Portal 和模糊容器子树；页面不创建采样根，不直接引用 `expo-blur`。
+- 页面内与毛玻璃并列的遮罩用 `BlurForeground` 作为容器，安卓开启毛玻璃时排除其前景内容，其他情况等同 `View`。
 
 ## Input 新旧版切换
 
