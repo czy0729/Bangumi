@@ -6,7 +6,6 @@
  */
 export const GROUP_THUMB_MAP = {
   burakku_sakura_icon: './assets/images/burakku_sakura.png',
-  circle: './assets/images/circle.png',
   mesume: './assets/images/mesume.png',
   mesume_0: './assets/images/mesume_0.png',
   mesume_icon: './assets/images/mesume_icon.png',

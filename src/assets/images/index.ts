@@ -6,7 +6,6 @@
  */
 export const GROUP_THUMB_MAP = {
   burakku_sakura_icon: require('@assets/images/burakku_sakura.png') as number,
-  circle: require('@assets/images/circle.png') as number,
   mesume: require('@assets/images/mesume.png') as number,
   mesume_0: require('@assets/images/mesume_0.png') as number,
   mesume_icon: require('@assets/images/mesume_icon.png') as number,
