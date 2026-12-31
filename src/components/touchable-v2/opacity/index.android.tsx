@@ -31,6 +31,8 @@ function AndroidOpacity({
   style,
   onPressIn,
   onPressOut,
+  onTouchStart,
+  onTouchMove,
   children,
   ...other
 }: Props) {
@@ -61,7 +63,13 @@ function AndroidOpacity({
 
   return (
     <TouchableWithoutFeedback {...other} onPressIn={handlePressIn} onPressOut={handlePressOut}>
-      <View ref={viewRef} style={viewStyle} collapsable={false}>
+      <View
+        ref={viewRef}
+        style={viewStyle}
+        collapsable={false}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+      >
         {children}
       </View>
     </TouchableWithoutFeedback>

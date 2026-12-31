@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-07-26 00:24:52
  */
-import type { TouchableOpacityProps } from 'react-native'
+import type { GestureResponderEvent, TouchableOpacityProps } from 'react-native'
 
 export type Props = TouchableOpacityProps & {
   /**
@@ -12,4 +12,10 @@ export type Props = TouchableOpacityProps & {
    * 设置为 true 强制使用 RN 原生 TouchableOpacity, 用于真机对照与回退
    */
   useRN?: boolean
+
+  /** 透传到内层 View 的触摸开始事件 */
+  onTouchStart?: (event: GestureResponderEvent) => void
+
+  /** 透传到内层 View 的触摸移动事件 */
+  onTouchMove?: (event: GestureResponderEvent) => void
 }

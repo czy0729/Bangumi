@@ -6,8 +6,11 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, Platform } from 'react-native'
+import { uiStore } from '@stores'
 import { USE_NATIVE_DRIVER } from '@constants'
+import { SCROLL_UNLOCK_DELAY } from '../ds'
 
+import type { TimerRef } from '@types'
 import type {
   default as PagerView,
   PagerViewOnPageScrollEventData,
@@ -43,6 +46,29 @@ export function usePagerView({
 
   const offset = useRef(new Animated.Value(0)).current
   const position = useRef(new Animated.Value(initialPage)).current
+  const lockOwnerRef = useRef({})
+  const unlockTimerRef = useRef<TimerRef>(null)
+  const scrollLockedRef = useRef(false)
+
+  const unlock = useCallback(() => {
+    clearTimeout(unlockTimerRef.current)
+    unlockTimerRef.current = null
+    if (!scrollLockedRef.current) return
+
+    scrollLockedRef.current = false
+    uiStore.setScrolling(false, lockOwnerRef)
+  }, [])
+
+  useEffect(() => unlock, [unlock])
+
+  const lock = useCallback(() => {
+    clearTimeout(unlockTimerRef.current)
+    unlockTimerRef.current = null
+    if (scrollLockedRef.current) return
+
+    scrollLockedRef.current = true
+    uiStore.setScrolling(true, lockOwnerRef)
+  }, [])
 
   const onPageScroll = useMemo(
     () =>
@@ -83,9 +109,17 @@ export function usePagerView({
 
   const onPageScrollStateChanged = useCallback(
     ({ nativeEvent: { pageScrollState } }: PageScrollStateChangedNativeEvent) => {
-      setIdle(pageScrollState === 'idle')
+      const idle = pageScrollState === 'idle'
+      if (idle) {
+        clearTimeout(unlockTimerRef.current)
+        unlockTimerRef.current = setTimeout(unlock, SCROLL_UNLOCK_DELAY)
+      } else {
+        lock()
+      }
+
+      setIdle(idle)
     },
-    []
+    [lock, unlock]
   )
 
   // 停稳后把保活锚点收回当前页, 滚动中由 onPageScroll 的 listener 实时扩展

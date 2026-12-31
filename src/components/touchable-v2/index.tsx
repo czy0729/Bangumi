@@ -21,13 +21,16 @@ function Touchable({
   delayPressIn = 0,
   delayPressOut = 0,
   onPress,
+  onPressIn,
+  onPressOut,
   highlight,
   ripple,
   animate,
   scale,
   ...other
 }: Props) {
-  const handlePress = usePress(onPress, delay)
+  const { handlePress, handlePressIn, handlePressOut, handleTouchStart, handleTouchMove } =
+    usePress(onPress, delay, onPressIn, onPressOut)
   const Feedback = withoutFeedback ? TouchableWithoutFeedback : TouchableOpacity
 
   return (
@@ -37,6 +40,10 @@ function Touchable({
       delayPressIn={delayPressIn}
       delayPressOut={delayPressOut}
       onPress={handlePress}
+      onPressIn={handlePressIn}
+      onPressOut={handlePressOut}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
     />
   )
 }

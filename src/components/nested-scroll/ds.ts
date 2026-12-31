@@ -6,3 +6,6 @@
  */
 
 export const BORDER_RADIUS = 16
+
+/** 翻页停稳后释放全局点击锁的延迟 (毫秒) */
+export const SCROLL_UNLOCK_DELAY = 300

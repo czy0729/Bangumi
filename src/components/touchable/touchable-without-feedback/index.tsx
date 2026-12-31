@@ -9,10 +9,19 @@ import { TouchableWithoutFeedback as RNTouchableWithoutFeedback, View } from 're
 
 import type { Props } from './types'
 
-function TouchableWithoutFeedback({ style, useRN, children, ...other }: Props) {
+function TouchableWithoutFeedback({
+  style,
+  useRN,
+  children,
+  onTouchStart,
+  onTouchMove,
+  ...other
+}: Props) {
   return (
     <RNTouchableWithoutFeedback {...other}>
-      <View style={style}>{children}</View>
+      <View style={style} onTouchStart={onTouchStart} onTouchMove={onTouchMove}>
+        {children}
+      </View>
     </RNTouchableWithoutFeedback>
   )
 }
