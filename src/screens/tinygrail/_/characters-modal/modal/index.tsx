@@ -5,9 +5,10 @@
  * @Last Modified time: 2026-12-27 02:50:00
  */
 import { View } from 'react-native'
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { observer } from 'mobx-react'
 import { ModalView } from '@components/modal-view'
+import { SafeAreaView } from '@components/safe-area-view'
+import { useSafeAreaInsets } from '@utils/thirdParty/safe-area'
 import { FROZEN_FN } from '@constants'
 import { GrailNavigation } from '@tinygrail/ui'
 import { MODAL_SECTIONS, SHELL_MAX_WIDTH } from '../ds'

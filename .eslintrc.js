@@ -227,6 +227,15 @@ module.exports = {
             message: 'legacy 引擎仅测试对照用, 生产代码不引用'
           },
           {
+            name: 'react-native-safe-area-context',
+            message: '安全区布局用 @components/safe-area-view，测量用 @utils/thirdParty/safe-area'
+          },
+          {
+            name: 'react-native',
+            importNames: ['SafeAreaView'],
+            message: '安全区布局统一用 @components/safe-area-view'
+          },
+          {
             name: 'react-native-worklets',
             message: '跨线程调度统一走 @utils/worklets (Android reanimated 3.6 无此 API)'
           },

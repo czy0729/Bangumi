@@ -6,10 +6,10 @@
  */
 import { useState } from 'react'
 import { View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { observer } from 'mobx-react'
 import { Flex, Text } from '@components'
 import { _, systemStore, userStore } from '@stores'
+import { useSafeAreaInsets } from '@utils/thirdParty/safe-area'
 import { IconTouchable } from '../../icon/touchable'
 import { BlurView } from '../blur-view'
 import { HIT_SLOP } from './ds'

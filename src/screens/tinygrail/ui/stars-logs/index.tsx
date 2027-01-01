@@ -8,9 +8,9 @@
  */
 import { useCallback, useEffect, useRef } from 'react'
 import { Animated, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
 import { observer } from 'mobx-react'
 import { Flex, Portal, Text, Touchable } from '@components'
+import { SafeAreaView } from '@components/safe-area-view'
 import { systemStore, tinygrailStore } from '@stores'
 import { useStableFn } from '@utils/hooks'
 import { USE_NATIVE_DRIVER } from '@constants'

@@ -22,6 +22,8 @@
 
 ## 3. 主题与布局
 
+- 安全区使用[双端安全区组件](./component.md#安全区)。已有头部占位或底部独立留白时，排除对应方向。
+
 取 `@styles` 与 `@stores` 的 `_`，定义见 [colors.ts](../../src/styles/colors.ts)、[layout.ts](../../src/styles/layout.ts)。
 
 - 颜色：浅色页面底 `colorPlain`、边界 `colorBorder`；暗色 `_colorPlain`、`_colorDarkModeLevel1` / `_colorDarkModeLevel2`、`_colorBorder`；选择用 `_.select(light, dark)`。

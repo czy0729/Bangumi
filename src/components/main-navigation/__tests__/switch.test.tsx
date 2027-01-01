@@ -20,7 +20,7 @@ jest.mock('react-native', () => ({
   AccessibilityInfo: { isReduceMotionEnabled: jest.fn(), addEventListener: jest.fn() }
 }))
 jest.mock('@react-navigation/native', () => ({ useRoute: () => ({ name: 'Home' }) }))
-jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ bottom: 24 }) }))
+jest.mock('@utils/thirdParty/safe-area', () => ({ useSafeAreaInsets: () => ({ bottom: 24 }) }))
 jest.mock('@utils/hooks', () => ({ useInsets: () => ({ headerHeight: 80 }) }))
 jest.mock('@utils', () => ({ stl: (...args: unknown[]) => args }))
 jest.mock('@stores', () => ({

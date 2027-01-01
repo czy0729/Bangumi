@@ -6,9 +6,9 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AppState, BackHandler, Keyboard, useWindowDimensions } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { _ } from '@stores'
 import { useActive, useStableFn } from '@utils/hooks'
+import { useSafeAreaInsets } from '@utils/thirdParty/safe-area'
 import { IOS } from '@constants'
 import { configureLayoutAnimation, getKeyboardSpace } from '../../keyboard-spacer/utils'
 import { getEditorLayout, getKeyboardInset, getScrollStep } from '../utils'

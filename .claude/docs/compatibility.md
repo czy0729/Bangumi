@@ -15,6 +15,7 @@
 3. **只用两边都有的 reanimated 能力**（`useSharedValue` / `useAnimatedStyle` / `withTiming` / `withSpring` / `interpolate` / `runOnJS` 等），避免 reanimated 4 独有 API 与新架构专属特性
 4. **RN 0.72 与 0.88 差异**：新架构专属 prop 与较新的 RN API 要确认 0.72 是否支持（如 style 里的 `pointerEvents` 需 0.71+，可用）
 5. React 18/19 共有的 hooks 语法可放心使用；不要依赖 React 19 的 cleanup 语义差异
+6. **安全区布局走 `@components/safe-area-view`**：Android 旧架构挂载原生 `SafeAreaView` 时可能同步等待布局 500ms。双端仅从 `@utils/thirdParty/safe-area` 获取窗口测量能力。
 
 ## 封装偏好
 

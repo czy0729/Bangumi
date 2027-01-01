@@ -20,7 +20,7 @@ jest.mock('react-native', () => ({
   useWindowDimensions: () => ({ height: 800, width: 390 })
 }))
 
-jest.mock('react-native-safe-area-context', () => ({
+jest.mock('@utils/thirdParty/safe-area', () => ({
   useSafeAreaInsets: () => ({ top: 44, bottom: 34 })
 }))
 

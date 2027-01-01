@@ -5,10 +5,10 @@
  * @Last Modified time: 2026-11-29 22:25:51
  */
 import { useCallback, useEffect, useState } from 'react'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import * as SplashScreen from 'expo-splash-screen'
 import { _, systemStore } from '@stores'
 import { useMount } from '@utils/hooks'
+import { useSafeAreaInsets } from '@utils/thirdParty/safe-area'
 import { getScreenStatusBarStyle, subscribeStatusBarStyle } from '@utils/status-bar/controller'
 import { IOS } from '@constants'
 import { ANIMATIONS, DEFAULT_SCREEN_OPTIONS } from './ds'

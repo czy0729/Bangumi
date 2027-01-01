@@ -7,9 +7,9 @@
  * iOS 面板底色由自身提供, 毛玻璃只负责模糊, 不依赖背后画面的明暗
  */
 import { View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { observer } from 'mobx-react'
 import { _, systemStore } from '@stores'
+import { useSafeAreaInsets } from '@utils/thirdParty/safe-area'
 import { BlurView } from '../../blur-layer/surface'
 import { BLURVIEW_TINT_DARK, BLURVIEW_TINT_LIGHT } from '../../blur-view'
 import { memoStyles } from './styles'

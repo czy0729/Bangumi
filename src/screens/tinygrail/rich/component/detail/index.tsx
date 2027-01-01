@@ -8,9 +8,9 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Modal, ScrollView, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
 import { observer } from 'mobx-react'
 import { Text } from '@components'
+import { SafeAreaView } from '@components/safe-area-view'
 import { useStore, userStore } from '@stores'
 import { t } from '@utils/fetch'
 import TinygrailAvatar from '@tinygrail/_/avatar'
@@ -343,7 +343,7 @@ function Detail() {
       statusBarTranslucent
       onRequestClose={handleBack}
     >
-      <SafeAreaView style={styles.screen}>
+      <SafeAreaView style={styles.screen} modal>
         <View style={styles.header}>
           <GrailNavigation
             sections={navSections}

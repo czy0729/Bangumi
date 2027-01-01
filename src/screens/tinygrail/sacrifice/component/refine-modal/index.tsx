@@ -7,9 +7,9 @@
  * 圣殿精炼全屏面板
  */
 import { Modal, ScrollView, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
 import { observer } from 'mobx-react'
 import { LinearGradient, Loading, Text, Touchable } from '@components'
+import { SafeAreaView } from '@components/safe-area-view'
 import { _, useStore } from '@stores'
 import { isAnimationDisabled, stl } from '@utils'
 import { GrailNavigation, GrailSubmit, heroGradient, TempleCover } from '@tinygrail/ui'
@@ -95,7 +95,7 @@ function RefineModal() {
       statusBarTranslucent
       onRequestClose={$.backRefine}
     >
-      <SafeAreaView style={styles.screen}>
+      <SafeAreaView style={styles.screen} modal>
         <GrailNavigation
           close
           sections={TABS}

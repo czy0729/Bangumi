@@ -5,12 +5,12 @@
  * @Last Modified time: 2026-11-27 01:07:27
  */
 import { View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { observer } from 'mobx-react'
 import { useRoute } from '@react-navigation/native'
 import { HardwareTextureBlurView, SafeAreaBottom } from '@components'
 import { useMainNavigation } from '@components/main-navigation/context'
 import { _, systemStore } from '@stores'
+import { useSafeAreaInsets } from '@utils/thirdParty/safe-area'
 import { memoStyles } from './styles'
 
 /** 底部 Tab 毛玻璃背景 */

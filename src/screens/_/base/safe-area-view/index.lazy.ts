@@ -7,4 +7,4 @@
 import { lazy } from 'react'
 
 export const SafeAreaView = lazy(() => import('./index'))
-export { Props as SafeAreaViewProps } from './types'
+export type { Props as SafeAreaViewProps } from './types'

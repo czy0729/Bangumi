@@ -5,7 +5,7 @@
  * @Last Modified time: 2026-09-04 21:46:27
  */
 import { useMemo } from 'react'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useSafeAreaInsets } from '@utils/thirdParty/safe-area'
 import { IOS, PAD, WEB, WSA } from '@constants'
 import { IS_IOS_5_6_7_8, tabBarHeight } from '@styles/layout'
 

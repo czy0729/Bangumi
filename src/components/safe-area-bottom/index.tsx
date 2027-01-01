@@ -5,9 +5,9 @@
  * @Last Modified time: 2026-07-26 05:10:59
  */
 import { StyleSheet, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { observer } from 'mobx-react'
 import { stl } from '@utils'
+import { useSafeAreaInsets } from '@utils/thirdParty/safe-area'
 
 import type { ViewStyle } from 'react-native'
 import type { Props as SafeAreaBottomProps } from './types'

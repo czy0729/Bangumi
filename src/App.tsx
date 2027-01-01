@@ -8,8 +8,8 @@
  */
 import { Suspense } from 'react'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
-import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { observer } from 'mobx-react'
+import { SafeAreaProvider } from '@utils/thirdParty/safe-area'
 // 入口直连子模块, 避免 @components / @utils / @constants barrel 被启动链全量求值
 import { DeepLink } from '@components/deep-link'
 import { HoldMenuProvider } from '@components/hold-menu'

@@ -15,6 +15,11 @@ component-name/
 └── ds.ts           # 常量（调试常量 / 模块级常量）
 ```
 
+## 安全区
+
+- `@components/safe-area-view` 的 `SafeAreaView` 用普通 `View` 叠加数值型 padding。`edges` 默认四边，空数组不加边距。原生 `Modal` 的全屏根容器传 `modal`，按弹窗窗口测量；Portal 共用宿主安全区。
+- `@_` 的页面封装保留 `forceInset`，默认不留顶部。`@utils/thirdParty/safe-area` 仅提供测量用的 `SafeAreaProvider`、`useSafeAreaInsets`、`useSafeAreaFrame` 和类型。
+
 ## 关键模式
 
 `FixedTextarea` 的 `onSubmit` 失败返回 `false`，成功返回 `true` 或成功回调。回调在正文与目标版本检查后执行，仅 `current` 为真时可清理表单或跳转。回调异常不改变提交结果。

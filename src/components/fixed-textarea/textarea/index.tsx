@@ -5,11 +5,11 @@
  * @Last Modified time: 2026-09-10 00:44:50
  */
 import { View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { observer } from 'mobx-react'
 import { _ } from '@stores'
 import { stl } from '@utils'
 import { useStableFn } from '@utils/hooks'
+import { useSafeAreaInsets } from '@utils/thirdParty/safe-area'
 import { IOS } from '@constants'
 import { Flex, flexStyle } from '../../flex'
 import { Iconfont } from '../../iconfont'
