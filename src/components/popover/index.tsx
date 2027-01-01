@@ -22,6 +22,7 @@ function Popover<Data extends PopoverData>({
   style,
   activateOn,
   onSelect,
+  getSelectGuard,
   onPress,
   onLongPress,
   children
@@ -31,6 +32,7 @@ function Popover<Data extends PopoverData>({
     value,
     title,
     onSelect,
+    getSelectGuard,
     onLongPress,
     activateOn
   })

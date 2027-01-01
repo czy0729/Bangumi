@@ -56,10 +56,8 @@ function Sub({ name, relates, action }: Props) {
                 size={10}
                 lineHeight={13}
                 numberOfLines={1}
-                onPress={() => {
-                  uiStore.showPopableSubject({
-                    subjectId: subject.id
-                  })
+                onPress={({ nativeEvent }) => {
+                  uiStore.showPopableSubject(subject.id, nativeEvent)
                   feedback(true)
                 }}
               >

@@ -8,7 +8,6 @@ import { useCallback, useMemo } from 'react'
 import { Animated, View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Component, ListView, Loading } from '@components'
-import { TapListener } from '@_'
 import { _, useStore } from '@stores'
 import { keyExtractor } from '@utils'
 import { ANDROID, USE_NATIVE_DRIVER } from '@constants'
@@ -71,24 +70,22 @@ function TimelineList(props: Props) {
 
   return (
     <Component id='screen-zone-tab-view' data-type='timeline-list'>
-      <TapListener>
-        <ListView
-          ref={handleRef}
-          nestedScrollEnabled={ANDROID}
-          keyExtractor={keyExtractor}
-          contentContainerStyle={ANDROID ? styles.nestScroll : _.container.bottom}
-          data={$.usersTimeline}
-          sectionKey='date'
-          stickySectionHeadersEnabled={false}
-          renderSectionHeader={renderSectionHeader}
-          renderItem={renderItem}
-          animated={!ANDROID}
-          onHeaderRefresh={handleHeaderRefresh}
-          onFooterRefresh={handleFooterRefresh}
-          {...props}
-          onScroll={handleScrollEvent}
-        />
-      </TapListener>
+      <ListView
+        ref={handleRef}
+        nestedScrollEnabled={ANDROID}
+        keyExtractor={keyExtractor}
+        contentContainerStyle={ANDROID ? styles.nestScroll : _.container.bottom}
+        data={$.usersTimeline}
+        sectionKey='date'
+        stickySectionHeadersEnabled={false}
+        renderSectionHeader={renderSectionHeader}
+        renderItem={renderItem}
+        animated={!ANDROID}
+        onHeaderRefresh={handleHeaderRefresh}
+        onFooterRefresh={handleFooterRefresh}
+        {...props}
+        onScroll={handleScrollEvent}
+      />
     </Component>
   )
 }

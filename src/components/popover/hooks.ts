@@ -7,7 +7,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { FROZEN_FN } from '@constants'
 import { systemStore } from '@stores'
-import { toMenuEntries, usePopoverList } from './utils'
+import { deferPopoverSelect, toMenuEntries, usePopoverList } from './utils'
 import { MENU_CLOSE_DELAY, WEB_SELECT_DELAY } from './ds'
 
 import type {
@@ -26,6 +26,7 @@ export function usePopoverItems<Data extends PopoverData>({
   value,
   title = '',
   onSelect = FROZEN_FN,
+  getSelectGuard,
   onLongPress,
   activateOn
 }: UsePopoverItemsOptions<Data>): UsePopoverItemsResult {
@@ -51,12 +52,13 @@ export function usePopoverItems<Data extends PopoverData>({
           ? undefined
           : (evt?: PopoverEvent) => {
               // 等菜单收起动画结束再触发动作, 避免跳转/弹窗与关闭动画重叠
-              setTimeout(() => {
-                onSelect(entry.raw as Data[number], entry.index, evt)
-              }, MENU_CLOSE_DELAY)
+              const item = entry.raw as Data[number]
+              deferPopoverSelect<Data>(item, getSelectGuard, MENU_CLOSE_DELAY, () => {
+                onSelect(item, entry.index, evt)
+              })
             }
       })),
-    [value, title, list, onSelect, s2t]
+    [value, title, list, onSelect, getSelectGuard, s2t]
   )
 
   return {
@@ -67,7 +69,8 @@ export function usePopoverItems<Data extends PopoverData>({
 
 /** Web: 下拉可见状态与选择时序 */
 export function usePopoverDropdown<Data extends PopoverData>({
-  onSelect
+  onSelect,
+  getSelectGuard
 }: UsePopoverDropdownOptions<Data>): UsePopoverDropdownResult<Data> {
   const [visible, setVisible] = useState(false)
 
@@ -78,12 +81,12 @@ export function usePopoverDropdown<Data extends PopoverData>({
   const handleSelect = useCallback(
     (title?: Data[number], index?: number) => {
       if (typeof onSelect === 'function') {
-        setTimeout(() => onSelect(title, index), WEB_SELECT_DELAY)
+        deferPopoverSelect<Data>(title, getSelectGuard, WEB_SELECT_DELAY, () => onSelect(title, index))
       }
 
       setVisible(false)
     },
-    [onSelect]
+    [onSelect, getSelectGuard]
   )
 
   return {

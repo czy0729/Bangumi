@@ -11,6 +11,8 @@
 `types.ts` 的 `PopoverItem` 是三端统一的数据契约：`text / icon / checked / type / color`。
 `utils.ts` 的 `toMenuEntries(data, value, title)` 是 **iOS / Android 共用的派生层**（Web 未接入，它仍是纯文本列表且自带文案去重语义）：查 `MENU_ICONS`（受 `MENU_ICONS_ENABLED` 控制）与 `MENU_TYPES`、由 `value` 推导 `checked`、置顶标题项。它输出 `PopoverMenuEntry`，其中 `raw` 与 `index` 始终对应原始 `data`，标题项 `index = -1`，避免选中回调索引错位。
 
+iOS 和 Web 在选中时调用 `getSelectGuard`，延迟结束后仅在返回的判断仍有效时执行 `onSelect`。未提供判断的菜单项沿用原时序。Android 直接派发选择。贴贴按钮的测量 ref 挂在 `Popover` 外层，`HoldItem` 会在 Portal 内重复渲染子节点。
+
 文字色优先级（iOS `hold-menu/menu/menu-item/index.tsx` 与 Android `android/index.ts` 一致）：
 
 ```

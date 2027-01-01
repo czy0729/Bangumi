@@ -4,13 +4,12 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-09-12 03:43:33
  */
-import { useCallback } from 'react'
 import { observer } from 'mobx-react'
 import { Component, flexStyle, Iconfont, ScrollView, Touchable } from '@components'
 import { rakuenStore, timelineStore, uiStore } from '@stores'
 import { feedback, stl } from '@utils'
-import { useBoolean } from '@utils/hooks'
-import { IOS } from '@constants'
+import { useBoolean, useStableFn } from '@utils/hooks'
+import { getPressAnchor } from '@utils/ui/anchor'
 import Btn from './btn'
 import Flip from './flip'
 import { getVisibleLikes, isTimelineLike } from './utils'
@@ -62,19 +61,15 @@ export const Likes = observer(
     )
 
     /** 打开 / 关闭贴贴选择面板 */
-    const handleOpenGrid: TouchableHandlePress = useCallback(
-      ({ pageX = 0, pageY = 0 } = {}) => {
-        if (uiStore.likesGrid.visible) {
-          uiStore.closeLikesGrid()
-          return
-        }
+    const handleOpenGrid: TouchableHandlePress = useStableFn(event => {
+      if (uiStore.likesGrid.visible) {
+        uiStore.closeLikesGrid()
+        return
+      }
 
-        uiStore.setXY(pageX, pageY - (IOS ? 0 : 24))
-        uiStore.showLikesGrid(topicId, id, formhash, likeType, offsets)
-        feedback(true)
-      },
-      [topicId, id, formhash, likeType, offsets]
-    )
+      uiStore.showLikesGrid(getPressAnchor(event), topicId, id, formhash, likeType, offsets)
+      feedback(true)
+    })
 
     if (!rakuenStore.setting.likes) return null
     if (isTimeline && !id) return null

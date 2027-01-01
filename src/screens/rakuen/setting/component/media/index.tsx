@@ -11,7 +11,6 @@ import { ItemSetting } from '@_'
 import { uiStore } from '@stores'
 import { feedback } from '@utils'
 import { t } from '@utils/fetch'
-import { IOS } from '@constants'
 import Block from '@screens/user/setting/component/block'
 import { IconLink, IconPopover, IconTextSearch } from '@screens/user/setting/component/icons'
 import { styles } from '../styles'
@@ -133,11 +132,8 @@ function Media() {
       <Flex style={styles.acSearchPopable}>
         <Text size={13}>试一试∶</Text>
         <Touchable
-          onPress={({ pageX, pageY }) => {
-            uiStore.setXY(pageX, pageY - (IOS ? 0 : 12))
-            uiStore.showPopableSubject({
-              subjectId: 364450
-            })
+          onPress={event => {
+            uiStore.showPopableSubject(364450, event)
             feedback(true)
           }}
         >

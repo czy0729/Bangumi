@@ -24,9 +24,10 @@ function Popover<Data extends PopoverData>({
   desc = '',
   style,
   onSelect,
+  getSelectGuard,
   children
 }: PopoverProps<Data>) {
-  const { visible, onVisibleChange, handleSelect } = usePopoverDropdown({ onSelect })
+  const { visible, onVisibleChange, handleSelect } = usePopoverDropdown({ onSelect, getSelectGuard })
 
   /**
    * Web Menu 内部按文案去重渲染 (removeDuplicateStrings), onSelect 的 index 基于去重后数组;

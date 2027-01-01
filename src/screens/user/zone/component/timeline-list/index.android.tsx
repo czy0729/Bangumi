@@ -8,7 +8,6 @@ import { useCallback } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { ListView, Loading } from '@components'
-import { TapListener } from '@_'
 import { uiStore, useStore } from '@stores'
 import { keyExtractor } from '@utils'
 import { renderItem, renderSectionHeader } from './utils'
@@ -36,21 +35,19 @@ function TimelineList() {
   }
 
   return (
-    <TapListener>
-      <ListView
-        nestedScrollEnabled
-        keyExtractor={keyExtractor}
-        contentContainerStyle={styles.nestScroll}
-        data={$.usersTimeline}
-        sectionKey='date'
-        stickySectionHeadersEnabled={false}
-        renderSectionHeader={renderSectionHeader}
-        renderItem={renderItem}
-        onScrollBeginDrag={handleScrollBeginDrag}
-        onHeaderRefresh={handleHeaderRefresh}
-        onFooterRefresh={$.fetchUsersTimeline}
-      />
-    </TapListener>
+    <ListView
+      nestedScrollEnabled
+      keyExtractor={keyExtractor}
+      contentContainerStyle={styles.nestScroll}
+      data={$.usersTimeline}
+      sectionKey='date'
+      stickySectionHeadersEnabled={false}
+      renderSectionHeader={renderSectionHeader}
+      renderItem={renderItem}
+      onScrollBeginDrag={handleScrollBeginDrag}
+      onHeaderRefresh={handleHeaderRefresh}
+      onFooterRefresh={$.fetchUsersTimeline}
+    />
   )
 }
 

@@ -14,6 +14,7 @@ import { globalWarn } from '@utils/dev'
 import { t } from '@utils/fetch'
 import { styles, memoStyles } from './styles'
 
+import type { GestureResponderEvent } from 'react-native'
 import type { Props } from './types'
 
 const warned = new Set<string>()
@@ -45,16 +46,14 @@ function Desc({
     appNavigate(href, navigation)
   })
 
-  const handlePress = useStableFn(() => {
+  const handlePress = useStableFn(({ nativeEvent }: GestureResponderEvent) => {
     const eventData = {
       to: 'Subject',
       subjectId,
       ...data
     }
     if (subjectId && systemStore.setting.timelinePopable) {
-      uiStore.showPopableSubject({
-        subjectId
-      })
+      uiStore.showPopableSubject(subjectId, nativeEvent)
       feedback(true)
 
       t('时间胶囊.缩略框', eventData)

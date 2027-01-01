@@ -23,6 +23,7 @@
 ## 3. 主题与布局
 
 - 安全区使用[双端安全区组件](./component.md#安全区)。已有头部占位或底部独立留白时，排除对应方向。
+- 条目缩略框与贴贴浮层使用 [根视图锚点](../../src/utils/ui/anchor.ts)。直接点击取本次事件的 `pageX/pageY`，无有效坐标时取窗口中心，菜单选中时测量原按钮上下沿。横向保留左右固定位置，纵向按安全区与浮层高度翻转。缩略框距触点上方 20dp、下方 24dp；贴贴距触点上方 10dp、下方 40dp，距菜单按钮 8dp。
 
 取 `@styles` 与 `@stores` 的 `_`，定义见 [colors.ts](../../src/styles/colors.ts)、[layout.ts](../../src/styles/layout.ts)。
 

@@ -130,6 +130,9 @@ export type PopoverImplProps<Data extends PopoverData = PopoverData> = {
   /** 菜单选择 (回传未做简繁转换的原始数据) */
   onSelect?: PopoverOnSelect<Data>
 
+  /** 延迟派发前取得本次选择的有效性判断 */
+  getSelectGuard?: (item: Data[number]) => (() => boolean) | undefined
+
   /** 点击 (hold 模式下透传给 Touchable, 用于点击跳转与长按菜单共存) */
   onPress?: TouchableHandlePress
 
@@ -161,30 +164,10 @@ export interface PopoverComponent {
 }
 
 /** iOS 菜单项派生参数 */
-export type UsePopoverItemsOptions<Data extends PopoverData = PopoverData> = {
-  /** 菜单项 */
-  data?: Data
-
-  /**
-   * 当前选中项 (选择型菜单)
-   *  - 按原始文案匹配, 命中项自动渲染勾, 且不再查通用图标映射
-   *  - 不传即为操作型菜单, 按文案查通用图标映射
-   *  - 类型放宽为全局条目 (string | PopoverItem), 匹配是运行时按文本进行的
-   */
-  value?: PopoverData[number]
-
-  /** 菜单标题 (置顶为不可选标题项) */
-  title?: string
-
-  /** 菜单选择 */
-  onSelect?: PopoverOnSelect<Data>
-
-  /** 外部长按回调 (存在时菜单降级为纯点击激活, 不抢占长按) */
-  onLongPress?: TouchableWithoutFeedbackProps['onLongPress']
-
-  /** 激活方式 */
-  activateOn?: PopoverActivateOn
-}
+export type UsePopoverItemsOptions<Data extends PopoverData = PopoverData> = Pick<
+  PopoverImplProps<Data>,
+  'data' | 'value' | 'title' | 'onSelect' | 'getSelectGuard' | 'onLongPress' | 'activateOn'
+>
 
 /** iOS 菜单项派生结果 */
 export type UsePopoverItemsResult = {
@@ -303,10 +286,10 @@ export type UsePopoverPressResult = {
 }
 
 /** Web 下拉参数 */
-export type UsePopoverDropdownOptions<Data extends PopoverData = PopoverData> = {
-  /** 菜单选择 */
-  onSelect?: PopoverOnSelect<Data>
-}
+export type UsePopoverDropdownOptions<Data extends PopoverData = PopoverData> = Pick<
+  PopoverImplProps<Data>,
+  'onSelect' | 'getSelectGuard'
+>
 
 /** Web 下拉结果 */
 export type UsePopoverDropdownResult<Data extends PopoverData = PopoverData> = {

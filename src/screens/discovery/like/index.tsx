@@ -8,7 +8,6 @@
  */
 import { observer } from 'mobx-react'
 import { Component, Empty, HeaderPlaceholder, Page } from '@components'
-import { TapListener } from '@_'
 import { StoreContext } from '@stores'
 import i18n from '@constants/i18n'
 import Cate from './component/cate'
@@ -26,22 +25,20 @@ function Like(props: NavigationProps) {
   return (
     <Component id='screen-like'>
       <StoreContext.Provider value={id}>
-        <TapListener>
-          <Page loaded={$.state._loaded} loading={$.isInitialLoading}>
-            <HeaderPlaceholder />
-            {$.userId ? (
-              <>
-                <Cate />
-                <List />
-                <Tips />
-              </>
-            ) : (
-              <Empty
-                text={`此功能依赖收藏数据，请先${i18n.login()}\n或点击右上方设置输入指定用户 ID`}
-              />
-            )}
-          </Page>
-        </TapListener>
+        <Page loaded={$.state._loaded} loading={$.isInitialLoading}>
+          <HeaderPlaceholder />
+          {$.userId ? (
+            <>
+              <Cate />
+              <List />
+              <Tips />
+            </>
+          ) : (
+            <Empty
+              text={`此功能依赖收藏数据，请先${i18n.login()}\n或点击右上方设置输入指定用户 ID`}
+            />
+          )}
+        </Page>
         <Header />
       </StoreContext.Provider>
     </Component>

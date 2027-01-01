@@ -10,7 +10,19 @@ import { s2t as convertS2t } from '@utils/thirdParty/open-cc'
 import { spacing as panguSpacing } from '@utils/thirdParty/pangu-lite'
 import { MENU_ICONS, MENU_ICONS_ENABLED, MENU_TYPES } from '@constants'
 
-import type { PopoverData, PopoverMenuEntry } from './types'
+import type { PopoverData, PopoverImplProps, PopoverMenuEntry } from './types'
+
+export function deferPopoverSelect<Data extends PopoverData>(
+  item: Data[number],
+  getGuard: PopoverImplProps<Data>['getSelectGuard'],
+  delay: number,
+  select: () => void
+) {
+  const isCurrent = getGuard?.(item)
+  setTimeout(() => {
+    if (!isCurrent || isCurrent()) select()
+  }, delay)
+}
 
 /**
  * 菜单文案列表

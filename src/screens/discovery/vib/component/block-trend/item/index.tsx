@@ -54,10 +54,8 @@ function Item({ item, index }: Props) {
         </Touchable>
       </Flex.Item>
       <Touchable
-        onPress={() => {
-          uiStore.showPopableSubject({
-            subjectId: item.id
-          })
+        onPress={event => {
+          uiStore.showPopableSubject(item.id, event)
           feedback(true)
 
           t('评分月刊.缩略框', {

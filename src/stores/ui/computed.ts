@@ -11,10 +11,6 @@ import type { StoreConstructor } from '@types'
 import type { STATE } from './init'
 
 export default class Computed extends State implements StoreConstructor<typeof STATE> {
-  @computed get tapXY() {
-    return this.state.tapXY
-  }
-
   @computed get popableSubject() {
     return this.state.popableSubject
   }

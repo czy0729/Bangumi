@@ -4,15 +4,8 @@
  * @Last Modified by:   czy0729
  * @Last Modified time: 2026-12-16 00:00:00
  */
+import type { OverlayAnchor } from '@utils/ui/anchor'
 import type { BlogId, Id, SubjectId, TopicId } from '@types'
-
-export type Position = 'bottom' | 'top'
-
-export type Style = {
-  top?: number
-  left?: number
-  right?: number
-}
 
 /** 贴贴选项 [iconfont 索引, 贴贴值] */
 export type LikeGridItem = readonly [number, number]
@@ -21,18 +14,12 @@ export type LikeGridItem = readonly [number, number]
 export type LikeGridData = readonly LikeGridItem[]
 
 /** 贴贴浮出选择框 */
-export type Props = {
+export type Props = OverlayAnchor & {
   /** 是否显示 */
   visible: boolean
 
   /** 层级 key */
   portalKey?: number | string
-
-  /** 点击位置 x */
-  x: number
-
-  /** 点击位置 y */
-  y: number
 
   /** 当前已选贴贴值 */
   value: string

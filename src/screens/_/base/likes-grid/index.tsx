@@ -8,10 +8,11 @@ import { observer } from 'mobx-react'
 import { Component, PopoverContent, Portal } from '@components'
 import { _, rakuenStore, systemStore } from '@stores'
 import { stl } from '@utils'
+import { useSafeAreaFrame, useSafeAreaInsets } from '@utils/thirdParty/safe-area'
+import { getOverlayPosition } from '@utils/ui/anchor'
 import { LIKE_TYPE_TIMELINE } from '@constants'
 import { BlurView } from '../blur-view'
 import Grid from './grid'
-import { getPosition } from './utils'
 import { DATA, DATA_TIMELINE } from './ds'
 import { memoStyles } from './styles'
 
@@ -19,31 +20,49 @@ import type { Props } from './types'
 
 /** 贴贴浮出选择框 */
 export const LikesGrid = observer(
-  ({ visible, portalKey, x, y, value, topicId, floorId, formhash, likeType, offsets }: Props) => {
+  ({
+    visible,
+    portalKey,
+    x,
+    y,
+    anchorHeight,
+    value,
+    topicId,
+    floorId,
+    formhash,
+    likeType,
+    offsets
+  }: Props) => {
+    const frame = useSafeAreaFrame()
+    const insets = useSafeAreaInsets()
     if (!rakuenStore.setting.likes) return null
 
     const styles = memoStyles()
-
-    const isMiniGrids = likeType == LIKE_TYPE_TIMELINE
-    const data = isMiniGrids ? DATA_TIMELINE : DATA
-    const rows = Math.ceil(data.length / 4)
-    const position = getPosition(x, y, rows, offsets?.recommandPosition)
-
-    // 应用偏移值
-    if (offsets?.x && position.style.left) position.style.left += offsets.x
-    if (offsets?.y && position.style.top) position.style.top += offsets.y
+    const data = likeType == LIKE_TYPE_TIMELINE ? DATA_TIMELINE : DATA
+    const height = Math.ceil(data.length / 4) * styles.container.width * 0.25
+    const { top, showAbove } = getOverlayPosition(
+      y + (offsets?.y || 0),
+      height,
+      insets.top,
+      frame.height - insets.bottom,
+      { anchorHeight, preferAbove: offsets?.recommandPosition === 'top' }
+    )
+    const position =
+      x >= _.window.width / 2
+        ? { top, right: _._wind + _.sm - 2 }
+        : { top, left: _._wind + (offsets?.x || 0) }
 
     return (
       <Component id='base-likes-grid'>
         <Portal key={String(portalKey)}>
           <PopoverContent
-            style={[styles.subject, position.style]}
-            position={position.position}
+            style={stl(styles.subject, position)}
+            position={showAbove ? 'top' : 'bottom'}
             visible={visible}
           >
             {!!topicId && (
               <BlurView
-                style={stl(styles.container, { height: position.height })}
+                style={stl(styles.container, { height })}
                 intensity={_.select(64, 80)}
                 enabled={systemStore.blurModal}
               >

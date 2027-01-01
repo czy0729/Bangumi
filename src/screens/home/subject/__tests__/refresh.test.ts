@@ -6,7 +6,7 @@
  *
  * 核心刷新、半屏触发和吐槽补拉
  */
-import { subjectStore } from '@stores'
+import { subjectStore, uiStore } from '@stores'
 import ScreenSubject from '../store'
 
 jest.mock('../store/action', () => jest.requireActual('../store/action/ui'))
@@ -33,6 +33,7 @@ jest.mock('@utils/throttle', () => jest.requireActual('@utils/throttle/timer'))
 jest.mock('@utils/fetch', () => jest.requireActual('@utils/utils/queue'))
 jest.mock('@stores', () => ({
   _: { window: { height: 800 } },
+  uiStore: { closeLikesGrid: jest.fn() },
   rakuenStore: { syncEpReplied: async () => {} },
   subjectStore: {
     init: async () => {},
@@ -92,6 +93,13 @@ afterEach(() => {
 })
 
 describe('ScreenSubject', () => {
+  it('首屏滚动立即关闭贴贴', () => {
+    const { scroll } = setup()
+    jest.mocked(uiStore.closeLikesGrid).mockClear()
+    scroll(10)
+    expect(uiStore.closeLikesGrid).toHaveBeenCalledTimes(1)
+  })
+
   it('顶部刷新共用请求，等待 HTML，不等第三方和滚动', async () => {
     const { $, scroll } = setup()
     const html = deferred()

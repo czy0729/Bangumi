@@ -4,15 +4,15 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-21 10:21:46
  */
-import { useCallback } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { InView, ITEM_COMMENT_HEIGHT, ItemComment } from '@_'
 import { systemStore, useStore } from '@stores'
+import { useStableFn } from '@utils/hooks'
 import { POPOVER_DATA } from './ds'
 import { styles } from './styles'
 
-import type { Id, UserId } from '@types'
+import type { ItemCommentOnSelect } from '@_/item/comment/types'
 import type { Ctx } from '../../types'
 import type { Props } from './types'
 
@@ -33,20 +33,10 @@ function Item({
 }: Props) {
   const { $, navigation } = useStore<Ctx>()
 
-  const handleSelect = useCallback(
-    (
-      title: string,
-      userData: {
-        avatar: string
-        userId: UserId
-        userName: string
-      },
-      comment: string,
-      relatedId: Id
-    ) => {
-      $.onTrackUsersCollection(title, userData, comment, relatedId, navigation)
-    },
-    [$, navigation]
+  const handleSelect = useStableFn<Parameters<ItemCommentOnSelect>, void>(
+    (title, userData, comment, relatedId, anchor) => {
+      $.onTrackUsersCollection(title, userData, comment, relatedId, navigation, anchor)
+    }
   )
 
   if (headerHeight == null) return <View style={styles.item} />

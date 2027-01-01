@@ -22,11 +22,7 @@ function ACText({ navigation, style, subjectId, text, onPress }: Props) {
       const rakuenStore = syncRakuenStore()
       if (rakuenStore.setting.acSearchPopable) {
         const uiStore = syncUIStore()
-        const { pageX = 0, pageY = 0 } = event?.nativeEvent || {}
-        uiStore.setXY(pageX, pageY - 8)
-        uiStore.showPopableSubject({
-          subjectId
-        })
+        uiStore.showPopableSubject(subjectId, event.nativeEvent)
         feedback(true)
 
         t('AC搜索.缩略框', {

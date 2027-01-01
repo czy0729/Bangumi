@@ -31,6 +31,7 @@ import {
 import { TEXT_COPY_COMMENT, TEXT_LIKES } from '../../ds'
 import Actions from './actions'
 
+import type { OverlayAnchor } from '@utils/ui/anchor'
 import type { CompletionItem, Id, Navigation, UserId } from '@types'
 
 /** AI 聊天记录上限 */
@@ -88,7 +89,8 @@ export default class Social extends Actions {
     },
     comment: string,
     relatedId: Id,
-    navigation?: Navigation
+    navigation?: Navigation,
+    anchor?: OverlayAnchor
   ) => {
     if (!userData?.userId) return false
 
@@ -99,9 +101,17 @@ export default class Social extends Actions {
         return false
       }
 
-      uiStore.showLikesGrid(this.subjectId, relatedId, userStore.formhash, LIKE_TYPE_TIMELINE, {
-        recommandPosition: 'top'
-      })
+      if (!anchor) return false
+      uiStore.showLikesGrid(
+        anchor,
+        this.subjectId,
+        relatedId,
+        userStore.formhash,
+        LIKE_TYPE_TIMELINE,
+        {
+          recommandPosition: 'top'
+        }
+      )
       return
     }
 

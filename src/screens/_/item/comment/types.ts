@@ -4,6 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-05-05 20:32:51
  */
+import type { OverlayAnchor } from '@utils/ui/anchor'
 import type { CollectionStatusCn, EventType, SubjectId, UserId, WithViewStyles } from '@types'
 
 /** 评论长按菜单选中回调
@@ -20,7 +21,8 @@ export type ItemCommentOnSelect = (
     userName: string
   },
   comment: string,
-  relatedId: string | number
+  relatedId: string | number,
+  anchor?: OverlayAnchor
 ) => void
 
 /** 条目评论组件属性 */

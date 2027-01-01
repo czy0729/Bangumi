@@ -9,7 +9,6 @@
 import { observer } from 'mobx-react'
 import { Component } from '@components/component'
 import { Page } from '@components/page'
-import { TapListener } from '@_/base/tap-listener'
 import { StoreContext } from '@stores'
 import Extra from './component/extra'
 import Tab from './component/tab'
@@ -25,12 +24,10 @@ function Timeline(props: NavigationProps) {
   return (
     <Component id='screen-timeline'>
       <StoreContext.Provider value={id}>
-        <TapListener>
-          <Page>
-            {$.state._loaded && <Tab />}
-            <Header />
-          </Page>
-        </TapListener>
+        <Page>
+          {$.state._loaded && <Tab />}
+          <Header />
+        </Page>
         <Extra />
       </StoreContext.Provider>
     </Component>

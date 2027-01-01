@@ -9,15 +9,15 @@ import { useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
 import { TRANSLATE_OFFSET } from '@components/popover-content/ds'
 import { timing } from '@utils'
 import { useSafeAreaFrame, useSafeAreaInsets } from '@utils/thirdParty/safe-area'
+import { getOverlayPosition } from '@utils/ui/anchor'
 import { DURATION_POPOVER, IMG_HEIGHT } from '@constants'
-import { getPopablePosition } from './utils'
 
 import type { Props } from './types'
 
 export function usePopable({ y, visible }: Pick<Props, 'y' | 'visible'>) {
   const { height } = useSafeAreaFrame()
   const insets = useSafeAreaInsets()
-  const { top, showAbove } = getPopablePosition(y, IMG_HEIGHT, insets.top, height - insets.bottom)
+  const { top, showAbove } = getOverlayPosition(y, IMG_HEIGHT, insets.top, height - insets.bottom)
   const [mounted, setMounted] = useState(visible)
   const progress = useSharedValue(0)
 

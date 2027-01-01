@@ -9,10 +9,10 @@ import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex, Iconfont } from '@components'
 import { _, uiStore } from '@stores'
-import { IOS } from '@constants'
 import { Popover } from '../../../base'
 import { styles } from './styles'
 
+import type { OverlayAnchor } from '@utils/ui/anchor'
 import type { ViewInstance } from '@types'
 import type { Props } from './types'
 
@@ -21,33 +21,12 @@ function Menu({ data, avatar, userId, userName, comment, relatedId, onSelect }: 
 
   const handleSelect = useCallback(
     (title: string) => {
-      const callback = () => {
-        onSelect(
-          title,
-          {
-            avatar,
-            userId,
-            userName
-          },
-          comment,
-          relatedId
-        )
+      const callback = (anchor?: OverlayAnchor) => {
+        onSelect(title, { avatar, userId, userName }, comment, relatedId, anchor)
       }
 
       if (title === '贴贴') {
-        viewRef.current.measure(
-          (
-            _x: number,
-            _y: number,
-            _width: number,
-            _height: number,
-            pageX: number,
-            pageY: number
-          ) => {
-            uiStore.setXY(pageX, pageY - (IOS ? 0 : 12))
-            callback()
-          }
-        )
+        uiStore.measureLikesGrid(viewRef, callback)
         return
       }
 
@@ -57,13 +36,13 @@ function Menu({ data, avatar, userId, userName, comment, relatedId, onSelect }: 
   )
 
   return (
-    <Popover style={styles.touch} data={data} onSelect={handleSelect}>
-      <View ref={viewRef} collapsable={false}>
+    <View ref={viewRef} style={styles.touch} collapsable={false}>
+      <Popover data={data} getSelectGuard={uiStore.guardLikesGridSelect} onSelect={handleSelect}>
         <Flex style={styles.icon} justify='center'>
           <Iconfont style={_.ml.md} name='md-more-vert' size={18} />
         </Flex>
-      </View>
-    </Popover>
+      </Popover>
+    </View>
   )
 }
 

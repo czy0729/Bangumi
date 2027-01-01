@@ -8,7 +8,7 @@
  */
 import { useEffect, useMemo, useRef } from 'react'
 import { findNodeHandle } from 'react-native'
-import { useInitStore } from '@stores'
+import { uiStore, useInitStore } from '@stores'
 import { feedback } from '@utils'
 import { scrollPageTo } from '@utils/dom'
 import { t } from '@utils/fetch'
@@ -38,10 +38,14 @@ export function useSubjectPage(props: NavigationProps) {
         if (!(await $.init(resumeScroll)) || !active) return
         t('条目.查看', { subjectId: $.subjectId, type: $.type })
       },
-      onBlur: cancelScroll,
+      onBlur() {
+        cancelScroll()
+        uiStore.closeLikesGrid()
+      },
       onLeave() {
         active = false
         cancelScroll()
+        uiStore.closeLikesGrid()
         $.unmount()
       }
     }

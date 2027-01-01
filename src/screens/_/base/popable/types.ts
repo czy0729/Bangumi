@@ -13,3 +13,5 @@ export type Props = {
   x: number
   y: number
 }
+
+export type CardProps = Pick<Props, 'subjectId' | 'visible'>

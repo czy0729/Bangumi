@@ -18,15 +18,9 @@ import type {
 export const NAMESPACE = 'UI'
 
 export const STATE = {
-  /** 存放带监听组件的页面上面, 最近一次点击的 x, y 坐标 */
-  tapXY: {
-    x: 0,
-    y: 0
-  },
-
   /** 条目缩略信息弹出层 */
   popableSubject: {
-    subjectId: 0,
+    subjectId: 0 as SubjectId,
     visible: false,
     portalKey: 0,
     x: 0,
@@ -39,6 +33,7 @@ export const STATE = {
     portalKey: 0,
     x: 0,
     y: 0,
+    anchorHeight: 0,
     topicId: '' as Id,
     floorId: '' as Id,
     formhash: '',

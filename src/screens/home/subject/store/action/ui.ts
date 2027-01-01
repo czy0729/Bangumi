@@ -254,9 +254,7 @@ export default class Ui extends Fetch {
     this.updateVisibleBottom(e)
 
     // 关闭吐槽区可能展开的回复表情选择弹出层
-    if (y >= _.window.height * 2 && !this._timers.has('closeLikesGrid')) {
-      this._timers.after(80, () => uiStore.closeLikesGrid(), 'closeLikesGrid')
-    }
+    uiStore.closeLikesGrid()
 
     // 计算头部是否需要固定
     const fixed = getHeaderFixed(y, this.state.fixed)

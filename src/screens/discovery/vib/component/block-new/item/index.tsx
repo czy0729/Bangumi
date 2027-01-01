@@ -13,7 +13,6 @@ import { _, uiStore } from '@stores'
 import { feedback, findSubjectJp, HTMLDecode } from '@utils'
 import { t } from '@utils/fetch'
 import { useNavigation } from '@utils/hooks'
-import { IOS } from '@constants'
 import { styles } from './styles'
 
 import type { Props } from './types'
@@ -65,11 +64,8 @@ function Item({ item, index }: Props) {
         </Touchable>
       </Flex.Item>
       <Touchable
-        onPress={({ pageX, pageY }) => {
-          uiStore.setXY(pageX, pageY - (IOS ? 0 : 8))
-          uiStore.showPopableSubject({
-            subjectId: item.id
-          })
+        onPress={event => {
+          uiStore.showPopableSubject(item.id, event)
           feedback(true)
 
           t('评分月刊.缩略框', {

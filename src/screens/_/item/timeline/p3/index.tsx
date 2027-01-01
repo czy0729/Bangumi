@@ -31,11 +31,9 @@ function P3({ image, p3Text, p3Url, onNavigate }: Props) {
           type={isSubject ? 'main' : 'title'}
           lineHeight={16}
           bold
-          onPress={() => {
+          onPress={({ nativeEvent }) => {
             if (isSubject && subjectId && systemStore.setting.timelinePopable) {
-              uiStore.showPopableSubject({
-                subjectId
-              })
+              uiStore.showPopableSubject(subjectId, nativeEvent)
               feedback(true)
 
               t('时间胶囊.缩略框', {
@@ -75,11 +73,9 @@ function P3({ image, p3Text, p3Url, onNavigate }: Props) {
         type={isSubject ? 'main' : 'title'}
         lineHeight={16}
         bold
-        onPress={() => {
+        onPress={({ nativeEvent }) => {
           if (isSubject && subjectId && systemStore.setting.timelinePopable) {
-            uiStore.showPopableSubject({
-              subjectId
-            })
+            uiStore.showPopableSubject(subjectId, nativeEvent)
             feedback(true)
 
             t('时间胶囊.缩略框', {

@@ -22,7 +22,7 @@ import {
   stl
 } from '@utils'
 import { t } from '@utils/fetch'
-import { HTML_BLOG, HTML_TOPIC, IOS } from '@constants'
+import { HTML_BLOG, HTML_TOPIC } from '@constants'
 import { Popover } from '../../../base'
 import {
   ACTION_COPY,
@@ -98,14 +98,11 @@ function IconExtra({
     (title: string) => {
       switch (title) {
         case ACTION_LIKES:
-          viewRef.current.measure(
-            (_x: number, _y: number, _w: number, _h: number, pageX: number, pageY: number) => {
-              uiStore.setXY(pageX, pageY - (IOS ? 0 : 12))
-              uiStore.showLikesGrid(topicId, id, formhash, likeType, {
-                recommandPosition: 'top'
-              })
-            }
-          )
+          uiStore.measureLikesGrid(viewRef, anchor => {
+            uiStore.showLikesGrid(anchor, topicId, id, formhash, likeType, {
+              recommandPosition: 'top'
+            })
+          })
           break
 
         case ACTION_REPLY:
@@ -219,13 +216,17 @@ function IconExtra({
   )
 
   return (
-    <Popover style={stl(styles.touch, style)} data={memoData} onSelect={handleSelect}>
-      <View ref={viewRef} collapsable={false}>
+    <View ref={viewRef} style={stl(styles.touch, style)} collapsable={false}>
+      <Popover
+        data={memoData}
+        getSelectGuard={uiStore.guardLikesGridSelect}
+        onSelect={handleSelect}
+      >
         <Flex style={styles.icon} justify='center'>
           <Iconfont style={_.ml.md} name='md-more-vert' size={18} />
         </Flex>
-      </View>
-    </Popover>
+      </Popover>
+    </View>
   )
 }
 

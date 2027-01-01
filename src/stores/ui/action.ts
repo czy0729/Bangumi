@@ -7,6 +7,8 @@
 import { appNavigate, getTimestamp, info, matchBgmUrl, navigationReference } from '@utils'
 import { logger } from '@utils/dev'
 import { t } from '@utils/fetch'
+import { createTimerBag } from '@utils/throttle/timer'
+import { getPressAnchor, measureOverlayAnchor } from '@utils/ui/anchor'
 import { webhookCollection } from '@utils/webhooks'
 import { LIKE_TYPE_RAKUEN, MODEL_COLLECTION_STATUS } from '@constants'
 import collectionStore from '../collection'
@@ -20,10 +22,14 @@ import type {
   CollectionStatus,
   Id,
   RatingStatus,
+  Ref,
   SubjectActions,
   SubjectId,
-  TopicId
+  TopicId,
+  ViewInstance
 } from '@types'
+import type { TouchablePressEvent } from '@components/touchable'
+import type { OverlayAnchor } from '@utils/ui/anchor'
 import type { SubmitManageModalValues } from './types'
 
 export default class Action extends Computed {
@@ -40,52 +46,32 @@ export default class Action extends Computed {
     this.isScrolling = this.scrollOwners.size > 0
   }
 
-  /** ==================== tapXY ==================== */
-  /** 存放带监听组件的页面上面, 最近一次点击的 x, y 坐标 */
-  setXY = (x = 0, y = 0) => {
-    this.setState({
-      tapXY: {
-        x,
-        y
-      }
-    })
-  }
+  private readonly overlayTimers = createTimerBag()
 
   /** ==================== popableSubject ==================== */
   /** 显示条目缩略信息弹出层 */
-  showPopableSubject = ({ subjectId }) => {
-    if (this.popableSubject.visible) {
+  showPopableSubject = (subjectId: SubjectId, event: TouchablePressEvent) => {
+    const { visible, subjectId: previous } = this.popableSubject
+    if (visible) {
       this.closePopableSubject()
-
-      if (subjectId !== this.popableSubject.subjectId) {
-        setTimeout(() => {
-          this.setState({
-            popableSubject: {
-              subjectId,
-              visible: true,
-              x: this.tapXY.x,
-              y: this.tapXY.y
-            }
-          })
-        }, 240)
-      }
-      return
+      if (subjectId === previous) return
     }
 
-    setTimeout(() => {
-      this.setState({
-        popableSubject: {
-          subjectId,
-          visible: true,
-          x: this.tapXY.x,
-          y: this.tapXY.y
-        }
-      })
-    }, 80)
+    const { x, y } = getPressAnchor(event)
+    this.overlayTimers.after(
+      visible ? 240 : 80,
+      () => {
+        this.setState({
+          popableSubject: { subjectId, visible: true, x, y }
+        })
+      },
+      'popableSubject'
+    )
   }
 
   /** 关闭条目缩略信息弹出层 */
   closePopableSubject = () => {
+    this.overlayTimers.cancel('popableSubject')
     if (!this.state.popableSubject.visible) return
 
     this.setState({
@@ -105,8 +91,32 @@ export default class Action extends Computed {
   }
 
   /** ==================== likesGrid ==================== */
+  private likesMeasureId = 0
+
+  private beginLikesRequest = () => {
+    this.overlayTimers.cancel('likesGrid')
+    const id = ++this.likesMeasureId
+    return () => id === this.likesMeasureId
+  }
+
+  guardLikesGridSelect = (title: string) => {
+    if (title === '贴贴') return this.beginLikesRequest()
+  }
+
+  measureLikesGrid = (ref: Ref<ViewInstance>, onMeasure: (anchor: OverlayAnchor) => void) => {
+    const view = ref.current
+    if (!view) return
+
+    const isCurrent = this.beginLikesRequest()
+    measureOverlayAnchor(view, anchor => {
+      if (isCurrent() && ref.current === view) onMeasure(anchor)
+    })
+  }
+
   /** 显示回复表情选择弹出层 */
   showLikesGrid = (
+    { x, y, anchorHeight }: OverlayAnchor,
+
     /** 同 mainId, 主类型唯一编号 */
     topicId: TopicId | BlogId | SubjectId,
 
@@ -126,37 +136,45 @@ export default class Action extends Computed {
       y?: number
     }
   ) => {
-    setTimeout(() => {
-      const likesList = rakuenStore.likesList(topicId, floorId) || []
-      let value: string
-      try {
-        if (likesList.length) {
-          value = likesList.find(item => item.selected === true)?.value || ''
-        }
-      } catch {}
-
-      this.setState({
-        likesGrid: {
-          visible: true,
-          x: this.tapXY.x,
-          y: this.tapXY.y,
-          topicId,
-          floorId,
-          formhash,
-          value,
-          likeType,
-          offsets: {
-            recommandPosition: offsets?.recommandPosition || '',
-            x: offsets?.x || 0,
-            y: offsets?.y || 0
+    this.likesMeasureId += 1
+    this.overlayTimers.after(
+      80,
+      () => {
+        const likesList = rakuenStore.likesList(topicId, floorId) || []
+        let value: string
+        try {
+          if (likesList.length) {
+            value = likesList.find(item => item.selected === true)?.value || ''
           }
-        }
-      })
-    }, 80)
+        } catch {}
+
+        this.setState({
+          likesGrid: {
+            visible: true,
+            x,
+            y,
+            anchorHeight,
+            topicId,
+            floorId,
+            formhash,
+            value,
+            likeType,
+            offsets: {
+              recommandPosition: offsets?.recommandPosition || '',
+              x: offsets?.x || 0,
+              y: offsets?.y || 0
+            }
+          }
+        })
+      },
+      'likesGrid'
+    )
   }
 
   /** 关闭回复表情选择弹出层 */
   closeLikesGrid = () => {
+    this.likesMeasureId += 1
+    this.overlayTimers.cancel('likesGrid')
     if (!this.state.likesGrid.visible) return
 
     this.setState({
