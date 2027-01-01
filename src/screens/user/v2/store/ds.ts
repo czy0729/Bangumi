@@ -12,6 +12,8 @@ import type { Loaded } from '@types'
 export const NAMESPACE = `Screen${COMPONENT}` as const
 
 export const RESET_STATE = {
+  showOptions: false,
+
   /** 可视范围底部 y */
   visibleBottom: _.window.height
 }
@@ -34,8 +36,6 @@ export const STATE = {
   ...EXCLUDE_STATE,
   subjectType: DEFAULT_SUBJECT_TYPE,
   order: DEFAULT_ORDER,
-  list: true,
-  showYear: true,
   tag: '',
 
   /** Tabs 当前页数 */

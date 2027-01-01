@@ -4,10 +4,9 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-05-09 00:21:26
  */
-import { useCallback } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { ToolBar as ToolBarComp } from '@components'
+import { Flex, ToolBar as ToolBarComp } from '@components'
 import { systemStore, useStore } from '@stores'
 import { stl } from '@utils'
 import Filter from '../filter'
@@ -24,22 +23,19 @@ import type { Props } from './types'
 function ToolBar({ page, pageCurrent, pageTotal, onRefreshOffset }: Props) {
   const { $ } = useStore<Ctx>()
 
-  const handleRefreshOffset = useCallback(() => {
-    if (typeof onRefreshOffset === 'function') onRefreshOffset()
-
-    $.onRefreshOffset()
-  }, [$, onRefreshOffset])
-
   return (
-    <View style={stl(styles.container, $.state.list && styles.list)}>
+    <View style={stl(styles.container, $.list && styles.list)}>
       <ToolBarComp>
-        <Sort />
-        <Tag page={page} />
-        {systemStore.setting.userPagination && (
-          <Pagination pageCurrent={pageCurrent} pageTotal={pageTotal} />
-        )}
-        <Search />
-        <More onRefreshOffset={handleRefreshOffset} />
+        <View style={styles.action} />
+        <Flex style={styles.filters} justify='center' wrap='wrap'>
+          <Sort />
+          <Tag page={page} />
+          {systemStore.setting.userPagination && (
+            <Pagination pageCurrent={pageCurrent} pageTotal={pageTotal} />
+          )}
+          <Search />
+        </Flex>
+        <More onRefreshOffset={onRefreshOffset} />
       </ToolBarComp>
       <Filter page={page} />
     </View>

@@ -18,6 +18,8 @@ export const NAMESPACE = `Screen${COMPONENT}`
 export const DATE = new Date()
 
 export const RESET_STATE = {
+  showOptions: false,
+
   /** 可视范围底部 y */
   visibleBottom: _.window.height
 }

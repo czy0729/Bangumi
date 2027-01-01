@@ -12,7 +12,6 @@ import {
   TEXT_MENU_COPY_SHARE,
   TEXT_MENU_DISCONNECT,
   TEXT_MENU_DISCONNECT_REV,
-  TEXT_MENU_FAVOR,
   TEXT_MENU_IGNORE,
   TEXT_MENU_PM,
   TEXT_MENU_POST_SHARE,
@@ -54,7 +53,6 @@ export const MENU_ICONS: Record<string, IconfontNames> = {
   [TEXT_MENU_IGNORE]: 'md-visibility-off',
 
   // 收藏与书签
-  [TEXT_MENU_FAVOR]: 'md-star',
   收藏: 'md-star',
   加入书签: 'md-bookmark-outline',
   移出书签: 'md-bookmark-outline',

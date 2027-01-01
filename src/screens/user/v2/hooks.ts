@@ -28,6 +28,9 @@ export function useUserPage(props: NavigationProps) {
       },
       onBlur() {
         uiStore.closeAll()
+      },
+      onLeave() {
+        $.unmountOptions()
       }
     },
     id

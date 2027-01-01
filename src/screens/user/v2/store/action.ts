@@ -4,10 +4,12 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-31 10:00:00
  */
-import { _, collectionStore, uiStore } from '@stores'
+import { action, observable } from 'mobx'
+import { _, collectionStore, systemStore, uiStore } from '@stores'
 import { debounce, feedback, updateVisibleBottom } from '@utils'
 import { logger } from '@utils/dev'
 import { t } from '@utils/fetch'
+import { createTimerBag } from '@utils/throttle/timer'
 import { MODEL_COLLECTIONS_ORDERBY, MODEL_SUBJECT_TYPE } from '@constants'
 import { TABS } from '../ds'
 import Fetch from './fetch'
@@ -23,6 +25,7 @@ import type {
   SubjectTypeCn,
   TextInputChangeEvent
 } from '@types'
+import type { HandleRefreshOffset, UserOptions } from '../types'
 import type { STATE } from './ds'
 
 export default class Action extends Fetch {
@@ -166,17 +169,84 @@ export default class Action extends Fetch {
     this.save()
   }
 
-  /** 布局选择 */
-  onRefreshOffset = () => {
-    const { list } = this.state
-    t('我的.布局选择', {
-      list: !list
-    })
+  readonly pendingOptions = observable.box<Partial<UserOptions> | null>(null)
+  private optionTimers = createTimerBag()
+  private refreshOffset?: HandleRefreshOffset
 
-    this.setState({
-      list: !list
-    })
+  onOpenOptions = (onRefreshOffset?: HandleRefreshOffset) => {
+    this.refreshOffset = onRefreshOffset
+    this.setState({ showOptions: true })
+  }
+
+  onCloseOptions = action(() => {
+    this.flushOptions()
+    this.refreshOffset = undefined
+    this.setState({ showOptions: false })
+  })
+
+  unmountOptions = action(() => {
+    this.refreshOffset = undefined
+    this.flushOptions(false)
+    this.setState({ showOptions: false })
+  })
+
+  setOption = action((key: keyof UserOptions, value: boolean) => {
+    if (!this.state.showOptions) return
+    const current =
+      key === 'list'
+        ? systemStore.setting.userList
+        : key === 'showYear'
+          ? systemStore.setting.userShowYear
+          : systemStore.setting.userPagination
+    const pending = this.pendingOptions.get()
+    if ((pending?.[key] ?? current) === value) return
+
+    const next = { ...pending }
+    if (value === current) delete next[key]
+    else next[key] = value
+    this.optionTimers.clear()
+    this.pendingOptions.set(Object.keys(next).length ? next : null)
+    feedback(true)
+  })
+
+  scheduleOptions = (pending: Partial<UserOptions>) => {
+    if (pending !== this.pendingOptions.get()) return
+    if (pending.list === undefined && pending.showYear === undefined) return
+    this.optionTimers.after(
+      40,
+      () => {
+        if (pending === this.pendingOptions.get()) this.commitLiveOptions()
+      },
+      'options'
+    )
+  }
+
+  private commitLiveOptions = action(() => {
+    const pending = this.pendingOptions.get()
+    if (!pending) return
+    const { userPagination, ...options } = pending
+    if (options.list === undefined && options.showYear === undefined) return
+
+    this.pendingOptions.set(userPagination === undefined ? null : { userPagination })
+    if (options.list !== undefined) {
+      this.refreshOffset?.()
+      systemStore.switchSetting('userList')
+      t('我的.布局选择', { list: options.list })
+    }
+    if (options.showYear !== undefined) systemStore.switchSetting('userShowYear')
+  })
+
+  private flushOptions = (refresh = true) => {
+    this.optionTimers.clear()
+    this.commitLiveOptions()
+    const pagination = this.pendingOptions.get()?.userPagination
+    this.pendingOptions.set(null)
+    if (pagination === undefined || pagination === systemStore.setting.userPagination) return
+    systemStore.switchSetting('userPagination')
+    this.setState({ ipt: '1' })
     this.save()
+    t('设置.切换', { title: '列表分页', checked: pagination })
+    if (refresh) this.fetchIsNeedRefreshToEnd()
   }
 
   /** 固定切换 (工具条) */
@@ -185,16 +255,6 @@ export default class Action extends Fetch {
 
     this.setState({
       fixed: !fixed
-    })
-    this.save()
-  }
-
-  /** 是否显示条目年份 (工具条) */
-  onToggleShowYear = () => {
-    const { showYear } = this.state
-
-    this.setState({
-      showYear: !showYear
     })
     this.save()
   }

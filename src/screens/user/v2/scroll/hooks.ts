@@ -22,7 +22,8 @@ export const ScrollContext = createContext<ScrollLayout>(null)
 
 export function useScrollLayout() {
   const { $ } = useStore<Ctx>()
-  const { page, subjectType, list } = $.state
+  const { page, subjectType } = $.state
+  const { list } = $
   const { headerHeight } = useInsets()
   const [viewport, setViewport] = useState(0)
   const active = useSharedValue(page)

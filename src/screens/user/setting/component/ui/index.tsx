@@ -15,6 +15,7 @@ import CnFirst from './cn-first'
 import HorizontalShowMask from './horizontal-show-mask'
 import Speech from './speech'
 import Transition from './transition'
+import UserAge from './user-age'
 import Vibration from './vibration'
 import { TEXTS } from './ds'
 
@@ -43,6 +44,7 @@ function UI({ filter }: WithFilterProps) {
         onClose={setFalse}
       >
         {shows.cnFirst && <CnFirst filter={filter} />}
+        {shows.userAge && <UserAge filter={filter} />}
         {!WEB && shows.vibration && <Vibration filter={filter} />}
         {shows.horizontalShowMask && <HorizontalShowMask filter={filter} />}
         {shows.speech && <Speech filter={filter} />}

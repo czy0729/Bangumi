@@ -252,6 +252,12 @@ export const INIT_SETTING = {
   /** 时光机分页 */
   userPagination: true,
 
+  /** 时光机列表布局 */
+  userList: true,
+
+  /** 时光机显示条目年份 */
+  userShowYear: true,
+
   /** 时光机页面也显示收藏管理按钮 */
   userShowManage: false,
 

@@ -9,12 +9,12 @@ import { Heatmap } from '@components'
 import { ItemSetting, ItemSettingSegmented } from '@_'
 import { t } from '@utils/fetch'
 import { SETTING_USER_GRID_NUM } from '@constants'
-import { IconGrid } from '../../icons'
+import { IconGrid } from '@screens/user/setting/component/icons'
 import { TEXTS } from '../ds'
-import { useAsyncSetSetting } from '../../../hooks'
-import { getYuqueThumbs } from '../../../utils'
+import { useAsyncSetSetting } from '@screens/user/setting/hooks'
+import { getYuqueThumbs } from '@screens/user/setting/utils'
 
-import type { WithFilterProps } from '../../../types'
+import type { WithFilterProps } from '@screens/user/setting/types'
 
 /** 网格布局个数 */
 function UserGridNum({ filter }: WithFilterProps) {

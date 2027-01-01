@@ -29,6 +29,10 @@ export const TEXTS = {
       title: '大'
     }
   },
+  userAge: {
+    title: '用户站龄',
+    information: '在帖子、吐槽和评分等页面的用户名后显示推算的注册时长'
+  },
   speech: {
     title: '看板娘吐槽',
     information: '通常在列表尾部出现，表示已到底'

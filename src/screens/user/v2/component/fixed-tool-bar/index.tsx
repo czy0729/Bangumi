@@ -21,12 +21,7 @@ function FixedToolBar({ fixed, page, pageCurrent, pageTotal, onRefreshOffset }: 
     if ($.state.fixed) {
       return (
         <View style={styles.fixed}>
-          <ToolBar
-            page={$.state.page}
-            pageCurrent={pageCurrent}
-            pageTotal={pageTotal}
-            onRefreshOffset={$.onRefreshOffset}
-          />
+          <ToolBar page={$.state.page} pageCurrent={pageCurrent} pageTotal={pageTotal} />
         </View>
       )
     }

@@ -9,12 +9,12 @@ import { Heatmap } from '@components'
 import { ItemSetting, ItemSettingSegmented } from '@_'
 import { t } from '@utils/fetch'
 import { MODEL_USER_COMMENTS_LINES } from '@constants'
-import { IconList } from '../../icons'
+import { IconList } from '@screens/user/setting/component/icons'
 import { TEXTS } from '../ds'
-import { useAsyncSetSetting } from '../../../hooks'
+import { useAsyncSetSetting } from '@screens/user/setting/hooks'
 import { DATA } from './ds'
 
-import type { WithFilterProps } from '../../../types'
+import type { WithFilterProps } from '@screens/user/setting/types'
 
 /** 评论默认展示行数 */
 function UserCommentsLines({ filter }: WithFilterProps) {

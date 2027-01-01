@@ -157,18 +157,6 @@ export function withSplit(text: string | number) {
   return `${TEXT_MENU_SPLIT_LEFT}${text}${TEXT_MENU_SPLIT_RIGHT}`
 }
 
-/** 菜单: 工具栏 */
-export const TEXT_MENU_TOOLBAR = '工具栏'
-
-/** 菜单: 工具栏锁定上方 */
-export const TEXT_MENU_FIXED = '锁定'
-
-/** 菜单: 工具栏浮动 */
-export const TEXT_MENU_FLOAT = '浮动'
-
-/** 菜单: 加载 */
-export const TEXT_MENU_LIST_LOADED = '加　载'
-
 /** 菜单: 分页加载 */
 export const TEXT_MENU_LIST_PAGINATION = '分页加载'
 
@@ -195,24 +183,6 @@ export const TEXT_MENU_ORDER_ASC = '正序'
 
 /** 菜单: 顺序倒序 */
 export const TEXT_MENU_ORDER_DESC = '倒序'
-
-/** 菜单: 收藏 */
-export const TEXT_MENU_FAVOR = '收　藏'
-
-/** 菜单: 收藏显示 */
-export const TEXT_MENU_SHOW = '显示'
-
-/** 菜单: 收藏不显示 */
-export const TEXT_MENU_NOT_SHOW = '不显示'
-
-/** 菜单: 收藏只显示 */
-export const TEXT_MENU_ONLY_SHOW = '只显示'
-
-/** 菜单: 分页器 */
-export const TEXT_MENU_PAGINATION = '分页器'
-
-/** 菜单: 年份 */
-export const TEXT_MENU_YEARS = '年　份'
 
 /** 菜单: 我的空间 */
 export const TEXT_MENU_ZONE_SELF = '我的空间'

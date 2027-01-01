@@ -2,32 +2,21 @@
  * @Author: czy0729
  * @Date: 2022-01-22 16:01:55
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-04-25 22:17:05
+ * @Last Modified time: 2026-12-31 12:00:00
  */
 import { observer } from 'mobx-react'
 import { ActionSheet } from '@components'
 import { ItemSetting } from '@_'
 import { useBoolean } from '@utils/hooks'
 import { WEB } from '@constants'
+import { TEXTS, UserSettings } from '@screens/user/v2/component/setting'
 import { getShows } from '../../utils'
 import { IconUser } from '../icons'
-import UserAge from './user-age'
-import UserCommentsFull from './user-comments-full'
-import UserCommentsLines from './user-comments-lines'
-import UserGridNum from './user-grid-num'
-import UserPagination from './user-pagination'
-import UserShowManage from './user-show-manage'
-import { TEXTS } from './ds'
 
 import type { WithFilterProps } from '../../types'
 
 /** 时光机 */
-function User({
-  filter,
-  open = false
-}: WithFilterProps<{
-  open: boolean
-}>) {
+function User({ filter, open = false }: WithFilterProps<{ open: boolean }>) {
   const { state, setTrue, setFalse } = useBoolean(open)
   const shows = getShows(filter, TEXTS)
 
@@ -39,12 +28,7 @@ function User({
     <>
       <ItemSetting icon={<IconUser />} hd={hd} arrow highlight filter={filter} onPress={setTrue} />
       <ActionSheet size='large' show={state} title={hd} onClose={setFalse}>
-        {shows.userGridNum && <UserGridNum filter={filter} />}
-        {shows.userPagination && <UserPagination filter={filter} />}
-        {shows.userShowManage && <UserShowManage filter={filter} />}
-        {shows.userCommentsFull && <UserCommentsFull filter={filter} />}
-        {shows.userCommentsLines && <UserCommentsLines filter={filter} />}
-        {shows.userAge && <UserAge filter={filter} />}
+        <UserSettings filter={filter} />
       </ActionSheet>
     </>
   )

@@ -8,12 +8,12 @@ import { observer } from 'mobx-react'
 import { Heatmap, Switch } from '@components'
 import { ItemSetting } from '@_'
 import { t } from '@utils/fetch'
-import { IconEye } from '../../icons'
+import { IconEye } from '@screens/user/setting/component/icons'
 import { TEXTS } from '../ds'
-import { useAsyncSwitchSetting } from '../../../hooks'
-import { getYuqueThumbs } from '../../../utils'
+import { useAsyncSwitchSetting } from '@screens/user/setting/hooks'
+import { getYuqueThumbs } from '@screens/user/setting/utils'
 
-import type { WithFilterProps } from '../../../types'
+import type { WithFilterProps } from '@screens/user/setting/types'
 
 /** 显示收藏管理 */
 function UserShowManage({ filter }: WithFilterProps) {

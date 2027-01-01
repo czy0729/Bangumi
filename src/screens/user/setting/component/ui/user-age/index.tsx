@@ -18,7 +18,7 @@ import { IconClock } from '../../icons'
 
 import type { WithFilterProps } from '../../../types'
 
-const title = '用户站龄'
+const { title } = TEXTS.userAge
 
 /** 用户站龄 */
 function UserAge({ filter }: WithFilterProps) {

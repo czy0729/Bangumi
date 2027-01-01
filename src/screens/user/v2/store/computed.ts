@@ -219,9 +219,19 @@ export default class Computed extends State {
     return getBlurRadius(this.imageSource.uri, this.bg, this.usersInfo.avatar?.large)
   }
 
+  /** 列表布局 */
+  @computed get list() {
+    return systemStore.setting.userList
+  }
+
+  /** 显示条目年份 */
+  @computed get showYear() {
+    return systemStore.setting.userShowYear
+  }
+
   /** 长列表列数 */
   @computed get numColumns() {
-    return this.state.list ? undefined : Number(systemStore.setting.userGridNum)
+    return this.list ? undefined : Number(systemStore.setting.userGridNum)
   }
 
   /** 检查 tabbar 此页是否已经渲染过 */

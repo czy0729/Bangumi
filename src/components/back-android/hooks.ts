@@ -6,15 +6,16 @@
  */
 import { BackHandler } from 'react-native'
 import { info, navigationReference } from '@utils'
-import { useMount } from '@utils/hooks'
+import { useBackHandler } from '@utils/hooks'
 import { getBackAndroidResult } from './utils'
 
 let lastBackPressed = 0
 
 /** 注册安卓硬件退后拦截：根 Tab 双击退后退出应用，否则交给路由 */
 export function useBackAndroid() {
-  useMount(() => {
-    const backHandler = BackHandler.addEventListener('hardwareBackPress', () => {
+  // 固定栈底兜底，浮层优先消费返回键后再退出提示
+  useBackHandler(
+    () => {
       const navigation = navigationReference()
       if (!navigation) return false
 
@@ -35,10 +36,8 @@ export function useBackAndroid() {
       lastBackPressed = Date.now()
       info('再按一次退出应用')
       return true
-    })
-
-    return () => {
-      backHandler.remove()
-    }
-  })
+    },
+    true,
+    true
+  )
 }

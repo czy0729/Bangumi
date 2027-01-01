@@ -2,79 +2,48 @@
  * @Author: czy0729
  * @Date: 2022-06-06 10:10:51
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-04-25 21:10:20
+ * @Last Modified time: 2026-12-31 12:00:00
+ *
+ * 时光机设置入口
  */
-import { useCallback, useMemo } from 'react'
+import Svg, { Circle, Path } from 'react-native-svg'
 import { observer } from 'mobx-react'
-import { ToolBar } from '@components'
-import { _, systemStore, useStore } from '@stores'
-import {
-  TEXT_MENU_LAYOUT,
-  TEXT_MENU_PAGINATION,
-  TEXT_MENU_SETTING,
-  TEXT_MENU_YEARS,
-  withSplit
-} from '@constants'
+import { Touchable } from '@components'
+import { _, useStore } from '@stores'
+import { syncS2T } from '@utils/async'
+import useStableFn from '@utils/hooks/useStableFn'
 import { styles } from './styles'
 
 import type { Ctx } from '../../types'
 import type { MoreProps } from './types'
 
 function More({ onRefreshOffset }: MoreProps) {
-  const { $, navigation } = useStore<Ctx>()
-
-  const { userPagination } = systemStore.setting
-  const { list, showYear } = $.state
-
-  const memoData = useMemo(
-    () =>
-      [
-        `${TEXT_MENU_LAYOUT}${withSplit(list ? '列表' : '网格')}` as const,
-        `${TEXT_MENU_PAGINATION}${withSplit(userPagination ? '开启' : '关闭')}` as const,
-        !list && (`${TEXT_MENU_YEARS}${withSplit(showYear ? '显示' : '不显示')}` as const),
-        TEXT_MENU_SETTING
-      ].filter(Boolean),
-    [list, showYear, userPagination]
-  )
-
-  const handleSelect = useCallback(
-    (title: (typeof memoData)[number]) => {
-      if (title.includes(TEXT_MENU_LAYOUT)) {
-        onRefreshOffset()
-        return
-      }
-
-      if (title.includes(TEXT_MENU_PAGINATION)) {
-        systemStore.switchSetting('userPagination')
-        $.fetchUserCollectionsNormal(true)
-        return
-      }
-
-      if (title.includes(TEXT_MENU_YEARS)) {
-        $.onToggleShowYear()
-      }
-
-      if (title === TEXT_MENU_SETTING) {
-        navigation.push('Setting', {
-          open: 'User'
-        })
-      }
-    },
-    [$, navigation, onRefreshOffset]
-  )
+  const { $ } = useStore<Ctx>()
+  const size = 22 + _.fontSizeAdjust + _.device(0, _.padIncrease)
+  const handleOpen = useStableFn(() => $.onOpenOptions(onRefreshOffset))
 
   return (
-    <ToolBar.Popover
-      style={_.mr._sm}
-      itemStyle={styles.touch}
-      data={memoData}
-      icon='md-more-vert'
-      iconColor={_.colorDesc}
-      iconSize={17}
-      type='desc'
-      transparent
-      onSelect={handleSelect}
-    />
+    <Touchable
+      style={styles.action}
+      hitSlop={7}
+      accessibilityRole='button'
+      accessibilityLabel={syncS2T('时光机设置')}
+      onPress={handleOpen}
+    >
+      <Svg
+        width={size}
+        height={size}
+        viewBox='0 0 24 24'
+        fill='none'
+        stroke={_.colorDesc}
+        strokeWidth={1.6}
+        strokeLinecap='round'
+      >
+        <Path d='M4.8 8h8M17.2 8h2M4.8 16h2M11.2 16h8' />
+        <Circle cx={15} cy={8} r={2.2} />
+        <Circle cx={9} cy={16} r={2.2} />
+      </Svg>
+    </Touchable>
   )
 }
 

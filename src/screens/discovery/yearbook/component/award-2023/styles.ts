@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2024-02-11 03:52:56
  * @Last Modified by: czy0729
- * @Last Modified time: 2024-02-11 05:17:30
+ * @Last Modified time: 2026-12-31 14:12:08
  */
 import { _ } from '@stores'
 
@@ -65,7 +65,7 @@ export const memoStyles = _.memoStyles(() => {
       backgroundColor: _.colorPlain
     },
     content: {
-      height: height - headerHeight - 4,
+      flex: 1,
       paddingBottom: 2
     }
   }

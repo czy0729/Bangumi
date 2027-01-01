@@ -43,9 +43,14 @@ function clean() {
  * 自定义 Hook，用于处理物理返回键事件。
  *
  * @param handler 处理返回键按下事件的回调函数，返回`true`时阻止默认行为，返回`false`时允许默认行为。
- * @param enabled 是否激活监听；激活时排到栈顶，确保当前打开的浮层优先响应返回键。
+ * @param enabled 是否激活监听。
+ * @param bottom 是否固定在栈底兜底，不随挂载顺序变化。
  */
-export default function useBackHandler(handler: () => boolean, enabled: boolean = true): void {
+export default function useBackHandler(
+  handler: () => boolean,
+  enabled: boolean = true,
+  bottom: boolean = false
+): void {
   const handlerRef = useLatest(handler)
 
   useEffect(() => {
@@ -55,7 +60,8 @@ export default function useBackHandler(handler: () => boolean, enabled: boolean 
       id: ++seq,
       handler: () => handlerRef.current()
     }
-    entries.push(entry)
+    if (bottom) entries.unshift(entry)
+    else entries.push(entry)
     subscribe()
 
     return () => {
@@ -63,5 +69,5 @@ export default function useBackHandler(handler: () => boolean, enabled: boolean 
       if (index !== -1) entries.splice(index, 1)
       clean()
     }
-  }, [enabled, handlerRef])
+  }, [bottom, enabled, handlerRef])
 }

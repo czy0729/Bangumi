@@ -4,25 +4,12 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-11-29 21:24:20
  *
- * 索引派生: 筛选参数 / 列表数据 (x18 与收藏过滤) / 工具栏菜单
+ * 索引派生: 筛选参数 / 列表数据 (x18 与收藏过滤)
  */
 import { computed } from 'mobx'
 import { tagStore, userStore } from '@stores'
 import { x18 } from '@utils'
-import {
-  HTML_BROWSER,
-  LIST_EMPTY,
-  TEXT_MENU_FAVOR,
-  TEXT_MENU_FIXED,
-  TEXT_MENU_FLOAT,
-  TEXT_MENU_GRID,
-  TEXT_MENU_LAYOUT,
-  TEXT_MENU_LIST,
-  TEXT_MENU_NOT_SHOW,
-  TEXT_MENU_SHOW,
-  TEXT_MENU_TOOLBAR,
-  withSplit
-} from '@constants'
+import { HTML_BROWSER, LIST_EMPTY } from '@constants'
 import { getColumnNum } from '../../_/ds'
 import State from './state'
 
@@ -104,15 +91,6 @@ export default class Computed extends State {
   /** 网格布局列数 */
   @computed get numColumns() {
     return getColumnNum()
-  }
-
-  /** 工具栏菜单 */
-  @computed get toolBar() {
-    return [
-      `${TEXT_MENU_TOOLBAR}${withSplit(this.state.fixed ? TEXT_MENU_FIXED : TEXT_MENU_FLOAT)}`,
-      `${TEXT_MENU_LAYOUT}${withSplit(this.isList ? TEXT_MENU_LIST : TEXT_MENU_GRID)}`,
-      `${TEXT_MENU_FAVOR}${withSplit(this.state.collected ? TEXT_MENU_SHOW : TEXT_MENU_NOT_SHOW)}`
-    ]
   }
 
   /** 路由 heatmap */

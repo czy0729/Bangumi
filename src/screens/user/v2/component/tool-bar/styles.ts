@@ -14,8 +14,14 @@ export const styles = _.create({
   list: {
     paddingBottom: 0
   },
-  touch: {
-    paddingVertical: _.sm,
-    paddingRight: _.lg
+  filters: {
+    flex: 1,
+    rowGap: _.sm
+  },
+  action: {
+    width: 48,
+    height: 30,
+    justifyContent: 'center',
+    alignItems: 'center'
   }
 })

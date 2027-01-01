@@ -14,6 +14,12 @@ export type Ctx = WithNavigation<{
 
 export type Params = GetRouteParams<RouteUser>
 
+export type UserOptions = {
+  list: boolean
+  showYear: boolean
+  userPagination: boolean
+}
+
 export type TabsKeys = (typeof TABS)[number]['key']
 
 export type TabsLabel = (typeof TABS)[number]['title']

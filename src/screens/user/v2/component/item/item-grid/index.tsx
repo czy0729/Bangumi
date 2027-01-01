@@ -18,7 +18,8 @@ import type { Props } from './types'
 function ItemGrid({ item, index, numColumns }: Props) {
   const { $ } = useStore<Ctx>()
 
-  const { subjectType, showYear } = $.state
+  const { subjectType } = $.state
+  const { showYear } = $
   const typeCn = MODEL_SUBJECT_TYPE.getTitle<SubjectTypeCn>(subjectType)
 
   return (

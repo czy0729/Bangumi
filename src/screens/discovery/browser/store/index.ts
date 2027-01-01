@@ -32,6 +32,7 @@ export default class ScreenBrowser extends Action {
   }
 
   unmount = () => {
+    this.flushOptions()
     this.scrollToOffset = null
     this.setState(RESET_STATE)
   }

@@ -10,6 +10,7 @@ import { observer } from 'mobx-react'
 import { Component, HeaderPlaceholder, Page } from '@components'
 import { StoreContext } from '@stores'
 import List from './component/list'
+import Options from './component/options'
 import Header from './header'
 import { useBrowserPage } from './hooks'
 
@@ -27,6 +28,7 @@ function Browser(props: NavigationProps) {
           <List />
         </Page>
         <Header />
+        <Options />
       </StoreContext.Provider>
     </Component>
   )

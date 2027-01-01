@@ -2,50 +2,36 @@
  * @Author: czy0729
  * @Date: 2022-03-11 21:51:53
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-10-10 10:20:00
+ * @Last Modified time: 2026-12-31 12:00:00
  *
- * 页面头部与右上角菜单 (网页入口 / 工具栏设置)
+ * 索引头部与网页入口
  */
-import { useCallback, useMemo } from 'react'
+import { useCallback } from 'react'
 import { observer } from 'mobx-react'
 import { HeaderV2, HeaderV2Popover } from '@components'
 import { useStore } from '@stores'
 import { getSPAParams, open } from '@utils'
 import { t } from '@utils/fetch'
-import { TEXT_MENU_BROWSER, TEXT_MENU_SPA, TEXT_MENU_SPLIT, URL_SPA } from '@constants'
+import useStableFn from '@utils/hooks/useStableFn'
+import { TEXT_MENU_BROWSER, TEXT_MENU_SPA, URL_SPA } from '@constants'
 import { DATA } from './ds'
 
 import type { Ctx } from '../types'
 
 function Header() {
   const { $ } = useStore<Ctx>()
+  const handleSelect = useStableFn((title: string) => {
+    if (title === TEXT_MENU_BROWSER) {
+      open($.url)
+    } else if (title === TEXT_MENU_SPA) {
+      open(`${URL_SPA}/${getSPAParams('Browser')}`)
+    }
 
-  const { toolBar, url } = $
-
-  const memoData = useMemo(() => [...DATA, TEXT_MENU_SPLIT, ...toolBar] as const, [toolBar])
-
+    t('索引.右上角菜单', { key: title })
+  })
   const handleHeaderRight = useCallback(
-    () => (
-      <HeaderV2Popover
-        data={memoData}
-        onSelect={(title: string) => {
-          if (title === TEXT_MENU_SPLIT) return
-
-          if (title === TEXT_MENU_BROWSER) {
-            open(url)
-          } else if (title === TEXT_MENU_SPA) {
-            open(`${URL_SPA}/${getSPAParams('Browser')}`)
-          } else {
-            $.onToolBar(title)
-          }
-
-          t('索引.右上角菜单', {
-            key: title
-          })
-        }}
-      />
-    ),
-    [$, memoData, url]
+    () => <HeaderV2Popover data={DATA} onSelect={handleSelect} />,
+    [handleSelect]
   )
 
   return <HeaderV2 title='索引' hm={$.hm} headerRight={handleHeaderRight} />

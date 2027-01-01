@@ -6,20 +6,17 @@
  *
  * 索引操作: 筛选选择 / 年月前后翻页 / 工具栏与布局切换
  */
+import { action, observable } from 'mobx'
 import { feedback, info, updateVisibleBottom } from '@utils'
 import { t } from '@utils/fetch'
-import {
-  MODEL_SUBJECT_TYPE,
-  TEXT_MENU_FAVOR,
-  TEXT_MENU_LAYOUT,
-  TEXT_MENU_TOOLBAR
-} from '@constants'
+import { createTimerBag } from '@utils/throttle/timer'
+import { MODEL_SUBJECT_TYPE } from '@constants'
 import Fetch from './fetch'
 import { EXCLUDE_STATE } from './ds'
 
 import type { ScrollToOffset } from '@components'
 import type { SubjectType } from '@types'
-import type { Airtime, Month } from '../types'
+import type { Airtime, BrowserOptions, Month } from '../types'
 
 /** 前后翻页方向 */
 type Direction = -1 | 1
@@ -153,50 +150,51 @@ export default class Action extends Fetch {
     t('索引.后一月')
   }
 
-  /** 切换布局 */
-  switchLayout = () => {
-    const layout = this.isList ? 'grid' : 'list'
-    this.setState({
-      layout
-    })
-    this.save()
+  readonly pendingOptions = observable.box<Partial<BrowserOptions> | null>(null)
+  private optionTimers = createTimerBag()
 
-    info(this.toolBar[1])
+  onOpenOptions = () => {
+    this.setState({ showOptions: true })
+  }
+
+  onCloseOptions = action(() => {
+    this.flushOptions()
+    this.setState({ showOptions: false })
+  })
+
+  setOption = action(<K extends keyof BrowserOptions>(key: K, value: BrowserOptions[K]) => {
+    if (!this.state.showOptions) return
+    const pending = this.pendingOptions.get()
+    if ((pending?.[key] ?? this.state[key]) === value) return
+
+    const next = { ...pending }
+    if (value === this.state[key]) delete next[key]
+    else next[key] = value
+    this.optionTimers.clear()
+    this.pendingOptions.set(Object.keys(next).length ? next : null)
     feedback(true)
+  })
 
-    t('索引.切换布局', {
-      layout
-    })
+  scheduleOptions = (pending: Partial<BrowserOptions>) => {
+    if (pending !== this.pendingOptions.get()) return
+    this.optionTimers.after(
+      40,
+      () => {
+        if (pending === this.pendingOptions.get()) this.flushOptions()
+      },
+      'options'
+    )
   }
 
-  /** 切换固定 (工具条) */
-  onToggleFixed = () => {
-    this.setState({
-      fixed: !this.state.fixed
-    })
+  flushOptions = action(() => {
+    this.optionTimers.clear()
+    const pending = this.pendingOptions.get()
+    if (!pending) return
+    this.pendingOptions.set(null)
+    this.setState(pending)
     this.save()
-
-    info(this.toolBar[0])
-    feedback(true)
-  }
-
-  /** 切换显示收藏 (工具条) */
-  onToggleCollected = () => {
-    this.setState({
-      collected: !this.state.collected
-    })
-    this.save()
-
-    info(this.toolBar[2])
-    feedback(true)
-  }
-
-  /** 工具栏设置 */
-  onToolBar = (title: string) => {
-    if (title.includes(TEXT_MENU_TOOLBAR)) return this.onToggleFixed()
-    if (title.includes(TEXT_MENU_LAYOUT)) return this.switchLayout()
-    if (title.includes(TEXT_MENU_FAVOR)) return this.onToggleCollected()
-  }
+    if (pending.layout) t('索引.切换布局', { layout: pending.layout })
+  })
 
   /** 更新可视范围底部 y */
   onScroll = updateVisibleBottom.bind(this)

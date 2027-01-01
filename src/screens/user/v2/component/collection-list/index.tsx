@@ -22,7 +22,8 @@ function CollectionList({ page, adapter: Adapter, loading = <Loading /> }: Props
     await $.fetchIsNeedToEnd(true)
   })
 
-  const { subjectType, list } = $.state
+  const { subjectType } = $.state
+  const { list } = $
   if (!$.loadedPage(page)) return loading
 
   const data = $.userCollections(subjectType, TABS[page].key)

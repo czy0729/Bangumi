@@ -10,10 +10,13 @@ import type { Browser } from '@stores/tag/types'
 import type { WithNavigation } from '@types'
 import type { ResultData } from '@utils/kv/type'
 import type Store from './store'
+import type { STATE } from './store/ds'
 
 export type Ctx = WithNavigation<{
   $: InstanceType<typeof Store>
 }>
+
+export type BrowserOptions = Pick<typeof STATE, 'fixed' | 'collected'> & { layout: 'list' | 'grid' }
 
 /** 索引年, 初始为当前年 (number), 下拉选择后为字符串, 空字符串为不筛选 */
 export type Airtime = string | number

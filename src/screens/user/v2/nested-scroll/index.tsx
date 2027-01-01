@@ -26,7 +26,8 @@ import type { Ctx } from '../types'
 /** 安卓用 */
 function NestedScroll() {
   const { $ } = useStore<Ctx>()
-  const { page, subjectType, list } = $.state
+  const { page, subjectType } = $.state
+  const { list } = $
   const { userGridNum } = systemStore.setting
   const { orientation } = _
   const offsets = useMemo(

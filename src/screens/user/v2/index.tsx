@@ -11,6 +11,7 @@ import { BlurViewBottomTab, BlurViewRoot } from '@_/base/blur-view-layout'
 import { Login } from '@_/base/login'
 import { _, StoreContext, userStore } from '@stores'
 import Extra from './component/extra'
+import Options from './component/options'
 import { useUserPage } from './hooks'
 import Scroll from './scroll'
 
@@ -47,6 +48,7 @@ function User(props: NavigationProps) {
       <StoreContext.Provider value={id}>
         <Page statusBar='light'>{el}</Page>
         <Extra />
+        <Options />
       </StoreContext.Provider>
     </Component>
   )

@@ -77,7 +77,8 @@ function List({ page, title, scrollY, onScroll, onRefreshOffset }: Props) {
 
   if (!$.state._loaded) return <Loading />
 
-  const { subjectType, list } = $.state
+  const { subjectType } = $.state
+  const { list } = $
   const userCollections = $.userCollections(
     subjectType,
     MODEL_COLLECTION_STATUS.getValue<CollectionStatus>(title)

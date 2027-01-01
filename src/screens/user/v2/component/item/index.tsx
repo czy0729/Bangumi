@@ -15,7 +15,7 @@ import type { Props } from './types'
 function Item({ item, index, page, numColumns }: Props) {
   const { $ } = useStore<Ctx>()
 
-  if ($.state.list) return <ItemList item={item} index={index} page={page} />
+  if ($.list) return <ItemList item={item} index={index} page={page} />
 
   return <ItemGrid item={item} index={index} numColumns={numColumns ?? $.numColumns} />
 }
