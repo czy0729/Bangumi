@@ -53,6 +53,7 @@ export const BlurView = observer(function BlurView({
   style,
   intensity = 100,
   tint = 'default',
+  alwaysBlur,
   fallbackStyle,
   progress,
   children,
@@ -61,7 +62,7 @@ export const BlurView = observer(function BlurView({
   const theme = syncThemeStore()
   const dark = tint === 'dark' || (tint === 'default' && theme.isDark)
   const backgroundColor = dark ? theme._colorPlain : theme.colorPlain
-  const enabled = available && syncSystemStore().setting.androidBlur && intensity > 0
+  const enabled = available && intensity > 0 && (alwaysBlur || syncSystemStore().setting.androidBlur)
   const fallbackBackground =
     StyleSheet.flatten(fallbackStyle)?.backgroundColor ?? backgroundColor
   const fallbackColor = Number(processColor(fallbackBackground) ?? 0)

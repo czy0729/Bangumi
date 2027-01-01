@@ -4,7 +4,7 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-16 00:15:26
  */
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import {
@@ -38,7 +38,23 @@ export const Popable = observer(({ subjectId, visible, portalKey, x, y }: Popabl
     subjectStore.subject(subjectId)
 
   const year = String(air_date).match(/\d{4}/)
-  const textTop = cnjp(name_cn, name)
+  const title = cnjp(name_cn, name)
+  const [finished, setFinished] = useState(false)
+  const textTop = title || (finished ? `条目 #${subjectId}` : '')
+
+  useEffect(() => {
+    if (!visible || !subjectId || title) return
+
+    let active = true
+    const finish = () => {
+      if (active) setFinished(true)
+    }
+    subjectStore.fetchSubject(subjectId, 'medium').then(finish, finish)
+    return () => {
+      active = false
+      setFinished(false)
+    }
+  }, [visible, subjectId, title])
 
   const temp = cnjp(name, name_cn)
   const textBottom = [temp !== textTop ? temp : '', eps_count ? `${eps_count} 话` : '']
@@ -77,11 +93,7 @@ export const Popable = observer(({ subjectId, visible, portalKey, x, y }: Popabl
           visible={visible}
         >
           {!!subjectId && (
-            <BlurView
-              style={styles.container}
-              intensity={_.select(64, 80)}
-              enabled={systemStore.blurModal}
-            >
+            <BlurView style={styles.container} intensity={_.select(64, 80)} alwaysBlur>
               {textTop ? (
                 <Touchable onPress={handlePress}>
                   <Flex align='start'>

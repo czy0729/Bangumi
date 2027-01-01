@@ -56,7 +56,8 @@ component-name/
 - `src/components/image-v2/active.ts` 是唯一全局入口，当前直接导出新版 `./index`；确认稳定后删除旧实现。
 - 页面从 `@components` 导入 `Image`。组件内部需要相对路径直引时指向 `image-v2/active`，普通导出和懒加载也走这个入口。直接导入 `image` 或 `image-v2` 会固定版本。
 - 新版 `image-v2/index.tsx` 统一渲染分支，`hooks/` 负责加载、重试和尺寸测量，`engine/` 按平台适配 Expo Image、FastImage 和 Web。两版共用 `image/` 下的类型、样式、骨架屏、交互容器及 CDN 错误记录，切换版本不会清空这些记录。
-- 新版字符串地址按归一化直连地址区分图片，保留查询参数。原生渐显只在首次加载成功时播放，交互层变化不重挂图片。
+- 新版字符串地址按归一化直连地址区分图片，保留查询参数。原生渐显只在首次加载成功时播放，交互层变化不重挂图片。iOS 使用 Expo Image `transition`，Android 使用 RN Animated 原生驱动，时长共用 `engine/fade.ts` 的 `FADE_DURATION`。
+- 首页列表与网格通过 `useSkeletonScroll` 和 `SkeletonScrollContext` 分别控制扫光。快速滚动时保留静态底色，图片照常加载。
 - 新版换图后旧请求回调失效。`onLoad` 仅表示成功；`onError` 第二个参数的 `willRetry` 表示是否继续退避重试；`onLoadEnd` 在成功或不再重试时触发，中间回退和等待重试不触发。
 
 ## Touchable 新旧版切换
@@ -72,7 +73,7 @@ component-name/
 
 ## 实时背景毛玻璃
 
-- 页面用 `@_` 的 `BlurView`，组件内部用 `@components/blur-layer/surface`，两端共用 `style`、`tint`、`intensity`、`children`。`fallbackStyle` 指定安卓关闭时的样式。`@components` 的 `BlurView` 专用于图片虚化。
+- 页面用 `@_` 的 `BlurView`，组件内部用 `@components/blur-layer/surface`，两端共用 `style`、`tint`、`intensity`、`children`。`fallbackStyle` 指定安卓关闭时的样式。条目预览用 `alwaysBlur` 独立于安卓毛玻璃开关，原生模糊不可用时回退到主题底色。`@components` 的 `BlurView` 专用于图片虚化。
 - `Provider` 内的 `BlurHost` 常驻。安卓只采样稳定的原生栈顶 `Screen`，排除 Portal 和模糊容器子树；页面不创建采样根，不直接引用 `expo-blur`。
 - 页面内与毛玻璃并列的遮罩用 `BlurForeground` 作为容器，安卓开启毛玻璃时排除其前景内容，其他情况等同 `View`。
 

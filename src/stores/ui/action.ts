@@ -54,9 +54,6 @@ export default class Action extends Computed {
   /** ==================== popableSubject ==================== */
   /** 显示条目缩略信息弹出层 */
   showPopableSubject = ({ subjectId }) => {
-    const { id, _loaded } = subjectStore.subject(subjectId)
-    if (!id || !_loaded) subjectStore.fetchSubject(subjectId)
-
     if (this.popableSubject.visible) {
       this.closePopableSubject()
 

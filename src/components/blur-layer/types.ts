@@ -17,6 +17,7 @@ import type { WithViewStyles } from '@types'
 export type SurfaceProps = PropsWithChildren<
   Pick<ViewProps, 'style' | 'pointerEvents'> &
     Pick<ImageBlurProps, 'intensity' | 'tint'> & {
+      alwaysBlur?: boolean
       fallbackStyle?: ViewProps['style']
       progress?: SharedValue<number>
     }

@@ -32,7 +32,12 @@ function ProgressBlur({
   return <AnimatedBlur {...props} animatedProps={animatedProps} />
 }
 
-export function BlurView({ fallbackStyle: _fallbackStyle, progress, ...props }: SurfaceProps) {
+export function BlurView({
+  alwaysBlur: _alwaysBlur,
+  fallbackStyle: _fallbackStyle,
+  progress,
+  ...props
+}: SurfaceProps) {
   const surface = props as ExpoProps
   if (IOS && progress) return <ProgressBlur {...surface} progress={progress} />
   return <ExpoBlurView {...surface} />

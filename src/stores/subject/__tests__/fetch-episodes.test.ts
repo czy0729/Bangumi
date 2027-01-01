@@ -7,7 +7,10 @@
  * 条目章节目录及超长章节的缓存保护
  */
 jest.mock('../computed', () => ({ __esModule: true, default: class {} }))
-jest.mock('@utils', () => ({ getTimestamp: () => 123 }))
+jest.mock('@utils', () => ({
+  getTimestamp: () => 123,
+  omit: jest.requireActual('@utils/utils').omit
+}))
 jest.mock('@utils/bucket', () => ({ getBucketId: () => 0 }))
 jest.mock('@utils/fetch.v0', () => ({ request: jest.fn() }))
 jest.mock('@utils/kv', () => ({}))
@@ -56,6 +59,20 @@ describe('fetchSubject', () => {
     expect(await $.fetchSubject(1)).toMatchObject({ _loaded: false })
     expect($.setState).not.toHaveBeenCalled()
     expect($.save).not.toHaveBeenCalled()
+  })
+
+  it('条目预览可独立更新标题和封面，不覆盖已有目录', async () => {
+    const $ = createStore()
+    const images = { medium: 'cover.jpg' }
+    $.fetch.mockResolvedValue({ id: 1, type: 3, name_cn: '原声集', images, eps: [null] })
+    await $.fetchSubject(1, 'medium')
+    expect($.setState.mock.calls[0][0].subject0[1]).toMatchObject({
+      name_cn: '原声集',
+      images,
+      eps: [ep],
+      _responseGroup: 'medium',
+      _loaded: 123
+    })
   })
 
   it('合法空目录可替换已有目录', async () => {
