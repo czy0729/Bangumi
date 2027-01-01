@@ -6,6 +6,7 @@
  */
 import { Platform } from 'react-native'
 import { _ } from '@stores'
+import { BANNER_RADIUS } from '../styles'
 
 /** 双端系统字体 */
 const FONT_FAMILY = Platform.select({
@@ -47,13 +48,13 @@ export const styles = _.create({
   card: {
     width: CARD_WIDTH,
     height: CARD_HEIGHT,
-    borderRadius: _.radiusMd,
+    borderRadius: BANNER_RADIUS,
     backgroundColor: '#17131f'
   },
   item: {
     width: CARD_WIDTH,
     height: CARD_HEIGHT,
-    borderRadius: _.radiusMd,
+    borderRadius: BANNER_RADIUS,
     overflow: 'hidden',
     backgroundColor: '#17131f',
     borderWidth: 1,

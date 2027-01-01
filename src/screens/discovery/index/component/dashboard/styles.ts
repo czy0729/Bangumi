@@ -8,9 +8,9 @@ import { _ } from '@stores'
 
 export const memoStyles = _.memoStyles(() => ({
   wrap: {
-    paddingHorizontal: _.windSm + 2,
-    marginTop: _.md + 8,
-    marginBottom: _.xs
+    paddingHorizontal: _.windSm,
+    marginTop: _.md,
+    columnGap: _.xs
   },
   compact: {
     letterSpacing: -0.1

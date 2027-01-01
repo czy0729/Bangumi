@@ -6,10 +6,10 @@
  *
  * iOS expo-image 适配
  */
-import { useMemo } from 'react'
+import { memo, useMemo } from 'react'
 import { Image } from 'expo-image'
 import useStableFn from '@utils/hooks/useStableFn'
-import { withFade } from './with-fade'
+import { FADE_DURATION } from './fade'
 
 import type { ImageErrorEvent, ImageLoadEvent } from 'react-native'
 import type { ImageErrorEventData, ImageLoadEventData, ImageSource } from 'expo-image'
@@ -23,7 +23,7 @@ const FIT: Record<string, 'cover' | 'contain' | 'fill' | 'scale-down'> = {
   repeat: 'cover'
 } as const
 
-function Engine({ props, source, style, remote, onLoad, onError, onProgress }: EngineProps) {
+function Engine({ props, source, style, remote, fade, onLoad, onError, onProgress }: EngineProps) {
   const image = useMemo(() => {
     if (!remote) return source as ImageSource | number
     const { uri, headers } = source as ImageSource
@@ -52,7 +52,7 @@ function Engine({ props, source, style, remote, onLoad, onError, onProgress }: E
       priority={props.priority || 'normal'}
       blurRadius={props.blurRadius}
       tintColor={props.tintColor as string}
-      transition={0}
+      transition={fade ? FADE_DURATION : 0}
       recyclingKey={remote ? (image as ImageSource).uri : undefined}
       onLoadStart={props.onLoadStart ? handleLoadStart : undefined}
       onLoad={handleLoad}
@@ -62,4 +62,4 @@ function Engine({ props, source, style, remote, onLoad, onError, onProgress }: E
   )
 }
 
-export default withFade(Engine)
+export default memo(Engine)

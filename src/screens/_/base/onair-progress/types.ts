@@ -20,3 +20,8 @@ export type Props = {
   /** 组件高度 */
   height?: number
 }
+
+export type ActiveProps = Required<Pick<Props, 'height'>> & {
+  initial: number
+  percent: number
+}

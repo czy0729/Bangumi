@@ -20,7 +20,7 @@ function BtnMain({ style, item, userId, showIcon = true, onPress }: MainProps) {
 
   const isSm = systemStore.setting.discoveryMenuNum >= 5
   const wrapStyle = stl(isSm ? styles.wrapSm : styles.wrap, style)
-  const itemStyle = isSm ? styles.itemSm : styles.item
+  const itemStyle = styles.item
 
   if (item.key === 'Split') {
     return (

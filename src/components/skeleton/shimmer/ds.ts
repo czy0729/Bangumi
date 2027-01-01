@@ -6,7 +6,7 @@
  */
 /** 渐变起止点与颜色停止位置 */
 export const GRADIENT = {
-  start: { x: -1, y: 0.5 },
-  end: { x: 2, y: 0.5 },
-  locations: [0.3, 0.5, 0.7]
+  start: { x: 0, y: 0.5 },
+  end: { x: 1, y: 0.5 },
+  locations: [0, 0.5, 1]
 } as const

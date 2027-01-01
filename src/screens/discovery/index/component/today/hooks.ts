@@ -10,7 +10,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { t } from '@utils/fetch'
 import { useActive, useStableFn, useTimerBag } from '@utils/hooks'
 import { getBroadcastDays, getBroadcastNow } from '../../../calendar/utils'
-import { getNowIndex, getNowOffset, getTimeline, getTodayOffset, INSET, STEP } from './utils'
+import { getNowIndex, getNowOffset, getTimeline, getTodayOffset, STEP } from './utils'
 
 import type {
   FlatList,
@@ -29,8 +29,9 @@ function currentMinute() {
 
 export function useTimeline({
   calendar,
-  lateNight
-}: Pick<typeof DEFAULT_PROPS, 'calendar' | 'lateNight'>) {
+  lateNight,
+  styles
+}: Pick<typeof DEFAULT_PROPS, 'calendar' | 'lateNight' | 'styles'>) {
   const active = useActive()
   const timers = useTimerBag()
   const [now, setNow] = useState(currentMinute)
@@ -57,9 +58,10 @@ export function useTimeline({
     [calendar, lateNight, weekday]
   )
   const nowIndex = getNowIndex(items, time)
-  const anchor = INSET + nowIndex * STEP
-  const offset = getTodayOffset(items)
-  const nowOffset = getNowOffset(nowIndex, items.length, width)
+  const inset = styles.content.paddingHorizontal
+  const anchor = inset + nowIndex * STEP
+  const offset = getTodayOffset(nowIndex)
+  const nowOffset = getNowOffset(nowIndex, items.length, width, inset)
   const followNow = useRef(false)
   const updateSide = useStableFn((x: number) => {
     setSide(anchor < x ? 'left' : anchor > x + width ? 'right' : '')

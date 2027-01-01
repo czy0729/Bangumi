@@ -99,7 +99,7 @@ const ListItem = memo(
 
         {!!validFriends.length && (
           <HorizontalList
-            contentContainerStyle={styles.contentContainerStyleSm}
+            contentContainerStyle={styles.contentContainerStyle}
             data={validFriends}
             initialRenderNums={INITIAL_RENDER_NUMS_XS}
             renderItem={renderCoverXs}

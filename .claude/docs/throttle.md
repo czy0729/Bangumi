@@ -14,6 +14,10 @@
 
 Android 嵌套翻页在 `dragging` / `settling` 期间持有全局滚动锁，`idle` 后延迟 300ms（`SCROLL_UNLOCK_DELAY`）释放；停稳后再次拖动会清除上一轮解锁计时，组件卸载时清理计时并释放锁。
 
+## 图片骨架扫光
+
+图片加载超过 180ms 后显示骨架。首页各列表独立判断滚动速度，达到 1dp/ms 时暂停扫光，最后一次快速滚动后 160ms 恢复。`useSkeletonScroll` 通过 `useTimerBag` 管理恢复计时。
+
 ## 引擎能力
 
 - `createCooldown(name, { ttl, persist })`

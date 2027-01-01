@@ -9,7 +9,7 @@ import { observer } from 'mobx-react'
 import { systemStore } from '@stores'
 import { Component } from '../component'
 import Radius from './radius'
-import { getRadius, getRoundness } from './utils'
+import { getSquircleShape } from './utils'
 import './index.scss'
 
 import type { Props as SquircleProps } from './types'
@@ -22,7 +22,7 @@ export type { SquircleProps }
  *  - web 使用 react-ios-corners 实现
  * */
 export const Squircle = observer(
-  ({ style, width = 0, height = 0, radius, children }: SquircleProps) => {
+  ({ style, width = 0, height = 0, radius, exactRadius, children }: SquircleProps) => {
     if (!radius) {
       return (
         <Component style={style} id='component-squircle'>
@@ -39,8 +39,12 @@ export const Squircle = observer(
       )
     }
 
-    const size = Math.min(width || height, height || width)
-    const squircleRadius = getRadius(size, radius)
+    const { radius: squircleRadius, roundness } = getSquircleShape({
+      width,
+      height,
+      radius,
+      exactRadius
+    })
 
     return (
       <Component
@@ -49,7 +53,7 @@ export const Squircle = observer(
         data-width={width}
         style={style}
       >
-        <SquircleComp radius={squircleRadius} ratio={getRoundness(size, radius)}>
+        <SquircleComp radius={squircleRadius} ratio={roundness}>
           {children}
         </SquircleComp>
       </Component>

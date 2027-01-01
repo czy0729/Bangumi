@@ -7,7 +7,6 @@
  * 图片加载批次、自动尺寸和失败回退
  */
 import { Image as RNImage } from 'react-native'
-import { withTiming } from 'react-native-reanimated'
 import { systemStore } from '@stores'
 import { getProxyImageHeaders } from '@utils/proxy'
 import { act, render } from '@testing-library/react-native'
@@ -49,14 +48,6 @@ jest.mock('../../dev', () => ({ devLog: jest.fn() }))
 jest.mock('../../skeleton/utils', () => ({ getSkeletonColor: () => 'silver' }))
 jest.mock('../../image/styles', () => ({ memoStyles: () => ({}) }))
 jest.mock('../../touchable', () => ({ Touchable: 'Touchable' }))
-jest.mock('react-native-reanimated', () => ({
-  __esModule: true,
-  default: { View: 'AnimatedView' },
-  useSharedValue: value => ({ value }),
-  useAnimatedStyle: getter => getter(),
-  Easing: { linear: value => value },
-  withTiming: jest.fn(value => value)
-}))
 jest.mock('../../image/text-only', () => 'TextOnly')
 jest.mock('../../image/error', () => 'ImageError')
 jest.mock('../../image/placeholder', () => 'Placeholder')
@@ -128,7 +119,7 @@ describe('Image', () => {
     const image = () => view.UNSAFE_getByProps({ recyclingKey: uri })
     const node = image()
     const source = node.props.source
-    expect(node.props.transition).toBe(0)
+    expect(node.props.transition).toBe(180)
     act(() => node.props.onLoad({}))
     view.rerender(<Image src={uri.slice(6)} imageViewer fadeDuration={0} onLoad={onLoad} />)
     expect(image()).toBe(node)
@@ -141,7 +132,7 @@ describe('Image', () => {
       image().props.onError(failed)
     })
     expect(image()).toBe(node)
-    expect(withTiming).toHaveBeenCalledTimes(1)
+    expect(image().props.transition).toBe(0)
     expect(onLoad).toHaveBeenCalledTimes(1)
     view.rerender(<Image src={uri.replace('r=1', 'r=2')} />)
     expect(view.UNSAFE_queryByProps({ recyclingKey: uri })).toBeNull()

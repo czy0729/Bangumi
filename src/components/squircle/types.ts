@@ -18,6 +18,9 @@ export type Props = PropsWithChildren<
 
     /** 圆角大小, 会根据容器宽度, 自动计算适合比例的大小 */
     radius: number | boolean
+
+    /** 数值半径按实际尺寸裁切，不按档位缩放 */
+    exactRadius?: boolean
   }>
 >
 
@@ -34,16 +37,8 @@ export type NativeSquircleProps = ViewProps & {
 }
 
 /** 超椭圆形状参数计算的入参 */
-export type SquircleShapeInput = {
-  /** 容器宽度 */
-  width: number
-
-  /** 容器高度 */
-  height: number
-
-  /** 圆角大小, 会根据容器宽度, 自动计算适合比例的大小 */
-  radius?: number | boolean
-}
+export type SquircleShapeInput = Pick<Props, 'width' | 'height' | 'exactRadius'> &
+  Partial<Pick<Props, 'radius'>>
 
 /** 超椭圆形状参数 (iOS 遮罩与安卓原生视图共用) */
 export type SquircleShape = {

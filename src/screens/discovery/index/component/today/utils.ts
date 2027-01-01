@@ -13,7 +13,6 @@ import { COVER_WIDTH } from '../cover/today/ds'
 import type { Calendar, CalendarItem } from '@stores/calendar/types'
 
 export const STEP = COVER_WIDTH + 12
-export const INSET = 10
 const DAYS = ['昨天', '今天', '明天']
 
 export type TimelineItem = {
@@ -42,12 +41,11 @@ export function getNowIndex(items: TimelineItem[], time: string) {
   return next === -1 ? items.length : next
 }
 
-export function getTodayOffset(items: TimelineItem[]) {
-  const index = items.findIndex(item => item.day >= 0)
-  return Math.max(0, index) * STEP
+export function getTodayOffset(nowIndex: number) {
+  return Math.max(0, nowIndex - 1) * STEP
 }
 
-export function getNowOffset(nowIndex: number, count: number, width: number) {
-  const max = INSET * 2 + count * STEP - width
-  return Math.max(0, Math.min(max, Math.round(INSET + nowIndex * STEP - width * 0.35)))
+export function getNowOffset(nowIndex: number, count: number, width: number, inset: number) {
+  const max = inset * 2 + count * STEP - width
+  return Math.max(0, Math.min(max, Math.round(inset + nowIndex * STEP - width * 0.35)))
 }

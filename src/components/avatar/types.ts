@@ -6,6 +6,7 @@
  */
 import type { NavigationPushType, UserId, WithNavigation, WithViewStyles } from '@types'
 import type { ImageProps } from '../image'
+import type { SquircleProps } from '../squircle'
 import type { TouchableProps } from '../touchable'
 
 /** 用户空间路由参数 */
@@ -46,7 +47,7 @@ export type Props = WithViewStyles<
       | 'errorToHide'
       | 'fadeDuration'
       | 'cachePolicy'
-    > & {
+    > & Pick<SquircleProps, 'exactRadius'> & {
       /** 用户 ID, 存在则允许点击进入用户空间 */
       userId?: UserId
 

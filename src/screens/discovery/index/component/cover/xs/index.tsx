@@ -24,8 +24,7 @@ function CoverXsWrap({ title, avatar, data }: Props) {
   return (
     <CoverXs
       navigation={navigation}
-      imageWidth={Math.floor(_.windowSm.contentWidth * 0.2)}
-      avatarRound={systemStore.setting.avatarRound}
+      imageWidth={Math.floor(_.windowSm.contentWidth * 0.25)}
       hiRes={systemStore.setting.discoveryHiRes}
       title={title}
       avatar={avatar}

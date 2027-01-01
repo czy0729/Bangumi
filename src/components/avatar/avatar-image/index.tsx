@@ -22,6 +22,7 @@ function AvatarImage({
   skeletonType,
   size,
   radius,
+  exactRadius,
   border,
   borderWidth,
   placeholder,
@@ -48,7 +49,7 @@ function AvatarImage({
 
   if (radius) {
     return (
-      <Squircle width={size} height={size} radius={radius}>
+      <Squircle width={size} height={size} radius={radius} exactRadius={exactRadius}>
         <Image {...passProps} style={style} key={key} border={0} />
       </Squircle>
     )

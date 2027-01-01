@@ -17,7 +17,7 @@ import type { Props } from './types'
 
 const LOADED_URI_CACHE_MAX = 1000
 
-const SKELETON_DELAY = 120
+const SKELETON_DELAY = 180
 
 const SKELETON_DURATION = 12000
 
@@ -30,7 +30,7 @@ const loadedUriCache = new Map<string, boolean>()
 function Skeleton({ style, uri, type, textOnly, placeholder, loadStore }: Props) {
   const uriKey = getUriKey(uri)
 
-  /** 已过 120ms 延迟窗口的 uri, 与当前 uri 一致才展示 */
+  /** 已过 180ms 延迟窗口的 uri, 与当前 uri 一致才展示 */
   const [delayUri, setDelayUri] = useState('')
 
   /** 只让 Skeleton 订阅加载完成, 避免 Image 自身因 loaded 重渲染 */
@@ -52,7 +52,7 @@ function Skeleton({ style, uri, type, textOnly, placeholder, loadStore }: Props)
     return null
   }, [style])
 
-  /** 进入骨架流程的前置条件 (不含 120ms 延迟) */
+  /** 进入骨架流程的前置条件 (不含 180ms 延迟) */
   const enabled = isSkeletonEnabled({
     uriKey,
     hasLayout: !!layout,
@@ -70,7 +70,7 @@ function Skeleton({ style, uri, type, textOnly, placeholder, loadStore }: Props)
     setDelayUri(prev => (prev && (!enabled || prev !== uriKey) ? '' : prev))
   }, [enabled, uriKey])
 
-  /** 120ms 延迟窗口内完成加载则不进入展示 */
+  /** 180ms 延迟窗口内完成加载则不进入展示 */
   useEffect(() => {
     if (!enabled || delayUri === uriKey) return
 

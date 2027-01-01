@@ -9,6 +9,8 @@
 import { ensureCacheLimit } from '@utils/cache'
 import { DOGE_CDN_IMG_DEFAULT } from '@constants'
 
+export const FADE_DURATION = 180
+
 const shown = new Set<string>()
 
 export function shouldFade(uri: string) {

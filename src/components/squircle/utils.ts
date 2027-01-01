@@ -156,11 +156,24 @@ export function getRoundness(size: number, radius?: number | boolean) {
 
 /**
  * 超椭圆形状参数 (宽高入参 + 圆角档位 → 圆形尺寸 / 圆角 / 圆润度)
- *  - 供两个平台入口共用, 保证 iOS 的 SVG 遮罩与安卓的原生视图是同一条曲线
- *  - size 取宽高里有效的一个, 顺带统一了此前 iOS 用 width、安卓用 width || height 的不一致
+ *  - 自动档位在原生端按宽度计算，Web 按短边计算
  * */
-export function getSquircleShape({ width, height, radius }: SquircleShapeInput): SquircleShape {
-  const size = width || height
+export function getSquircleShape({
+  width,
+  height,
+  radius,
+  exactRadius
+}: SquircleShapeInput): SquircleShape {
+  const shortSide = Math.min(width || height, height || width)
+  const size = WEB ? shortSide : width || height
+  if (exactRadius && typeof radius === 'number') {
+    const limit = shortSide / 2
+    return {
+      size,
+      radius: Math.max(0, Math.min(radius, limit)),
+      roundness: width === height ? getRoundness(size, radius) : DEFAULT_ROUNDNESS
+    }
+  }
 
   return {
     size,

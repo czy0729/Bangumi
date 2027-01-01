@@ -8,13 +8,8 @@ import { _ } from '@stores'
 
 export const memoStyles = _.memoStyles(() => ({
   contentContainerStyle: {
-    paddingVertical: _.md + 4,
-    paddingRight: _.windSm - _._wind,
-    paddingLeft: _.windSm
-  },
-  contentContainerStyleSm: {
-    paddingRight: _.windSm - _._wind,
-    paddingBottom: _.md + 4,
+    paddingTop: _.md,
+    paddingRight: _.windSm - _.md,
     paddingLeft: _.windSm
   }
 }))

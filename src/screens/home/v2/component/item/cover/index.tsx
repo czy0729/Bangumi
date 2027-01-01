@@ -10,6 +10,7 @@ import { InView } from '@_'
 import { systemStore } from '@stores'
 import { x18 } from '@utils'
 import { HEADER_HEIGHT } from '@styles'
+import { getItemHeight } from '../ds'
 import Heatmaps from './heatmaps'
 import { styles } from './styles'
 
@@ -36,7 +37,7 @@ function Cover({ index, subjectId, typeCn, name, name_cn, image }: Props) {
         from: 'list'
       }}
     >
-      <InView style={style} y={height * index + HEADER_HEIGHT}>
+      <InView style={style} y={getItemHeight() * index + HEADER_HEIGHT}>
         <CoverComp
           src={image}
           size={width}

@@ -50,7 +50,7 @@ function CoverSm({ title, src, cn, data }: Props) {
 
   return (
     <TouchableScale style={styles.item} onPress={handlePress}>
-      <Squircle width={width} height={height} radius={systemStore.coverRadius}>
+      <Squircle width={width} height={height} radius={_.radiusLg} exactRadius>
         <Cover
           src={coverSrc}
           size={width}
@@ -73,11 +73,11 @@ function CoverSm({ title, src, cn, data }: Props) {
             <Katakana.Provider
               firstLineStyle={_.mt.sm}
               type='__plain__'
-              size={11}
+              size={12}
               numberOfLines={2}
               bold
             >
-              <Katakana type='__plain__' size={11} bold numberOfLines={2}>
+              <Katakana type='__plain__' size={12} bold numberOfLines={2}>
                 {HTMLDecode(cnjp(subjectCN, subjectJP))}
               </Katakana>
             </Katakana.Provider>

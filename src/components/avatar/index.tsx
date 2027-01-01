@@ -31,6 +31,7 @@ export const Avatar = observer(
     placeholder,
     round,
     radius = true,
+    exactRadius,
     borderWidth,
     borderColor = _.colorBorder,
     fallbackSrc,
@@ -87,6 +88,7 @@ export const Avatar = observer(
         skeletonType={skeletonType}
         size={avatarSize}
         radius={avatarRadius}
+        exactRadius={exactRadius}
         border={borderColor}
         borderWidth={borderWidth}
         placeholder={placeholder}

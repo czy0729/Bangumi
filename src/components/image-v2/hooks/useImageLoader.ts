@@ -13,10 +13,10 @@ import useStableValue from '@utils/hooks/useStableValue'
 import useTimerBag from '@utils/hooks/useTimerBag'
 import { invalidate } from '@utils/thirdParty/disk-image-cache'
 import { IOS } from '@constants'
-import { COMPONENT, IMAGE_FADE_DURATION, OSS_MEGMA_PREFIX, RETRY_DISTANCE } from '../../image/ds'
+import { COMPONENT, OSS_MEGMA_PREFIX, RETRY_DISTANCE } from '../../image/ds'
 import { createImageLoadStore } from '../../image/load-store'
 import { getNextRetryDelay, isRetryExhausted, setError404, setError451 } from '../../image/utils'
-import { markShown, shouldFade } from '../engine/fade'
+import { FADE_DURATION, markShown, shouldFade } from '../engine/fade'
 import { probe } from '../probe'
 import {
   getFallback,
@@ -145,7 +145,7 @@ export default function useImageLoader(props: Props, visible: boolean, fadeEnabl
       if (url) markShown(url)
       loadStore.markLoaded()
       if (!IOS && placeholder) {
-        if (fade) timers.after(IMAGE_FADE_DURATION + 400, () => setAnimFinished(true), 'fade')
+        if (fade) timers.after(FADE_DURATION + 400, () => setAnimFinished(true), 'fade')
         else setAnimFinished(true)
       }
       notifyLoad?.(event)

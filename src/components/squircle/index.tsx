@@ -27,7 +27,7 @@ export type { SquircleProps }
  *  - 圆角与圆润度由 getSquircleShape 统一计算, 与安卓入口共用同一份曲线定义
  * */
 export const Squircle = observer(
-  ({ style, width = 0, height = 0, radius, children }: SquircleProps) => {
+  ({ style, width = 0, height = 0, radius, exactRadius, children }: SquircleProps) => {
     if (!radius || (!width && !height)) {
       return (
         <Component style={style} id='component-squircle'>
@@ -44,7 +44,12 @@ export const Squircle = observer(
       )
     }
 
-    const { radius: squircleRadius, roundness } = getSquircleShape({ width, height, radius })
+    const { radius: squircleRadius, roundness } = getSquircleShape({
+      width,
+      height,
+      radius,
+      exactRadius
+    })
 
     /** 生成 iOS 风格平滑圆角遮罩路径 */
     const maskPath = getMaskPath({

@@ -4,10 +4,12 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-12-28
  */
+import { useContext } from 'react'
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { stl } from '@utils'
 import { WEB } from '@constants'
+import { SkeletonScrollContext } from './hooks'
 import Shimmer from './shimmer'
 import { getShimmerColors, getSkeletonColor } from './utils'
 import { styles } from './styles'
@@ -20,6 +22,7 @@ export type { SkeletonProps }
 /** 骨架屏渐变动画 */
 export const Skeleton = observer(
   ({ shimmerColors, type = 'app', width, height, duration = 1600 }: SkeletonProps) => {
+    const motion = useContext(SkeletonScrollContext)
     if (
       WEB ||
       typeof width !== 'number' ||
@@ -37,7 +40,7 @@ export const Skeleton = observer(
         style={stl(styles.skeleton, { width, height, backgroundColor: colors[0] })}
         pointerEvents='none'
       >
-        <Shimmer width={width} colors={colors} duration={duration} />
+        {!motion.paused && <Shimmer width={width} colors={colors} duration={duration} />}
       </View>
     )
   }

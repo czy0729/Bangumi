@@ -11,7 +11,7 @@ jest.mock('@stores/calendar/onair', () => ({ ON_AIR: { 9: { timeCN: '0130' } } }
 
 import { INIT_CALENDAR } from '@stores/calendar/init'
 import { getBroadcastDays, getBroadcastNow } from '../../../../calendar/utils'
-import { getNowIndex, getNowOffset, getTimeline, getTodayOffset, INSET, STEP } from '../utils'
+import { getNowIndex, getNowOffset, getTimeline, getTodayOffset, STEP } from '../utils'
 
 import type { CalendarItem } from '@stores/calendar/types'
 
@@ -40,8 +40,9 @@ describe('getTimeline', () => {
       '22:00 · 今天',
       '23:58 · 明天'
     ])
-    expect(getTodayOffset(items)).toBe(4 * STEP)
-    expect(getNowIndex(items, '2200')).toBe(5)
+    const nowIndex = getNowIndex(items, '2200')
+    expect(nowIndex).toBe(5)
+    expect(getTodayOffset(nowIndex)).toBe(4 * STEP)
   })
 
   it('深夜模式按 05:00 切日，跨周保留明天的深夜放送', () => {
@@ -59,8 +60,9 @@ describe('getTimeline', () => {
       '05:00 · 明天',
       '26:00 · 明天'
     ])
-    expect(getTodayOffset(items)).toBe(STEP)
-    expect(getNowIndex(items, now.time)).toBe(3)
+    const nowIndex = getNowIndex(items, now.time)
+    expect(nowIndex).toBe(3)
+    expect(getTodayOffset(nowIndex)).toBe(2 * STEP)
     const after = getBroadcastNow(true, new Date(2026, 11, 28, 5))
     expect(getTimeline(days, after.weekday).map(item => item.label)).toEqual([
       '25:30 · 昨天',
@@ -84,22 +86,29 @@ describe('getTimeline', () => {
 })
 
 describe('getTodayOffset', () => {
-  it('今天没有放送时从明天开始，只有昨天或列表为空时回到起点', () => {
+  it('首屏从最近已播的一条开始，未开播时从第一条开始', () => {
     const list = week()
-    list[6].items = [show(1, '2100')]
-    list[1].items = [show(2, '1200')]
+    list[0].items = [show(1, '1000'), show(2, '1200'), show(3, '1800')]
     const items = getTimeline(getBroadcastDays(list, false), 1)
-    expect(getTodayOffset(items)).toBe(STEP)
-    expect(getTodayOffset(items.slice(0, 1))).toBe(0)
-    expect(getTodayOffset([])).toBe(0)
+    expect(getTodayOffset(getNowIndex(items, '0900'))).toBe(0)
+    expect(getTodayOffset(getNowIndex(items, '1200'))).toBe(STEP)
+    expect(getTodayOffset(getNowIndex(items, '1900'))).toBe(2 * STEP)
+  })
+
+  it('今天没有放送时保留昨天最后一条和明天第一条', () => {
+    const list = week()
+    list[6].items = [show(1, '2100'), show(2, '2200')]
+    list[1].items = [show(3, '1200')]
+    const items = getTimeline(getBroadcastDays(list, false), 1)
+    expect(getTodayOffset(getNowIndex(items, '1200'))).toBe(STEP)
   })
 })
 
 describe('getNowOffset', () => {
-  it('定位至可视宽度的 35%，不足一屏或靠近两端时不越界', () => {
-    expect(INSET + STEP * 8 - getNowOffset(8, 20, 400)).toBe(140)
-    expect(getNowOffset(1, 2, 400)).toBe(0)
-    expect(getNowOffset(0, 20, 400)).toBe(0)
-    expect(getNowOffset(20, 20, 400)).toBe(INSET * 2 + STEP * 20 - 400)
+  it.each([10, 84])('边距为 %i 时定位至可视宽度的 35%，两端不越界', inset => {
+    expect(inset + STEP * 8 - getNowOffset(8, 20, 400, inset)).toBe(140)
+    expect(getNowOffset(1, 2, 400, inset)).toBe(0)
+    expect(getNowOffset(0, 20, 400, inset)).toBe(0)
+    expect(getNowOffset(20, 20, 400, inset)).toBe(inset * 2 + STEP * 20 - 400)
   })
 })

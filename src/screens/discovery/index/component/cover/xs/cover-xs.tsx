@@ -9,7 +9,7 @@ import { Squircle, Text, UserStatus } from '@components'
 import { getCoverSrc } from '@components/cover/utils'
 import { Avatar, Cover, CoverBlur, TouchableScale } from '@_'
 import { _ } from '@stores'
-import { getCoverMedium, stl, x18 } from '@utils'
+import { getCoverMedium, x18 } from '@utils'
 import { memo } from '@utils/decorators'
 import { t } from '@utils/fetch'
 import { useStableFn } from '@utils/hooks'
@@ -22,7 +22,6 @@ const CoverXs = memo(
   ({
     navigation,
     imageWidth = 0,
-    avatarRound = false,
     hiRes = false,
     title = '' as SubjectTypeCn,
     avatar = '',
@@ -36,7 +35,7 @@ const CoverXs = memo(
   }) => {
     const isMusic = title === '音乐'
     const width = imageWidth
-    const height = isMusic ? width : width * 1.38
+    const height = isMusic ? width : Math.floor(width * 1.38)
     const isUseCDN = !x18(subjectId)
     const coverSrc = getCoverMedium(cover)
 
@@ -57,9 +56,9 @@ const CoverXs = memo(
     })
 
     return (
-      <View>
-        <TouchableScale style={styles.item} onPress={handlePress}>
-          <Squircle width={width} height={height} radius={_.radiusSm}>
+      <View style={styles.item}>
+        <TouchableScale accessibilityLabel={name} onPress={handlePress}>
+          <Squircle width={width} height={height} radius={_.radiusMd} exactRadius>
             <Cover src={coverSrc} width={width} height={height} cdn={isUseCDN} hiRes={hiRes} />
             <CoverBlur
               src={cover}
@@ -68,21 +67,10 @@ const CoverXs = memo(
               height={height}
               scrimHeight={SCRIM_HEIGHT}
             />
-            <Text
-              style={stl(styles.desc, avatar && styles.withAvatar)}
-              type='__plain__'
-              size={7}
-              lineHeight={_.r(7)}
-              numberOfLines={2}
-              bold
-              pointerEvents='none'
-            >
-              {name}
-            </Text>
           </Squircle>
         </TouchableScale>
-        {!!avatar && (
-          <View style={styles.fixed}>
+        <View style={styles.info} pointerEvents='box-none'>
+          {!!avatar && (
             <UserStatus userId={userId} mini>
               <Avatar
                 navigation={navigation}
@@ -90,11 +78,23 @@ const CoverXs = memo(
                 src={avatar}
                 userId={userId}
                 name={userName}
-                radius={avatarRound ? AVATAR_SIZE : _.radiusXs}
+                radius={_.radiusXs}
+                exactRadius
               />
             </UserStatus>
-          </View>
-        )}
+          )}
+          <Text
+            style={styles.name}
+            type='__plain__'
+            size={8}
+            numberOfLines={2}
+            bold
+            accessible={false}
+            pointerEvents='none'
+          >
+            {name}
+          </Text>
+        </View>
       </View>
     )
   },

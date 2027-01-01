@@ -4,14 +4,24 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-03-19 17:50:46
  */
+import { useEffect, useState } from 'react'
 import { View } from 'react-native'
-import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated'
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { observer } from 'mobx-react'
 import { Component } from '@components'
 import { memoStyles } from './styles'
 
-import type { Props as OnairProgressProps } from './types'
+import type { ActiveProps, Props as OnairProgressProps } from './types'
 export type { OnairProgressProps }
+
+const Active = observer(({ initial, percent, height }: ActiveProps) => {
+  const progress = useSharedValue(initial)
+  useEffect(() => {
+    progress.value = withTiming(percent, { duration: 120 })
+  }, [percent, progress])
+  const animatedStyle = useAnimatedStyle(() => ({ width: `${progress.value}%` as const }))
+  return <Animated.View style={[memoStyles().progressActive, animatedStyle, { height }]} />
+})
 
 /** 放送进度条 */
 export const OnairProgress = observer(
@@ -24,11 +34,12 @@ export const OnairProgress = observer(
       (Math.floor(current || 0) / Math.floor(total || defaultTotal)) * 100,
       100
     )
-    const animatedStyle = useAnimatedStyle(() => ({
-      width: withTiming(`${totalPercent ? Math.max(totalPercent, 2) : 0}%`, {
-        duration: 120
-      })
-    }))
+    const percent = totalPercent ? Math.max(totalPercent, 2) : 0
+    const [initial] = useState(percent)
+    const [animated, setAnimated] = useState(false)
+    useEffect(() => {
+      if (!animated && percent !== initial) setAnimated(true)
+    }, [animated, initial, percent])
 
     const styles = memoStyles()
 
@@ -51,15 +62,11 @@ export const OnairProgress = observer(
             }
           ]}
         />
-        <Animated.View
-          style={[
-            styles.progressActive,
-            animatedStyle,
-            {
-              height
-            }
-          ]}
-        />
+        {animated || initial !== percent ? (
+          <Active initial={initial} percent={percent} height={height} />
+        ) : (
+          <View style={[styles.progressActive, { width: `${percent}%`, height }]} />
+        )}
       </Component>
     )
   }

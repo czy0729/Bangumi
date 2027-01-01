@@ -13,7 +13,7 @@ import { _, subjectStore, systemStore } from '@stores'
 import { cnjp, getCoverLarge, HTMLDecode, matchCoverUrl } from '@utils'
 import { t } from '@utils/fetch'
 import { useNavigation, useStableFn } from '@utils/hooks'
-import { SCRIM_HEIGHT } from './ds'
+import { COVER_RADIUS, SCRIM_HEIGHT } from './ds'
 import { memoStyles } from './styles'
 
 import type { Props } from './types'
@@ -51,7 +51,7 @@ function CoverLg({ title, src, cn, data }: Props) {
 
   return (
     <TouchableScale style={styles.item} onPress={handlePress}>
-      <Squircle width={width} height={height} radius={systemStore.coverRadius}>
+      <Squircle width={width} height={height} radius={COVER_RADIUS} exactRadius>
         <Cover
           src={coverSrc}
           size={width}
@@ -67,7 +67,7 @@ function CoverLg({ title, src, cn, data }: Props) {
           scrimHeight={SCRIM_HEIGHT}
         />
         <View style={styles.desc} pointerEvents='none'>
-          <Text type={_.select('plain', 'desc')} bold>
+          <Text type='__plain__' size={13} numberOfLines={1} bold>
             {data.info}
           </Text>
           <View style={_.mt.sm}>

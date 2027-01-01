@@ -21,14 +21,10 @@ import CoverToday from '../cover/today'
 import { COMPONENT_MAIN, DEFAULT_PROPS } from './ds'
 import { useTimeline } from './hooks'
 import { TIME_SIZE } from './styles'
-import { INSET, STEP } from './utils'
+import { STEP } from './utils'
 
 import type { ListRenderItemInfo, ScrollViewProps } from 'react-native'
 import type { TimelineItem } from './utils'
-
-function getItemLayout(_: ArrayLike<TimelineItem>, index: number) {
-  return { index, length: STEP, offset: INSET + index * STEP }
-}
 
 function keyExtractor(item: TimelineItem) {
   return String(item.data.id)
@@ -43,6 +39,15 @@ function TimelineList({
 }) {
   const { items, nowIndex, list, width, offset, onScroll, onScrollBeginDrag } = timeline
   const [contentOffset] = useState<ScrollViewProps['contentOffset']>(() => ({ x: offset, y: 0 }))
+  const inset = styles.content.paddingHorizontal
+  const getItemLayout = useCallback(
+    (_: ArrayLike<TimelineItem>, index: number) => ({
+      index,
+      length: STEP,
+      offset: inset + index * STEP
+    }),
+    [inset]
+  )
   const renderScrollComponent = useCallback(
     (props: ScrollViewProps) => <ScrollViewHorizontal {...props} onMore={onMore} />,
     [onMore]
@@ -57,15 +62,15 @@ function TimelineList({
       const time = prev?.day !== item.day ? item.label : start ? formatTime(item.time) : ' '
       return (
         <View style={styles.item}>
-          <Text style={styles.time} size={TIME_SIZE} numberOfLines={1}>
-            {time}
-          </Text>
+          <CoverToday data={item.data} label={item.label} past={past} />
           <View style={stl(styles.line, start && styles.lineStart, end && styles.lineEnd)} />
           {index === nowIndex && <View style={stl(styles.now, styles.before)} />}
           {index === items.length - 1 && nowIndex === items.length && (
             <View style={stl(styles.now, styles.after)} />
           )}
-          <CoverToday data={item.data} label={item.label} past={past} />
+          <Text style={styles.time} size={TIME_SIZE} numberOfLines={1}>
+            {time}
+          </Text>
         </View>
       )
     },
@@ -81,7 +86,7 @@ function TimelineList({
       renderItem={renderItem}
       keyExtractor={keyExtractor}
       getItemLayout={getItemLayout}
-      initialScrollIndex={Math.max(0, Math.floor((contentOffset.x - INSET) / STEP))}
+      initialScrollIndex={Math.max(0, Math.floor((contentOffset.x - inset) / STEP))}
       contentOffset={contentOffset}
       initialNumToRender={Math.ceil(width / STEP) + 2}
       windowSize={5}

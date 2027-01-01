@@ -5,7 +5,7 @@
  * @Last Modified time: 2026-03-21 21:22:05
  */
 import { observer } from 'mobx-react'
-import { Flex, Iconfont, Text, Touchable } from '@components'
+import { Iconfont, Touchable } from '@components'
 import { SectionTitle as SectionTitleComp } from '@_'
 import { _ } from '@stores'
 import { t } from '@utils/fetch'
@@ -35,11 +35,8 @@ function SectionTitle({ title, type }: Props) {
     <SectionTitleComp
       style={styles.section}
       right={
-        <Touchable style={styles.touch} onPress={handlePress}>
-          <Flex>
-            <Text>　　</Text>
-            <Iconfont name='md-navigate-next' color={_.colorTitle} />
-          </Flex>
+        <Touchable style={styles.touch} accessibilityLabel={`${title}频道`} onPress={handlePress}>
+          <Iconfont name='md-navigate-next' size={22} color={_.colorIcon} />
         </Touchable>
       }
     >

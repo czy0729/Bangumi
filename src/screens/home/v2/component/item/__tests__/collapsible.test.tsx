@@ -63,6 +63,7 @@ describe('Collapsible', () => {
   it('首次测高后箭头与高度同步，收起和反向展开复用章节', () => {
     const root = render(false)
     expect(root.findAllByType('Eps')).toHaveLength(0)
+    expect(root.findAllByType('AnimatedView')).toHaveLength(0)
     render(true)
     const eps = root.findByType('Eps')
     expect(eps.props.progressive).toBe(true)

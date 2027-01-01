@@ -8,19 +8,16 @@ import { _ } from '@stores'
 
 export const memoStyles = _.memoStyles(() => ({
   wrap: {
-    width: Math.floor((_.windowSm.width - 2 * _.windSm) * 0.249),
-    height: Math.floor((_.windowSm.width - 2 * _.windSm) * 0.249),
+    width: (_.windowSm.width - 2 * _.windSm) / 4,
+    aspectRatio: 1,
     paddingVertical: _.sm + 4
   },
   wrapSm: {
-    width: Math.floor((_.windowSm.width - 2 * _.windSm) * 0.198),
+    width: (_.windowSm.width - 2 * _.windSm) / 5,
     paddingVertical: _.sm + 4
   },
   item: {
-    width: (_.windowSm.width - 2 * _.windSm) / 4
-  },
-  itemSm: {
-    width: (_.windowSm.width - 2 * _.windSm) / 5
+    width: '100%'
   },
   split: {
     width: 3,

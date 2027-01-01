@@ -4,7 +4,9 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-08-22 09:00:00
  */
+import { systemStore } from '@stores'
 import { rc } from '@utils/dev'
+import { MODEL_SETTING_HOME_ANIME_INFO_INLINE } from '@constants'
 import { COMPONENT as PARENT } from '../ds'
 
 import type { Subject, SubjectId } from '@types'
@@ -26,6 +28,15 @@ export const ITEM_HEIGHT_COMPACT = 114
 
 /** 条目追加高度（番剧信息底部内联时） */
 export const ITEM_HEIGHT_INFO_INLINE = 30
+
+export function getItemHeight(includeInfo: boolean = false) {
+  const height = systemStore.setting.homeListCompact ? ITEM_HEIGHT_COMPACT : ITEM_HEIGHT
+  if (!includeInfo) return height
+
+  const bottom =
+    MODEL_SETTING_HOME_ANIME_INFO_INLINE.getValue('底部') === systemStore.setting.homeAnimeInfoInline
+  return bottom ? height + ITEM_HEIGHT_INFO_INLINE : height
+}
 
 export const DEFAULT_PROPS = {
   index: 0 as number,

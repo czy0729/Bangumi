@@ -6,18 +6,16 @@
  *
  * Android 和 Web 图片引擎事件适配
  */
+import { Animated } from 'react-native'
 import { act, render } from '@testing-library/react-native'
 import Android from '../engine/index.android'
 import Web from '../engine/index.web'
 
 jest.mock('react-native-fast-image', () => 'FastImage')
-jest.mock('react-native-reanimated', () => ({
-  __esModule: true,
-  default: { View: 'View' },
-  useSharedValue: value => ({ value }),
-  useAnimatedStyle: getter => getter(),
-  Easing: { linear: value => value },
-  withTiming: value => value
+jest.mock('react-native', () => ({
+  ...jest.requireActual('react-native'),
+  Animated: { View: 'View', Value: jest.fn(), timing: jest.fn(() => ({ start: jest.fn() })) },
+  Easing: { linear: value => value }
 }))
 jest.mock('@stores', () => ({ _: { flatten: style => style } }))
 jest.mock('@utils', () => ({
@@ -57,6 +55,12 @@ describe('Engine', () => {
     expect(onProgress).toHaveBeenLastCalledWith({ loaded: 0, total: 0 })
     const event = { nativeEvent: { width: 900, height: 600 } }
     image.onLoad(event)
+    image.onLoad(event)
+    expect(Animated.timing).toHaveBeenCalledTimes(1)
+    expect(Animated.timing).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ duration: 180, useNativeDriver: true, isInteraction: false })
+    )
     expect(shared.onLoad).toHaveBeenCalledWith(event)
     view.rerender(<Android {...shared} fade={false} props={{ resizeMode: 'contain' }} />)
     const updated = view.UNSAFE_getByProps({ fadeDuration: 0 })

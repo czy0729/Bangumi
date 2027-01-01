@@ -6,6 +6,8 @@
  */
 export const styles = {
   gradient: {
-    flex: 1
+    flex: 1,
+    width: '60%',
+    alignSelf: 'center'
   }
-}
+} as const

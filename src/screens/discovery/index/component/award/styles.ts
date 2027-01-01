@@ -6,6 +6,8 @@
  */
 import { _ } from '@stores'
 
+export const BANNER_RADIUS = 20
+
 export const memoStyles = _.memoStyles(() => ({
   container: {
     paddingVertical: _.md,

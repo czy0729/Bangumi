@@ -10,7 +10,12 @@ import { AccessibilityInfo, Animated, AppState } from 'react-native'
 import { act, renderHook } from '@testing-library/react-native'
 import { SceneActiveContext } from '@utils/context'
 import useNavigation from '@utils/hooks/useNavigation'
+import { useSkeletonScroll } from '../hooks'
 import { useShimmerAnimation } from '../shimmer/hooks'
+
+import type { ScrollEvent } from '@types'
+
+jest.mock('@utils/throttle', () => jest.requireActual('@utils/throttle/timer'))
 
 jest.mock('@utils/hooks/useNavigation', () => jest.fn())
 jest.mock('react-native', () => ({
@@ -50,6 +55,36 @@ beforeEach(() => {
   jest.clearAllMocks()
   query.mockReset().mockResolvedValue(false)
   ;(useNavigation as jest.Mock).mockReset().mockReturnValue(createPage())
+})
+
+describe('useSkeletonScroll', () => {
+  it('只暂停快速滚动的列表，连续滚动延后恢复且透传原事件', () => {
+    jest.useFakeTimers()
+    try {
+      const onScroll = jest.fn()
+      const { result } = renderHook(() => useSkeletonScroll(onScroll))
+      const other = renderHook(() => useSkeletonScroll())
+      const scroll = (timeStamp: number, y: number) => {
+        const event = { timeStamp, nativeEvent: { contentOffset: { y } } } as ScrollEvent
+        act(() => result.current.handleScroll(event))
+        expect(onScroll).toHaveBeenLastCalledWith(event)
+      }
+      scroll(10, 0)
+      scroll(26, 4)
+      expect(result.current.motion.paused).toBe(false)
+      scroll(42, 40)
+      expect(result.current.motion.paused).toBe(true)
+      expect(other.result.current.motion.paused).toBe(false)
+      act(() => jest.advanceTimersByTime(100))
+      scroll(142, -80)
+      act(() => jest.advanceTimersByTime(159))
+      expect(result.current.motion.paused).toBe(true)
+      act(() => jest.advanceTimersByTime(1))
+      expect(result.current.motion.paused).toBe(false)
+    } finally {
+      jest.useRealTimers()
+    }
+  })
 })
 
 describe('useShimmerAnimation', () => {

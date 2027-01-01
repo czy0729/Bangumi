@@ -99,6 +99,24 @@ describe('getRoundness', () => {
 })
 
 describe('getSquircleShape', () => {
+  it('精确半径不按档位缩放，内外圆角按相同内距对齐', () => {
+    const card = getSquircleShape({ width: 89, height: 122, radius: 12, exactRadius: true })
+    const avatar = getSquircleShape({ width: 20, height: 20, radius: 6, exactRadius: true })
+    expect(card.radius).toBe(12)
+    expect(avatar.radius).toBe(card.radius - 6)
+    expect(card.roundness).toBe(avatar.roundness)
+  })
+
+  it('精确半径不超过短边的一半，圆形保留原圆润度', () => {
+    const banner = getSquircleShape({ width: 100, height: 30, radius: 24, exactRadius: true })
+    expect(banner.radius).toBe(15)
+    expect(getSquircleShape({ width: 20, height: 20, radius: 20, exactRadius: true })).toEqual({
+      size: 20,
+      radius: 10,
+      roundness: ROUND_ROUNDNESS
+    })
+  })
+
   it('尺寸取宽高里有效的一个, 圆角与圆润度与单独调用一致', () => {
     expect(getSquircleShape({ width: 100, height: 50, radius: 14 })).toEqual({
       size: 100,

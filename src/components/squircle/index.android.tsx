@@ -28,7 +28,7 @@ export type { SquircleProps }
  *    避免和卡片内部色场的遮罩形成嵌套
  * */
 export const Squircle = observer(
-  ({ style, width = 0, height = 0, radius, children }: SquircleProps) => {
+  ({ style, width = 0, height = 0, radius, exactRadius, children }: SquircleProps) => {
     if (!radius || (!width && !height)) {
       return (
         <Component style={style} id='component-squircle'>
@@ -45,7 +45,12 @@ export const Squircle = observer(
       )
     }
 
-    const { radius: squircleRadius, roundness } = getSquircleShape({ width, height, radius })
+    const { radius: squircleRadius, roundness } = getSquircleShape({
+      width,
+      height,
+      radius,
+      exactRadius
+    })
 
     if (NativeSquircle) {
       /**

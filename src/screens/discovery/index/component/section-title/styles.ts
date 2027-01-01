@@ -8,12 +8,14 @@ import { _ } from '@stores'
 
 export const memoStyles = _.memoStyles(() => ({
   section: {
-    marginTop: 24,
+    marginTop: _.lg,
     marginHorizontal: _.windSm
   },
   touch: {
-    paddingVertical: _.xs,
-    paddingLeft: _.md,
+    minWidth: 48,
+    minHeight: 32,
+    alignItems: 'flex-end',
+    justifyContent: 'center',
     borderRadius: _.radiusSm,
     overflow: 'hidden'
   }

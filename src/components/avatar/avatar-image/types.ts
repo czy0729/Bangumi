@@ -13,6 +13,7 @@ export type Props = Pick<
   | 'priority'
   | 'skeleton'
   | 'skeletonType'
+  | 'exactRadius'
   | 'borderWidth'
   | 'placeholder'
   | 'errorToHide'

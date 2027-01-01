@@ -5,6 +5,7 @@
  * @Last Modified time: 2026-07-16 22:23:07
  */
 import { _ } from '@stores'
+import { BANNER_RADIUS } from '../styles'
 
 const height = _.device(128, 164)
 const width = _.device(128, 164) * 2 + 16
@@ -20,7 +21,7 @@ export const styles = _.create({
     backgroundColor: 'transparent',
     borderWidth: 2,
     borderColor: '#743c45',
-    borderRadius: _.radiusMd,
+    borderRadius: BANNER_RADIUS,
     overflow: 'hidden',
     shadowColor: '#000',
     shadowOpacity: 0.4,
@@ -38,11 +39,11 @@ export const styles = _.create({
     position: 'absolute',
     top: 0,
     left: 0,
-    width,
-    height,
+    right: 0,
+    bottom: 0,
     borderWidth: 1,
     borderColor: '#743c45',
-    borderRadius: _.radiusMd
+    borderRadius: BANNER_RADIUS - 2
   },
   titlebar: {
     justifyContent: 'center',

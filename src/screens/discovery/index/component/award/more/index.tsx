@@ -6,9 +6,10 @@
  */
 import { observer } from 'mobx-react'
 import { Flex, Squircle, Text, Touchable } from '@components'
-import { _, systemStore } from '@stores'
+import { _ } from '@stores'
 import { t } from '@utils/fetch'
 import { useNavigation, useStableFn } from '@utils/hooks'
+import { BANNER_RADIUS } from '../styles'
 import { memoStyles } from './styles'
 
 function More() {
@@ -28,7 +29,7 @@ function More() {
 
   return (
     <Touchable style={_.container.touch} animate onPress={handlePress}>
-      <Squircle width={width} height={height} radius={systemStore.coverRadius}>
+      <Squircle width={width} height={height} radius={BANNER_RADIUS} exactRadius>
         <Flex style={styles.more} justify='center' direction='column'>
           <Text type='__plain__' size={18} bold>
             更多

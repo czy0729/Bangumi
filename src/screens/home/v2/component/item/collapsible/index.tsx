@@ -15,13 +15,21 @@ import Eps from '../eps'
 
 import type { LayoutChangeEvent } from 'react-native'
 import type { Ctx } from '../../../types'
-import type { Props } from './types'
+import type { PanelProps, Props } from './types'
 
-function Collapsible({ subjectId, isFirst }: Props) {
+function Collapsible(props: Props) {
   const { $ } = useStore<Ctx>()
-  const expanded = $.isItemExpanded(subjectId)
+  const expanded = $.isItemExpanded(props.subjectId)
   const progress = useContext(ExpandProgress)
   const [initiallyExpanded] = useState(expanded)
+  if (!progress) return null
+
+  return (
+    <Panel {...props} expanded={expanded} initiallyExpanded={initiallyExpanded} progress={progress} />
+  )
+}
+
+function Panel({ subjectId, isFirst, expanded, initiallyExpanded, progress }: PanelProps) {
   const [height, setHeight] = useState<number>()
   const measured = height !== undefined
 

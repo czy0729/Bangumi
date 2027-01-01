@@ -8,7 +8,7 @@ import { computedLineHeight } from '@components/text'
 import { _ } from '@stores'
 import { colorSub } from '@styles'
 import { COVER_HEIGHT, COVER_WIDTH } from '../cover/today/ds'
-import { INSET, STEP } from './utils'
+import { STEP } from './utils'
 
 export const TIME_SIZE = 11
 const LINE_HEIGHT = 3
@@ -16,7 +16,7 @@ const LINE_GAP = 6
 const BUTTON_HEIGHT = 44
 
 export const memoStyles = _.memoStyles(() => {
-  const paddingTop = _.md + 4
+  const paddingTop = _.md
   const fontSize = TIME_SIZE + _.fontSizeAdjust + _.device(0, _.padIncrease)
   const lineHeight = computedLineHeight(TIME_SIZE)
   const leading = Math.max(0, lineHeight - fontSize)
@@ -26,12 +26,11 @@ export const memoStyles = _.memoStyles(() => {
 
   return {
     container: {
-      minHeight: COVER_HEIGHT + trackHeight + lineHeight + paddingTop + _.xs,
-      paddingTop,
-      paddingBottom: _.xs
+      minHeight: COVER_HEIGHT + trackHeight + lineHeight + paddingTop,
+      paddingTop
     },
     content: {
-      paddingHorizontal: INSET
+      paddingHorizontal: _.windSm - (STEP - COVER_WIDTH) / 2
     },
     item: {
       width: STEP,
@@ -43,17 +42,17 @@ export const memoStyles = _.memoStyles(() => {
     line: {
       alignSelf: 'stretch',
       height: LINE_HEIGHT,
-      marginTop,
-      marginBottom: LINE_GAP,
+      marginTop: LINE_GAP,
+      marginBottom: marginTop,
       backgroundColor: trackColor
     },
     now: {
       position: 'absolute',
-      top: lineHeight + marginTop + LINE_HEIGHT / 2 - 4,
+      top: COVER_HEIGHT + LINE_GAP + LINE_HEIGHT / 2 - 4,
       width: 8,
       height: 8,
       borderRadius: 4,
-      backgroundColor: trackColor
+      backgroundColor: _.colorIcon
     },
     before: {
       left: -4
@@ -73,7 +72,7 @@ export const memoStyles = _.memoStyles(() => {
     },
     floating: {
       position: 'absolute',
-      bottom: _.xs + (COVER_HEIGHT - BUTTON_HEIGHT) / 2
+      top: paddingTop + (COVER_HEIGHT - BUTTON_HEIGHT) / 2
     },
     button: {
       minWidth: 52,

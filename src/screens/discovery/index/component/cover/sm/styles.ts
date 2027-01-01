@@ -11,7 +11,7 @@ export const memoStyles = _.memoStyles(() => {
 
   return {
     item: {
-      marginRight: _._wind + 2
+      marginRight: _.md
     },
     cover: {
       width,
@@ -20,9 +20,9 @@ export const memoStyles = _.memoStyles(() => {
     desc: {
       position: 'absolute',
       zIndex: 4,
-      right: _._wind - 4,
-      bottom: 10,
-      left: _._wind - 4,
+      right: _.sm,
+      bottom: _.sm,
+      left: _.sm,
       opacity: 0.92
     }
   }

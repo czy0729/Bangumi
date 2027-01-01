@@ -42,7 +42,7 @@ function CoverToday({ data, label, past }: Props) {
 
   return (
     <TouchableScale accessibilityLabel={`${label} ${title}`} onPress={handlePress}>
-      <Squircle width={COVER_WIDTH} height={COVER_HEIGHT} radius={systemStore.coverRadius}>
+      <Squircle width={COVER_WIDTH} height={COVER_HEIGHT} radius={_.radiusMd} exactRadius>
         <View style={past ? styles.past : undefined}>
           <Cover
             src={coverSrc}
@@ -63,11 +63,11 @@ function CoverToday({ data, label, past }: Props) {
           <Katakana.Provider
             firstLineStyle={_.mt.sm}
             type='__plain__'
-            size={10}
+            size={11}
             numberOfLines={2}
             bold
           >
-            <Katakana type='__plain__' size={10} numberOfLines={2} bold>
+            <Katakana type='__plain__' size={11} numberOfLines={2} bold>
               {title}
             </Katakana>
           </Katakana.Provider>

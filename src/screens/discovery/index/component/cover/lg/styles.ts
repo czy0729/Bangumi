@@ -18,9 +18,9 @@ export const memoStyles = _.memoStyles(() => ({
   desc: {
     position: 'absolute',
     zIndex: 4,
-    right: _._wind - 2,
-    bottom: 14,
-    left: _._wind - 2,
+    right: _.md,
+    bottom: _.md,
+    left: _.md,
     opacity: 0.92
   }
 }))
