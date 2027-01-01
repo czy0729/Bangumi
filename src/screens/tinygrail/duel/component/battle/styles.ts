@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-20 15:30:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-27
+ * @Last Modified time: 2027-01-01 07:49:00
  *
  * 对战与回放样式
  */
@@ -17,47 +17,52 @@ import {
   RADIUS,
   SPACE
 } from '@tinygrail/ui'
+import { duelLayout } from '../../styles'
 
 export const memoStyles = _.memoStyles(() => {
-  const { section } = pageStyles()
+  const section = { ...pageStyles().section, maxWidth: 480 }
   const card = _.select(...COLOR_CARD)
   const accent = _.colorTinygrailPrimary
-  const vsWidth = 48
-  const available = _.window.width - 2 * SPACE.page - vsWidth
-  const width = Math.floor(Math.min(available / 2, _.window.height * 0.16, 144))
-  const height = Math.ceil((width * 4) / 3)
+  const { poster, versus } = duelLayout(true)
   return {
     hud: {
       ...section,
       ...flexStyle({ align: 'start', justify: 'center' }),
-      paddingBottom: SPACE.row,
-      backgroundColor: card
+      paddingTop: SPACE.row
     },
-    side: { width },
-    poster: { width, height },
-    shade: { position: 'absolute', bottom: 0, left: 0, right: 0, height: 48 },
-    owner: {
+    side: { flex: 1, minWidth: 0 },
+    poster: { ...poster, alignSelf: 'center' },
+    dim: {
       position: 'absolute',
-      bottom: SPACE.row,
-      left: SPACE.inline,
-      right: SPACE.inline,
-      color: COVER_SHADE_TEXT
+      top: 0,
+      bottom: 0,
+      left: 0,
+      right: 0,
+      zIndex: 99,
+      backgroundColor: '#101625'
     },
+    shade: { position: 'absolute', zIndex: 100, bottom: 0, left: 0, right: 0, height: 48 },
+    owner: {
+      ...flexStyle(),
+      position: 'absolute',
+      zIndex: 101,
+      bottom: SPACE.row,
+      left: SPACE.row,
+      right: SPACE.row,
+      gap: SPACE.inline
+    },
+    ownerName: { color: COVER_SHADE_TEXT, flex: 1 },
     name: { marginTop: SPACE.inline },
     bar: { marginTop: SPACE.inline },
     mirror: { transform: [{ scaleX: -1 }] },
     hp: { marginTop: SPACE.inline, fontVariant: ['tabular-nums'] },
-    vs: {
-      width: vsWidth,
-      marginTop: height / 2 - 12,
-      transform: [{ skewX: '-12deg' }]
-    },
-    content: { ...section, flexGrow: 1, paddingBottom: _.bottom },
-    title: { paddingTop: SPACE.inline, paddingBottom: SPACE.row },
+    versus,
+    vs: { transform: [{ skewX: '-12deg' }] },
+    content: { ...section, flexGrow: 1, paddingTop: SPACE.row, paddingBottom: SPACE.block },
+    title: { paddingBottom: SPACE.inline },
     center: {
       ...flexStyle({ direction: 'column', justify: 'center', align: 'stretch' }),
-      flexGrow: 1,
-      paddingBottom: 64
+      flexGrow: 1
     },
     track: { gap: SPACE.row, marginTop: SPACE.row },
     pip: {
@@ -78,7 +83,12 @@ export const memoStyles = _.memoStyles(() => {
     lineup: { ...flexStyle({ justify: 'center' }), gap: SPACE.inline, marginVertical: SPACE.wide },
     move: { ...flexStyle({ direction: 'column' }), gap: SPACE.row, width: 48 },
     caption: { lineHeight: 19, marginTop: SPACE.inline },
-    history: { ...flexStyle({ justify: 'center' }), gap: SPACE.micro, minHeight: CONTROL.touch },
+    history: {
+      ...flexStyle({ justify: 'center' }),
+      gap: SPACE.micro,
+      minHeight: CONTROL.touch,
+      marginTop: SPACE.block
+    },
     dock: {
       backgroundColor: card,
       borderTopWidth: _.hairlineWidth,
@@ -87,19 +97,10 @@ export const memoStyles = _.memoStyles(() => {
     buttons: {
       ...section,
       ...flexStyle({ align: 'stretch' }),
-      maxWidth: 480,
-      paddingVertical: SPACE.block,
+      paddingVertical: SPACE.row,
       gap: SPACE.row
     },
     previous: { ...flexStyle({ justify: 'center' }), flex: 1, borderRadius: RADIUS.md },
-    next: { flex: 2 },
-    skip: {
-      ...flexStyle({ justify: 'center' }),
-      flex: 2,
-      minHeight: CONTROL.field,
-      borderRadius: RADIUS.md,
-      borderColor: _.select(...COLOR_LINE),
-      borderWidth: 1
-    }
+    next: { flex: 2 }
   }
 })

@@ -349,6 +349,7 @@ function Detail() {
             sections={navSections}
             current={rulesMode ? DETAIL_TABS[1] : DETAIL_TABS[0]}
             onSelect={handleNavSelect}
+            close
             onBack={handleBack}
           />
         </View>

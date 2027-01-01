@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-20 01:40:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 16:20:00
+ * @Last Modified time: 2027-01-01 07:49:00
  *
  * 对战大厅
  */
@@ -45,34 +45,41 @@ function Lobby({ duel, onPick, onOpen, onArchive }: Props) {
           <Fighter fighter={hero} onPress={heroes.length ? onPick : undefined} />
           <View style={styles.versus}>
             <View style={styles.slash} />
-            <Text style={styles.vs} type='tinygrailPlain' size={30} bold>
+            <Text
+              style={styles.vs}
+              type='tinygrailPlain'
+              size={22}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              bold
+            >
               VS
             </Text>
           </View>
           <Fighter />
         </View>
         <View style={styles.match}>
-          <Text type='tinygrailPlain' size={17} bold align='center'>
+          <Text type='tinygrailPlain' size={17} lineHeight={22} bold align='center'>
             刮刮乐对战
           </Text>
-          <Text style={styles.price} type='tinygrailText' size={13} align='center'>
-            ₵1,000 / 局　·　今日剩余 {lobby.remaining} 次
+          <Text style={styles.price} type='tinygrailText' size={13} lineHeight={20} align='center'>
+            ₵1,000 / 局 · 今日剩余 {lobby.remaining} 次
           </Text>
           {paidReason ? (
-            <View style={styles.disabled}>
-              <Text type='tinygrailText' size={14} align='center'>
+            <View style={styles.action}>
+              <Text type='tinygrailText' size={14} lineHeight={20} align='center'>
                 {paidReason}
               </Text>
             </View>
           ) : (
-            <GrailSubmit title='开始匹配' showIcon={false} onPress={handleMatch} />
+            <GrailSubmit title='开始匹配' tone='green' showIcon={false} onPress={handleMatch} />
           )}
           {!unavailable && (
-            <Touchable style={styles.practice} onPress={() => startMode(true)}>
-              <Text type='tinygrailPlain' size={14} bold>
+            <Touchable style={styles.action} onPress={() => startMode(true)}>
+              <Text type='tinygrailPlain' size={14} lineHeight={20} bold>
                 免费练习
               </Text>
-              <Text type='tinygrailText' size={11}>
+              <Text type='tinygrailText' size={11} lineHeight={20}>
                 不扣次数 · 无奖励
               </Text>
             </Touchable>

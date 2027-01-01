@@ -11,8 +11,20 @@ import { flexStyle } from '@components'
 import { COLOR_SECONDARY, FRAME_RADIUS, SPACE } from '../theme'
 
 const SHADE_HEIGHT = 48
+const EXTEND = SPACE.block / 2
 
 export const memoStyles = _.memoStyles(() => ({
+  selection: {
+    position: 'absolute',
+    top: -EXTEND,
+    left: -EXTEND,
+    right: -EXTEND,
+    bottom: -EXTEND,
+    borderWidth: 1,
+    borderRadius: FRAME_RADIUS + EXTEND
+  },
+  bid: { backgroundColor: _.colorDepthBid, borderColor: _.colorBid },
+  ask: { backgroundColor: _.colorDepthAsk, borderColor: _.colorAsk },
   cover: {
     borderRadius: FRAME_RADIUS,
     overflow: 'hidden'

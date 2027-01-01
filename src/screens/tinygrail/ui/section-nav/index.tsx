@@ -27,6 +27,7 @@ function ScrollNavComponent<T extends string>({
   dividerBefore,
   maxWidth = 600,
   labelSize,
+  backgroundColor,
   onSelect
 }: SectionNavProps<T>) {
   const styles = memoStyles()
@@ -37,7 +38,7 @@ function ScrollNavComponent<T extends string>({
       ref={scroll}
       horizontal
       showsHorizontalScrollIndicator={false}
-      style={stl(styles.navScroll, { maxWidth })}
+      style={stl(styles.navScroll, { maxWidth, backgroundColor })}
       contentContainerStyle={styles.navRow}
       onLayout={onViewportLayout}
     >
@@ -117,11 +118,19 @@ function EqualNavComponent<T extends string>({
 
 const EqualNav = observer(EqualNavComponent) as typeof EqualNavComponent
 
-function GrailSectionNav<T extends string>({ mode = 'scroll', ...props }: SectionNavProps<T>) {
+function GrailSectionNav<T extends string>({
+  mode = 'scroll',
+  backgroundColor,
+  ...props
+}: SectionNavProps<T>) {
   const styles = memoStyles()
   return (
-    <View style={styles.topNav}>
-      {mode === 'equal' ? <EqualNav {...props} /> : <ScrollNav {...props} />}
+    <View style={stl(styles.topNav, backgroundColor && { backgroundColor })}>
+      {mode === 'equal' ? (
+        <EqualNav backgroundColor={backgroundColor} {...props} />
+      ) : (
+        <ScrollNav backgroundColor={backgroundColor} {...props} />
+      )}
     </View>
   )
 }

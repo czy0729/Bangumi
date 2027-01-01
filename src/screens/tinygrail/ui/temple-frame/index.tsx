@@ -10,13 +10,14 @@ import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { LinearGradient, Text } from '@components'
 import { stl } from '@utils'
+import { FRAME } from '../theme'
 import { METALS, REFINE_TEXT, REFINE_TEXT_COMPACT } from './ds'
 import { TONE_METALS, frameGradient } from './utils'
 import { memoStyles } from './styles'
 
 import type { FrameProps } from './types'
 
-function TempleFrame({ level, refine, tone, compact, children }: FrameProps) {
+function TempleFrame({ level, refine, tone, compact, radius, children }: FrameProps) {
   const styles = memoStyles()
   const refineText = compact ? REFINE_TEXT_COMPACT : REFINE_TEXT
   const platinum = refine >= 25
@@ -32,13 +33,15 @@ function TempleFrame({ level, refine, tone, compact, children }: FrameProps) {
   const { edge, enamel, ink } = metal
   return (
     <LinearGradient
-      style={styles.frame}
+      style={stl(styles.frame, radius !== undefined && { borderRadius: radius })}
       colors={frameGradient(metal)}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       hue={false}
     >
-      <View style={styles.inset}>
+      <View
+        style={stl(styles.inset, radius !== undefined && { borderRadius: Math.max(0, radius - FRAME) })}
+      >
         {children}
         {!!refine &&
           (platinum ? (

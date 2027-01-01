@@ -2,13 +2,11 @@
  * @Author: czy0729
  * @Date: 2026-12-20 16:20:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 16:20:00
+ * @Last Modified time: 2027-01-01 08:02:00
  *
  * 战绩与胜率榜常量
  */
 import { DUEL_RANKING_DAYS, DUEL_RANKING_MIN_GAMES, DUEL_RANKING_MODES } from '../../utils'
-
-import type { DuelResult } from '../../types'
 
 /** 档案标签 */
 export const TABS = ['temple', 'player', 'history', 'hero'] as const
@@ -20,13 +18,8 @@ export const TAB_LABELS = {
   hero: '主将榜'
 } as const
 
-/** 对局结果文案 */
-export const RESULTS: Record<DuelResult, string> = {
-  win: '胜利',
-  lose: '惜败',
-  draw: '平局',
-  '': '结束'
-}
+/** 档案标签路由 */
+export const ROUTES = TABS.map(key => ({ key, title: TAB_LABELS[key] }))
 
 /** 全服排行规则 */
 export const RANKING_RULES = `全服满 ${DUEL_RANKING_MIN_GAMES} 场上榜。保底匹配及电脑防守计榜，每日最多计 3 场免费随机练习，主动挑战不计榜。`

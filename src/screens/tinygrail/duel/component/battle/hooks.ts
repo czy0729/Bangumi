@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-20 15:30:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-27
+ * @Last Modified time: 2027-01-01 08:02:00
  *
  * 实时对战与逐回合回放
  */
@@ -71,7 +71,7 @@ export function useBattle({ duel, record, onClose }: BattleProps) {
     }
   })
 
-  function getHp(side: number) {
+  function readHp(side: number) {
     const fighter = side ? source.enemy : source.hero
     const player = round?.players[side]
     const max = player?.max || fighter.max
@@ -81,9 +81,23 @@ export function useBattle({ duel, record, onClose }: BattleProps) {
       : previous && previous.attempt === round?.attempt
       ? previous.players[side]?.hp ?? max
       : max
+    return { before, after, max }
+  }
+
+  const hero = readHp(0)
+  const enemy = readHp(1)
+  const beforeGap = hero.before - enemy.before
+  const afterGap = hero.after - enemy.after
+  const gap = round && hero.max && enemy.max ? (reveal.landed ? afterGap : beforeGap) : 0
+  const reversed = reveal.revealing && reveal.landed && beforeGap * gap < 0
+
+  function getHp(side: number) {
+    const { before, after, max } = side ? enemy : hero
     return {
       hp: reveal.landed ? after : before,
       max,
+      lead: side ? -gap : gap,
+      reversed,
       delta: after - before,
       progress: reveal.progress,
       impact: reveal.impact
@@ -117,9 +131,6 @@ function useReveal(round: DuelRoundData | undefined, replay: boolean) {
   const { lanes, impact, end } = getTiming(round)
   const pending = !!round && round !== settled
   const revealing = pending && active && lanes > 0 && !isAnimationDisabled()
-  const skip = useStableFn(() => {
-    if (revealing) setSettled(round)
-  })
 
   useEffect(() => {
     if (!pending) return
@@ -162,7 +173,6 @@ function useReveal(round: DuelRoundData | undefined, replay: boolean) {
     progress: revealing ? clock : undefined,
     revealing,
     landed: !revealing || hit === clock,
-    impact,
-    skip
+    impact
   }
 }

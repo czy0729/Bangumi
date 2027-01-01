@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-27
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-27
+ * @Last Modified time: 2027-01-01 08:02:00
  *
  * 圣殿对战揭晓与操作边界
  */
@@ -104,36 +104,54 @@ it('旧回合静态恢复，下一次交锋后才更新 HP 和震动', () => {
   expect(result.current.disabled).toBe(false)
 })
 
-it('跳过只揭晓本回合，不领奖也不响应过期回调', () => {
+it('回放按剩余 HP 判断领先，交锋后才显示反超，平血清除领先', () => {
+  const first = turn(1, 95)
+  first.players[0].max = 120
+  const { result } = setup([first, turn(2, 80), turn(3, 90)], true)
+  act(() => mockFrames[0]({ finished: true }))
+  act(() => mockFrames[1]({ finished: true }))
+  expect(result.current.getHp(0)).toMatchObject({ lead: 5, reversed: false })
+  act(() => result.current.move(1))
+  expect(result.current.getHp(1)).toMatchObject({ lead: -5, reversed: false })
+  act(() => mockFrames[2]({ finished: true }))
+  expect(result.current.getHp(1)).toMatchObject({ lead: 10, reversed: true })
+  expect(result.current.getHp(0).lead).toBe(-10)
+  act(() => mockFrames[3]({ finished: true }))
+  expect(result.current.getHp(1)).toMatchObject({ lead: 10, reversed: false })
+  act(() => result.current.move(1))
+  act(() => mockFrames[4]({ finished: true }))
+  expect(result.current.getHp(0)).toMatchObject({ lead: 0, reversed: false })
+})
+
+it('揭晓期间不领奖也不响应过期回调', () => {
   const { result, rerender, props, duel } = setup()
   rerender({ ...props, duel: { ...duel, status: 'pending', rounds: [turn(2, 85)] } })
   act(() => {
     result.current.handleAction()
   })
-  act(() => result.current.skip())
-  act(() => mockFrames[0]({ finished: true }))
-  expect(result.current.revealing).toBe(false)
-  expect(feedback).not.toHaveBeenCalled()
   expect(duel.claimRewards).not.toHaveBeenCalled()
-  expect(duel.nextStep).not.toHaveBeenCalled()
+  act(() => mockFrames[0]({ finished: true }))
+  act(() => mockFrames[1]({ finished: true }))
+  expect(result.current.revealing).toBe(false)
+  expect(feedback).toHaveBeenCalledTimes(1)
   act(() => {
     result.current.handleAction()
   })
   expect(duel.claimRewards).toHaveBeenCalledTimes(1)
+  expect(duel.nextStep).not.toHaveBeenCalled()
 })
 
-it('回放跨局重置血量，回退后重新播放，不触发实战请求', () => {
+it('回放跨局重置血量，回退静态恢复已结算回合，不触发实战请求', () => {
   const { result, duel } = setup([turn(1, 0), turn(1, 80, 2)], true)
   act(() => mockFrames[0]({ finished: true }))
   expect(result.current.getHp(0).hp).toBe(0)
-  act(() => result.current.skip())
+  act(() => mockFrames[1]({ finished: true }))
   act(() => {
     result.current.handleAction()
   })
   expect(result.current.getHp(0).hp).toBe(100)
-  act(() => result.current.skip())
   act(() => result.current.move(-1))
-  expect(result.current.getHp(0).hp).toBe(100)
+  expect(result.current.getHp(0).hp).toBe(0)
   expect(duel.nextStep).not.toHaveBeenCalled()
 })
 

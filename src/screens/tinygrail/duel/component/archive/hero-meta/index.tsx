@@ -2,29 +2,42 @@
  * @Author: czy0729
  * @Date: 2026-12-20 16:20:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 16:20:00
+ * @Last Modified time: 2027-01-01 03:48:00
  *
- * 主将等级与圣殿阶位
+ * 圣殿持有人
  */
-import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Text } from '@components'
-import Level from '@tinygrail/_/level'
-import Refine from '@tinygrail/_/refine'
+import { Flex, Text } from '@components'
+import { useNavigation } from '@utils/hooks'
+import TinygrailAvatar from '@tinygrail/_/avatar'
 import { memoStyles } from '../styles'
 
 import type { HeroMetaProps } from '../types'
 
-function HeroMeta({ hero }: HeroMetaProps) {
+function HeroMeta({ hero, centered }: HeroMetaProps) {
+  const navigation = useNavigation()
   const styles = memoStyles()
+  const player = hero.Player
+  const name = player?.Nickname || '未知玩家'
   return (
-    <View style={styles.meta}>
-      <Level value={hero.Level} size={11} />
-      <Refine value={hero.Refine ?? 0} size={11} />
-      <Text type='tinygrailText' size={11} numberOfLines={1}>
-        圣殿 Lv.{hero.Tier ?? 0}
+    <Flex style={centered ? styles.centeredMeta : styles.meta}>
+      <TinygrailAvatar
+        navigation={navigation}
+        src={player?.Avatar || ''}
+        size={20}
+        userId={player?.Id}
+        name={name}
+      />
+      <Text
+        style={styles.secondary}
+        size={11}
+        lineHeight={16}
+        numberOfLines={1}
+        align={centered ? 'center' : 'left'}
+      >
+        {name}
       </Text>
-    </View>
+    </Flex>
   )
 }
 

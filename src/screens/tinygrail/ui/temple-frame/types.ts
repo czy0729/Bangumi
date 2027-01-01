@@ -12,6 +12,9 @@ import type { PropsWithChildren } from 'react'
 export type TempleTone = 'rainbow' | 'violet' | 'gold' | 'silver'
 
 export type FrameProps = PropsWithChildren<{
+  /** 外框圆角 */
+  radius?: number
+
   /** 圣殿等级 (外框配色) */
   level?: number
 

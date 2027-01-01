@@ -33,32 +33,43 @@ function GrailChip({
   onLongPress
 }: Props) {
   const styles = memoStyles()
-  const danger = active && tone === 'danger'
-  const color = active
-    ? (danger ? styles.activeDangerText.color : styles.activeText.color)
-    : styles.secondary.color
+  const secondary = tone === 'secondary'
+  const activeText =
+    tone === 'filter'
+      ? styles.filterText
+      : tone === 'danger'
+      ? styles.activeDangerText
+      : styles.activeText
+  const color = active ? activeText.color : styles.secondary.color
   const hasTrailing = !!suffix || !!suffixIcon
   const contentStyle = stl(
     styles.chip,
     !!icon && styles.chipLeading,
     hasTrailing && styles.chipTrailing,
-    active && (danger ? styles.activeDanger : styles.active),
+    secondary && styles.secondaryButton,
     disabled && styles.disabled,
-    style
+    style,
+    active &&
+      (tone === 'filter'
+        ? styles.filterActive
+        : tone === 'danger'
+        ? styles.activeDanger
+        : styles.active)
   )
   const content = (
     <>
       {!!icon && <Iconfont style={styles.icon} name={icon} size={ICON.sm} color={color} />}
       <Text
         type='tinygrailPlain'
-        style={active && (danger ? styles.activeDangerText : styles.activeText)}
-        size={13}
-        bold={active}
+        style={active && activeText}
+        size={secondary ? 14 : 13}
+        lineHeight={secondary ? 20 : undefined}
+        bold={active || secondary}
       >
         {title}
       </Text>
       {!!count && (
-        <Text style={active ? styles.activeText : styles.secondary} size={11} lineHeight={13}>
+        <Text style={active ? activeText : styles.secondary} size={11} lineHeight={13}>
           ({count})
         </Text>
       )}

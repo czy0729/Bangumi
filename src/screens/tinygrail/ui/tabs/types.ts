@@ -7,7 +7,7 @@
  * 小圣杯选项卡参数
  */
 import type { ReactNode, JSX } from 'react'
-import type { ColorValue, WithViewStyles } from '@types'
+import type { ColorValue, ViewStyle, WithViewStyles } from '@types'
 import type { OverrideNavigationState, SceneRendererProps } from '@components/tab-view'
 
 /** 选项卡依赖的 Store 字段 */
@@ -111,6 +111,12 @@ export type Props<T extends Route = Route> = WithViewStyles<{
 
   /** 分区数量次级文字, 仅 variant 为 section 时生效 */
   counts?: Partial<Record<string, string | number>>
+
+  /** 分区项容器样式, 仅 variant 为 section 时生效 */
+  sectionTabStyle?: ViewStyle
+
+  /** 分区标题字号, 仅 variant 为 section 时生效 */
+  sectionLabelSize?: number
 
   /** Tab 文字颜色 */
   textColor?: ColorValue

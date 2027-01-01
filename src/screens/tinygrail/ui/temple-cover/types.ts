@@ -11,7 +11,7 @@ import type { StyleProp, ViewStyle } from 'react-native'
 import type { EventType } from '@types'
 import type { FrameProps } from '../temple-frame/types'
 
-export type Props = Pick<FrameProps, 'level' | 'refine' | 'tone'> & {
+export type Props = Pick<FrameProps, 'level' | 'refine' | 'tone' | 'radius'> & {
   /** 原始封面图地址 (内部统一走 tinygrailOSS) */
   cover?: string
 

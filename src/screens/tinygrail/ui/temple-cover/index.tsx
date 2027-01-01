@@ -144,6 +144,7 @@ function TempleCover({
   level,
   refine,
   tone,
+  radius: frameRadius,
   radius = 0,
   fallback,
   style,
@@ -157,7 +158,13 @@ function TempleCover({
   const styles = memoStyles()
   const [, setLoadTick] = useState(0)
   const ratioRef = useRef<{ src: string; ratio: number } | null>(null)
-  const boxStyle = stl(styles.box, framed && styles.framedBox, style, { width, height })
+  const boxStyle = stl(
+    styles.box,
+    framed && styles.framedBox,
+    framed && frameRadius !== undefined && { borderRadius: frameRadius },
+    style,
+    { width, height }
+  )
 
   let content: ReactNode
   if (cover) {
@@ -215,6 +222,7 @@ function TempleCover({
           level={level}
           refine={refine}
           tone={tone}
+          radius={frameRadius}
           compact={Math.min(width, height) <= FRAME_COMPACT_SIZE}
         >
           {content}

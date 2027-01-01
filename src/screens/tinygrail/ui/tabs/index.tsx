@@ -15,20 +15,27 @@ import type { Props, Route, TabsCtx } from './types'
 
 export type { Props as TabsProps } from './types'
 
-function GrailTabs<T extends Route = Route>({ routes, renderItem, ...other }: Props<T>) {
+function GrailTabs<T extends Route = Route>({
+  routes,
+  renderItem,
+  page,
+  onChange,
+  backgroundColor,
+  ...other
+}: Props<T>) {
   const { $ } = useStore<TabsCtx>()
 
   return (
     <TabsView
       key={_.orientation}
       routes={routes}
-      page={$.state.page}
+      page={page ?? $.state?.page}
       textColor={_.colorTinygrailPlain}
-      backgroundColor={_.colorTinygrailContainer}
+      backgroundColor={backgroundColor ?? _.colorTinygrailContainer}
       borderBottomColor={_.colorTinygrailBorder}
       underlineColor={_.select(...COLOR_TAB)}
       renderItem={renderItem}
-      onChange={$.onChange}
+      onChange={onChange ?? $.onChange}
       {...other}
     />
   )

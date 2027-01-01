@@ -27,6 +27,8 @@ function TabsView<T extends Route>({
   variant = 'underline',
   sectionMode,
   counts,
+  sectionTabStyle,
+  sectionLabelSize,
   textColor,
   backgroundColor,
   borderBottomColor,
@@ -58,6 +60,9 @@ function TabsView<T extends Route>({
           return map
         }, {})}
         counts={counts}
+        tabStyle={sectionTabStyle}
+        labelSize={sectionLabelSize}
+        backgroundColor={backgroundColor}
         indicatorPosition={position}
         onSelect={jumpTo}
       />

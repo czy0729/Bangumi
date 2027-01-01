@@ -2,11 +2,11 @@
  * @Author: czy0729
  * @Date: 2026-12-20 21:00:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-22 07:47:51
+ * @Last Modified time: 2027-01-01 08:02:00
  *
  * 页内分区导航参数
  */
-import type { Animated } from 'react-native'
+import type { Animated, ColorValue } from 'react-native'
 import type { ViewStyle } from '@types'
 
 export type SectionNavMode = 'scroll' | 'equal'
@@ -35,6 +35,9 @@ export type SectionNavProps<T extends string> = {
 
   /** 最大宽度 */
   maxWidth?: number
+
+  /** 分区导航背景 (默认容器色) */
+  backgroundColor?: ColorValue
 
   /** 分区项容器样式 (紧凑标签可收紧水平内边距) */
   tabStyle?: ViewStyle

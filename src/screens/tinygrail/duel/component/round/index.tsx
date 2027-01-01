@@ -93,7 +93,7 @@ function Round({ data, progress, history = false, showTitle }: Props) {
     extrapolate: 'clamp'
   })
   return (
-    <View style={stl(styles.wrap, showTitle && styles.section)}>
+    <View style={styles.wrap}>
       {!!tags.length && (
         <Text style={styles.tags} type='tinygrailText' size={13} bold align='center'>
           {tags.join('  ·  ')}

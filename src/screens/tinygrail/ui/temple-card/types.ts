@@ -2,11 +2,12 @@
  * @Author: czy0729
  * @Date: 2026-12-27
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-27
+ * @Last Modified time: 2027-01-01 08:02:00
  *
  * 圣殿网格卡片参数
  */
 import type { ReactNode } from 'react'
+import type { TouchableProps } from '@components'
 import type { EventType, WithViewStyles } from '@types'
 
 export type Props = WithViewStyles<{
@@ -15,6 +16,9 @@ export type Props = WithViewStyles<{
 
   /** 封面使用 1:1 正方形 */
   square?: boolean
+
+  /** 网格选中底板方向 */
+  selection?: 'bid' | 'ask'
 
   /** 圣殿封面原图地址 */
   cover?: string
@@ -57,4 +61,13 @@ export type Props = WithViewStyles<{
 
   /** 点击整张卡片回调 */
   onPress?: () => void
+
+  /** 无障碍角色 (onPress 时透传内部 Touchable) */
+  accessibilityRole?: TouchableProps['accessibilityRole']
+
+  /** 无障碍选中状态 */
+  accessibilityState?: TouchableProps['accessibilityState']
+
+  /** 无障碍描述 */
+  accessibilityLabel?: TouchableProps['accessibilityLabel']
 }>

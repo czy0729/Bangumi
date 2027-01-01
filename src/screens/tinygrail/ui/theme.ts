@@ -219,6 +219,13 @@ export const COLOR_BADGE = {
   asset: { color: ['#455d86', '#bdd4fa'], backgroundColor: ['#edf3fd', '#253751'] }
 } as const
 
+/** 白天筛选选中态 */
+export const FILTER_ACTIVE = {
+  borderColor: '#01ad91',
+  backgroundColor: COLOR_BADGE.share.backgroundColor[0],
+  color: COLOR_BADGE.share.color[0]
+} as const
+
 /** 批量选择勾选记号色 (浅色, 深色) */
 export const COLOR_CHECK = ['#ffffff', '#0e1929'] as const
 

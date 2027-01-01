@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-27
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-26 13:47:05
+ * @Last Modified time: 2027-01-01 08:02:00
  *
  * 圣殿网格卡片 (与资产重组圣殿同款样式)
  */
@@ -22,6 +22,7 @@ import type { Props } from './types'
 function TempleCard({
   width,
   square,
+  selection,
   cover,
   level,
   refine,
@@ -38,12 +39,16 @@ function TempleCard({
   extraSize = 11,
   imageViewer = true,
   onPress,
+  accessibilityRole,
+  accessibilityState,
+  accessibilityLabel,
   style
 }: Props) {
   const navigation = useNavigation()
   const styles = memoStyles()
   const content = (
     <>
+      {selection && <View pointerEvents='none' style={stl(styles.selection, styles[selection])} />}
       <View style={styles.cover}>
         <TempleCover
           cover={cover}
@@ -110,7 +115,13 @@ function TempleCard({
 
   if (onPress) {
     return (
-      <Touchable style={stl({ width }, style)} onPress={onPress}>
+      <Touchable
+        style={stl({ width }, style)}
+        accessibilityRole={accessibilityRole}
+        accessibilityState={accessibilityState}
+        accessibilityLabel={accessibilityLabel}
+        onPress={onPress}
+      >
         {content}
       </Touchable>
     )

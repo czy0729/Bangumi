@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-20 01:40:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-27
+ * @Last Modified time: 2027-01-01 07:49:00
  *
  * 对战大厅角色封面
  */
@@ -41,6 +41,7 @@ function Fighter({ fighter, onPress }: Props) {
           style={styles.name}
           type='tinygrailPlain'
           size={getDuelNameSize(name, 15, 12)}
+          lineHeight={22}
           bold
           numberOfLines={1}
         >

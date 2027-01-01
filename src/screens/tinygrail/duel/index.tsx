@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-20 01:40:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 16:20:00
+ * @Last Modified time: 2027-01-01 04:29:00
  *
  * 圣殿对战页面
  */
@@ -58,7 +58,7 @@ function TinygrailDuel() {
 
   return (
     <Component id='screen-tinygrail-duel'>
-      <Page style={stl(_.container.tinygrail, !archive && styles.page, headerStyle)}>
+      <Page style={stl(_.container.tinygrail, styles.page, headerStyle)}>
         {archive ? (
           <DuelArchive initialTab={archive} playerId={duel.hero.playerId} />
         ) : !record && duel.status === 'choose' ? (
@@ -74,30 +74,28 @@ function TinygrailDuel() {
         )}
       </Page>
       <HeaderV2
-        backgroundStyle={archive ? _.container.tinygrail : styles.page}
+        backgroundStyle={styles.page}
         title={archive ? '对局档案' : record ? '对局回放' : '圣殿对战'}
         headerRight={archive ? undefined : headerRight}
         onBackPress={archive || record ? handleBack : undefined}
       />
       <Modal
         style={styles.modal}
-        visible={modal.visible}
-        title={modal.mode === 'hero' ? `选择出战圣殿 · ${duel.heroTotal} 座` : '对战规则'}
+        visible={modal.mode === 'rules' && modal.visible}
+        title='对战规则'
         type='tinygrailPlain'
         onClose={closeModal}
       >
-        {modal.mode === 'hero' ? (
-          <HeroPicker
-            heroes={duel.heroes}
-            hero={duel.hero}
-            heroTotal={duel.heroTotal}
-            selectHero={duel.selectHero}
-            onClose={closeModal}
-          />
-        ) : (
-          <Rules />
-        )}
+        <Rules />
       </Modal>
+      <HeroPicker
+        show={modal.mode === 'hero' && modal.visible}
+        heroes={duel.heroes}
+        hero={duel.hero}
+        heroTotal={duel.heroTotal}
+        selectHero={duel.selectHero}
+        onClose={closeModal}
+      />
     </Component>
   )
 }

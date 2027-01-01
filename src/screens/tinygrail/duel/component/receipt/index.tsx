@@ -2,15 +2,15 @@
  * @Author: czy0729
  * @Date: 2026-12-20 01:40:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 16:30:00
+ * @Last Modified time: 2027-01-01 04:08:00
  *
- * 领奖奖励明细
+ * 圣殿对战奖励明细
  */
 import { View } from 'react-native'
 import { observer } from 'mobx-react'
-import { Text } from '@components'
-import { desc, formatNumber, toFixed } from '@utils'
-import { GrailAvatar, Level } from '@tinygrail/ui'
+import { Flex, Text } from '@components'
+import { desc, formatNumber, stl, toFixed } from '@utils'
+import { GrailAvatar, GrailBadge, GrailBar, Level, ROW_AVATAR_SIZE } from '@tinygrail/ui'
 import { getDuelNameSize } from '../../utils'
 import { memoStyles } from './styles'
 
@@ -28,47 +28,100 @@ function Receipt({ bonus, fee, held, net }: Props) {
 
   return (
     <View style={styles.wrap}>
-      <Text type='tinygrailPlain' size={12} bold>
-        奖励明细（全部保留）
-      </Text>
+      <Flex style={styles.heading} justify='between' wrap='wrap'>
+        <Flex style={styles.title}>
+          <Text type='tinygrailPlain' size={15} lineHeight={22} bold>
+            奖励明细
+          </Text>
+          <GrailBadge tone='share' size={10} lineHeight={16}>
+            全部保留
+          </GrailBadge>
+        </Flex>
+        <Text style={styles.secondary} size={12} lineHeight={18}>
+          {list.length} 角色 · {held} 股
+        </Text>
+      </Flex>
       {list.map((item, index) => {
         const amount = Number(item.Amount) || 0
         const price = Number(item.CurrentPrice) || 0
+        const value = price * amount
         const name = item.Name || `#${item.Id}`
-        const nameSize = getDuelNameSize(name, 12, 10)
         return (
-          <View key={`${item.Id ?? 'item'}-${index}`} style={styles.row}>
-            <GrailAvatar icon={item.Cover} name={name} size={32} />
-            <View style={styles.info}>
-              <View style={styles.nameRow}>
+          <Flex key={`${item.Id ?? 'item'}-${index}`} style={styles.row}>
+            <GrailAvatar icon={item.Cover} name={name} size={ROW_AVATAR_SIZE} />
+            <Flex.Item>
+              <Flex style={styles.line}>
                 <Text
                   style={styles.name}
                   type='tinygrailPlain'
-                  size={nameSize}
+                  size={getDuelNameSize(name, 14, 12)}
+                  lineHeight={20}
                   bold
                   numberOfLines={1}
                 >
                   {name}
                 </Text>
-                <Level style={styles.level} value={item.Level} size={10} lineHeight={10} />
-              </View>
-              <Text type='tinygrailText' size={10}>
-                ₵{toFixed(price)} × {amount}
+                <Level value={item.Level} />
+              </Flex>
+              <Flex style={styles.line} wrap='wrap'>
+                <Text style={styles.secondary} size={12} lineHeight={18}>
+                  ₵{toFixed(price)}
+                </Text>
+                <GrailBadge tone='share' size={10} lineHeight={16}>
+                  {amount} 股
+                </GrailBadge>
+              </Flex>
+            </Flex.Item>
+            <View style={styles.value}>
+              <Text
+                style={styles.number}
+                type='tinygrailPlain'
+                size={15}
+                lineHeight={22}
+                bold
+                align='right'
+              >
+                ₵{formatNumber(value)}
               </Text>
+              {total > 0 && list.length > 1 && (
+                <GrailBar
+                  style={styles.bar}
+                  percent={(value / total) * 100}
+                  color={styles.accent.color}
+                />
+              )}
             </View>
-            <Text style={styles.value} type='tinygrailPlain' size={12} bold align='right'>
-              ₵{formatNumber(price * amount)}
-            </Text>
-          </View>
+          </Flex>
         )
       })}
       <View style={styles.summary}>
-        <Text style={styles.summaryLine} type='tinygrailPlain' size={13} bold>
-          合计 {list.length} 角色 · {held} 股 · 价值 ₵{formatNumber(total)}
-        </Text>
-        <Text style={styles.summaryLine} type='tinygrailText' size={12}>
-          消耗 ₵{formatNumber(fee)} · 净变化 ₵{formatNumber(net)}
-        </Text>
+        <Flex style={styles.heading} justify='between' wrap='wrap'>
+          <Text style={styles.secondary} size={12} lineHeight={18}>
+            合计价值
+          </Text>
+          <Text style={styles.number} type='tinygrailPlain' size={16} lineHeight={22} bold>
+            ₵{formatNumber(total)}
+          </Text>
+        </Flex>
+        <Flex style={styles.heading} justify='between' wrap='wrap'>
+          <Text style={styles.secondary} size={12} lineHeight={18}>
+            消耗 ₵{formatNumber(fee)}
+          </Text>
+          <Flex style={styles.line}>
+            <Text style={styles.secondary} size={12} lineHeight={18}>
+              净变化
+            </Text>
+            <Text
+              style={stl(styles.number, net > 0 && styles.gain, net < 0 && styles.loss)}
+              type='tinygrailPlain'
+              size={13}
+              lineHeight={18}
+              bold
+            >
+              ₵{formatNumber(net)}
+            </Text>
+          </Flex>
+        </Flex>
       </View>
     </View>
   )

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-20 16:20:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 16:20:00
+ * @Last Modified time: 2027-01-01 03:48:00
  *
  * 战绩与胜率榜组件参数
  */
@@ -19,6 +19,9 @@ export type Props = {
 export type HeroMetaProps = {
   /** 主将数据 */
   hero: DuelRankingHero
+
+  /** 对阵列居中 */
+  centered?: boolean
 }
 
 export type RankRowProps = {

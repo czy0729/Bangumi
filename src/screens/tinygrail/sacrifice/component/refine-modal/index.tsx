@@ -82,8 +82,7 @@ function RefineModal() {
   if (!$.state.refineVisible) return null
 
   const styles = memoStyles()
-  const { refinePanel, refineBusy, refineTab, refineAnimated, refineError, refineConfirming } =
-    $.state
+  const { refinePanel, refineBusy, refineTab, refineAnimated, refineError } = $.state
   const animated = !isAnimationDisabled()
   const settling =
     !!refinePanel && !refineError && (refineBusy === 'submit' || $.state.refineResult)
@@ -98,7 +97,7 @@ function RefineModal() {
     >
       <SafeAreaView style={styles.screen}>
         <GrailNavigation
-          close={!refineConfirming}
+          close
           sections={TABS}
           firstTitle={_.window.width >= 360 ? '圣殿精炼' : undefined}
           maxWidth={styles.body.maxWidth}

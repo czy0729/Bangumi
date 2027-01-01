@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-20 12:40:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-20 16:20:00
+ * @Last Modified time: 2027-01-01 03:48:00
  *
  * 账号战绩汇总
  */
@@ -26,10 +26,18 @@ function Summary({ records }: SummaryProps) {
         ['负', losses]
       ].map(([label, value]) => (
         <View key={label} style={styles.metric}>
-          <Text style={styles.number} type='tinygrailPlain' size={18} bold>
+          <Text
+            style={styles.number}
+            type='tinygrailPlain'
+            size={16}
+            lineHeight={22}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            bold
+          >
             {value}
           </Text>
-          <Text type='tinygrailText' size={11}>
+          <Text style={styles.secondary} size={11} lineHeight={16}>
             {label}
           </Text>
         </View>

@@ -13,10 +13,9 @@ import { CONTROL, RADIUS, REFINE_GRADIENT, SEAL_COLOR, SPACE } from '../theme'
 export const memoStyles = _.memoStyles(() => ({
   submit: {
     ...flexStyle({ justify: 'center' }),
-    minHeight: CONTROL.field,
+    height: CONTROL.field,
     minWidth: 88,
     paddingHorizontal: SPACE.block,
-    paddingVertical: SPACE.row,
     borderRadius: RADIUS.md,
     overflow: 'hidden',
     gap: SPACE.inline,

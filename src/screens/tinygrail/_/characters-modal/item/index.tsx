@@ -129,42 +129,32 @@ function Item({
     )
   }
 
-  const isBid = type === 'bid'
-
   if (width <= 0) return null
 
   return (
-    <View style={stl(styles.wrap, { width }, dimmed && styles.dimmed)}>
-      {!!selected && (
-        <View
-          pointerEvents='none'
-          style={stl(styles.selection, isBid ? styles.selectedBid : styles.selectedAsk)}
-        />
-      )}
-      <View style={styles.content}>
-        <TempleCard
-          width={width}
-          square
-          cover={src}
-          level={level}
-          refine={refine}
-          assets={assets}
-          sacrifices={sacrifices}
-          star={item.userStarForces >= 10000}
-          onPress={handlePress}
-          title={
-            <View style={styles.titleRow}>
-              <Level value={level} st={item.st} size={10} lineHeight={14} />
-              <Text style={styles.name} size={11} lineHeight={15} bold numberOfLines={1}>
-                {HTMLDecode(name || '')}
-              </Text>
-            </View>
-          }
-          extra={extra}
-          extraSize={10}
-        />
-      </View>
-    </View>
+    <TempleCard
+      style={dimmed ? styles.dimmed : undefined}
+      width={width}
+      square
+      selection={selected ? (type === 'bid' ? 'bid' : 'ask') : undefined}
+      cover={src}
+      level={level}
+      refine={refine}
+      assets={assets}
+      sacrifices={sacrifices}
+      star={item.userStarForces >= 10000}
+      onPress={handlePress}
+      title={
+        <View style={styles.titleRow}>
+          <Level value={level} st={item.st} size={10} lineHeight={14} />
+          <Text style={styles.name} size={11} lineHeight={15} bold numberOfLines={1}>
+            {HTMLDecode(name || '')}
+          </Text>
+        </View>
+      }
+      extra={extra}
+      extraSize={10}
+    />
   )
 }
 

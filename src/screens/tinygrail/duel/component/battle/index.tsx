@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-20 15:30:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-27
+ * @Last Modified time: 2027-01-01 04:38:00
  *
  * 实时对战与回放的对阵栏、战报和操作区
  */
@@ -12,7 +12,7 @@ import { Flex, Iconfont, SafeAreaBottom, Text, Touchable } from '@components'
 import { _ } from '@stores'
 import { stl } from '@utils'
 import TinygrailScrollView from '@tinygrail/_/scroll-view'
-import { COLOR_SECTION, GrailBurst, GrailSubmit } from '@tinygrail/ui'
+import { COLOR_SECTION, GrailBurst, GrailChip, GrailSubmit } from '@tinygrail/ui'
 import { DUEL_ROUNDS } from '../../ds'
 import { getMoveColor, MOVE_LABELS } from '../../utils'
 import MoveIcon from '../move-icon'
@@ -37,7 +37,6 @@ function Battle(props: BattleProps) {
     progress,
     impact,
     landed,
-    skip,
     disabled,
     action,
     expanded,
@@ -75,16 +74,19 @@ function Battle(props: BattleProps) {
       {hasBattle && (
         <View style={styles.hud}>
           <Side fighter={hero} {...getHp(0)} />
-          <Text
-            style={styles.vs}
-            type='tinygrailText'
-            size={20}
-            lineHeight={24}
-            align='center'
-            bold
-          >
-            VS
-          </Text>
+          <Flex style={styles.versus} justify='center'>
+            <Text
+              style={styles.vs}
+              type='tinygrailText'
+              size={20}
+              lineHeight={24}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              bold
+            >
+              VS
+            </Text>
+          </Flex>
           <Side fighter={enemy} enemy {...getHp(1)} />
         </View>
       )}
@@ -181,21 +183,24 @@ function Battle(props: BattleProps) {
         <View style={styles.buttons}>
           {!!record && index > 0 && (
             <Touchable style={styles.previous} disabled={disabled} onPress={() => move(-1)}>
-              <Text type='tinygrailPlain' size={14} bold>
+              <Text type='tinygrailText' size={14}>
                 上一回合
               </Text>
             </Touchable>
           )}
-          {revealing ? (
-            <Touchable style={styles.skip} onPress={skip}>
-              <Text type='tinygrailText' size={14}>
-                跳过演出
-              </Text>
-            </Touchable>
+          {finished ? (
+            <GrailChip
+              style={styles.next}
+              title={action}
+              tone='secondary'
+              disabled={disabled}
+              onPress={handleAction}
+            />
           ) : (
             <GrailSubmit
               style={styles.next}
               title={action}
+              tone={record || ['step', 'acting', 'retry'].includes(duel.status) ? 'green' : 'gold'}
               loading={disabled}
               showIcon={!record && duel.status === 'pending'}
               onPress={handleAction}

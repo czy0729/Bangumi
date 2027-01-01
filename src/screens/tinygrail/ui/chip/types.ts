@@ -17,8 +17,8 @@ export type Props = WithViewStyles<{
   /** 是否激活 */
   active?: boolean
 
-  /** 激活色调, danger 用于危险操作确认 */
-  tone?: 'default' | 'danger'
+  /** 筛选、次级操作与危险确认 */
+  tone?: 'default' | 'filter' | 'secondary' | 'danger'
 
   /** 左侧图标 */
   icon?: IconfontNames

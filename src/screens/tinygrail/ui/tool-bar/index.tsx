@@ -83,6 +83,7 @@ function GrailToolBar({
             <GrailChip
               style={styles.filterChip}
               title={label}
+              tone='filter'
               active={!!level || (!!sortInMenu && !!sort)}
               icon={sortInMenu && sort ? 'md-sort' : undefined}
               count={!!level && !!count ? count : undefined}

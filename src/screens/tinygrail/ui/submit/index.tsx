@@ -42,7 +42,7 @@ function GrailSubmit({
         onPress={onPress}
       >
         {loading && <ActivityIndicator color={styles.tradeInk.color} />}
-        <Text style={styles.tradeInk} size={14} align='center' bold>
+        <Text style={styles.tradeInk} size={14} lineHeight={20} align='center' bold>
           {title}
         </Text>
       </Touchable>
@@ -78,7 +78,7 @@ function GrailSubmit({
           </Svg>
         )
       )}
-      <Text style={ink} size={15} align='center' bold>
+      <Text style={ink} size={15} lineHeight={20} align='center' bold>
         {title}
       </Text>
     </Touchable>

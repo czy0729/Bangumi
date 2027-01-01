@@ -23,7 +23,7 @@ function Rules() {
     <TinygrailScrollView style={styles.modalBody} contentContainerStyle={styles.rules}>
       <Text style={styles.paragraph} type='tinygrailPlain' size={13}>
         点击回合按钮后，双方各自动出 4
-        张牌，同一位置的牌两两交锋。彩边标出克制方，箭头指向被克制方。跳过演出只显示本回合结果，不会自动出下一回合。
+        张牌，同一位置的牌两两交锋。彩边标出克制方，箭头指向被克制方。
       </Text>
       <View style={styles.effects}>
         {EFFECTS.map((effect, from) => {

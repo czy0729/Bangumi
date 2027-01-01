@@ -10,32 +10,8 @@ import { COLOR_ACCENT, COLOR_BADGE, COLOR_SECONDARY, FRAME_RADIUS, SPACE } from 
 import { GRID_SELECTION_EXTEND } from '../ds'
 
 export const memoStyles = _.memoStyles(() => ({
-  wrap: {
-    position: 'relative'
-  },
   dimmed: {
     opacity: 0.25
-  },
-  content: {
-    zIndex: 1
-  },
-  selection: {
-    position: 'absolute',
-    top: -GRID_SELECTION_EXTEND,
-    left: -GRID_SELECTION_EXTEND,
-    right: -GRID_SELECTION_EXTEND,
-    bottom: -GRID_SELECTION_EXTEND,
-    zIndex: 0,
-    borderWidth: 1,
-    borderRadius: FRAME_RADIUS + GRID_SELECTION_EXTEND
-  },
-  selectedBid: {
-    backgroundColor: _.colorDepthBid,
-    borderColor: _.colorBid
-  },
-  selectedAsk: {
-    backgroundColor: _.colorDepthAsk,
-    borderColor: _.colorAsk
   },
   titleRow: {
     ...flexStyle({ justify: 'center', align: 'center' }),

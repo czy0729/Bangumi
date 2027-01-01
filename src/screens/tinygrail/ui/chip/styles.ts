@@ -15,6 +15,7 @@ import {
   COLOR_SECONDARY,
   COLOR_WASH,
   CONTROL,
+  FILTER_ACTIVE,
   ICON,
   RADIUS,
   SPACE
@@ -49,6 +50,19 @@ export const memoStyles = _.memoStyles(() => ({
     lineHeight: ICON.sm,
     textAlign: 'center'
   },
+  secondaryButton: {
+    ...flexStyle({ justify: 'center' }),
+    height: CONTROL.field,
+    borderWidth: 0,
+    borderRadius: RADIUS.md,
+    backgroundColor: _.select(...COLOR_WASH),
+    gap: SPACE.row
+  },
+  filterActive: {
+    borderColor: _.select(FILTER_ACTIVE.borderColor, COLOR_ACCENT[1]),
+    backgroundColor: _.select(FILTER_ACTIVE.backgroundColor, COLOR_WASH[1])
+  },
+  filterText: { color: _.select(FILTER_ACTIVE.color, COLOR_ACCENT[1]) },
   active: { borderColor: _.select(...COLOR_ACCENT) },
   activeText: { color: _.select(...COLOR_ACCENT) },
   activeDanger: { borderColor: _.colorAsk },

@@ -2,7 +2,7 @@
  * @Author: czy0729
  * @Date: 2026-12-20 01:40:00
  * @Last Modified by: czy0729
- * @Last Modified time: 2026-12-27
+ * @Last Modified time: 2027-01-01 07:49:00
  *
  * 近期回放列表
  */
@@ -25,7 +25,7 @@ function Replays({ history, onOpen }: Props) {
   return (
     <View style={styles.replays}>
       <View style={styles.row}>
-        <Text type='tinygrailPlain' size={15} bold>
+        <Text type='tinygrailPlain' size={15} lineHeight={20} bold>
           近期回放
         </Text>
         {history.length > 3 && (
@@ -45,7 +45,7 @@ function Replays({ history, onOpen }: Props) {
         const outcome = OUTCOME[record.result] || OUTCOME['']
         return (
           <Touchable key={record.id} style={styles.record} onPress={() => onOpen(record)}>
-            <View style={_.container.flex}>
+            <View style={styles.info}>
               <Flex style={styles.title}>
                 <GrailBadge tone={outcome.tone} size={10} lineHeight={16}>
                   {outcome.label}
@@ -54,13 +54,14 @@ function Replays({ history, onOpen }: Props) {
                   style={_.container.flex}
                   type='tinygrailPlain'
                   size={13}
+                  lineHeight={20}
                   bold
                   numberOfLines={1}
                 >
                   {record.hero.name || '我方'} vs {record.enemy.name || '对手'}
                 </Text>
               </Flex>
-              <Text style={_.mt.xs} type='tinygrailText' size={11}>
+              <Text type='tinygrailText' size={11} lineHeight={16}>
                 {record.practice ? '免费练习' : '刮刮乐'} · {record.rounds.length} 回合 ·{' '}
                 {formatDuelRecordTime(record.time)}
               </Text>
