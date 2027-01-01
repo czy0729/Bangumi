@@ -13,7 +13,7 @@ import { _, systemStore } from '@stores'
 import { stl } from '@utils'
 import { useActive, useStableFn } from '@utils/hooks'
 import { useSafeAreaInsets } from '@utils/thirdParty/safe-area'
-import { MotionContext } from '../context'
+import { MotionContext, useTabAnchor } from '../context'
 import { memoStyles } from '../styles'
 import { barGeometry, labelLayout } from '../utils'
 import { Indicator } from './indicator'
@@ -30,6 +30,7 @@ export const FloatingBar = observer(({ state, navigation, config }: Props) => {
   const styles = memoStyles()
   const active = useActive()
   const motion = useContext(MotionContext)
+  const anchor = useTabAnchor()
   const { top, left, right, bottom } = useSafeAreaInsets()
   const { fontScale } = useWindowDimensions()
   const [host, setHost] = useState({ width: 0, height: 0 })
@@ -129,7 +130,11 @@ export const FloatingBar = observer(({ state, navigation, config }: Props) => {
         onLayout={onLayout}
       >
         {width > 0 && (
-          <View style={stl(styles.shell, radius, { width: bar, height })}>
+          <View
+            {...anchor}
+            collapsable={false}
+            style={stl(styles.shell, radius, { width: bar, height })}
+          >
             <View
               style={stl(barStyles.clip, radius, {
                 height,

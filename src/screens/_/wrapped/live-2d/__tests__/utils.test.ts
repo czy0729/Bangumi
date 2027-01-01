@@ -10,7 +10,6 @@ import { getProxyStrategy } from '@utils/proxy'
 import { hmacSHA256 } from '@utils/thirdParty/crypto'
 import {
   getHtml,
-  getLive2DFocusScript,
   getWrappedLive2DJqueryUrl,
   getWrappedLive2DResourceBaseUrl,
   getWrappedLive2DScriptUrl,
@@ -111,32 +110,18 @@ describe('Live2D 页面模板', () => {
     )
   })
 
-  it('页面内脚本、模型与语音均使用资源地址', () => {
+  it('仅内嵌当前模型和启用的经典款语音', () => {
+    for (const [id, config] of Object.entries(MODEL_CONFIG)) {
+      ;(systemStore.setting as any).live2DModel = id
+      ;(systemStore.setting as any).live2DVoice = true
+      const html = getHtml(210, 325)
+      expect(html).not.toContain('<script src=')
+      expect(html).toContain(`"/${config.path.split('?')[0]}"`)
+      expect(html.match(/data:image\/webp;base64,/g)).toHaveLength(1)
+      expect(html.match(/data:audio\/mp4;base64,/g) ?? []).toHaveLength(id === 'musume_classic' ? 17 : 0)
+    }
     ;(systemStore.setting as any).live2DModel = 'musume_classic'
     ;(systemStore.setting as any).live2DVoice = false
-
-    const html = getHtml(210, 325, 1)
-
-    expect(html).toContain(
-      'https://proxy.example.test/wrapped/pkg/jquery@3.6.0/dist/jquery.min.js?v=0123456789abcdef'
-    )
-    expect(html).toContain(
-      "script.src = 'https://proxy.example.test/wrapped/bgm/js/oml-cubism4.min.js?v=0123456789abcdef'"
-    )
-    expect(html).not.toContain(
-      '<script src="https://proxy.example.test/wrapped/bgm/js/oml-cubism4.min.js'
-    )
-    expect(html).toContain("source:'https://proxy.example.test/wrapped/live2d/0123456789abcdef'")
-    expect(html).toContain("path: 'img/musume_2d/bangumi_musume_2d.model3.json?v3'")
-    expect(html).toContain(
-      'src="https://proxy.example.test/wrapped/live2d/0123456789abcdef/img/ukagaka_voice/wave\'+id+\'.wav"'
-    )
-  })
-
-  it('视线跟随脚本携带触摸坐标', () => {
-    const script = getLive2DFocusScript(120, 240)
-    expect(script).toContain('const localX = 120 - rect.left')
-    expect(script).toContain('const localY = 240 - rect.top')
-    expect(script).toContain('focusController.targetX')
+    expect(getHtml(210, 325)).not.toContain('data:audio/')
   })
 })

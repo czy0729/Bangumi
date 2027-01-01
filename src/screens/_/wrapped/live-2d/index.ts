@@ -9,4 +9,3 @@
 export * from './ds'
 export * from './utils'
 export * from './html'
-export * from './focus'

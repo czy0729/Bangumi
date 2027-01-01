@@ -17,15 +17,9 @@ import { useStatusBarBlurScroll } from '../status-bar-blur/hooks'
 import { keyExtractor, renderItem } from './utils'
 import { memoStyles } from './styles'
 
-import type { GestureResponderEvent } from 'react-native'
 import type { Ctx } from '../../types'
 
-type Props = {
-  /** 触摸移动回调 (live2D 视线跟随) */
-  onTouchMove: (event: GestureResponderEvent) => void
-}
-
-function List({ onTouchMove }: Props) {
+function List() {
   const { $ } = useStore<Ctx>()
 
   const { headerHeight, statusBarHeight } = useInsets()
@@ -39,10 +33,7 @@ function List({ onTouchMove }: Props) {
 
   return (
     <BlurViewRoot>
-      <View
-        style={styles.wrap}
-        onTouchMove={systemStore.setting.live2DV2 ? onTouchMove : undefined}
-      >
+      <View style={styles.wrap}>
         <ListView
           ref={$.forwardRef}
           keyExtractor={keyExtractor}

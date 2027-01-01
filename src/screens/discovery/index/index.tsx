@@ -17,20 +17,14 @@ import type { NavigationProps } from '@types'
 
 /** 发现 */
 function Discovery(props: NavigationProps) {
-  const { $, id, loaded, handleForwardRef, handleMessage, handleTouchMove } =
-    useDiscoveryPage(props)
+  const { $, id } = useDiscoveryPage(props)
 
   return (
     <Component id='screen-discovery'>
       <StoreContext.Provider value={id}>
         <Page>
-          <List onTouchMove={handleTouchMove} />
-          <Mesume
-            dragging={$.state.dragging}
-            forwardRef={handleForwardRef}
-            loaded={loaded}
-            onMessage={handleMessage}
-          />
+          <List />
+          <Mesume dragging={$.state.dragging} />
         </Page>
         <Extra />
       </StoreContext.Provider>

@@ -6,7 +6,7 @@
  */
 import { memo, useEffect, useState } from 'react'
 import { AccessibilityInfo } from 'react-native'
-import { MainNavigationContext, MotionContext } from './context'
+import { MainNavigationContext, MotionContext, SetTabTopContext, TabTopContext } from './context'
 
 import type { PropsWithChildren } from 'react'
 
@@ -15,6 +15,7 @@ export const MainNavigation = memo(function MainNavigation({
   children
 }: PropsWithChildren<{ enabled: boolean }>) {
   const [motion, setMotion] = useState(false)
+  const [tabTop, setTabTop] = useState<number | null>(null)
   useEffect(() => {
     if (!enabled) return
     let pending = true
@@ -35,7 +36,11 @@ export const MainNavigation = memo(function MainNavigation({
 
   return (
     <MainNavigationContext.Provider value={enabled}>
-      <MotionContext.Provider value={enabled && motion}>{children}</MotionContext.Provider>
+      <SetTabTopContext.Provider value={setTabTop}>
+        <TabTopContext.Provider value={tabTop}>
+          <MotionContext.Provider value={enabled && motion}>{children}</MotionContext.Provider>
+        </TabTopContext.Provider>
+      </SetTabTopContext.Provider>
     </MainNavigationContext.Provider>
   )
 })

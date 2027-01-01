@@ -27,15 +27,18 @@ export const LIVE_2D_RESOURCE_SIGN_PATH = `${WRAPPED_PROXY_PREFIX}/live2d`
 export const MODEL_CONFIG = {
   musume_classic: {
     path: 'img/musume_2d/bangumi_musume_2d.model3.json?v3',
-    scaleAdjust: -0.06
+    scaleAdjust: -0.06,
+    stageHeight: 352
   },
   musume_riff: {
     path: 'img/musume_2d_2026/bangumi_musume_2026_parts_grouped.model3.json?v3',
-    scaleAdjust: 0
+    scaleAdjust: 0,
+    stageHeight: 312
   },
   black_riff: {
     path: 'img/musume_2d_black_2026/bangumi_black_musume_2026_parts.model3.json?v3',
-    scaleAdjust: 0
+    scaleAdjust: 0,
+    stageHeight: 312
   }
 } as const
 

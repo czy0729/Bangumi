@@ -4,10 +4,11 @@
  * @Last Modified by: czy0729
  * @Last Modified time: 2026-07-16 22:31:19
  */
+import { View } from 'react-native'
 import { observer } from 'mobx-react'
 import { Flex } from '@components/flex'
 import { FloatingBar } from '@components/main-navigation/bar'
-import { useMainNavigation } from '@components/main-navigation/context'
+import { useMainNavigation, useTabAnchor } from '@components/main-navigation/context'
 import { SafeAreaBottom } from '@components/safe-area-bottom'
 import { BlurView } from '@_/base/blur-view'
 import { _ } from '@stores'
@@ -23,6 +24,7 @@ import type { Props } from './types'
 
 function TabBar({ state, descriptors, navigation }: Props) {
   const enabled = useMainNavigation()
+  const anchor = useTabAnchor()
   const focusedOptions = descriptors[state.routes[state.index].key].options
   if (focusedOptions.tabBarVisible === false) return null
   if (enabled) {
@@ -32,6 +34,7 @@ function TabBar({ state, descriptors, navigation }: Props) {
   return (
     <SafeAreaBottom style={stl(IOS && styles.tabBar)} type={_.ios('height', 'bottom')}>
       <Flex style={styles.tabBar} align={_.ios('start', 'center')}>
+        <View {...anchor} style={_.absoluteFill} collapsable={false} pointerEvents='none' />
         {IOS && <BlurView style={_.absoluteFill} />}
         {state.routes.map((route, index: number) => (
           <TabBarItem

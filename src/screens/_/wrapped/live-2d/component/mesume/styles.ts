@@ -10,8 +10,8 @@ export const styles = _.create({
   stage: {
     position: 'absolute',
     zIndex: 10,
-    right: _.device(_.ios(-20, -10), 0),
-    bottom: _.tabBarHeight + _.ios(_.xs, _.md),
+    left: 0,
+    top: 0,
     backgroundColor: 'transparent'
   },
   webview: {
